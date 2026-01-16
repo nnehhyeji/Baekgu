@@ -1,0 +1,2660 @@
+[
+  {
+    "recruitId": 102014,
+    "companyName": "페이히어",
+    "recruitTitle": "[핀테크 스타트업] QA Assistant 인턴 인턴 채용",
+    "startTime": "2026-01-14T13:48:00.000+09:00",
+    "endTime": "2026-03-13T23:59:00.000+09:00",
+    "jobFields": [
+      "QA Assistant 인턴"
+    ],
+    "questions": [
+      {
+        "question_id": 2035601,
+        "employment_resume_id": 410212,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2026-01-14T14:13:48.000+09:00",
+        "updated_at": "2026-01-14T14:13:48.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 102010,
+    "companyName": "하마마츠포토닉스코리아",
+    "recruitTitle": "2026년 신입/경력사원 채용",
+    "startTime": "2026-01-13T00:00:00.000+09:00",
+    "endTime": "2026-01-31T23:59:00.000+09:00",
+    "jobFields": [
+      "CS 파트",
+      "영업 2팀",
+      "생산기술파트",
+      "SW파트",
+      "개발부(SW파트)",
+      "QC파트",
+      "구매물류팀 구매/자재파트"
+    ],
+    "questions": [
+      {
+        "question_id": 2035552,
+        "employment_resume_id": 410201,
+        "number": 1,
+        "subject": null,
+        "question": "지원동기",
+        "total_count": 1000,
+        "created_at": "2026-01-14T11:33:58.000+09:00",
+        "updated_at": "2026-01-14T11:33:58.000+09:00"
+      },
+      {
+        "question_id": 2035553,
+        "employment_resume_id": 410201,
+        "number": 2,
+        "subject": null,
+        "question": "성격의 장단점",
+        "total_count": 1000,
+        "created_at": "2026-01-14T11:33:58.000+09:00",
+        "updated_at": "2026-01-14T11:33:58.000+09:00"
+      },
+      {
+        "question_id": 2035554,
+        "employment_resume_id": 410201,
+        "number": 3,
+        "subject": null,
+        "question": "사회봉사 활동, 연수 및 여행경험",
+        "total_count": 1000,
+        "created_at": "2026-01-14T11:33:58.000+09:00",
+        "updated_at": "2026-01-14T11:33:58.000+09:00"
+      },
+      {
+        "question_id": 2035555,
+        "employment_resume_id": 410201,
+        "number": 4,
+        "subject": null,
+        "question": "경력사항",
+        "total_count": 1000,
+        "created_at": "2026-01-14T11:33:58.000+09:00",
+        "updated_at": "2026-01-14T11:33:58.000+09:00"
+      },
+      {
+        "question_id": 2035556,
+        "employment_resume_id": 410201,
+        "number": 5,
+        "subject": null,
+        "question": "결론(귀하를 선택해야 하는 이유)",
+        "total_count": 1000,
+        "created_at": "2026-01-14T11:33:58.000+09:00",
+        "updated_at": "2026-01-14T11:33:58.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 102008,
+    "companyName": "리멤버앤컴퍼니",
+    "recruitTitle": "자소설닷컴 서비스운영 담당자(계약직)",
+    "startTime": "2026-01-14T11:15:00.000+09:00",
+    "endTime": "2026-03-13T23:59:00.000+09:00",
+    "jobFields": [
+      "자소설닷컴 서비스운영 담당자"
+    ],
+    "questions": [
+      {
+        "question_id": 2035528,
+        "employment_resume_id": 410195,
+        "number": 1,
+        "subject": null,
+        "question": "자유양식 입니다.",
+        "total_count": null,
+        "created_at": "2026-01-14T11:27:28.000+09:00",
+        "updated_at": "2026-01-14T11:27:28.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 102007,
+    "companyName": "NHN Enterprise",
+    "recruitTitle": "IDC 운영자 (광주)",
+    "startTime": "2026-01-14T11:17:00.000+09:00",
+    "endTime": "2026-03-13T23:59:00.000+09:00",
+    "jobFields": [
+      "IDC 운영자 (광주)"
+    ],
+    "questions": [
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "3분 경력기술서",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      },
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "취준 성장 로드맵",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      }
+    ]
+  },
+  {
+    "recruitId": 102006,
+    "companyName": "이노션",
+    "recruitTitle": "Online VOC 분석/운영",
+    "startTime": "2026-01-14T10:39:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "Online VOC 분석/운영"
+    ],
+    "questions": [
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "3분 경력기술서",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      },
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "취준 성장 로드맵",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      }
+    ]
+  },
+  {
+    "recruitId": 102005,
+    "companyName": "이노션",
+    "recruitTitle": "테크니컬 라이터 (Junior/Assistant) (계약직)",
+    "startTime": "2026-01-13T14:25:00.000+09:00",
+    "endTime": "2026-01-25T23:59:00.000+09:00",
+    "jobFields": [
+      "테크니컬 라이터",
+      "테크니컬 라이터"
+    ],
+    "questions": [
+      {
+        "question_id": 2035524,
+        "employment_resume_id": 410192,
+        "number": 1,
+        "subject": null,
+        "question": "이노션 지원동기 및 지원 분야에 대한 업무 전문성을 작성해주세요. (최소 100자 ~ 최대 1,000자)",
+        "total_count": 1000,
+        "created_at": "2026-01-14T10:59:39.000+09:00",
+        "updated_at": "2026-01-14T10:59:39.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 102004,
+    "companyName": "NHN Enterprise",
+    "recruitTitle": "인프라 운영 및 엔지니어링(SE)",
+    "startTime": "2026-01-14T10:17:00.000+09:00",
+    "endTime": "2026-03-13T23:59:00.000+09:00",
+    "jobFields": [
+      "인프라 운영 및 엔지니어링(SE)"
+    ],
+    "questions": [
+      {
+        "question_id": 2035522,
+        "employment_resume_id": 410190,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해보세요.",
+        "total_count": 1000,
+        "created_at": "2026-01-14T10:47:23.000+09:00",
+        "updated_at": "2026-01-14T10:47:23.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101959,
+    "companyName": "이수페타시스",
+    "recruitTitle": "2026 채용연계형 인턴 및 경력사원 채용(외국인 포함)",
+    "startTime": "2026-01-13T18:01:00.000+09:00",
+    "endTime": "2026-02-01T23:59:00.000+09:00",
+    "jobFields": [
+      "공정기술_품질",
+      "공정기술_생산/기술",
+      "공정기술_연구개발",
+      "공정기술_설계",
+      "생산관리_생산기획",
+      "생산관리_SCM",
+      "설비기술_공무",
+      "설비기술_설비자동화",
+      "경영지원_재경",
+      "경영지원_인사",
+      "경영지원_구매",
+      "경영지원_IT",
+      "영업_해외영업",
+      "영업_마케팅",
+      "공정기술_품질",
+      "공정기술_생산기술",
+      "공정기술_연구개발",
+      "공정기술_설계",
+      "공정기술_NPI",
+      "설비기술_설비자동화",
+      "설비기술_환경안전",
+      "경영지원_구매",
+      "경영지원_IT"
+    ],
+    "questions": [
+      {
+        "question_id": 2035490,
+        "employment_resume_id": 410178,
+        "number": 1,
+        "subject": null,
+        "question": "자유 양식입니다. ",
+        "total_count": null,
+        "created_at": "2026-01-13T18:34:37.000+09:00",
+        "updated_at": "2026-01-13T18:34:37.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101999,
+    "companyName": "엔씨에이아이",
+    "recruitTitle": "AI서비스 프론트/백엔드 신입·경력 개발자 모집의 건",
+    "startTime": "2026-01-13T17:54:00.000+09:00",
+    "endTime": "2026-03-07T23:59:00.000+09:00",
+    "jobFields": [
+      "AI서비스 프론트/백엔드 신입 개발자",
+      "AI서비스 프론트/백엔드 경력 개발자"
+    ],
+    "questions": [
+      {
+        "question_id": 2035425,
+        "employment_resume_id": 410166,
+        "number": 1,
+        "subject": null,
+        "question": "지원동기",
+        "total_count": 1000,
+        "created_at": "2026-01-13T18:05:56.000+09:00",
+        "updated_at": "2026-01-13T18:05:56.000+09:00"
+      },
+      {
+        "question_id": 2035426,
+        "employment_resume_id": 410166,
+        "number": 2,
+        "subject": null,
+        "question": "공고 상 업무 내용과 관련해 본인이 자신있는 역량 1가지를 선정하여, 해당 역량에 대한 수준, 활용 사례, 성공/실패 경험 등 자신의 이야기를 자유롭게 기재해 주십시오",
+        "total_count": 1000,
+        "created_at": "2026-01-13T18:05:56.000+09:00",
+        "updated_at": "2026-01-13T18:05:56.000+09:00"
+      },
+      {
+        "question_id": 2035427,
+        "employment_resume_id": 410166,
+        "number": 3,
+        "subject": null,
+        "question": "지원하신 직무와 관련하여 AI를 활용해 문제를 해결하거나 업무/학습에 적용한 경험과 그 과정을 구체적으로 서술해주십시오.",
+        "total_count": 1000,
+        "created_at": "2026-01-13T18:05:56.000+09:00",
+        "updated_at": "2026-01-13T18:05:56.000+09:00"
+      },
+      {
+        "question_id": 2035428,
+        "employment_resume_id": 410166,
+        "number": 4,
+        "subject": null,
+        "question": "본인이 생각하는 성격의 장/단점을 간단한 사례와 함께 작성해 주십시오.",
+        "total_count": 1000,
+        "created_at": "2026-01-13T18:05:56.000+09:00",
+        "updated_at": "2026-01-13T18:05:56.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101986,
+    "companyName": "AK아이에스",
+    "recruitTitle": "2026년 IT신입사원 공개 채용",
+    "startTime": "2026-01-14T08:00:00.000+09:00",
+    "endTime": "2026-01-28T23:59:00.000+09:00",
+    "jobFields": [
+      "IT서비스 시스템 운영 및 개발"
+    ],
+    "questions": [
+      {
+        "question_id": 2035283,
+        "employment_resume_id": 410149,
+        "number": 1,
+        "subject": null,
+        "question": "본인을 자유롭게 소개해주세요(최소 800자, 최대 10,000자 입력가능)",
+        "total_count": 10000,
+        "created_at": "2026-01-13T13:45:43.000+09:00",
+        "updated_at": "2026-01-13T13:45:43.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101977,
+    "companyName": "한국석유공업",
+    "recruitTitle": "[KP그룹] 케미칼솔루션사업부 LAB BIZ팀 개발자 채용",
+    "startTime": "2026-01-12T09:00:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "[KP그룹]KP한석화학 LAB BIZ팀 백앤드 개발자"
+    ],
+    "questions": [
+      {
+        "question_id": 2035167,
+        "employment_resume_id": 410131,
+        "number": 1,
+        "subject": null,
+        "question": "지원동기와 입사 후 회사에서 이루고 싶은 꿈은 무엇인가요?",
+        "total_count": 500,
+        "created_at": "2026-01-12T16:58:53.000+09:00",
+        "updated_at": "2026-01-12T16:58:53.000+09:00"
+      },
+      {
+        "question_id": 2035168,
+        "employment_resume_id": 410131,
+        "number": 2,
+        "subject": null,
+        "question": "지원한 직무를 위해 필요한 역량은 무엇이라고 생각하며, 이 역량을 갖추기 위한 노력이나 자신만의 특별한 경험을 작성해 주세요.",
+        "total_count": 500,
+        "created_at": "2026-01-12T16:58:53.000+09:00",
+        "updated_at": "2026-01-12T16:58:53.000+09:00"
+      },
+      {
+        "question_id": 2035169,
+        "employment_resume_id": 410131,
+        "number": 3,
+        "subject": null,
+        "question": "다른 지원자 대비 본인만의 '차별화된 강점'과 '보완해야 할 약점'에 대해 사례를 들어 구체적으로 기술해 주세요.",
+        "total_count": 1000,
+        "created_at": "2026-01-12T16:58:53.000+09:00",
+        "updated_at": "2026-01-12T16:58:53.000+09:00"
+      },
+      {
+        "question_id": 2035170,
+        "employment_resume_id": 410131,
+        "number": 4,
+        "subject": null,
+        "question": "역량기술서(경력자에 한해 작성)\r\n경력사항과 보유기술에 대해 구체적으로 설명해주세요.",
+        "total_count": 5000,
+        "created_at": "2026-01-12T16:58:54.000+09:00",
+        "updated_at": "2026-01-12T16:58:54.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101969,
+    "companyName": "오즈코딩스쿨",
+    "recruitTitle": "[인턴십 100%] 헬스케어·디자인·게임개발 교육생 모집",
+    "startTime": "2026-01-12T00:00:00.000+09:00",
+    "endTime": "2026-01-30T23:59:00.000+09:00",
+    "jobFields": [
+      "헬스케어",
+      "디자인",
+      "개임개발"
+    ],
+    "questions": [
+      {
+        "question_id": 2035102,
+        "employment_resume_id": 410119,
+        "number": 1,
+        "subject": null,
+        "question": "게임 개발자가 되고 싶은 이유를 작성해 주세요.",
+        "total_count": null,
+        "created_at": "2026-01-12T14:09:43.000+09:00",
+        "updated_at": "2026-01-12T14:09:43.000+09:00"
+      },
+      {
+        "question_id": 2035103,
+        "employment_resume_id": 410119,
+        "number": 2,
+        "subject": null,
+        "question": "과정에 참여하는 각오와 앞으로의 포부를 작성해 주세요.",
+        "total_count": null,
+        "created_at": "2026-01-12T14:09:43.000+09:00",
+        "updated_at": "2026-01-12T14:09:43.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101963,
+    "companyName": "자동차손해배상진흥원",
+    "recruitTitle": "경력 직원 제한경쟁 채용 공고",
+    "startTime": "2026-01-09T00:00:00.000+09:00",
+    "endTime": "2026-02-04T23:59:00.000+09:00",
+    "jobFields": [
+      "일반(선임) ",
+      "전산(선임)"
+    ],
+    "questions": [
+      {
+        "question_id": 2034798,
+        "employment_resume_id": 410106,
+        "number": 1,
+        "subject": null,
+        "question": "본 기관에 지원하게 된 동기와, 자동차손해배상 제도 또는 관련 분야에 관심을 가지게 된 계기에 대해 서술해 주십시오.",
+        "total_count": 1000,
+        "created_at": "2026-01-09T18:37:23.000+09:00",
+        "updated_at": "2026-01-09T18:37:23.000+09:00"
+      },
+      {
+        "question_id": 2034799,
+        "employment_resume_id": 410106,
+        "number": 2,
+        "subject": null,
+        "question": "예상치 못했던 문제로 인해 난관에 부딪혔을 때, 이전에 없던 혹은 이전과는 다른 방식으로 문제를 해결하고자 했던 경험(당시 문제 상황과 귀하가 제시한 해결방안, 결과 등)에 대해 구체적으로 기술해 주십시오.",
+        "total_count": 1000,
+        "created_at": "2026-01-09T18:37:23.000+09:00",
+        "updated_at": "2026-01-09T18:37:23.000+09:00"
+      },
+      {
+        "question_id": 2034800,
+        "employment_resume_id": 410106,
+        "number": 3,
+        "subject": null,
+        "question": "조직 또는 팀의 목표를 달성하기 위해 노력했던 경험에 대해 그 상황과 본인의 역할, 기여도, 결과를 구체적으로 기술해 주시기 바랍니다.",
+        "total_count": 1000,
+        "created_at": "2026-01-09T18:37:23.000+09:00",
+        "updated_at": "2026-01-09T18:37:23.000+09:00"
+      },
+      {
+        "question_id": 2034801,
+        "employment_resume_id": 410106,
+        "number": 4,
+        "subject": null,
+        "question": "단체내 타인과의 갈등 발생사례와 대처 방식에 대해 서술하여 주시기 바랍니다.",
+        "total_count": 1000,
+        "created_at": "2026-01-09T18:37:23.000+09:00",
+        "updated_at": "2026-01-09T18:37:23.000+09:00"
+      },
+      {
+        "question_id": 2034802,
+        "employment_resume_id": 410106,
+        "number": 5,
+        "subject": null,
+        "question": "본인의 강점과 약점을 각각 서술하여 주시기 바랍니다.",
+        "total_count": 1000,
+        "created_at": "2026-01-09T18:37:23.000+09:00",
+        "updated_at": "2026-01-09T18:37:23.000+09:00"
+      },
+      {
+        "question_id": 2034803,
+        "employment_resume_id": 410106,
+        "number": 6,
+        "subject": null,
+        "question": "[직무수행계획]\r\n\r\n본인의 전문성 또는 역량 향상에 가장 도움이 되었던 경험, 활동을 먼저 기술하고, 귀하가 자동차손해배상진흥원의 업무를 수행하는데 어떻게 활용(도움)이 될 수 있는지를 기술해 주십시오.\r\n",
+        "total_count": 1000,
+        "created_at": "2026-01-09T18:37:23.000+09:00",
+        "updated_at": "2026-01-09T18:37:23.000+09:00"
+      },
+      {
+        "question_id": 2034804,
+        "employment_resume_id": 410106,
+        "number": 7,
+        "subject": null,
+        "question": "자동차손해배상 제도의 주요 목적과 공공기관의 역할에 대해 본인의 이해를 바탕으로 설명하고, 자동차손해배상진흥원의 업무를 수행하기 위한 계획을 서술해 주십시오",
+        "total_count": 1000,
+        "created_at": "2026-01-09T18:37:23.000+09:00",
+        "updated_at": "2026-01-09T18:37:23.000+09:00"
+      },
+      {
+        "question_id": 2034805,
+        "employment_resume_id": 410106,
+        "number": 8,
+        "subject": null,
+        "question": "[경력기술서]\r\n\r\n2,000자 이내 작성하되 증빙자료를 제출할 수 있는 경력 및 경험을 기술하여 주시기 바랍니다",
+        "total_count": 2000,
+        "created_at": "2026-01-09T18:37:23.000+09:00",
+        "updated_at": "2026-01-09T18:37:23.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101954,
+    "companyName": "교원그룹",
+    "recruitTitle": "1월 정기 수시채용",
+    "startTime": "2026-01-12T00:00:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "[교원구몬] 플랫폼 백엔드 개발",
+      "[교원Wells] 제품 기구 설계",
+      "[교원Wells] 제품 기구 설계",
+      "[교원Wells] 신뢰성 검증",
+      "[교원Wells] 제품 개발 (회로전장)",
+      "[교원Wells] 온라인 총괄 판매",
+      "[교원Wells] 사업 기획",
+      "[교원Wells] 영업관리 (수도권)",
+      "[교원Wells] 영업관리 (경상권)",
+      "[교원Wells] 영업관리 (강원권)",
+      "[호텔사업] Revenue Manager",
+      "[교원 위즈] 학원 운영 관리",
+      "[교원 위즈] 학원 운영 관리"
+    ],
+    "questions": [
+      {
+        "question_id": 2035146,
+        "employment_resume_id": 410083,
+        "number": 1,
+        "subject": null,
+        "question": "1. 직무 관련하여 본인의 강점 한 가지를 선택하고, 그 강점을 발휘한 경험에 대해 작성해 주세요. (강점, 상황, 행동, 결과)",
+        "total_count": 1000,
+        "created_at": "2026-01-12T15:59:11.000+09:00",
+        "updated_at": "2026-01-12T15:59:11.000+09:00"
+      },
+      {
+        "question_id": 2035147,
+        "employment_resume_id": 410083,
+        "number": 2,
+        "subject": null,
+        "question": "2. 스스로 목표를 세우고 끝까지 달성하기 위해 노력했던 경험에 대해 작성해 주세요. (상황, 목표, 행동, 결과)",
+        "total_count": 1000,
+        "created_at": "2026-01-12T15:59:11.000+09:00",
+        "updated_at": "2026-01-12T15:59:11.000+09:00"
+      },
+      {
+        "question_id": 2035148,
+        "employment_resume_id": 410083,
+        "number": 3,
+        "subject": null,
+        "question": "3. 공동의 목표를 함께 달성하기 위해 노력했던 경험에 대해 작성해 주세요. (목표, 본인의 역할, 소통 방식, 결과)",
+        "total_count": 1000,
+        "created_at": "2026-01-12T15:59:11.000+09:00",
+        "updated_at": "2026-01-12T15:59:11.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101948,
+    "companyName": "화승코퍼레이션",
+    "recruitTitle": "2026년 상반기 2차 신입/경력 채용",
+    "startTime": "2026-01-09T00:00:00.000+09:00",
+    "endTime": "2026-01-26T23:59:00.000+09:00",
+    "jobFields": [
+      "해외영업",
+      "환경안전",
+      "AI 데이터 엔지니어",
+      "제조혁신(AX/DX)"
+    ],
+    "questions": [
+      {
+        "question_id": 2034570,
+        "employment_resume_id": 410064,
+        "number": 1,
+        "subject": null,
+        "question": "지금까지 살아오면서 달성했던 가장 큰 목표는 무엇입니까? 그 목표를 어떤 이유로 정하였으며, 어떤 과정을 거쳐 달성 하였는지 구체적으로 기술하여 주십시오.",
+        "total_count": 800,
+        "created_at": "2026-01-09T15:09:15.000+09:00",
+        "updated_at": "2026-01-09T15:09:15.000+09:00"
+      },
+      {
+        "question_id": 2034571,
+        "employment_resume_id": 410064,
+        "number": 2,
+        "subject": null,
+        "question": "지금까지 살아오면서 겪은 가장 큰 환경의 변화는 무엇입니까? 당시 심정은 어떠했으며, 어떤 방식으로 환경의 변화에 대처하였는지 구체적으로 기술하여 주십시오.",
+        "total_count": 800,
+        "created_at": "2026-01-09T15:09:15.000+09:00",
+        "updated_at": "2026-01-09T15:09:15.000+09:00"
+      },
+      {
+        "question_id": 2034572,
+        "employment_resume_id": 410064,
+        "number": 3,
+        "subject": null,
+        "question": "평소 개선이 필요하다고 느꼈던 것을 새롭게 바꿔 효과를 봤던 경험은 무엇입니까? 당시 상황은 어떠했으며, 개선과정과 결과물의 효용성은 어떠했는지 구체적으로 기술하여 주십시오.",
+        "total_count": 800,
+        "created_at": "2026-01-09T15:09:15.000+09:00",
+        "updated_at": "2026-01-09T15:09:15.000+09:00"
+      },
+      {
+        "question_id": 2034573,
+        "employment_resume_id": 410064,
+        "number": 4,
+        "subject": null,
+        "question": "글로벌 인재로 성장하기 위해, 지금까지 어떤 과정을 거쳐왔는지, 구체적으로 기술하여 주십시오.",
+        "total_count": 800,
+        "created_at": "2026-01-09T15:09:15.000+09:00",
+        "updated_at": "2026-01-09T15:09:15.000+09:00"
+      },
+      {
+        "question_id": 2034574,
+        "employment_resume_id": 410064,
+        "number": 5,
+        "subject": null,
+        "question": "[역량기술서]\n경력사항과 보유기술에 대해 구체적으로 설명해주세요.",
+        "total_count": 2000,
+        "created_at": "2026-01-09T15:09:15.000+09:00",
+        "updated_at": "2026-01-09T15:09:15.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101946,
+    "companyName": "NHN Cloud",
+    "recruitTitle": "제로트러스트 보안 서비스 개발",
+    "startTime": "2026-01-09T13:53:00.000+09:00",
+    "endTime": "2026-03-08T23:59:00.000+09:00",
+    "jobFields": [
+      "제로트러스트 보안 서비스 개발"
+    ],
+    "questions": [
+      {
+        "question_id": 2034511,
+        "employment_resume_id": 410055,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해 보세요.",
+        "total_count": 1000,
+        "created_at": "2026-01-09T14:22:58.000+09:00",
+        "updated_at": "2026-01-09T14:22:58.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101943,
+    "companyName": "한국정보산업연합회",
+    "recruitTitle": "AI·SW마에스트로 제17기 연수생 모집",
+    "startTime": "2026-01-12T10:00:00.000+09:00",
+    "endTime": "2026-03-12T17:00:00.000+09:00",
+    "jobFields": [
+      "AI·SW마에스트로 연수생 (서울센터)",
+      "AI·SW마에스트로 연수생 (부산센터)"
+    ],
+    "questions": [
+      {
+        "question_id": 2035217,
+        "employment_resume_id": 410127,
+        "number": 1,
+        "subject": null,
+        "question": "(*필수) [자기소개] AI 및 SW분야의 전문성을 키우기 위해 몰입했던 경험과 도전이 무엇인지, 또한 이러한 성장과정을 통해 얻은 배움은 무엇인지를 서술하여 주시기 바랍니다.(최소 400자, 최대 1000자 입력가능)",
+        "total_count": 1000,
+        "created_at": "2026-01-13T08:26:41.000+09:00",
+        "updated_at": "2026-01-13T08:26:41.000+09:00"
+      },
+      {
+        "question_id": 2035218,
+        "employment_resume_id": 410127,
+        "number": 2,
+        "subject": null,
+        "question": "(*필수) [연수계획서] AI·SW마에스트로 과정 참여를 통해 어떠한 프로젝트를 수행하고 싶은가요? 해당 프로젝트를 수행하기 위한 계획과 이루고자 하는 목표가 무엇인지 구체적으로 서술하여 주시기 바랍니다.(최소 400자, 최대 1000자 입력가능)",
+        "total_count": 1000,
+        "created_at": "2026-01-13T08:26:41.000+09:00",
+        "updated_at": "2026-01-13T08:26:41.000+09:00"
+      },
+      {
+        "question_id": 2035219,
+        "employment_resume_id": 410127,
+        "number": 3,
+        "subject": null,
+        "question": "(선택) AI 및 SW대회 수상 등 증빙이 가능한 경우 서술하여 주시기 바랍니다.\r\n(대회명 / 수상내역 / 수상일자 / 수여기관 / 증빙서(첨부파일))",
+        "total_count": 1000,
+        "created_at": "2026-01-13T08:26:41.000+09:00",
+        "updated_at": "2026-01-13T08:26:41.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101942,
+    "companyName": "앰코테크놀로지코리아",
+    "recruitTitle": "2026년 신입/경력사원 공채",
+    "startTime": "2026-01-08T00:00:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "Assembly / Bump Engineer ",
+      "Test Engineer",
+      "Test Development Engineer ",
+      "Test IT Engineer ",
+      "Quality Engineer ",
+      "Application 개발",
+      "공장자동화 S/W 개발 ",
+      "생산/고객관리 ",
+      "생산기획 (Industrial Engineering)",
+      "인사 ",
+      "교육",
+      "총무",
+      "공장자동화 H/W 개발 ",
+      "RF Module 개발",
+      "제품개발",
+      "Assembly / Bump Engineer ",
+      "Test Engineer ",
+      "Test Development Engineer ",
+      "생산/고객관리 ",
+      "생산기획 (Industrial Engineering) ",
+      "총무 ",
+      "공장자동화 H/W 개발 ",
+      "소방 (위험물) ",
+      "소방 (운영관리)",
+      "안전관리 ",
+      "환경 운영 ",
+      "공사현장 안전관리 "
+    ],
+    "questions": [
+      {
+        "question_id": 2034976,
+        "employment_resume_id": 409995,
+        "number": 1,
+        "subject": null,
+        "question": "본인이 생각하는 회사를 선택하는 기준을 바탕으로 앰코코리아가 왜 그 기준에 적합한지 구체적으로 서술해 주시기 바랍니다.",
+        "total_count": 1000,
+        "created_at": "2026-01-12T13:05:09.000+09:00",
+        "updated_at": "2026-01-12T13:05:09.000+09:00"
+      },
+      {
+        "question_id": 2034977,
+        "employment_resume_id": 409995,
+        "number": 2,
+        "subject": null,
+        "question": "해당 직무에 지원한 지원동기 및 다른 지원자보다 해당 직무를 더 잘 수행할 수 있는 이유를 구체적으로 서술해 주시기 바랍니다.",
+        "total_count": 1000,
+        "created_at": "2026-01-12T13:05:09.000+09:00",
+        "updated_at": "2026-01-12T13:05:09.000+09:00"
+      },
+      {
+        "question_id": 2034978,
+        "employment_resume_id": 409995,
+        "number": 3,
+        "subject": null,
+        "question": "본인이 극복했던 문제나 어려움 중 가장 슬기롭게 해결한 것은 어떤 것이며, 해결 상황을 구체적으로 서술해 주시기 바랍니다.",
+        "total_count": 1000,
+        "created_at": "2026-01-12T13:05:09.000+09:00",
+        "updated_at": "2026-01-12T13:05:09.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101937,
+    "companyName": "한국에너지공과대학교",
+    "recruitTitle": "정규직원 채용 공고",
+    "startTime": "2026-01-09T09:00:00.000+09:00",
+    "endTime": "2026-01-20T12:00:00.000+09:00",
+    "jobFields": [
+      "정규직_일반행정",
+      "정규직_정보(지능정보)",
+      "정규직_사서",
+      "정규직_건축",
+      "정규직_법무/노무"
+    ],
+    "questions": [
+      {
+        "question_id": 2034264,
+        "employment_resume_id": 409966,
+        "number": 1,
+        "subject": null,
+        "question": "한국에너지공대에 지원하게 된 동기, 지원하신 직무분야에 본인이 적합하다고 판단할 수 있는 이유 및 근거를 작성해 주시기 바랍니다. (요약 답변 50~100자, 상세 답변 300~700자. 둘 다 작성)\r\n1-1) 요약답변",
+        "total_count": 100,
+        "created_at": "2026-01-09T11:35:07.000+09:00",
+        "updated_at": "2026-01-09T11:35:07.000+09:00"
+      },
+      {
+        "question_id": 2034265,
+        "employment_resume_id": 409966,
+        "number": 2,
+        "subject": null,
+        "question": "한국에너지공대에 지원하게 된 동기, 지원하신 직무분야에 본인이 적합하다고 판단할 수 있는 이유 및 근거를 작성해 주시기 바랍니다. (요약 답변 50~100자, 상세 답변 300~700자. 둘 다 작성)\r\n1-2) 상세답변",
+        "total_count": 700,
+        "created_at": "2026-01-09T11:35:08.000+09:00",
+        "updated_at": "2026-01-09T11:35:08.000+09:00"
+      },
+      {
+        "question_id": 2034266,
+        "employment_resume_id": 409966,
+        "number": 3,
+        "subject": null,
+        "question": "지원자 본인이 동료들과 함께 일을 할 때 팀 과제의 성공 및 효과적인 협업에 기여할 수 있는 사람임을 가장 잘 보여주는 최근 3년 이내의 사례를 중심으로 팀 과제 수행 상황에서의 본인의 역할 및 기여도에 대해 작성해 주시기 바랍니다. (요약 답변 50~100자, 상세 답변 300~700자. 둘 다 작성)\r\n2-1) 요약답변",
+        "total_count": 100,
+        "created_at": "2026-01-09T11:35:08.000+09:00",
+        "updated_at": "2026-01-09T11:35:08.000+09:00"
+      },
+      {
+        "question_id": 2034267,
+        "employment_resume_id": 409966,
+        "number": 4,
+        "subject": null,
+        "question": "지원자 본인이 동료들과 함께 일을 할 때 팀 과제의 성공 및 효과적인 협업에 기여할 수 있는 사람임을 가장 잘 보여주는 최근 3년 이내의 사례를 중심으로 팀 과제 수행 상황에서의 본인의 역할 및 기여도에 대해 작성해 주시기 바랍니다. (요약 답변 50~100자, 상세 답변 300~700자. 둘 다 작성)\r\n2-2) 상세답변",
+        "total_count": 700,
+        "created_at": "2026-01-09T11:35:08.000+09:00",
+        "updated_at": "2026-01-09T11:35:08.000+09:00"
+      },
+      {
+        "question_id": 2034268,
+        "employment_resume_id": 409966,
+        "number": 5,
+        "subject": null,
+        "question": "지금까지 본인이 관심과 열정을 가지고 가장 자기주도적으로 계획을 수립하고 추진했던 경험이 있으면 작성해 주시기 바랍니다. (요약 답변 50~100자, 상세 답변 300~700자. 둘 다 작성)\r\n3-1) 요약답변",
+        "total_count": 100,
+        "created_at": "2026-01-09T11:35:08.000+09:00",
+        "updated_at": "2026-01-09T11:35:08.000+09:00"
+      },
+      {
+        "question_id": 2034269,
+        "employment_resume_id": 409966,
+        "number": 6,
+        "subject": null,
+        "question": "지금까지 본인이 관심과 열정을 가지고 가장 자기주도적으로 계획을 수립하고 추진했던 경험이 있으면 작성해 주시기 바랍니다. (요약 답변 50~100자, 상세 답변 300~700자. 둘 다 작성)\r\n3-2) 상세답변",
+        "total_count": 700,
+        "created_at": "2026-01-09T11:35:08.000+09:00",
+        "updated_at": "2026-01-09T11:35:08.000+09:00"
+      },
+      {
+        "question_id": 2034270,
+        "employment_resume_id": 409966,
+        "number": 7,
+        "subject": null,
+        "question": "자신이 속한 집단생활(학교, 회사 등) 중 다른 구성원과 발생한 어려움이나 갈등을 적극적으로 해결한 경험을 작성해 주시기 바랍니다. (요약 답변 50~100자, 상세 답변 300~700자. 둘 다 작성)\r\n4-1) 요약답변",
+        "total_count": 100,
+        "created_at": "2026-01-09T11:35:08.000+09:00",
+        "updated_at": "2026-01-09T11:35:08.000+09:00"
+      },
+      {
+        "question_id": 2034271,
+        "employment_resume_id": 409966,
+        "number": 8,
+        "subject": null,
+        "question": "자신이 속한 집단생활(학교, 회사 등) 중 다른 구성원과 발생한 어려움이나 갈등을 적극적으로 해결한 경험을 작성해 주시기 바랍니다. (요약 답변 50~100자, 상세 답변 300~700자. 둘 다 작성)\r\n4-2) 상세답변",
+        "total_count": 700,
+        "created_at": "2026-01-09T11:35:09.000+09:00",
+        "updated_at": "2026-01-09T11:35:09.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101928,
+    "companyName": "마이다스그룹",
+    "recruitTitle": "[일본법인] 마이다스아이티 재팬 개발 담당자 채용",
+    "startTime": "2026-01-08T00:00:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "해외분야 (일본 법인)-응용 SW 개발-일본법인"
+    ],
+    "questions": [
+      {
+        "question_id": 2034166,
+        "employment_resume_id": 409952,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2026-01-09T08:33:08.000+09:00",
+        "updated_at": "2026-01-09T08:33:08.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101926,
+    "companyName": "마이다스그룹",
+    "recruitTitle": "[일본법인] 마이다스아이티 재팬 기술 담당자 채용",
+    "startTime": "2026-01-08T00:00:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "해외분야 (일본 법인)-해외 기술지원 및 기획-일본법인"
+    ],
+    "questions": [
+      {
+        "question_id": 2034164,
+        "employment_resume_id": 409950,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2026-01-09T08:28:22.000+09:00",
+        "updated_at": "2026-01-09T08:28:22.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101924,
+    "companyName": "마이다스그룹",
+    "recruitTitle": "토목지반 SW 영업 담당자 채용",
+    "startTime": "2026-01-08T00:00:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "기술영업분야-지반SW 기술영업-판교본사"
+    ],
+    "questions": [
+      {
+        "question_id": 2034162,
+        "employment_resume_id": 409948,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2026-01-09T08:24:12.000+09:00",
+        "updated_at": "2026-01-09T08:24:12.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101923,
+    "companyName": "마이다스그룹",
+    "recruitTitle": "기계 SW 구조해석 기술지원 담당자 채용",
+    "startTime": "2026-01-08T00:00:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "기술지원분야-기계SW 기술지원-판교본사"
+    ],
+    "questions": [
+      {
+        "question_id": 2034161,
+        "employment_resume_id": 409947,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2026-01-09T08:20:28.000+09:00",
+        "updated_at": "2026-01-09T08:20:28.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101922,
+    "companyName": "마이다스그룹",
+    "recruitTitle": "기계 SW 유동해석(CFD) 기술지원 담당자 채용",
+    "startTime": "2026-01-08T00:00:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "기술지원분야-기계SW 기술지원-판교본사"
+    ],
+    "questions": [
+      {
+        "question_id": 2034160,
+        "employment_resume_id": 409946,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2026-01-09T08:18:08.000+09:00",
+        "updated_at": "2026-01-09T08:18:08.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101920,
+    "companyName": "텔레칩스",
+    "recruitTitle": "차량용 반도체 임베디드스쿨",
+    "startTime": "2026-01-09T09:00:00.000+09:00",
+    "endTime": "2026-01-26T23:59:00.000+09:00",
+    "jobFields": [
+      "차량용 반도체 임베디드 스쿨 4기"
+    ],
+    "questions": [
+      {
+        "question_id": 2034167,
+        "employment_resume_id": 409953,
+        "number": 1,
+        "subject": null,
+        "question": "텔레칩스 임베디드 스쿨'에 지원한 동기를 기술해 주세요.",
+        "total_count": 10000,
+        "created_at": "2026-01-09T09:01:14.000+09:00",
+        "updated_at": "2026-01-09T09:01:14.000+09:00"
+      },
+      {
+        "question_id": 2034168,
+        "employment_resume_id": 409953,
+        "number": 2,
+        "subject": null,
+        "question": "팀 프로젝트 수행 경험이 있다면, 프로젝트에서 수행한 내역과 협력한 내용을 중심으로 기술해 주세요.",
+        "total_count": 10000,
+        "created_at": "2026-01-09T09:01:14.000+09:00",
+        "updated_at": "2026-01-09T09:01:14.000+09:00"
+      },
+      {
+        "question_id": 2034169,
+        "employment_resume_id": 409953,
+        "number": 3,
+        "subject": null,
+        "question": "다른 지원자와 차별화 되는 본인만의 강점을 기술해 주세요.",
+        "total_count": 10000,
+        "created_at": "2026-01-09T09:01:14.000+09:00",
+        "updated_at": "2026-01-09T09:01:14.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101917,
+    "companyName": "큐알티",
+    "recruitTitle": "26년 1분기 반도체 신뢰성,분석 관련 직무별 채용 (신입/경력)",
+    "startTime": "2026-01-08T16:45:00.000+09:00",
+    "endTime": "2026-01-25T23:59:00.000+09:00",
+    "jobFields": [
+      "기술연구소 반도체 TEST 장비 제어 SW 개발",
+      "기술연구소 반도체 TEST 장비 제어 SW 개발",
+      "반도체 해외 영업/마케터",
+      "반도체 해외 영업/마케터",
+      "반도체 불량분석/연계분석 엔지니어",
+      "반도체 불량분석/연계분석 엔지니어"
+    ],
+    "questions": [
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "3분 경력기술서",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      },
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "취준 성장 로드맵",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      }
+    ]
+  },
+  {
+    "recruitId": 101912,
+    "companyName": "한국가스안전공사(KGS)",
+    "recruitTitle": "2026년 제1차 체험형인턴 (장애, 청년) 채용",
+    "startTime": "2026-01-15T14:00:00.000+09:00",
+    "endTime": "2026-01-23T10:00:00.000+09:00",
+    "jobFields": [
+      "가스안전 사무보조 (장애인인턴)",
+      "가스안전 홍보지원 (청년인턴)",
+      "재난안전 업무지원 (청년인턴)",
+      "석유화학 업무지원 (청년인턴)"
+    ],
+    "questions": [
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "3분 경력기술서",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      },
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "취준 성장 로드맵",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      }
+    ]
+  },
+  {
+    "recruitId": 101911,
+    "companyName": "이노션",
+    "recruitTitle": "글로벌 웹 서비스 기획 (Junior) (계약직)",
+    "startTime": "2026-01-08T11:20:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "글로벌 웹 서비스 기획 (Junior)"
+    ],
+    "questions": [
+      {
+        "question_id": 2033952,
+        "employment_resume_id": 409920,
+        "number": 1,
+        "subject": null,
+        "question": "이노션 지원동기 및 지원 분야에 대한 업무 전문성을 작성해주세요. (최소 100자 ~ 최대 1,000자)",
+        "total_count": 1000,
+        "created_at": "2026-01-08T11:42:35.000+09:00",
+        "updated_at": "2026-01-08T11:42:35.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101907,
+    "companyName": "한국토요타자동차",
+    "recruitTitle": "채용 연계형 인턴 채용",
+    "startTime": "2026-01-08T14:00:00.000+09:00",
+    "endTime": "2026-01-16T23:59:00.000+09:00",
+    "jobFields": [
+      "상품 기획",
+      "마케팅",
+      "자동차 수요, 공급 관리",
+      "자동차 인증",
+      "IT"
+    ],
+    "questions": [
+      {
+        "question_id": 2033964,
+        "employment_resume_id": 409925,
+        "number": 1,
+        "subject": null,
+        "question": "한국토요타자동차(주) 및 선택하신 직무에 지원하신 동기를 서술해주세요.",
+        "total_count": 500,
+        "created_at": "2026-01-08T14:29:20.000+09:00",
+        "updated_at": "2026-01-08T14:29:20.000+09:00"
+      },
+      {
+        "question_id": 2033965,
+        "employment_resume_id": 409925,
+        "number": 2,
+        "subject": null,
+        "question": "지원 직무와 관련한 경험 혹은 지원자님의 강점을 서술해 주세요.",
+        "total_count": 500,
+        "created_at": "2026-01-08T14:29:20.000+09:00",
+        "updated_at": "2026-01-08T14:29:20.000+09:00"
+      },
+      {
+        "question_id": 2033966,
+        "employment_resume_id": 409925,
+        "number": 3,
+        "subject": null,
+        "question": "협업 경험에서 기억에 남는 성공 혹은 실패 사례를 알려주세요. 성공 사례의 경우 지원자님의 역할과 성공 요인이 무엇이었는지, 실패 사례의 경우 이를 통해 무엇을 배웠는지 서술해 주세요.",
+        "total_count": 500,
+        "created_at": "2026-01-08T14:29:20.000+09:00",
+        "updated_at": "2026-01-08T14:29:20.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101901,
+    "companyName": "유비쿼스",
+    "recruitTitle": "2026 채용연계형 인턴십",
+    "startTime": "2026-01-09T10:00:00.000+09:00",
+    "endTime": "2026-01-25T23:59:00.000+09:00",
+    "jobFields": [
+      "SW개발",
+      "HW개발",
+      "기술영업",
+      "전략소싱"
+    ],
+    "questions": [
+      {
+        "question_id": 2035284,
+        "employment_resume_id": 409955,
+        "number": 1,
+        "subject": null,
+        "question": "유비쿼스 인턴십 지원 동기를 본인의 경험 1가지를 근거로 작성해 주세요. ",
+        "total_count": 300,
+        "created_at": "2026-01-13T14:03:21.000+09:00",
+        "updated_at": "2026-01-13T14:03:21.000+09:00"
+      },
+      {
+        "question_id": 2035285,
+        "employment_resume_id": 409955,
+        "number": 2,
+        "subject": null,
+        "question": "인턴십 수행 중 예상되는 어려움 1가지와, 본인이 준비한 대응 방식을 적어주세요",
+        "total_count": 300,
+        "created_at": "2026-01-13T14:03:21.000+09:00",
+        "updated_at": "2026-01-13T14:03:21.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101900,
+    "companyName": "건설공제조합",
+    "recruitTitle": "2026년 신입직원 채용",
+    "startTime": "2026-01-08T10:00:00.000+09:00",
+    "endTime": "2026-01-21T16:00:00.000+09:00",
+    "jobFields": [
+      "상경",
+      "건축",
+      "자산운용/리스크",
+      "데이터분석"
+    ],
+    "questions": [
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "3분 경력기술서",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      },
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "취준 성장 로드맵",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      }
+    ]
+  },
+  {
+    "recruitId": 101898,
+    "companyName": "이노션",
+    "recruitTitle": "GEO 컨설턴트 (Junior) (계약직)",
+    "startTime": "2026-01-07T16:31:00.000+09:00",
+    "endTime": "2026-01-14T23:59:00.000+09:00",
+    "jobFields": [
+      "GEO 컨설턴트 (Junior)"
+    ],
+    "questions": [
+      {
+        "question_id": 2033797,
+        "employment_resume_id": 409893,
+        "number": 1,
+        "subject": null,
+        "question": "이노션 지원동기 및 지원 분야에 대한 업무 전문성을 작성해주세요. (최소 100자 ~ 최대 1,000자)",
+        "total_count": 1000,
+        "created_at": "2026-01-07T16:38:51.000+09:00",
+        "updated_at": "2026-01-07T16:38:51.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101887,
+    "companyName": "에이피알",
+    "recruitTitle": "[PM] 앱 서비스 기획 채용연계형 인턴사원 모집",
+    "startTime": "2026-01-07T10:51:00.000+09:00",
+    "endTime": "2026-03-06T23:59:00.000+09:00",
+    "jobFields": [
+      "[PM] 앱 서비스 기획(채용연계형)"
+    ],
+    "questions": [
+      {
+        "question_id": 2033742,
+        "employment_resume_id": 409873,
+        "number": 1,
+        "subject": null,
+        "question": "1. 본인이 해당 직무에 적합하다고 판단하는 이유와 근거를 구체적으로 작성해주세요(글자수 제한 없음)",
+        "total_count": 10000,
+        "created_at": "2026-01-07T13:01:18.000+09:00",
+        "updated_at": "2026-01-07T13:01:18.000+09:00"
+      },
+      {
+        "question_id": 2033743,
+        "employment_resume_id": 409873,
+        "number": 2,
+        "subject": null,
+        "question": "2. 에이피알이 지향하는 4가지 인재상(Make it, Grow up, Work Together, Customer Success) 중에서 하나를 선택하고, 해당 핵심가치와 부합하는 경험 또는 성과를 구체적으로 작성해주세요(글자수 제한 없음)",
+        "total_count": 10000,
+        "created_at": "2026-01-07T13:01:18.000+09:00",
+        "updated_at": "2026-01-07T13:01:18.000+09:00"
+      },
+      {
+        "question_id": 2033744,
+        "employment_resume_id": 409873,
+        "number": 3,
+        "subject": null,
+        "question": "3. 에이피알에 지원한 동기와 입사 후 이루고자 하는 목표 및 포부를 작성해주세요(글자수 제한 없음)",
+        "total_count": 10000,
+        "created_at": "2026-01-07T13:01:18.000+09:00",
+        "updated_at": "2026-01-07T13:01:18.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101880,
+    "companyName": "KB국민은행",
+    "recruitTitle": "미래 IT 인재 육성 프로젝트 IT's Your Life",
+    "startTime": "2026-01-06T00:00:00.000+09:00",
+    "endTime": "2026-01-19T13:00:00.000+09:00",
+    "jobFields": [
+      "KB IT's Your Life 7기"
+    ],
+    "questions": [
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "3분 경력기술서",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      },
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "취준 성장 로드맵",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      }
+    ]
+  },
+  {
+    "recruitId": 101879,
+    "companyName": "코그넥스코리아",
+    "recruitTitle": "2026년 상반기 인턴 AI Product Frontend Engineer 채용",
+    "startTime": "2025-12-16T00:00:00.000+09:00",
+    "endTime": "2026-01-14T23:59:00.000+09:00",
+    "jobFields": [
+      "AI Product Frontend Engineer"
+    ],
+    "questions": [
+      {
+        "question_id": 2033581,
+        "employment_resume_id": 409857,
+        "number": 1,
+        "subject": null,
+        "question": "자유 양식입니다.",
+        "total_count": null,
+        "created_at": "2026-01-06T17:21:14.000+09:00",
+        "updated_at": "2026-01-06T17:21:14.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101875,
+    "companyName": "로레알코리아",
+    "recruitTitle": "2026 상반기 채용전제형 인턴십",
+    "startTime": "2026-01-06T16:00:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "Luxe - Marketing",
+      "Luxe - E-Commerce/Sales",
+      "Luxe - CRM",
+      "Luxe - PR/Communication",
+      "LDB  - E-Commerce/Sales",
+      "CPD - PR/Communication",
+      "CPD - E-Commerce/Sales",
+      "PPD - Marketing",
+      "PPD - E-Commerce/Sales",
+      "DMI - Marketing",
+      "DMI - KIC - Marketing",
+      "DMI - KIC - Innovation Packaging",
+      "CORP - Finance",
+      "CORP - Operation - Sourcing",
+      "CORP - Operation - ODES"
+    ],
+    "questions": [
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "100% 인턴십보장",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      }
+    ]
+  },
+  {
+    "recruitId": 101874,
+    "companyName": "미쓰이스미토모해상화재보험한국지점",
+    "recruitTitle": "IT팀 신입 및 경력사원 채용",
+    "startTime": "2026-01-06T15:32:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "IT"
+    ],
+    "questions": [
+      {
+        "question_id": 2033460,
+        "employment_resume_id": 409833,
+        "number": 1,
+        "subject": null,
+        "question": "1. 미쓰이스미토모해상화재보험 주식회사 한국지점 및 희망지원분야에 지원한 이유를 상세히 기술해 주세요.",
+        "total_count": null,
+        "created_at": "2026-01-06T16:03:12.000+09:00",
+        "updated_at": "2026-01-06T16:03:12.000+09:00"
+      },
+      {
+        "question_id": 2033461,
+        "employment_resume_id": 409833,
+        "number": 2,
+        "subject": null,
+        "question": "2. 지원한 분야에 강점이 있다고 생각하는 이유와, 당사에서 이루고 싶은 포부를 기술해 주세요.",
+        "total_count": null,
+        "created_at": "2026-01-06T16:03:12.000+09:00",
+        "updated_at": "2026-01-06T16:03:12.000+09:00"
+      },
+      {
+        "question_id": 2033462,
+        "employment_resume_id": 409833,
+        "number": 3,
+        "subject": null,
+        "question": "3. 본인의 장점과 단점에 대해서 상세히 기술해 주세요.",
+        "total_count": null,
+        "created_at": "2026-01-06T16:03:12.000+09:00",
+        "updated_at": "2026-01-06T16:03:12.000+09:00"
+      },
+      {
+        "question_id": 2033463,
+        "employment_resume_id": 409833,
+        "number": 4,
+        "subject": null,
+        "question": "4. 이직의 이유를 구체적, 솔직하게 기술해 주세요. (신입사원은 생략)",
+        "total_count": null,
+        "created_at": "2026-01-06T16:03:12.000+09:00",
+        "updated_at": "2026-01-06T16:03:12.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101873,
+    "companyName": "대경아이씨티산업협회",
+    "recruitTitle": "AI 역량 UP! 파이썬 활용 산업 특화 데이터 분석 과정",
+    "startTime": "2026-01-02T00:00:00.000+09:00",
+    "endTime": "2026-01-14T23:59:00.000+09:00",
+    "jobFields": [
+      "AI 역량 UP! 파이썬 활용 사업 특화 데이터 코스 과정"
+    ],
+    "questions": [
+      {
+        "question_id": 2033459,
+        "employment_resume_id": 409832,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": 1,
+        "created_at": "2026-01-06T16:00:24.000+09:00",
+        "updated_at": "2026-01-06T16:00:24.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101865,
+    "companyName": "경희대학교",
+    "recruitTitle": "2025학년도 정규직원 공개채용",
+    "startTime": "2025-12-30T15:00:00.000+09:00",
+    "endTime": "2026-02-02T17:00:00.000+09:00",
+    "jobFields": [
+      "사무직_일반행정(공통)",
+      "사무직_기록물관리(서울)",
+      "사무직_상담(서울)",
+      "사무직_건축(서울)",
+      "사무직_설비(서울)",
+      "사무직_전산(국제)",
+      "사무직_설비(국제)",
+      "기술기능직_전기(서울)",
+      "기술기능직_설비(서울)",
+      "기술기능직_실험동물기술원(서울)",
+      "기술기능직_설비(국제)",
+      "기술기능직_안전(국제)",
+      "기술기능직_소방(국제)",
+      "사무직_모금기획 및 사업 운영",
+      "사무직_교육 사업 기획 및 운영"
+    ],
+    "questions": [
+      {
+        "question_id": 2035339,
+        "employment_resume_id": 409808,
+        "number": 1,
+        "subject": null,
+        "question": "대학 교직원이라는 직업을 선택하게 된 동기와 자신이 경희대학교의 철학과 가치에 부합하는 인재인 사유를 역량에 비추어 작성하시오. (최소 500자, 최대 700자 입력가능)",
+        "total_count": 700,
+        "created_at": "2026-01-13T16:56:08.000+09:00",
+        "updated_at": "2026-01-13T16:56:08.000+09:00"
+      },
+      {
+        "question_id": 2035340,
+        "employment_resume_id": 409808,
+        "number": 2,
+        "subject": null,
+        "question": "본인이 지원한 분야와 관련된 지식/기술 및 경험(역할, 구체적 수행 내용, 성과 등)에 대해 기술하고 경희대학교 교직원으로서 어떻게 기여할 수 있는지 기술하시오. (최소 500자, 최대 1,000자 입력가능)",
+        "total_count": 1000,
+        "created_at": "2026-01-13T16:56:08.000+09:00",
+        "updated_at": "2026-01-13T16:56:08.000+09:00"
+      },
+      {
+        "question_id": 2035341,
+        "employment_resume_id": 409808,
+        "number": 3,
+        "subject": null,
+        "question": "소속된 집단 내에서 가장 곤란했던 갈등 상황은 무엇이었으며, 이를 해결하고자 본인이 주도적으로 어떤 노력을 기울였는지 성과를 포함하여 자세히 기술하시오. (최소 500자, 최대 1,000자 입력가능)",
+        "total_count": 1000,
+        "created_at": "2026-01-13T16:56:08.000+09:00",
+        "updated_at": "2026-01-13T16:56:08.000+09:00"
+      },
+      {
+        "question_id": 2035342,
+        "employment_resume_id": 409808,
+        "number": 4,
+        "subject": null,
+        "question": "변화하는 사회 속에서 대학행정이 나아갈 방향에 대한 견해와 행정의 과학화, 효율화 측면에서 새로운 아이디어를 제시하고 그 이유를 구체적으로 분석하여 작성하시오. (최소 500자, 최대 1,000자 입력가능)",
+        "total_count": 1000,
+        "created_at": "2026-01-13T16:56:08.000+09:00",
+        "updated_at": "2026-01-13T16:56:08.000+09:00"
+      },
+      {
+        "question_id": 2035343,
+        "employment_resume_id": 409808,
+        "number": 5,
+        "subject": null,
+        "question": "스스로 세운 도전적인 목표는 무엇이었으며, 목표 달성을 위해 어떻게 추진력을 발휘했는지 성과와 사례 위주로 자세히 기술하시오. (최소 500자, 최대 700자 입력가능)",
+        "total_count": 700,
+        "created_at": "2026-01-13T16:56:08.000+09:00",
+        "updated_at": "2026-01-13T16:56:08.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101858,
+    "companyName": "NHN Cloud",
+    "recruitTitle": "클라우드 솔루션 아키텍트(SA) 컨설턴트",
+    "startTime": "2026-01-06T10:29:00.000+09:00",
+    "endTime": "2026-03-05T23:59:00.000+09:00",
+    "jobFields": [
+      "클라우드 솔루션 아키텍트(SA) 컨설턴트"
+    ],
+    "questions": [
+      {
+        "question_id": 2033330,
+        "employment_resume_id": 409801,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해 보세요.",
+        "total_count": 1000,
+        "created_at": "2026-01-06T10:41:57.000+09:00",
+        "updated_at": "2026-01-06T10:41:57.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101853,
+    "companyName": "NHN Cloud",
+    "recruitTitle": "프레임워크 개발",
+    "startTime": "2026-01-06T09:55:00.000+09:00",
+    "endTime": "2026-03-05T23:59:00.000+09:00",
+    "jobFields": [
+      "프레임워크 개발"
+    ],
+    "questions": [
+      {
+        "question_id": 2033274,
+        "employment_resume_id": 409795,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해 보세요.",
+        "total_count": 1000,
+        "created_at": "2026-01-06T09:58:42.000+09:00",
+        "updated_at": "2026-01-06T09:58:42.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101850,
+    "companyName": "성균관대학교",
+    "recruitTitle": "교직원(정규직) 경력채용 공고",
+    "startTime": "2026-01-05T17:00:00.000+09:00",
+    "endTime": "2026-01-19T23:00:00.000+09:00",
+    "jobFields": [
+      "의학실습지원",
+      "정보통신 네트워크"
+    ],
+    "questions": [
+      {
+        "question_id": 2033259,
+        "employment_resume_id": 409792,
+        "number": 1,
+        "subject": null,
+        "question": "교직원에 대해 본인이 이해하고 있는 내용과 직업선택의 기준을 기술하고, 본인이 왜 성균관대학교 교직원으로서 적합한지 기술해 주십시오.(경력이 있는 경우 이직사유도 기술해 주십시오.)",
+        "total_count": 600,
+        "created_at": "2026-01-06T09:43:50.000+09:00",
+        "updated_at": "2026-01-06T09:43:50.000+09:00"
+      },
+      {
+        "question_id": 2033260,
+        "employment_resume_id": 409792,
+        "number": 2,
+        "subject": null,
+        "question": "성장과정과 이를 통해 형성된 본인의 가치관 또는 삶에 대한 태도에 대해 기술해 주십시오.",
+        "total_count": 600,
+        "created_at": "2026-01-06T09:43:50.000+09:00",
+        "updated_at": "2026-01-06T09:43:50.000+09:00"
+      },
+      {
+        "question_id": 2033261,
+        "employment_resume_id": 409792,
+        "number": 3,
+        "subject": null,
+        "question": "소속된 집단내 가장 어려웠던 갈등상황은 무엇이며, 이를 극복하기 위해 어떠한 노력을 기울였는지 기술해 주십시오.",
+        "total_count": 550,
+        "created_at": "2026-01-06T09:43:50.000+09:00",
+        "updated_at": "2026-01-06T09:43:50.000+09:00"
+      },
+      {
+        "question_id": 2033262,
+        "employment_resume_id": 409792,
+        "number": 4,
+        "subject": null,
+        "question": "경력기간 중 가장 중점적으로 해온 활동은 무엇이며, 그 활동이 성균관대학교 교직원 업무를 수행하는데 어떻게 기여할 수 있는지 기술해 주십시오.",
+        "total_count": 750,
+        "created_at": "2026-01-06T09:43:50.000+09:00",
+        "updated_at": "2026-01-06T09:43:50.000+09:00"
+      },
+      {
+        "question_id": 2033263,
+        "employment_resume_id": 409792,
+        "number": 5,
+        "subject": null,
+        "question": "지원분야와 관련한 대학내 개선점은 무엇인지, 그리고 근무시 향후 계획에 대해서 기술해 주십시오.",
+        "total_count": 600,
+        "created_at": "2026-01-06T09:43:50.000+09:00",
+        "updated_at": "2026-01-06T09:43:50.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101824,
+    "companyName": "동국제강",
+    "recruitTitle": "IT전략/기획 부문 경력사원 채용",
+    "startTime": "2026-01-05T10:00:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "IT전략/기획"
+    ],
+    "questions": [
+      {
+        "question_id": 2032889,
+        "employment_resume_id": 409720,
+        "number": 1,
+        "subject": null,
+        "question": "①자기소개서 : 자기소개 및 지원동기를 작성하여 주시기 바랍니다. (성격의 장단점, 가치관 등)",
+        "total_count": 700,
+        "created_at": "2026-01-05T11:01:05.000+09:00",
+        "updated_at": "2026-01-05T11:01:05.000+09:00"
+      },
+      {
+        "question_id": 2032890,
+        "employment_resume_id": 409720,
+        "number": 2,
+        "subject": null,
+        "question": "②자기소개서 :지원 직무 관련 담당자가 반드시 갖춰야할 자세와 역량에 대해 기술하여 주시기 바랍니다. 이와 관련하여 지원자 본인은 어떠한 강점이 있는지도 함께 서술하여 주시기 바랍니다.",
+        "total_count": 700,
+        "created_at": "2026-01-05T11:01:05.000+09:00",
+        "updated_at": "2026-01-05T11:01:05.000+09:00"
+      },
+      {
+        "question_id": 2032891,
+        "employment_resume_id": 409720,
+        "number": 3,
+        "subject": null,
+        "question": "역량기술서 : 본인의 역량 및 경험에 대해서 성과 위주로 상세하게 작성해주십시오.   ※작성요령 참고\r\n1. 기간 : YYYY.MM ~ YYYY.MM(X.X년)\r\n2. 성과 : 신규 거래처 발굴을 통한 매출 X% 증대\r\n3. 담당 업무 (최소 2~3개 작성)\r\n- OOO 분석을 통한 신규 거래처 발굴로 매출 x% 증가",
+        "total_count": 700,
+        "created_at": "2026-01-05T11:01:05.000+09:00",
+        "updated_at": "2026-01-05T11:01:05.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101822,
+    "companyName": "멋쟁이사자처럼",
+    "recruitTitle": "[6주 끝장] 합격생이 증명하는 12가지 실무 치트키",
+    "startTime": "2026-01-02T14:00:00.000+09:00",
+    "endTime": "2026-01-16T14:00:00.000+09:00",
+    "jobFields": [
+      "소프트웨어 테스팅",
+      "피그마 UI 실무",
+      "UX/UI 디자인",
+      "핀테크 서비스 기획",
+      "초보 PM 현업 가이드",
+      "캐글 데이터 분석",
+      "프론트엔드 실무",
+      "웹 개발 완벽가이드",
+      "AI 챗봇 구축",
+      "MLOps와 온디바이스 AI",
+      "실전 DevOps 입문",
+      "실전완성 AWS 클라우드"
+    ],
+    "questions": [
+      {
+        "question_id": 2032629,
+        "employment_resume_id": 409703,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": 1,
+        "created_at": "2026-01-02T16:33:03.000+09:00",
+        "updated_at": "2026-01-02T16:33:03.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101820,
+    "companyName": "유니드",
+    "recruitTitle": "2026년 상반기 수시채용",
+    "startTime": "2026-01-05T09:30:00.000+09:00",
+    "endTime": "2026-01-14T23:59:00.000+09:00",
+    "jobFields": [
+      "전산",
+      "구매",
+      "인사",
+      "사업개발",
+      "해외영업",
+      "물류",
+      "품질관리"
+    ],
+    "questions": [
+      {
+        "question_id": 2032797,
+        "employment_resume_id": 409686,
+        "number": 1,
+        "subject": null,
+        "question": "유니드에 지원하게 된 동기에 대해 기술하시오. (500자~700자)",
+        "total_count": 700,
+        "created_at": "2026-01-05T09:35:42.000+09:00",
+        "updated_at": "2026-01-05T09:35:42.000+09:00"
+      },
+      {
+        "question_id": 2032798,
+        "employment_resume_id": 409686,
+        "number": 2,
+        "subject": null,
+        "question": "본인이 해당 직무에 적합한 이유를 경험, 경력 등과 연계하여 사례 중심으로 기술하시오. (500자~2000자)",
+        "total_count": 2000,
+        "created_at": "2026-01-05T09:35:42.000+09:00",
+        "updated_at": "2026-01-05T09:35:42.000+09:00"
+      },
+      {
+        "question_id": 2032799,
+        "employment_resume_id": 409686,
+        "number": 3,
+        "subject": null,
+        "question": "위 항목에서 기술하지 못한 또 다른 본인의 경험이나 이야기가 있다면 자유롭게 기술하시오. (500자~2000자)",
+        "total_count": 2000,
+        "created_at": "2026-01-05T09:35:42.000+09:00",
+        "updated_at": "2026-01-05T09:35:42.000+09:00"
+      },
+      {
+        "question_id": 2032800,
+        "employment_resume_id": 409686,
+        "number": 4,
+        "subject": null,
+        "question": "경력(역량기술서)\r\n경력사항과 보유기술에 대해 구체적으로 설명해주세요.",
+        "total_count": 2000,
+        "created_at": "2026-01-05T09:35:42.000+09:00",
+        "updated_at": "2026-01-05T09:35:42.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101792,
+    "companyName": "HRS코리아",
+    "recruitTitle": "2025년 신입사원 공개채용",
+    "startTime": "2026-01-05T00:00:00.000+09:00",
+    "endTime": "2026-01-19T23:59:00.000+09:00",
+    "jobFields": [
+      "제품 개발",
+      "설비 개발",
+      "금형 개발",
+      "해외 영업",
+      "공정 관리",
+      "구매 관리",
+      "제조 관리",
+      "품질 보증",
+      "시험 평가",
+      "PRESS",
+      "사출"
+    ],
+    "questions": [
+      {
+        "question_id": 2032825,
+        "employment_resume_id": 409616,
+        "number": 1,
+        "subject": null,
+        "question": "1. 자신의 특성에 대해서 자세히 설명해주세요\r\n  (장점이나 단점, 즐기는 것과 꺼리는 것, 고집부리는 것과 쉽게 타협하는 것, 주변에서 자주 듣는 말 등 어떤 것이라도 좋습니다.) (1,000자 이내)",
+        "total_count": 1000,
+        "created_at": "2026-01-05T09:46:01.000+09:00",
+        "updated_at": "2026-01-05T09:46:01.000+09:00"
+      },
+      {
+        "question_id": 2032826,
+        "employment_resume_id": 409616,
+        "number": 2,
+        "subject": null,
+        "question": "2. 지원동기에 대하여 설명하여 주세요. (1,000자 이내)",
+        "total_count": 1000,
+        "created_at": "2026-01-05T09:46:01.000+09:00",
+        "updated_at": "2026-01-05T09:46:01.000+09:00"
+      },
+      {
+        "question_id": 2032827,
+        "employment_resume_id": 409616,
+        "number": 3,
+        "subject": null,
+        "question": "3. 생각을 바꿔본 계기가 되었던 경험에 대해서 그 이유를 포함하여 자세히 설명해 주세요. (1,000자 이내)",
+        "total_count": 1000,
+        "created_at": "2026-01-05T09:46:01.000+09:00",
+        "updated_at": "2026-01-05T09:46:01.000+09:00"
+      },
+      {
+        "question_id": 2032828,
+        "employment_resume_id": 409616,
+        "number": 4,
+        "subject": null,
+        "question": "4. 최근 몇 년 동안 제일 노력한 것에 대해서 설명해주세요. 또한 그런 활동을 통해 얻은 것을 구체적으로 설명해 주세요. (1,000자 이내)",
+        "total_count": 1000,
+        "created_at": "2026-01-05T09:46:01.000+09:00",
+        "updated_at": "2026-01-05T09:46:01.000+09:00"
+      },
+      {
+        "question_id": 2032829,
+        "employment_resume_id": 409616,
+        "number": 5,
+        "subject": null,
+        "question": "5. 하고 싶은 일과 그 이유에 대해서 구체적으로 설명해 주세요. (1,000자 이내)",
+        "total_count": 1000,
+        "created_at": "2026-01-05T09:46:01.000+09:00",
+        "updated_at": "2026-01-05T09:46:01.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101787,
+    "companyName": "한미그룹",
+    "recruitTitle": "2026년 1월 수시채용",
+    "startTime": "2026-01-05T00:00:00.000+09:00",
+    "endTime": "2026-01-18T23:59:00.000+09:00",
+    "jobFields": [
+      "팔탄제조본부_생산",
+      "평택제조본부_기술지원",
+      "평택제조본부_시스템지원",
+      "평택제조본부_바이오 생산 (DS)",
+      "평택제조본부_바이오 생산 (DP)",
+      "본사_Global RA",
+      "평택제조본부_품질보증",
+      "한미사이언스_플랫폼 개발",
+      "한미사이언스_글로벌법무",
+      "한미사이언스_의료기기 사업개발 (BD)"
+    ],
+    "questions": [
+      {
+        "question_id": 2032675,
+        "employment_resume_id": 409597,
+        "number": 1,
+        "subject": null,
+        "question": "한미그룹에 지원하게 된 계기와, 여러 기업 중 한미그룹을 선택한 이유를 구체적으로 작성해 주십시오. (최소 500자, 최대 800자 입력가능)\r\n",
+        "total_count": 800,
+        "created_at": "2026-01-05T08:23:05.000+09:00",
+        "updated_at": "2026-01-05T08:23:05.000+09:00"
+      },
+      {
+        "question_id": 2032676,
+        "employment_resume_id": 409597,
+        "number": 2,
+        "subject": null,
+        "question": "지원하신 직무에 관심을 갖게 된 계기와 지금까지 해당 직무 수행을 위해 준비해온 경험 및 역량을 구체적으로 설명해 주십시오. (최소 700자, 최대 1,000자 입력가능)",
+        "total_count": 1000,
+        "created_at": "2026-01-05T08:23:05.000+09:00",
+        "updated_at": "2026-01-05T08:23:05.000+09:00"
+      },
+      {
+        "question_id": 2032677,
+        "employment_resume_id": 409597,
+        "number": 3,
+        "subject": null,
+        "question": "한미그룹의 10가지 인재상에 비추어, 본인이 어떻게 부합하는지 경험을 바탕으로 작성해 주십시오. (최소 500자, 최대 800자 입력가능)",
+        "total_count": 800,
+        "created_at": "2026-01-05T08:23:05.000+09:00",
+        "updated_at": "2026-01-05T08:23:05.000+09:00"
+      },
+      {
+        "question_id": 2032678,
+        "employment_resume_id": 409597,
+        "number": 4,
+        "subject": null,
+        "question": "본인이 지원한 한미그룹의 사업영역(제약, 바이오, 식품, 화장품, IT 등)에 대한 최근 트렌드나 이슈를 선정하여 자신의 견해를 작성해주십시오. (최소 700자, 최대 1,000자 입력가능)",
+        "total_count": 1000,
+        "created_at": "2026-01-05T08:23:05.000+09:00",
+        "updated_at": "2026-01-05T08:23:05.000+09:00"
+      },
+      {
+        "question_id": 2032679,
+        "employment_resume_id": 409597,
+        "number": 5,
+        "subject": null,
+        "question": "경력기술서 [경력사원에 한하여 작성하며, 직무영역, 활동/경험/업무수행내용, 역할 및 성과 등에 관해서 작성해주시기 바랍니다] (최소 200자, 최대 10,000자 입력가능)",
+        "total_count": 10000,
+        "created_at": "2026-01-05T08:23:05.000+09:00",
+        "updated_at": "2026-01-05T08:23:05.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101784,
+    "companyName": "대원산업",
+    "recruitTitle": "2026년 공개 채용 공고",
+    "startTime": "2026-01-01T00:00:00.000+09:00",
+    "endTime": "2026-01-14T23:59:00.000+09:00",
+    "jobFields": [
+      "모빌리티 설계팀 - 기구 설계",
+      "모빌리티 이노베이션 기술팀 - 기구/로봇 설계",
+      "사업전략팀 - 경영전략 수립 및 기획",
+      "사업전략팀 - IT기획 및 운영",
+      "사업전략팀 - 사내 법무관리",
+      "생산기술팀 - AI·로봇 기반 공장자동화 구축/운영"
+    ],
+    "questions": [
+      {
+        "question_id": 2032253,
+        "employment_resume_id": 409654,
+        "number": 1,
+        "subject": null,
+        "question": "성장과정",
+        "total_count": null,
+        "created_at": "2025-12-31T10:09:17.000+09:00",
+        "updated_at": "2025-12-31T10:09:17.000+09:00"
+      },
+      {
+        "question_id": 2032254,
+        "employment_resume_id": 409654,
+        "number": 2,
+        "subject": null,
+        "question": "성격의 장단점 및 생활신조",
+        "total_count": null,
+        "created_at": "2025-12-31T10:09:17.000+09:00",
+        "updated_at": "2025-12-31T10:09:17.000+09:00"
+      },
+      {
+        "question_id": 2032255,
+        "employment_resume_id": 409654,
+        "number": 3,
+        "subject": null,
+        "question": "학교생활 및 경력사항",
+        "total_count": null,
+        "created_at": "2025-12-31T10:09:17.000+09:00",
+        "updated_at": "2025-12-31T10:09:17.000+09:00"
+      },
+      {
+        "question_id": 2032256,
+        "employment_resume_id": 409654,
+        "number": 4,
+        "subject": null,
+        "question": "지원동기 및 입사후포부",
+        "total_count": null,
+        "created_at": "2025-12-31T10:09:17.000+09:00",
+        "updated_at": "2025-12-31T10:09:17.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101782,
+    "companyName": "NHN Cloud",
+    "recruitTitle": "보안관제 체계 기획",
+    "startTime": "2025-12-30T13:49:00.000+09:00",
+    "endTime": "2026-02-27T23:59:00.000+09:00",
+    "jobFields": [
+      "프레임워크 개발"
+    ],
+    "questions": [
+      {
+        "question_id": 2031891,
+        "employment_resume_id": 409578,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해 보세요.",
+        "total_count": 1000,
+        "created_at": "2025-12-30T13:57:20.000+09:00",
+        "updated_at": "2025-12-30T13:57:20.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101779,
+    "companyName": "한국잡월드",
+    "recruitTitle": "인턴IN메타 8기 인턴십 모집&온라인 설명회(1.29, 7pm)",
+    "startTime": "2025-12-30T16:53:00.000+09:00",
+    "endTime": "2026-02-01T23:59:00.000+09:00",
+    "jobFields": [
+      "경영기획사무",
+      "광고홍보마케팅",
+      "해외영업",
+      "응용SW개발",
+      "여행상품개발"
+    ],
+    "questions": [
+      {
+        "question_id": 2031784,
+        "employment_resume_id": 409557,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2025-12-30T10:30:06.000+09:00",
+        "updated_at": "2025-12-30T10:30:06.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101768,
+    "companyName": "야놀자",
+    "recruitTitle": "[Yanolja NEXT] Product Manager",
+    "startTime": "2025-12-29T14:30:00.000+09:00",
+    "endTime": "2026-02-27T23:59:00.000+09:00",
+    "jobFields": [
+      "Product Manager"
+    ],
+    "questions": [
+      {
+        "question_id": 2031519,
+        "employment_resume_id": 409518,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2025-12-29T14:35:41.000+09:00",
+        "updated_at": "2025-12-29T14:35:41.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101763,
+    "companyName": "야놀자",
+    "recruitTitle": "[Yanolja NEXT] Data Engineer",
+    "startTime": "2025-12-29T13:45:00.000+09:00",
+    "endTime": "2026-02-27T23:59:00.000+09:00",
+    "jobFields": [
+      "[Yanolja NEXT] Data Engineer"
+    ],
+    "questions": [
+      {
+        "question_id": 2031489,
+        "employment_resume_id": 409488,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2025-12-29T13:53:05.000+09:00",
+        "updated_at": "2025-12-29T13:53:05.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101750,
+    "companyName": "원광대학교병원",
+    "recruitTitle": "2026 상반기 공개채용 공고",
+    "startTime": "2025-12-29T09:00:00.000+09:00",
+    "endTime": "2026-01-15T15:00:00.000+09:00",
+    "jobFields": [
+      "영양팀_취사조리원",
+      "영상의학과_방사선사",
+      "방사선종양학과_방사선사",
+      "진단검사의학과_임상병리사",
+      "전산정보팀_전산직",
+      "간호부_연구전담간호사",
+      "의공팀_의공기사",
+      "약제부_약무보조원",
+      "관리팀_통신기사",
+      "관리팀_냉동기사",
+      "행정처_사무행정",
+      "행정처_노무사",
+      "행정처_세무사",
+      "행정처_회계사",
+      "행정처_변호사"
+    ],
+    "questions": [
+      {
+        "question_id": 2031282,
+        "employment_resume_id": 409444,
+        "number": 1,
+        "subject": null,
+        "question": "원광대학교병원의 특성을 고려하여 내외부 고객을 대할 때 반드시 갖춰야할 자세는 무엇이며, 해당 자세를 갖추기 위해 노력한 경험을 구체적으로 기술해 주시기 바랍니다.",
+        "total_count": 600,
+        "created_at": "2025-12-29T09:04:23.000+09:00",
+        "updated_at": "2025-12-29T09:04:23.000+09:00"
+      },
+      {
+        "question_id": 2031283,
+        "employment_resume_id": 409444,
+        "number": 2,
+        "subject": null,
+        "question": "본인이 속한 조직에서 예상치 못한 문제가 발생하여 문제를 해결하기 위해 노력한 경험을 본인의 행동, 이유, 결과를 포함하여 구체적으로 기술해 주시기 바랍니다.",
+        "total_count": 600,
+        "created_at": "2025-12-29T09:04:23.000+09:00",
+        "updated_at": "2025-12-29T09:04:23.000+09:00"
+      },
+      {
+        "question_id": 2031284,
+        "employment_resume_id": 409444,
+        "number": 3,
+        "subject": null,
+        "question": "본인이 수행하는 직무에서 전문성을 갖추기 위해 노력한 경험을 구체적으로 기술해 주시기 바랍니다.",
+        "total_count": 600,
+        "created_at": "2025-12-29T09:04:23.000+09:00",
+        "updated_at": "2025-12-29T09:04:23.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101719,
+    "companyName": "드림라인",
+    "recruitTitle": "해저케이블 ICT 엔지니어링 경력 (Backhaul)",
+    "startTime": "2025-12-24T10:44:00.000+09:00",
+    "endTime": "2026-01-21T23:59:00.000+09:00",
+    "jobFields": [
+      "ICT 엔지니어링"
+    ],
+    "questions": [
+      {
+        "question_id": 2030835,
+        "employment_resume_id": 409379,
+        "number": 1,
+        "subject": null,
+        "question": "자유양식 입니다.",
+        "total_count": null,
+        "created_at": "2025-12-24T10:54:32.000+09:00",
+        "updated_at": "2025-12-24T10:54:32.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101718,
+    "companyName": "드림라인",
+    "recruitTitle": "해저케이블 ICT 엔지니어링 신입 (Backhaul)",
+    "startTime": "2025-12-24T10:37:00.000+09:00",
+    "endTime": "2026-01-21T23:59:00.000+09:00",
+    "jobFields": [
+      "ICT엔지니어링"
+    ],
+    "questions": [
+      {
+        "question_id": 2030834,
+        "employment_resume_id": 409378,
+        "number": 1,
+        "subject": null,
+        "question": "자유양식 입니다.",
+        "total_count": null,
+        "created_at": "2025-12-24T10:53:17.000+09:00",
+        "updated_at": "2025-12-24T10:53:17.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101703,
+    "companyName": "야놀자",
+    "recruitTitle": "[Yanolja NEXT] Software Engineer - IAB (Service & Product)",
+    "startTime": "2025-12-23T10:38:00.000+09:00",
+    "endTime": "2026-02-22T23:59:00.000+09:00",
+    "jobFields": [
+      "[Yanolja NEXT] Software Engineer - IAB (Service & Product)"
+    ],
+    "questions": [
+      {
+        "question_id": 2030639,
+        "employment_resume_id": 409333,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2025-12-23T11:35:21.000+09:00",
+        "updated_at": "2025-12-23T11:35:21.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101628,
+    "companyName": "NHN Cloud",
+    "recruitTitle": "컨테이너 인프라 서비스 개발",
+    "startTime": "2025-12-17T18:30:00.000+09:00",
+    "endTime": "2026-02-16T23:59:00.000+09:00",
+    "jobFields": [
+      "컨테이너 인프라 서비스 개발"
+    ],
+    "questions": [
+      {
+        "question_id": 2029266,
+        "employment_resume_id": 409095,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해 보세요.",
+        "total_count": 1000,
+        "created_at": "2025-12-18T09:06:36.000+09:00",
+        "updated_at": "2025-12-18T09:06:36.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101583,
+    "companyName": "한화손해보험",
+    "recruitTitle": "2026년 동계 취업캠프",
+    "startTime": "2025-12-16T00:00:00.000+09:00",
+    "endTime": "2026-02-06T23:59:00.000+09:00",
+    "jobFields": [
+      "펨테크",
+      "사이버보험"
+    ],
+    "questions": [
+      {
+        "question_id": 2028811,
+        "employment_resume_id": 408970,
+        "number": 1,
+        "subject": null,
+        "question": "본인의 성장과정과 지원동기에 대해서 기술해 주세요.\r\n(*본 문항은 당사 2025년 공채 자기소개서 1번 문항으로, 해당 문항을 기반으로 취업캠프 이력서 컨설팅을 진행할 예정입니다.)",
+        "total_count": 600,
+        "created_at": "2025-12-16T11:31:43.000+09:00",
+        "updated_at": "2025-12-16T11:31:43.000+09:00"
+      },
+      {
+        "question_id": 2028812,
+        "employment_resume_id": 408970,
+        "number": 2,
+        "subject": null,
+        "question": "담대한 목표를 세우고 달성하고자 노력했던 경험에 대해 기술해 주세요.\r\n(*본 문항은 당사 2025년 공채 자기소개서 2번 문항으로, 해당 문항을 기반으로 취업캠프 이력서 컨설팅을 진행할 예정입니다.)",
+        "total_count": 800,
+        "created_at": "2025-12-16T11:31:43.000+09:00",
+        "updated_at": "2025-12-16T11:31:43.000+09:00"
+      },
+      {
+        "question_id": 2028813,
+        "employment_resume_id": 408970,
+        "number": 3,
+        "subject": null,
+        "question": "당사가 자신을 선발해야 하는 이유를 본인의 전문성과 연결하여 기술해 주세요.\r\n(*본 문항은 당사 2025년 공채 자기소개서 3번 문항으로, 해당 문항을 기반으로 취업캠프 이력서 컨설팅을 진행할 예정입니다.)",
+        "total_count": 800,
+        "created_at": "2025-12-16T11:31:43.000+09:00",
+        "updated_at": "2025-12-16T11:31:43.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101571,
+    "companyName": "NHN Cloud",
+    "recruitTitle": "스토리지 엔진 개발",
+    "startTime": "2025-12-15T14:17:00.000+09:00",
+    "endTime": "2026-02-14T23:59:00.000+09:00",
+    "jobFields": [
+      "스토리지 엔진 개발"
+    ],
+    "questions": [
+      {
+        "question_id": 2028511,
+        "employment_resume_id": 408940,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해 보세요.",
+        "total_count": 1000,
+        "created_at": "2025-12-15T15:16:43.000+09:00",
+        "updated_at": "2025-12-15T15:16:43.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101568,
+    "companyName": "NHN Cloud",
+    "recruitTitle": "실시간 보안관제 (교대근무)",
+    "startTime": "2025-12-30T11:44:00.000+09:00",
+    "endTime": "2026-02-14T23:59:00.000+09:00",
+    "jobFields": [
+      "실시간 보안관제 (교대근무)"
+    ],
+    "questions": [
+      {
+        "question_id": 2028503,
+        "employment_resume_id": 408937,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해 보세요.",
+        "total_count": 1000,
+        "created_at": "2025-12-15T14:02:15.000+09:00",
+        "updated_at": "2025-12-15T14:02:15.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101540,
+    "companyName": "SK플래닛",
+    "recruitTitle": "AI활용 데이터 엔지니어 2기 모집",
+    "startTime": "2025-12-11T16:08:00.000+09:00",
+    "endTime": "2026-02-01T23:59:00.000+09:00",
+    "jobFields": [
+      "26년 AI서비스 개발 역량까지 갖춘 신상 데이터 엔지니어로 취업"
+    ],
+    "questions": [
+      {
+        "question_id": 2027462,
+        "employment_resume_id": 408770,
+        "number": 1,
+        "subject": null,
+        "question": "본 과정에 지원하게 된 이유는 무엇입니까?",
+        "total_count": null,
+        "created_at": "2025-12-11T16:59:12.000+09:00",
+        "updated_at": "2025-12-11T16:59:12.000+09:00"
+      },
+      {
+        "question_id": 2027463,
+        "employment_resume_id": 408770,
+        "number": 2,
+        "subject": null,
+        "question": "사용 가능한 프로그래밍 언어, 소프트웨어, 툴(Tool)에 대해 상세하게 기술하시오.",
+        "total_count": null,
+        "created_at": "2025-12-11T16:59:12.000+09:00",
+        "updated_at": "2025-12-11T16:59:12.000+09:00"
+      },
+      {
+        "question_id": 2027464,
+        "employment_resume_id": 408770,
+        "number": 3,
+        "subject": null,
+        "question": "본인의 프로젝트 수행 경험, 직장 경력 등에 대해 상세하게 기술하시오.",
+        "total_count": null,
+        "created_at": "2025-12-11T16:59:12.000+09:00",
+        "updated_at": "2025-12-11T16:59:12.000+09:00"
+      },
+      {
+        "question_id": 2027465,
+        "employment_resume_id": 408770,
+        "number": 4,
+        "subject": null,
+        "question": "본인의 깃헙/포트폴리오/노션/블로그가 있다면 링크를 적어주세요.",
+        "total_count": null,
+        "created_at": "2025-12-11T16:59:12.000+09:00",
+        "updated_at": "2025-12-11T16:59:12.000+09:00"
+      },
+      {
+        "question_id": 2027466,
+        "employment_resume_id": 408770,
+        "number": 5,
+        "subject": null,
+        "question": "본 과정 수료 후 진로(취업, 창업)에 대하여 구체적인 분야, 진출 계획 등에 대해\r\n기술하시오.",
+        "total_count": null,
+        "created_at": "2025-12-11T16:59:12.000+09:00",
+        "updated_at": "2025-12-11T16:59:12.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101490,
+    "companyName": "NHN Cloud",
+    "recruitTitle": "AI/ML 리서치 및 개발",
+    "startTime": "2025-12-09T10:26:00.000+09:00",
+    "endTime": "2026-02-08T23:59:00.000+09:00",
+    "jobFields": [
+      "[NHN Cloud] AI/ML 리서치 및 개발"
+    ],
+    "questions": [
+      {
+        "question_id": 2026271,
+        "employment_resume_id": 408632,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해보세요.",
+        "total_count": 1000,
+        "created_at": "2025-12-09T10:34:08.000+09:00",
+        "updated_at": "2025-12-09T10:34:08.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101489,
+    "companyName": "NHN Enterprise",
+    "recruitTitle": "IDC 네트워크 운영 및 지원",
+    "startTime": "2025-12-09T10:04:00.000+09:00",
+    "endTime": "2026-01-14T09:41:56.000+09:00",
+    "jobFields": [
+      "IDC 네트워크 운영 및 지원"
+    ],
+    "questions": [
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "3분 경력기술서",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      },
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "취준 성장 로드맵",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      }
+    ]
+  },
+  {
+    "recruitId": 101479,
+    "companyName": "가비아",
+    "recruitTitle": "경력직 수시채용",
+    "startTime": "2025-12-09T00:00:00.000+09:00",
+    "endTime": "2026-02-08T23:59:00.000+09:00",
+    "jobFields": [
+      "채용 및 인사행정 (3년 이하)",
+      "영업 - 하이웍스 (3년 이상)",
+      "영업 - 공공클라우드 (3년 이상)",
+      "서비스기획 - 클라우드 (3년 이상)",
+      "정보보호컨설팅 - 기술(진단) (1년 이상)",
+      "정보보호컨설팅 - 관리(인증) (3년 이상)",
+      "Solutions Architect - AWS (2년 이상)",
+      "DevOps 엔지니어 (2년 이상)"
+    ],
+    "questions": [
+      {
+        "question_id": 2026294,
+        "employment_resume_id": 408598,
+        "number": 1,
+        "subject": null,
+        "question": "우리 회사에 지원하는 이유와 서비스기획 직무에 지원하는 이유에 대해 각각 서술해 주세요. (글자 수 제한 없음)",
+        "total_count": null,
+        "created_at": "2025-12-09T13:26:26.000+09:00",
+        "updated_at": "2025-12-09T13:26:26.000+09:00"
+      },
+      {
+        "question_id": 2026295,
+        "employment_resume_id": 408598,
+        "number": 2,
+        "subject": null,
+        "question": "목적 달성을 위한 이례적 노력이나 탁월한 성과를 거뒀던 경험에 대해 경력을 사례로 들어 알려주세요. (글자 수 제한 없음)",
+        "total_count": null,
+        "created_at": "2025-12-09T13:26:26.000+09:00",
+        "updated_at": "2025-12-09T13:26:26.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101400,
+    "companyName": "NHN Enterprise",
+    "recruitTitle": "IDC 운영자 (광주)",
+    "startTime": "2025-12-02T14:38:00.000+09:00",
+    "endTime": "2026-01-14T11:17:34.000+09:00",
+    "jobFields": [
+      "IDC 운영자 (광주)"
+    ],
+    "questions": [
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "3분 경력기술서",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      },
+      {
+        "question_id": null,
+        "employment_resume_id": null,
+        "number": null,
+        "subject": null,
+        "question": "취준 성장 로드맵",
+        "total_count": null,
+        "created_at": null,
+        "updated_at": null
+      }
+    ]
+  },
+  {
+    "recruitId": 101399,
+    "companyName": "NHN Enterprise",
+    "recruitTitle": "IDC 운영자(인재풀)",
+    "startTime": "2025-12-02T13:44:00.000+09:00",
+    "endTime": "2026-02-01T23:59:00.000+09:00",
+    "jobFields": [
+      "IDC 운영자(인재풀)"
+    ],
+    "questions": [
+      {
+        "question_id": 2024397,
+        "employment_resume_id": 408357,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해보세요.",
+        "total_count": 1000,
+        "created_at": "2025-12-02T14:29:18.000+09:00",
+        "updated_at": "2025-12-02T14:29:18.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101398,
+    "companyName": "NHN Enterprise",
+    "recruitTitle": "서비스 모니터링 관제 및 조치(인재풀)",
+    "startTime": "2025-12-02T14:14:00.000+09:00",
+    "endTime": "2026-02-01T23:59:00.000+09:00",
+    "jobFields": [
+      "서비스 모니터링 관제 및 조치(인재풀)"
+    ],
+    "questions": [
+      {
+        "question_id": 2024396,
+        "employment_resume_id": 408356,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해보세요.",
+        "total_count": 1000,
+        "created_at": "2025-12-02T14:23:27.000+09:00",
+        "updated_at": "2025-12-02T14:23:27.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101288,
+    "companyName": "야놀자",
+    "recruitTitle": "[Yanolja NEXT] Software Engineer - Price Intelligence",
+    "startTime": "2025-11-25T14:49:00.000+09:00",
+    "endTime": "2026-01-24T23:59:00.000+09:00",
+    "jobFields": [
+      "[Yanolja NEXT] Software Engineer - Price Intelligence"
+    ],
+    "questions": [
+      {
+        "question_id": 2021767,
+        "employment_resume_id": 407975,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2025-11-25T15:01:41.000+09:00",
+        "updated_at": "2025-11-25T15:01:41.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101287,
+    "companyName": "야놀자",
+    "recruitTitle": "[Yanolja NEXT] Lead Software Engineer - IAB",
+    "startTime": "2025-11-25T14:42:00.000+09:00",
+    "endTime": "2026-01-24T23:59:00.000+09:00",
+    "jobFields": [
+      "Lead Software Engineer - IAB"
+    ],
+    "questions": [
+      {
+        "question_id": 2021766,
+        "employment_resume_id": 407974,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": null,
+        "created_at": "2025-11-25T14:47:19.000+09:00",
+        "updated_at": "2025-11-25T14:47:19.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101284,
+    "companyName": "야놀자",
+    "recruitTitle": "[Yanolja NEXT] Software Engineer",
+    "startTime": "2025-11-25T14:10:00.000+09:00",
+    "endTime": "2026-01-24T23:59:00.000+09:00",
+    "jobFields": [
+      "[Yanolja NEXT] Software Engineer"
+    ],
+    "questions": [
+      {
+        "question_id": 2021181,
+        "employment_resume_id": 407971,
+        "number": 1,
+        "subject": null,
+        "question": "자기소개서 문항이 존재하지 않습니다.",
+        "total_count": 1,
+        "created_at": "2025-11-25T14:19:21.000+09:00",
+        "updated_at": "2025-11-25T14:19:21.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101281,
+    "companyName": "NHN Cloud",
+    "recruitTitle": "클라우드 서비스 기획",
+    "startTime": "2025-12-30T00:58:00.000+09:00",
+    "endTime": "2026-01-24T23:59:00.000+09:00",
+    "jobFields": [
+      "클라우드 서비스 기획"
+    ],
+    "questions": [
+      {
+        "question_id": 2021152,
+        "employment_resume_id": 407967,
+        "number": 1,
+        "subject": null,
+        "question": "자신에 대해 자유롭게 표현해 보세요.",
+        "total_count": 1000,
+        "created_at": "2025-11-25T13:40:43.000+09:00",
+        "updated_at": "2025-11-25T13:40:43.000+09:00"
+      }
+    ]
+  },
+  {
+    "recruitId": 101040,
+    "companyName": "KCC",
+    "recruitTitle": "2025년 4분기 부문별 대졸 경력 수시채용",
+    "startTime": "2025-11-10T15:21:00.000+09:00",
+    "endTime": "2026-11-30T23:59:00.000+09:00",
+    "jobFields": [
+      "기계",
+      "IT"
+    ],
+    "questions": [
+      {
+        "question_id": 2012505,
+        "employment_resume_id": 406877,
+        "number": 1,
+        "subject": null,
+        "question": "직무 관련 본인의 강점과 강점과 관련된 경험 - 사례(1)",
+        "total_count": 500,
+        "created_at": "2025-11-10T15:47:56.000+09:00",
+        "updated_at": "2025-11-10T15:47:56.000+09:00"
+      },
+      {
+        "question_id": 2012506,
+        "employment_resume_id": 406877,
+        "number": 2,
+        "subject": null,
+        "question": "직무 관련 본인의 강점과 강점과 관련된 경험 - 사례(2)",
+        "total_count": 500,
+        "created_at": "2025-11-10T15:47:56.000+09:00",
+        "updated_at": "2025-11-10T15:47:56.000+09:00"
+      },
+      {
+        "question_id": 2012507,
+        "employment_resume_id": 406877,
+        "number": 3,
+        "subject": null,
+        "question": "경력기술서",
+        "total_count": 2000,
+        "created_at": "2025-11-10T15:47:56.000+09:00",
+        "updated_at": "2025-11-10T15:47:56.000+09:00"
+      }
+    ]
+  }
+]
