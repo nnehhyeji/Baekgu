@@ -1,0 +1,496 @@
+{
+  "cookies": [
+    {
+      "name": "NACT",
+      "value": "1",
+      "domain": ".naver.com",
+      "path": "/oauth2.0",
+      "expires": 1768463604.893862,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_gid",
+      "value": "GA1.2.471491468.1768377199",
+      "domain": ".jasoseol.com",
+      "path": "/",
+      "expires": 1768463627,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_gat",
+      "value": "1",
+      "domain": ".jasoseol.com",
+      "path": "/",
+      "expires": 1768377259,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "jss_mp_device_id_mixpanel",
+      "value": "9ccfaec9-520e-4018-9f90-498e46ce55dd",
+      "domain": "jasoseol.com",
+      "path": "/",
+      "expires": 1768379024.361034,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "CLID",
+      "value": "3650092803394c13a4aaaed4b5d923a5.20260114.20270114",
+      "domain": "www.clarity.ms",
+      "path": "/",
+      "expires": 1799913199.22,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "_fbp",
+      "value": "fb.1.1768377199327.769859870978336997",
+      "domain": ".jasoseol.com",
+      "path": "/",
+      "expires": 1776153225,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_gcl_au",
+      "value": "1.1.1054823811.1768377200",
+      "domain": ".jasoseol.com",
+      "path": "/",
+      "expires": 1776153200,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_clck",
+      "value": "4k22gd%5E2%5Eg2p%5E0%5E2205",
+      "domain": ".jasoseol.com",
+      "path": "/",
+      "expires": 1799913200,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_fwb",
+      "value": "56A4qqHgysqjixo6gZdtuH.1768377200148",
+      "domain": ".jasoseol.com",
+      "path": "/",
+      "expires": 1802937223.642712,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "NWB",
+      "value": "3196ae0480049bc2df253a6be5daac0d.1768377202602",
+      "domain": ".wcs.naver.com",
+      "path": "/",
+      "expires": 1802937224.874814,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "ar_debug",
+      "value": "1",
+      "domain": ".www.google-analytics.com",
+      "path": "/",
+      "expires": 1776153228.61482,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "NAC",
+      "value": "vvTrB4QeZxYBB",
+      "domain": ".naver.com",
+      "path": "/",
+      "expires": 1802937206.360955,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "li_sugr",
+      "value": "5e39718a-4933-4cc2-8802-477afa3b36d2",
+      "domain": ".linkedin.com",
+      "path": "/",
+      "expires": 1776153235.658366,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "bcookie",
+      "value": "\"v=2&7af2a38e-2549-4522-897b-64c873c9aedb\"",
+      "domain": ".linkedin.com",
+      "path": "/",
+      "expires": 1799913235.658498,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "lidc",
+      "value": "\"b=VGST08:s=V:r=V:a=V:p=V:g=3364:u=1:x=1:i=1768377203:t=1768463603:v=2:sig=AQGuQ1gGHN9lcOiWndQWbkiptYVTxM56\"",
+      "domain": ".linkedin.com",
+      "path": "/",
+      "expires": 1768463603.226581,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "UserMatchHistory",
+      "value": "AQKgp-X58Jr82QAAAZu7fruRoP7c6q4B2vjFiFcK5RbzyVW9Ix_UjBr-sEEMojTOeeREH7_E8dMrcQ",
+      "domain": ".linkedin.com",
+      "path": "/",
+      "expires": 1770969203.551198,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "AnalyticsSyncHistory",
+      "value": "AQJgeBaTDButagAAAZu7fruRStOUSTl73pDuN4Ojhmkuxuc7kBpreKBtUogw9SQ25pFiNDWdFrLMK1IsyR2xVA",
+      "domain": ".linkedin.com",
+      "path": "/",
+      "expires": 1770969203.551235,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "nid_slevel",
+      "value": "1",
+      "domain": ".nid.naver.com",
+      "path": "/",
+      "expires": 1799913204,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "SRT30",
+      "value": "1768377205",
+      "domain": ".naver.com",
+      "path": "/",
+      "expires": 1768379006.542548,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "SRT5",
+      "value": "1768377205",
+      "domain": ".naver.com",
+      "path": "/",
+      "expires": 1768377506.542698,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "NNB",
+      "value": "LYSHWTDVJNTWS",
+      "domain": ".naver.com",
+      "path": "/",
+      "expires": 1802937206.542269,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "NID_JST",
+      "value": "N7/AnnBvPrMeGdXEdEih+AL+zTa9ieinIOmx5FU1PLH7xweubtQ+WGnHvSsz4hnTDm/QxupqcsjsiDSs3V2yxgdGkM83jAh4zme9nfdjLQ/jvq4LXR5bESRB9n06/F2iv+36imEOg8FbHN8llXkbKHSIRKEaT/rhRs2+3G1qL0I=",
+      "domain": ".nid.naver.com",
+      "path": "/",
+      "expires": 1785657206.158096,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "NACT",
+      "value": "1",
+      "domain": ".naver.com",
+      "path": "/",
+      "expires": 1768463606.362715,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "BUC",
+      "value": "ql3MK7mGPXUE5ME5YPIRmsz-qsKgD1FLHdiS4nT4xnU=",
+      "domain": ".naver.com",
+      "path": "/",
+      "expires": 1802937206.542837,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "nid_inf",
+      "value": "1426923110",
+      "domain": ".naver.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "NID_AUT",
+      "value": "VU1pIUY/c2Vl8PNcZCQrlVd6Bju/fwHw3MQ9qh9N/U8kkPeQArG19dZud0yE6PPb",
+      "domain": ".naver.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "NID_SES",
+      "value": "AAABlGGCbA0fCbKZ3f8+tfMnplJYmio2IvM0doppa5Pnj+WfFAKNMCM8S/1/nyIRYu3R4/5tHSTiQXT4yssaHWKnc+sI2MlgK681s9eBMYop/glw+ZqmYxr1MLhA78BOJ2p/0YM8h2F9zdJ1SMSpm3ZWRXUOt4nOg8B5Diq7IPqCLm+WeFPdDZkREt2ybpN3Jk0csD+RTiKoxvdbJ2OZr7g8XPEDdXlODuiNG+3dEYV2ECkItT2zcB5NbYsJlHSJHYOS/fRqZQcYEyuGeu0IoT2tu/T2F40hsKTDGoYQv21Hwk2Y3Z7xNirFxd/684CGSfbh/M6GUJkqFXh/BOHoe8wMqVld7GsjWKT2jGQ9bVc2mCoCkLw7+U/F4RgXQxfiZGzGVThJ9MconTf6w4r/D5lAcXtIEyKX39ClyC+wMRFb/R8HJUy7Vubce3TX46e9+0PNk/2BMvh8YSJdUAoeIpaX5amzNaUSDH1p6AoNFuma97b84+ZGlM7JxyVYDHtAkXbVSa1uop04Vov94ofqV8VtDEyeX30aN8pX/iJA12nkBMhC",
+      "domain": ".naver.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "remember_user_token",
+      "value": "eyJfcmFpbHMiOnsibWVzc2FnZSI6Ilcxc3hNak15TlRFeVhTd2lKREpoSkRFd0pGTlRiR3BtVkRWR04xTnpiWGxwUzNsck5qSjRieTRpTENJeE56WTRNemMzTWpJeUxqazBNelkyTkRNaVhRPT0iLCJleHAiOiIyMDI2LTAzLTI1VDA3OjUzOjQyLjk0M1oiLCJwdXIiOm51bGx9fQ%3D%3D--6039089f05b65ff9eead8048777068d1fc1ffe99",
+      "domain": "jasoseol.com",
+      "path": "/",
+      "expires": 1774425222.828905,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "wcs_bt",
+      "value": "s_4e58e7c56422:1768377224",
+      "domain": "jasoseol.com",
+      "path": "/",
+      "expires": 1802937224.447008,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "jasoseol_pass_coaches_test_group",
+      "value": "b",
+      "domain": "jasoseol.com",
+      "path": "/",
+      "expires": 1770969226.271814,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "mp_4d205195dba79b592d91360056bf0c6e_mixpanel",
+      "value": "%7B%22distinct_id%22%3A%221232512%22%2C%22%24device_id%22%3A%229ccfaec9-520e-4018-9f90-498e46ce55dd%22%2C%22%24initial_referrer%22%3A%22%24direct%22%2C%22%24initial_referring_domain%22%3A%22%24direct%22%2C%22__mps%22%3A%7B%7D%2C%22__mpso%22%3A%7B%7D%2C%22__mpus%22%3A%7B%7D%2C%22__mpa%22%3A%7B%7D%2C%22__mpu%22%3A%7B%7D%2C%22__mpr%22%3A%5B%5D%2C%22__mpap%22%3A%5B%5D%2C%22%24user_id%22%3A%221232512%22%7D",
+      "domain": ".jasoseol.com",
+      "path": "/",
+      "expires": 1799913231,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.1.645602290.1768377199",
+      "domain": ".jasoseol.com",
+      "path": "/",
+      "expires": 1802937228.000553,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_clsk",
+      "value": "1arg5qw%5E1768377228370%5E2%5E1%5El.clarity.ms%2Fcollect",
+      "domain": ".jasoseol.com",
+      "path": "/",
+      "expires": 1768463628,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "MUID",
+      "value": "28862CE6F977655C34333A07F85E64B8",
+      "domain": ".bing.com",
+      "path": "/",
+      "expires": 1802073229.269722,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "MR",
+      "value": "0",
+      "domain": ".c.bing.com",
+      "path": "/",
+      "expires": 1768982029.269804,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "SRM_B",
+      "value": "28862CE6F977655C34333A07F85E64B8",
+      "domain": ".c.bing.com",
+      "path": "/",
+      "expires": 1802073229.26983,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "SM",
+      "value": "C",
+      "domain": ".c.clarity.ms",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "MUID",
+      "value": "28862CE6F977655C34333A07F85E64B8",
+      "domain": ".clarity.ms",
+      "path": "/",
+      "expires": 1802073229.321651,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "MR",
+      "value": "0",
+      "domain": ".c.clarity.ms",
+      "path": "/",
+      "expires": 1768982029.3217,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "ANONCHK",
+      "value": "0",
+      "domain": ".c.clarity.ms",
+      "path": "/",
+      "expires": 1768377829.321721,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "_ga_5JMNZGRNJ2",
+      "value": "GS2.1.s1768377199$o1$g1$t1768377234$j25$l0$h0",
+      "domain": ".jasoseol.com",
+      "path": "/",
+      "expires": 1802937234.157633,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_jss-v3_session",
+      "value": "ZU5TNkpvTmxPNmZ5MEs3SndxWFkwcE5yQkxHTGMxcjhkWnZZcDFCU0tuZkdhV1hncG5nTzArUzRWalkzbUlHanpxdHVnNlJvK2l1YWJuQU5yM1pqRXRSM0ZSMXJnWFIxRmFleG9BVTg0aSs5ZzNsK1JOUzQ3OUFlZUExVWRnU0FDNDRQNkVUYWQwYll1c0kwd3hsWW9GeXpFTjlONVNPQmpVSkVzQ3ByRFBrSjM5ckhzSnpXOGRmVzBuK1dTVnllSEJ2TS9MalhkMmJMam9uVEVYRFRjMEZnOU5rOTlsbjg1MjVqM25tbjlBN1RENFJPZWF4dXVMK29vL0FyUllnSVo4WU9zMTBMOXI1Ri9mNE13T0s3UnJaT1dxSmRlUllkTHBiMW1kN3kvdzJremFPVDRuMTZkMFpkSmUyVEdxNTduY3FvWTZSd1EyRkhKeFVueGdtY2dzSnZ2Z09ONW1XbFVaRVlIcDFWWjNzTjFqRFdxQ0pQV01ib0RnSlFUV0E4cVkxYXVxS0FLcTFGS3lzd1JhOTV2WDREOElZelFsMHdab2tPTW9JTFBIM2w0YWo3MHVCVHlNN3N4QW53bGxhRm94cjQrVTlqMzAvL0hNM2RMdGIrRzYxZnpHMVJQZ29YQkdpUmVSUE5UdDV3eWJEU05hQVNFOG8rSEkzd2E4clIvNlhCWEhpQnltcUQ1dVk1ZUlZbC9qS2diUEtGTHppUFRhSEJxUlVQYlk4PS0tckV1akx0ZFhOUG5QMmpTb01LdkpiQT09--d129c88048d0fccab41c52c9b02b5f7f565764a1",
+      "domain": "jasoseol.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://jasoseol.com",
+      "localStorage": [
+        {
+          "name": "__mpq_4d205195dba79b592d91360056bf0c6e_ev",
+          "value": "[]"
+        },
+        {
+          "name": "nestads_cuid",
+          "value": "cf3cca7b-dd2a-40b5-940e-e322711f80e9"
+        },
+        {
+          "name": "topicsLastReferenceTime",
+          "value": "1768377225037"
+        },
+        {
+          "name": "_gcl_ls",
+          "value": "{\"schema\":\"gcl\",\"version\":1,\"gcl_ctr\":{\"value\":{\"value\":0,\"timeouts\":0,\"creationTimeMs\":1768377199545},\"expires\":1776153199545}}"
+        },
+        {
+          "name": "__mpq_4d205195dba79b592d91360056bf0c6e_pp",
+          "value": "[]"
+        },
+        {
+          "name": "NA_NACC",
+          "value": "vvTrB4QeZxYBB"
+        },
+        {
+          "name": "NACT",
+          "value": "1768377203192"
+        },
+        {
+          "name": "NAC",
+          "value": "vvTrB4QeZxYBB"
+        },
+        {
+          "name": "lastExternalReferrerTime",
+          "value": "1768377224992"
+        },
+        {
+          "name": "lastExternalReferrer",
+          "value": "other"
+        },
+        {
+          "name": "li_adsId",
+          "value": "1012f842-3ed2-4966-9a61-944b108ed286"
+        }
+      ]
+    },
+    {
+      "origin": "https://nid.naver.com",
+      "localStorage": [
+        {
+          "name": "glad_loader_policy_info",
+          "value": "{\"regDate\":\"2026-01-14T07:53:24.214Z\",\"data\":{\"versionInfo\":{\"policyVersion\":\"251230.01\",\"loaderVersion\":\"1.6.0\",\"sdkVersion\":\"3.7.0\"},\"sdkInfo\":{\"latestRatio\":1,\"config\":{}},\"sentryInfo\":{\"enableSentry\":false,\"config\":{\"sampleRate\":0.001}}}}"
+        },
+        {
+          "name": "3fbddd8d15feb0d3",
+          "value": "ea9f802a9606c9281a8e6c1764b406420c105a3932d70b4c3aae6542c4ce0db3"
+        },
+        {
+          "name": "d6277b37e628876c",
+          "value": "5301a917902b515627c5f10c46fc6f2f616f18ba124d8c0f01d36918d9a621f7"
+        },
+        {
+          "name": "gfp_uuid_iv",
+          "value": "58841ab9-88ba-43fe-919c-8b7f00b5a8b0"
+        }
+      ]
+    }
+  ]
+}

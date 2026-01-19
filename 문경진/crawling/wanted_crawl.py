@@ -10,6 +10,11 @@ import os
 # 개발 직군 공고들 url
 LIST_URL = "https://www.wanted.co.kr/wdlist/518?country=kr&job_sort=job.popularity_order&years=-1&locations=all"
 
+# url의 hash 반환(primary key job id 설정 위함)
+import hashlib
+def make_job_profile_id(url: str) -> str:
+    return hashlib.sha256(url.encode()).hexdigest()[:16]
+
 # 개발 직군 공고 url의 id 가져오기
 def get_job_ids():
     with sync_playwright() as p:
@@ -73,8 +78,12 @@ job_ids = get_job_ids()
 
 for job_id in job_ids:
     print(f"크롤링: {job_id}")
-    html = crawl_one_job(job_id)
 
+    # job_profile_id (url hash)
+    URL = f"https://www.wanted.co.kr/wd/{job_id}"
+    job_profile_id = make_job_profile_id(URL) 
+
+    html = crawl_one_job(job_id)
     soup = BeautifulSoup(html, "html.parser")
 
     # 회사명
@@ -115,6 +124,7 @@ for job_id in job_ids:
 
 
     data = {
+        "job_profile_id": job_profile_id,
         "회사명": company_name_text,
         "직무": job_name_text,
         "포지션 상세": split_bullets(
@@ -138,8 +148,8 @@ for job_id in job_ids:
         "마감일": extract_section(full_text, "마감일")
     }
 
-    ### output/회사명.json 경로로 json 파일 로딩
-    output_dir = "output"
+    ### output/employ_notice 경로로 회사명.json 파일 로딩
+    output_dir = r"C:\Users\SSAFY\Desktop\S14P11B111\문경진\output\employ_notice"
     os.makedirs(output_dir, exist_ok=True)
 
     output_path = os.path.join(output_dir, f"{company_name_text}.json")
