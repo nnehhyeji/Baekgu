@@ -10,7 +10,7 @@ dart = OpenDartReader(api_key)
 
 # 회사명 불러오는 함수
 def load_company_names():
-    EMPLOY_NOTICE_DIR = r"C:\Users\SSAFY\Desktop\S14P11B111\문경진\output\employ_notice"
+    EMPLOY_NOTICE_DIR = r"C:\Users\SSAFY\Desktop\S14P11B111\문경진\crawling\output\employ_notice"
     companies = []
 
     for filename in os.listdir(EMPLOY_NOTICE_DIR):
@@ -89,7 +89,7 @@ def crawl_dart(company: str):
         # reference_text = build_reference_text(selected)
 
         # 저장
-        OUTPUT_DIR = r"C:\Users\SSAFY\Desktop\S14P11B111\문경진\output\dart"
+        OUTPUT_DIR = r"C:\Users\SSAFY\Desktop\S14P11B111\문경진\crawling\output\dart"
         os.makedirs(OUTPUT_DIR, exist_ok=True)
 
         output_path = os.path.join(OUTPUT_DIR, f"{company}_DART.txt")
