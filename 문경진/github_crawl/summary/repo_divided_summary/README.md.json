@@ -1,0 +1,4 @@
+{
+  "path": "README.md",
+  "summary": "{\n  \"language\": \"Markdown\",\n  \"technologies\": [],\n  \"role\": \"프로젝트의 개요와 서버 아키텍처를 설명하는 문서 파일\",\n  \"key_features\": [\n    \"프로젝트의 서버 아키텍처 구조를 시각적으로 설명\",\n    \"프로젝트의 전반적인 구조와 구성 요소를 이해하는 데 도움\"\n  ],\n  \"key_code\": [\n    \"## 1. 서버아키텍처\",\n    \"![image](https://github.com/thstmddns/NaturalProject/assets/97589704/552ce676-98fe-4638-9e8a-c98775fac987)\"\n  ],\n  \"project_hints\": [\n    \"서버 아키텍처 다이어그램을 포함하고 있어 네트워크 또는 서버 기반 프로젝트임을 추론 가능\",\n    \"프로젝트 이름 'NaturalProject'로 미루어 자연 관련 데이터 처리 또는 자연어 처리 프로젝트일 가능성 존재\"\n  ]\n}"
+}

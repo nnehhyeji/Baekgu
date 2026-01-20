@@ -149,7 +149,7 @@ for job_id in job_ids:
     }
 
     ### output/employ_notice 경로로 회사명.json 파일 로딩
-    output_dir = r"C:\Users\SSAFY\Desktop\S14P11B111\문경진\output\employ_notice"
+    output_dir = r"C:\Users\SSAFY\Desktop\S14P11B111\문경진\crawling\output\employ_notice"
     os.makedirs(output_dir, exist_ok=True)
 
     output_path = os.path.join(output_dir, f"{company_name_text}.json")
