@@ -1,0 +1,14 @@
+{
+  "collaboration": "다인 협업",
+  "development_style": {
+    "commit_size": "작은 커밋",
+    "work_nature": "기능 중심 및 수정 중심"
+  },
+  "developer_traits": [
+    "다양한 작성자가 참여하여 협업",
+    "커밋 메시지가 구체적이며 작업 내용을 잘 설명",
+    "기능 추가와 수정이 혼합되어 있음",
+    "Merge 커밋이 존재하여 브랜치 관리가 이루어짐",
+    "일부 커밋에서 'no message'가 있어 일관성이 부족할 수 있음"
+  ]
+}
