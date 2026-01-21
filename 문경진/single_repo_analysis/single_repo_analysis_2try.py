@@ -1,5 +1,9 @@
 # study repo가 아닌, project repo 
 
+# 단일 레포 분석 파일 순서
+# 1. clone_repo.py -> 2. clone_commit.py -> 3. repo_summary.py -> 4. commit_summary.py -> 5.single_repo_analysis_2try.py
+
+
 import os
 import json
 from typing import List, Dict
@@ -10,11 +14,11 @@ load_dotenv()
 # ==============================
 # 1. 설정
 # ==============================
-OWNER = "thstmddns"
-REPO = "NaturalProject"
+OWNER = "potato-club"
+REPO = "GamzaServerBack"
 
 BASE_DIR = r"C:\Users\SSAFY\Desktop\S14P11B111\문경진\github_crawl"
-SUMMARY_DIR = os.path.join(BASE_DIR, "summary")
+SUMMARY_DIR = os.path.join(BASE_DIR, f"{OWNER}_{REPO}_summary")
 REPO_SUMMARY_DIR = os.path.join(SUMMARY_DIR, "repo_divided_summary")
 COMMIT_SUMMARY_PATH = os.path.join(
     SUMMARY_DIR, "commit_summary", f"{OWNER}_{REPO}_commit_summary.json"
@@ -273,20 +277,22 @@ if __name__ == "__main__":
     prompt = build_prompt(repo_summaries, commit_summary)
     print(f"Prompt length: {len(prompt)}")
 
-    print("🚀 AI 종합 분석 요청 중...")
-    raw_result = analyze_with_llm(prompt)
+    print(prompt)
 
-    result = safe_json_loads(raw_result)
+    # print("🚀 AI 종합 분석 요청 중...")
+    # raw_result = analyze_with_llm(prompt)
 
-    result["tech_stack"]["languages"] = languages # api로 가져온 언어 사용량 정렬한거
+    # result = safe_json_loads(raw_result)
 
-    # PK 설정
-    repo_analysis_id = f"{OWNER}/{REPO}"    
-    result["repo_analysis_id"] = repo_analysis_id 
+    # result["tech_stack"]["languages"] = languages # api로 가져온 언어 사용량 정렬한거
 
-    save_path = r"C:\Users\SSAFY\Desktop\S14P11B111\문경진\single_repo_analysis"
-    output_path = os.path.join(save_path, f"{OWNER}_{REPO}_single_analysis.json")
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+    # # PK 설정
+    # repo_analysis_id = f"{OWNER}/{REPO}"    
+    # result["repo_analysis_id"] = repo_analysis_id 
 
-    print(f"✅ 최종 분석 완료!\n결과 저장 위치:\n{output_path}")
+    # save_path = r"C:\Users\SSAFY\Desktop\S14P11B111\문경진\single_repo_analysis"
+    # output_path = os.path.join(save_path, f"{OWNER}_{REPO}_single_analysis.json")
+    # with open(output_path, "w", encoding="utf-8") as f:
+    #     json.dump(result, f, ensure_ascii=False, indent=2)
+
+    # print(f"✅ 최종 분석 완료!\n결과 저장 위치:\n{output_path}")
