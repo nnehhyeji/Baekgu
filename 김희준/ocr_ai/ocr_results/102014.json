@@ -1,0 +1,26 @@
+{
+  "company_name": "payhere",
+  "job_groups": [
+    {
+      "career_level": "인턴",
+      "employment_type": null,
+      "category": "Quality Management",
+      "job_title": "QA Assistant",
+      "location": null,
+      "main_tasks": [
+        "QA Assistant 업무 지원",
+        "품질 관리 및 테스트 업무 보조",
+        "팀 내 협업 및 커뮤니케이션 지원"
+      ],
+      "required_skills": [
+        "기본적인 품질 관리 이해",
+        "문제 해결 능력",
+        "팀워크 및 커뮤니케이션 능력"
+      ],
+      "qualifications": [
+        "인턴 지원 가능자"
+      ],
+      "preferred": []
+    }
+  ]
+}
