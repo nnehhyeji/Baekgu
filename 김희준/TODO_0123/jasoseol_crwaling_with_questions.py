@@ -20,6 +20,12 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 KST_OFFSET = timedelta(hours=9)
 
+# /r /n 등 줄바꿈 문자 정제
+def normalize_text(text: str) -> str:
+    if not text:
+        return ""
+    return re.sub(r"\s+", " ", text).strip()
+
 # -------------------------------
 # 날짜 유틸
 # -------------------------------
@@ -140,12 +146,39 @@ while True:
 # 2️⃣ 상세 페이지 크롤링
 # -------------------------------
 
-# 자소서 문항 크롤링 함수
-def crawl_employment_questions(page, detail_url: str):
-    questions = []
+# 텍스트 공고인지 확인
+def has_meaningful_text_in_html_container(page) -> bool:
+    container = page.locator("div.html-container")
 
-    page.goto(detail_url)
-    page.wait_for_load_state("networkidle")
+    if container.count() == 0:
+        return False  # 컨테이너 없으면 텍스트 공고 아님
+
+    # img 제외한 div들 중 텍스트 수집
+    text_blocks = container.locator("div:not(:has(img))")
+
+    meaningful_count = 0
+
+    for i in range(text_blocks.count()):
+        text = text_blocks.nth(i).inner_text().strip()
+
+        # 너무 짧은 텍스트는 제외 (제목, 회사명 등)
+        if len(text) < 30:
+            continue
+
+        # bullet / 문장 형태면 카운트
+        if any(keyword in text for keyword in [
+            "자격", "업무", "우대", "요건", "지원", "근무", "전형", "확인"
+        ]):
+            meaningful_count += 1
+
+        if meaningful_count >= 2:
+            return True  # ❌ 텍스트 공고
+
+    return False
+
+# 자소서 문항 크롤링 함수
+def crawl_employment_questions(page):
+    questions = []
 
     items = page.locator("li:has(button:text('자소서 문항 보기'))")
     count = items.count()
@@ -178,7 +211,7 @@ def crawl_employment_questions(page, detail_url: str):
 
             employment_question = [
                 {
-                    "question": q.get("question"),
+                    "question": normalize_text(q.get("question")),
                     "number": q.get("number"),
                     "total_count": q.get("total_count"),
                 }
@@ -199,7 +232,7 @@ def crawl_employment_questions(page, detail_url: str):
     return questions
 
 final_recruit_map = {}
-
+idx = 1
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     page = browser.new_page()
@@ -209,6 +242,23 @@ with sync_playwright() as p:
 
         career_site_url = None
         recruit_image = None
+
+        # ✅ playwright로 먼저 진입
+        try:
+            page.goto(detail_url, wait_until="domcontentloaded", timeout=15000)
+            page.wait_for_selector("div.html-container", timeout=8000)
+        except:
+            print("⚠️ playwright 로딩 실패 → 스킵")
+            continue
+
+        # 🔴 텍스트 공고면 페이지 자체 스킵
+        if has_meaningful_text_in_html_container(page):
+            print("❌ 텍스트 기반 공고 → 페이지 스킵")
+            continue
+
+
+        # 자소서 문항 
+        employment_questions = crawl_employment_questions(page)
 
         try:
             res = requests.get(detail_url, headers=HEADERS, timeout=10)
@@ -268,8 +318,6 @@ with sync_playwright() as p:
                         end_date = parse_kst(dates[1])
                     else:
                         employment_type = "UNKNOWN"
-            # 자소서 문항 
-            employment_questions = crawl_employment_questions(page, detail_url)
 
             # -------------------------------
             # 리스트 + 상세 데이터 병합
@@ -285,7 +333,8 @@ with sync_playwright() as p:
             }
 
 
-            print("   ✅ 완료")
+            print(f"{idx}번 ✅ 완료")
+            idx += 1
             time.sleep(0.3)
 
         except Exception as e:
@@ -295,6 +344,9 @@ with sync_playwright() as p:
 # 3️⃣ JSON 저장
 # -------------------------------
 today_str = today_kst().strftime("%Y%m%d")
+total = len(recruit_map)
+saved = len(final_recruit_map)
+
 output_path = os.path.join(
     OUTPUT_DIR, f"recruit_full_data_optimized_{today_str}.json"
 )
@@ -303,3 +355,4 @@ with open(output_path, "w", encoding="utf-8") as f:
     json.dump(final_recruit_map, f, ensure_ascii=False, indent=2)
 
 print(f"\n💾 저장 완료: {output_path}")
+print(f"📊 전체 공고: {total}건 / 저장 성공: {saved}건 / 스킵: {total - saved}건")
