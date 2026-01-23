@@ -1,0 +1,24 @@
+{
+  "path": "card\\src\\main\\java\\com\\ssafy\\card\\domain\\credit\\service\\CreditService.java",
+  "project_subject_signals": [
+    "신용카드 관리",
+    "금융 서비스",
+    "회사 및 조직 관련 기능"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "Spring Data JPA"
+  ],
+  "core_features": [
+    {
+      "feature_name": "신용카드 상세 조회",
+      "feature_description": "특정 신용카드의 상세 정보를 조회하는 기능",
+      "implementation_method": "신용카드 ID와 조직 정보를 기반으로 데이터베이스에서 신용카드를 검색하고, 해당 정보를 DTO 형태로 반환",
+      "job_value": "데이터베이스와의 상호작용 및 예외 처리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 공통화하여 코드 중복을 줄일 수 있음",
+    "DTO 변환 로직을 별도의 서비스로 분리하여 코드의 가독성을 높일 수 있음"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "path": "bank\\src\\main\\java\\com\\ssafy\\bank\\repository\\BankRepository.java",
+  "project_subject_signals": [
+    "은행",
+    "금융 서비스",
+    "조직 관리"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "JpaRepository",
+    "Optional"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Organization 기반 은행 조회",
+      "feature_description": "조직을 기반으로 은행 정보를 조회하는 기능",
+      "implementation_method": "findByOrganization 메서드를 통해 Optional<Bank>를 반환",
+      "job_value": "데이터베이스와의 상호작용을 통해 비즈니스 로직을 구현하는 능력을 보여줌"
+    },
+    {
+      "feature_name": "은행 이름 기반 조회",
+      "feature_description": "은행 이름을 기반으로 은행 정보를 조회하는 기능",
+      "implementation_method": "findByName 메서드를 통해 Optional<Bank>를 반환",
+      "job_value": "효율적인 데이터 검색 및 처리 능력을 강조함"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 주석을 추가하여 코드 가독성을 높일 수 있음",
+    "예외 처리를 추가하여 데이터 조회 시 발생할 수 있는 오류를 관리할 수 있음"
+  ]
+}

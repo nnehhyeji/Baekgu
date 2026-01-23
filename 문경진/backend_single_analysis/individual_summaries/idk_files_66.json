@@ -1,0 +1,24 @@
+{
+  "path": "card\\src\\main\\java\\com\\ssafy\\card\\domain\\bill\\service\\BillService.java",
+  "project_subject_signals": [
+    "결제 처리",
+    "청구 관리",
+    "금융 서비스"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "Spring Framework"
+  ],
+  "core_features": [
+    {
+      "feature_name": "결제 정보 조회",
+      "feature_description": "사용자의 결제 정보를 조회하여 응답 DTO로 변환한다.",
+      "implementation_method": "Credit 객체의 정보를 기반으로 회사명, 카드번호, 청구 금액 등을 PaymentResponseDto로 매핑하여 응답한다.",
+      "job_value": "DTO 변환 및 데이터 처리 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 개선하여 사용자에게 더 구체적인 오류 메시지를 제공할 수 있다.",
+    "코드 중복을 줄이기 위해 공통 로직을 별도의 메서드로 분리할 수 있다."
+  ]
+}

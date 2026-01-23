@@ -11,22 +11,8 @@ load_dotenv()
 
 client = OpenAI(
     api_key=os.getenv("GMS_API_KEY"),
-    base_url=os.getenv("GMS_BASE_URL")
+    base_url=os.getenv("GMS_GPT_BASE_URL")
 )
-
-## 막혔을 때 retry
-def call_with_retry(fn, max_retries=3):
-    for attempt in range(max_retries):
-        try:
-            return fn()
-        except requests.exceptions.HTTPError as e:
-            if e.response is not None and e.response.status_code == 429:
-                wait = min(10, 2 ** attempt)  # 2, 4, 8, 10...
-                print(f"⚠️ 429 발생 → {wait}s 대기 후 재시도 ({attempt+1}/{max_retries})")
-                time.sleep(wait)
-            else:
-                raise
-    raise RuntimeError("429 재시도 한도 초과")
 
 
 ### 개별 파일 내 코드가 너무 길 때, 처음 800자와 끝 800자만 input으로 넣어서 분석 및 요약
@@ -57,7 +43,7 @@ def safe_json_loads(text: str) -> dict:
 from pathlib import Path
 from typing import List, Dict
 
-def collect_spring_backend_files(repo_root: str) -> List[Dict[str, str]]:
+def collect_spring_backend_files(repo_root: str, TARGET_DIRS) -> List[Dict[str, str]]:
     """
     Spring / Spring Boot 백엔드 레포에서
     - controller / service / repository 하위의 .java 파일
@@ -68,12 +54,6 @@ def collect_spring_backend_files(repo_root: str) -> List[Dict[str, str]]:
     """
 
     repo_root = Path(repo_root)
-
-    JAVA_TARGET_DIRS = {
-        "controller",
-        "service",
-        "repository"
-    }
 
     selected_files: List[Dict[str, str]] = []
     application_yml_added = False
@@ -108,7 +88,7 @@ def collect_spring_backend_files(repo_root: str) -> List[Dict[str, str]]:
             continue
 
         # 핵심 디렉토리 하위인지 확인
-        if any(part in JAVA_TARGET_DIRS for part in path.parts):
+        if any(part in TARGET_DIRS for part in path.parts):
             selected_files.append({
                 "path": str(path.relative_to(repo_root)),
                 "content": path.read_text(encoding="utf-8", errors="ignore")
@@ -119,39 +99,21 @@ def collect_spring_backend_files(repo_root: str) -> List[Dict[str, str]]:
 
 
 ### 각 디렉토리 별 핵심 파일을 코드 내 키워드를 기준으로 선별
-SERVICE_KEYWORDS = [
-    "@Transactional",
-    "if (", "for (", "while (",
-    "try {", "catch (",
-    "throw new",
-    "validate", "check",
-    "Event", "publish",
-]
-
-REPOSITORY_KEYWORDS = [
-    "@Query",
-    "nativeQuery",
-    "join",
-    "fetch",
-    "existsBy",
-    "findBy",
-    "countBy",
-]
 
 # 코드가 너무 짧은 의미 없는 파일 제거
 def has_minimum_volume(content: str, min_lines: int = 40) -> bool:
     return content.count("\n") >= min_lines
 
-def is_meaningful_service(content: str) -> bool:
+def is_meaningful_service(content: str, SERVICE_KEYWORDS) -> bool:
     return any(keyword in content for keyword in SERVICE_KEYWORDS)
 
-def is_meaningful_repository(content: str) -> bool:
+def is_meaningful_repository(content: str, REPOSITORY_KEYWORDS) -> bool:
     return any(keyword in content for keyword in REPOSITORY_KEYWORDS)
 
 
 def filter_backend_files_by_keywords(
     selected_files: list,
-    min_service_lines: int = 40
+     SERVICE_KEYWORDS, REPOSITORY_KEYWORDS, min_service_lines: int = 40
 ) -> list:
     """
     Controller: 전부 유지
@@ -178,7 +140,7 @@ def filter_backend_files_by_keywords(
         # 2️⃣ Service 필터
         if "/service/" in path:
             if (
-                is_meaningful_service(content)
+                is_meaningful_service(content, SERVICE_KEYWORDS=SERVICE_KEYWORDS)
                 and has_minimum_volume(content, min_service_lines)
             ):
                 filtered_files.append(file)
@@ -186,7 +148,7 @@ def filter_backend_files_by_keywords(
 
         # 3️⃣ Repository 필터
         if "/repository/" in path:
-            if is_meaningful_repository(content):
+            if is_meaningful_repository(content, REPOSITORY_KEYWORDS=REPOSITORY_KEYWORDS):
                 filtered_files.append(file)
             continue
 
@@ -196,16 +158,14 @@ def filter_backend_files_by_keywords(
 
 
 ### 개별 파일 단위 요약 및 분석
-import requests
 import os
 
 
 def summarize_file_with_llm(
     path: str,
     content: str,
-    *,
-    gms_api_key: str,
-    gms_base_url: str,
+    client,
+    user_input
 ) -> dict:
     snippet = make_snippet_for_llm(content)
 
@@ -217,6 +177,7 @@ def summarize_file_with_llm(
 중요:
 - 이 단계에서는 프로젝트 전체를 단정하거나 요약하지 마라.
 - 오직 "이 파일 하나"에서 확인 가능한 정보만 추출하라.
+- 사용자가 입력한 텍스트를 바탕으로 분석을 수행하라.
 
 ---
 
@@ -227,6 +188,9 @@ def summarize_file_with_llm(
 
 [파일 내용 일부]
 {snippet}
+
+[사용자가 입력한 텍스트]
+{user_input}
 
 (주의: 파일 내용은 길이 제한으로 인해 일부만 제공되었을 수 있다)
 
@@ -290,38 +254,14 @@ def summarize_file_with_llm(
   "improvement_suggestions": []
 }}
     """
-
-    headers = {
-        "Content-Type": "application/json",
-        "x-goog-api-key": gms_api_key,
-    }
-
-    payload = {
-        "contents": [
-            {
-                "parts": [
-                    {
-                        "text": prompt
-                    }
-                ]
-            }
-        ]
-    }
-
-    response = requests.post(
-        gms_base_url,
-        headers=headers,
-        json=payload,
-        timeout=60
+    response = client.responses.create(
+        model='gpt-4o-mini',
+        input=prompt,
+        temperature=0.2
     )
+    
+    raw_text = response.output_text 
 
-    response.raise_for_status()
-    data = response.json()
-
-    # Gemini 응답에서 텍스트 추출
-    raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
-
-    # JSON 안전 파싱
     result = safe_json_loads(raw_text)
     result["path"] = path
     return result
@@ -339,7 +279,7 @@ def split_into_batches(items: list, batch_size: int):
 
 
 ### 배치 단위 의미 요약
-def summarize_batch_semantic(batch_data: dict, *, gms_api_key: str, gms_base_url: str,) -> dict:
+def summarize_batch_semantic(batch_data: dict, *, client) -> dict:
     summaries = batch_data.get("summaries", [])
 
     compact = [
@@ -420,36 +360,14 @@ def summarize_batch_semantic(batch_data: dict, *, gms_api_key: str, gms_base_url
 [입력]
 {json.dumps(compact, ensure_ascii=False)}
 """
-
-    headers = {
-        "Content-Type": "application/json",
-        "x-goog-api-key": gms_api_key,
-    }
-
-    payload = {
-        "contents": [
-            {
-                "parts": [
-                    {
-                        "text": prompt
-                    }
-                ]
-            }
-        ]
-    }
-
-    response = requests.post(
-        gms_base_url,
-        headers=headers,
-        json=payload,
-        timeout=90
+    response = client.responses.create(
+        model="gpt-4o-mini",
+        input=prompt,
+        temperature=0.2
     )
 
-    response.raise_for_status()
-    data = response.json()
-
-    # Gemini 응답 텍스트 추출
-    raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+    # GPT 응답 텍스트 추출
+    raw_text = response.output_text
 
     # JSON 안전 파싱
     result = safe_json_loads(raw_text)
@@ -567,8 +485,7 @@ import requests
 def analyze_project_from_batches(
     batch_semantic_summaries: list,
     *,
-    gms_api_key: str,
-    gms_base_url: str,
+    client,
     repo_analysis_id: str
 ) -> dict:
     """
@@ -582,41 +499,17 @@ def analyze_project_from_batches(
         repo_analysis_id=repo_analysis_id
     )
 
-    # 2️⃣ Gemini GMS 헤더
-    headers = {
-        "Content-Type": "application/json",
-        "x-goog-api-key": gms_api_key,
-    }
-
-    # 3️⃣ Gemini GMS payload
-    payload = {
-        "contents": [
-            {
-                "parts": [
-                    {
-                        "text": prompt
-                    }
-                ]
-            }
-        ]
-    }
-
-    # 4️⃣ Gemini GMS 호출
-    response = requests.post(
-        gms_base_url,
-        headers=headers,
-        json=payload,
-        timeout=180
+    response = client.responses.create(
+        model="gpt-4o-mini",
+        input=prompt,
+        temperature=0.2
     )
 
-    response.raise_for_status()
-    data = response.json()
+    # 3️⃣ 응답 텍스트 추출
+    raw_text = response.output_text
 
-    # 5️⃣ 응답 텍스트 추출
-    raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
-
-    # 6️⃣ JSON 안전 파싱
-    return safe_json_loads(raw_text)
+    # 4️⃣ JSON 안전 파싱
+    return safe_json_loads(raw_text)                                            
 
 #################################################################
 
@@ -742,8 +635,7 @@ def build_commit_snippet(commit_data: dict, max_messages: int = 15) -> dict:
 def summarize_commit_style_with_llm(
     commit_summary: dict,
     *,
-    gms_api_key: str,
-    gms_base_url: str
+    client
 ) -> str:
     prompt = f"""
 너는 GitHub 프로젝트의 커밋 메시지를 근거로
@@ -788,47 +680,24 @@ def summarize_commit_style_with_llm(
 {{
   "collaboration_type": "단독 개발 | 다인 협업",
   "commit_message_quality": {{
-    "readability": "낮음 | 보통 | 높음",
-    "convention_usage": "없음 | 일부 사용 | 일관되게 사용"
+    "readability": "",
+    "convention_usage": ""
   }}
 }}
 """
-
-    headers = {
-        "Content-Type": "application/json",
-        "x-goog-api-key": gms_api_key,
-    }
-
-    payload = {
-        "contents": [
-            {
-                "parts": [
-                    {
-                        "text": prompt
-                    }
-                ]
-            }
-        ]
-    }
-
-    response = requests.post(
-        gms_base_url,
-        headers=headers,
-        json=payload,
-        timeout=90
+    response = client.responses.create(
+        model="gpt-4o-mini",
+        input=prompt,
+        temperature=0.2
     )
 
-    response.raise_for_status()
-    data = response.json()
-
-    return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+    return response.output_text.strip()
 ########################################################
 
 def analyze_commit_style(
     commit_metadata: dict,
     *,
-    gms_api_key: str,
-    gms_base_url: str,
+    client=client,
     max_messages: int = 15
 ) -> dict:
     """
@@ -842,8 +711,7 @@ def analyze_commit_style(
 
     raw = summarize_commit_style_with_llm(
         commit_summary=snippet,
-        gms_api_key=gms_api_key,
-        gms_base_url=gms_base_url
+        client=client
     )
 
     return safe_json_loads(raw)

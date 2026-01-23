@@ -1,0 +1,27 @@
+{
+  "path": "backend\\idk\\src\\test\\java\\com\\ssafy\\idk\\account\\service\\AccountServiceTest.java",
+  "project_subject_signals": [
+    "돈포켓",
+    "목표저축",
+    "자동이체"
+  ],
+  "frameworks": [
+    "Spring Boot",
+    "JUnit"
+  ],
+  "libraries": [
+    "AssertJ"
+  ],
+  "core_features": [
+    {
+      "feature_name": "동시성 테스트",
+      "feature_description": "여러 스레드가 동시에 계좌에서 돈을 인출하는 상황을 테스트함.",
+      "implementation_method": "ExecutorService와 CountDownLatch를 사용하여 동시성 테스트를 구현.",
+      "job_value": "동시성 문제를 해결하는 능력을 보여줌."
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 개선하여 더 명확한 오류 메시지를 제공할 수 있음.",
+    "테스트 케이스를 추가하여 다양한 시나리오를 검증할 수 있음."
+  ]
+}

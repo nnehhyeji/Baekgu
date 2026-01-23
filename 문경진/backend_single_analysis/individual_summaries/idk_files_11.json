@@ -1,0 +1,24 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\autodebit\\service\\AutoDebitService.java",
+  "project_subject_signals": [
+    "자동이체",
+    "금융 서비스",
+    "거래 관리"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "LocalDateTime"
+  ],
+  "core_features": [
+    {
+      "feature_name": "자동이체 결제 처리",
+      "feature_description": "사용자의 계좌에서 자동으로 금액을 인출하여 결제를 처리하는 기능",
+      "implementation_method": "AccountService를 통해 사용자의 계좌에서 금액을 인출하고, Transaction 객체를 생성하여 거래 내역을 저장",
+      "job_value": "금융 거래 처리 및 데이터 관리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리를 강화하여 다양한 오류 상황에 대한 대응력을 높일 수 있음",
+    "코드의 가독성을 높이기 위해 메서드를 분리하여 책임을 명확히 할 수 있음"
+  ]
+}

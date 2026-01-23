@@ -1,0 +1,34 @@
+{
+  "path": "README.md",
+  "project_subject_signals": [
+    "지출 관리",
+    "자동 관리 서비스",
+    "핀테크"
+  ],
+  "frameworks": [],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "돈포켓",
+      "feature_description": "사용자가 지출을 관리할 수 있도록 돕는 기능",
+      "implementation_method": "백엔드에서 구현됨",
+      "job_value": "백엔드 개발 역량을 보여줌"
+    },
+    {
+      "feature_name": "목표저축",
+      "feature_description": "사용자가 저축 목표를 설정하고 관리할 수 있는 기능",
+      "implementation_method": "백엔드에서 구현됨",
+      "job_value": "백엔드 개발 역량을 보여줌"
+    },
+    {
+      "feature_name": "자동이체",
+      "feature_description": "정해진 주기에 따라 자동으로 이체를 수행하는 기능",
+      "implementation_method": "백엔드에서 구현됨",
+      "job_value": "백엔드 개발 역량을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "기능별 문서화 및 API 문서화를 통해 개발자 간의 이해도를 높일 수 있음.",
+    "테스트 케이스를 추가하여 기능의 안정성을 강화할 수 있음."
+  ]
+}

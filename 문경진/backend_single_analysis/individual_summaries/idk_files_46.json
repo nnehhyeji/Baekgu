@@ -1,0 +1,25 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\targetsaving\\service\\TargetSavingService.java",
+  "project_subject_signals": [
+    "목표저축",
+    "계좌 입출금",
+    "자동이체"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "LocalDateTime",
+    "Objects"
+  ],
+  "core_features": [
+    {
+      "feature_name": "목표저축 달성 처리",
+      "feature_description": "목표저축 목표를 달성했을 때 계좌에 입금하고 거래 내역을 저장하는 기능.",
+      "implementation_method": "조건문을 사용하여 목표 달성 여부를 확인하고, 입금 및 거래 내역 저장을 수행.",
+      "job_value": "조건문과 객체 지향 프로그래밍을 활용한 비즈니스 로직 구현 능력을 보여줌."
+    }
+  ],
+  "improvement_suggestions": [
+    "입금 및 거래 내역 저장 로직을 별도의 메서드로 분리하여 코드의 재사용성을 높일 수 있음.",
+    "예외 처리를 추가하여 계좌 잔액 부족 등의 상황에 대한 안정성을 강화할 수 있음."
+  ]
+}

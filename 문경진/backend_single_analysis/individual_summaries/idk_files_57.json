@@ -1,0 +1,24 @@
+{
+  "path": "bank\\src\\main\\java\\com\\ssafy\\bank\\repository\\OrganizationRepository.java",
+  "project_subject_signals": [
+    "조직 관리",
+    "금융 서비스"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "JpaRepository"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Organization 조회",
+      "feature_description": "조직 정보를 조회하는 기능",
+      "implementation_method": "findByOrgCode 메서드를 통해 조직 코드를 기반으로 Optional<Organization> 객체를 반환",
+      "job_value": "JPA를 활용한 데이터베이스 접근 및 쿼리 메서드 작성 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "조직 정보를 조회하는 메서드에 대한 예외 처리 로직 추가"
+  ]
+}

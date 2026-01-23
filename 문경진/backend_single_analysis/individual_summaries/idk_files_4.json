@@ -1,0 +1,31 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\account\\service\\AccountService.java",
+  "project_subject_signals": [
+    "돈 포켓",
+    "목표 저축",
+    "자동 이체",
+    "계좌 관리"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "입금 기능",
+      "feature_description": "사용자의 계좌에 돈을 입금하는 기능",
+      "implementation_method": "회원 ID를 통해 회원을 조회하고, 해당 회원의 계좌를 찾아 입금 처리 후 저장",
+      "job_value": "데이터베이스와의 상호작용 및 트랜잭션 관리 능력을 보여줌"
+    },
+    {
+      "feature_name": "출금 기능",
+      "feature_description": "사용자의 계좌에서 돈을 출금하는 기능",
+      "implementation_method": "회원 ID를 통해 회원을 조회하고, 해당 계좌의 잔액을 확인 후 출금 처리",
+      "job_value": "비즈니스 로직 구현 및 예외 처리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "입금 및 출금 기능에 대한 유닛 테스트를 추가하여 코드의 안정성을 높일 수 있음",
+    "예외 처리 로직을 개선하여 사용자에게 더 명확한 피드백을 제공할 수 있음"
+  ]
+}

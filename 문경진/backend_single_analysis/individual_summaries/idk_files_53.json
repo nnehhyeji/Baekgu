@@ -1,0 +1,25 @@
+{
+  "path": "bank\\src\\main\\java\\com\\ssafy\\bank\\repository\\AutoTransferRepository.java",
+  "project_subject_signals": [
+    "자동이체",
+    "금융 서비스",
+    "계좌 관리"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "Spring Data JPA"
+  ],
+  "core_features": [
+    {
+      "feature_name": "자동이체 조회",
+      "feature_description": "특정 계좌에 대한 자동이체 정보를 조회하는 기능",
+      "implementation_method": "JpaRepository를 상속받아 findByAccount 메서드를 통해 구현",
+      "job_value": "JPA를 활용한 데이터베이스 접근 및 쿼리 작성 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 추가적인 주석을 작성하여 가독성을 높일 수 있음"
+  ]
+}
