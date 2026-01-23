@@ -1,0 +1,44 @@
+{
+  "batch_id": 4,
+  "project_subject_candidates": [
+    "돈 관리",
+    "저축 기능",
+    "급여 관리"
+  ],
+  "frameworks": [
+    "Spring",
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "Optional",
+    "LocalDateTime",
+    "Lombok",
+    "Swagger",
+    "org.springframework.data.jpa.repository.JpaRepository"
+  ],
+  "core_features": [
+    {
+      "feature_name": "돈 포켓 입금 처리",
+      "feature_description": "돈 포켓이 활성화되고 결제가 이루어지지 않은 경우, 계좌에서 잔액을 확인하여 돈 포켓에 입금하는 기능.",
+      "implementation_method": "pocketRepository.findByExpectedDate() 메서드를 통해 돈 포켓 리스트를 가져오고, 조건에 따라 입금을 수행.",
+      "job_value": "계좌와 돈 포켓 간의 연동 및 상태 관리를 통해 금융 서비스의 핵심 로직을 구현하는 능력을 보여줌."
+    },
+    {
+      "feature_name": "월급 등록 및 수정",
+      "feature_description": "사용자가 월급 정보를 등록하거나 수정할 수 있도록 하는 기능.",
+      "implementation_method": "@PostMapping 및 @PutMapping을 사용하여 HTTP 요청을 처리.",
+      "job_value": "RESTful API 설계 및 구현 능력을 보여줌."
+    },
+    {
+      "feature_name": "PiggyBank 거래 내역 조회",
+      "feature_description": "특정 PiggyBank에 대한 거래 내역을 조회하는 기능.",
+      "implementation_method": "findByPiggyBank 메서드를 통해 PiggyBank 객체를 인자로 받아 거래 내역을 리스트로 반환.",
+      "job_value": "JPA를 활용한 데이터베이스 쿼리 작성 능력을 보여줌."
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 추가하여 안정성을 강화할 수 있음.",
+    "입력 데이터 검증 로직을 추가하여 유효하지 않은 데이터가 처리되지 않도록 개선할 수 있음.",
+    "메서드에 대한 Javadoc 주석을 추가하여 코드 가독성을 높일 수 있음."
+  ]
+}

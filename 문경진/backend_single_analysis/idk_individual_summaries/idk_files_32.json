@@ -1,0 +1,30 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\piggybank\\service\\PiggyBankService.java",
+  "project_subject_signals": [
+    "돈 관리",
+    "저축 기능",
+    "계좌 관리"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "LocalDateTime"
+  ],
+  "core_features": [
+    {
+      "feature_name": "저금통 입금 기능",
+      "feature_description": "사용자가 요청한 금액을 저금통에 입금하는 기능",
+      "implementation_method": "PiggyBankTransaction 객체를 생성하고 저장한 후, 계좌에 입금 처리",
+      "job_value": "금융 관련 기능 구현 능력을 보여줌"
+    },
+    {
+      "feature_name": "계좌 입출금 내역 저장",
+      "feature_description": "저금통에서 입금한 내역을 계좌의 거래 내역으로 저장하는 기능",
+      "implementation_method": "Transaction 객체를 생성하고 저장하여 거래 내역을 기록",
+      "job_value": "데이터베이스와의 상호작용 및 트랜잭션 관리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "입금 및 출금 기능에 대한 예외 처리를 추가하여 안정성을 높일 수 있음",
+    "입금 및 출금 시 사용자에게 피드백을 제공하는 기능을 추가하여 사용자 경험을 개선할 수 있음"
+  ]
+}

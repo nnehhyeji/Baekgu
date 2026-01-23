@@ -1,0 +1,29 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\salary\\repository\\SalaryRepository.java",
+  "project_subject_signals": [
+    "급여 관리",
+    "회계 시스템"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "급여 일자 조회",
+      "feature_description": "특정 급여 일자에 해당하는 급여 목록을 조회하는 기능",
+      "implementation_method": "findBySalaryDay 메소드를 통해 구현됨",
+      "job_value": "데이터베이스 쿼리 작성 및 JPA 사용 능력을 보여줌"
+    },
+    {
+      "feature_name": "계좌별 급여 조회",
+      "feature_description": "특정 계좌에 해당하는 급여 정보를 조회하는 기능",
+      "implementation_method": "findByAccount 메소드를 통해 구현됨",
+      "job_value": "Optional 사용 및 객체 관계 매핑에 대한 이해도를 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메소드에 대한 주석을 추가하여 가독성을 높일 수 있음",
+    "예외 처리를 추가하여 안정성을 강화할 수 있음"
+  ]
+}

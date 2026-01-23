@@ -1,0 +1,39 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\pocket\\controller\\PocketController.java",
+  "project_subject_signals": [
+    "돈 포켓",
+    "목표 저축",
+    "자동 이체"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "Lombok",
+    "Swagger"
+  ],
+  "core_features": [
+    {
+      "feature_name": "돈 포켓 입금",
+      "feature_description": "돈 포켓에 금액을 입금하는 기능",
+      "implementation_method": "POST 요청을 통해 입금 처리",
+      "job_value": "백엔드 API 설계 및 구현 능력"
+    },
+    {
+      "feature_name": "돈 포켓 출금",
+      "feature_description": "돈 포켓에서 금액을 출금하는 기능",
+      "implementation_method": "PATCH 요청을 통해 출금 처리",
+      "job_value": "RESTful API 설계 및 데이터 처리 능력"
+    },
+    {
+      "feature_name": "돈 포켓 순서 변경",
+      "feature_description": "돈 포켓의 순서를 변경하는 기능",
+      "implementation_method": "PUT 요청을 통해 순서 변경 처리",
+      "job_value": "클라이언트 요구사항에 따른 데이터 조작 능력"
+    }
+  ],
+  "improvement_suggestions": [
+    "API 문서화를 위해 Swagger의 사용을 더욱 강화할 수 있음",
+    "예외 처리 로직을 추가하여 안정성을 높일 수 있음"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\piggybank\\repository\\PiggyBankTranscationRepository.java",
+  "project_subject_signals": [
+    "돈 관리",
+    "저축 기능",
+    "금융 거래"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "org.springframework.data.jpa.repository.JpaRepository"
+  ],
+  "core_features": [
+    {
+      "feature_name": "PiggyBankTransaction 조회",
+      "feature_description": "특정 PiggyBank에 대한 거래 내역을 조회하는 기능",
+      "implementation_method": "findByPiggyBank 메서드를 통해 PiggyBank 객체를 인자로 받아 거래 내역을 리스트로 반환",
+      "job_value": "JPA를 활용한 데이터베이스 쿼리 작성 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 추가적인 주석을 작성하여 가독성을 높일 수 있음",
+    "예외 처리 로직을 추가하여 안정성을 강화할 수 있음"
+  ]
+}

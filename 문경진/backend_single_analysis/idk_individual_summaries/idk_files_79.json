@@ -1,0 +1,31 @@
+{
+  "path": "mydata\\src\\main\\java\\com\\ssafy\\mydata\\repository\\MemberRepository.java",
+  "project_subject_signals": [
+    "회원 관리",
+    "데이터베이스 접근"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "javax.swing.text.html.Option"
+  ],
+  "core_features": [
+    {
+      "feature_name": "회원 검색",
+      "feature_description": "이름, 전화번호, 연결 정보를 기반으로 회원을 검색한다.",
+      "implementation_method": "Optional<Member> findByNameAndPhoneNumberAndConnectionInformation(String name, String phoneNumber, String connectionInformation)",
+      "job_value": "데이터베이스 쿼리 작성 및 JPA 사용 능력을 보여준다."
+    },
+    {
+      "feature_name": "연결 정보로 회원 검색",
+      "feature_description": "연결 정보를 기반으로 회원을 검색한다.",
+      "implementation_method": "Optional<Member> findByConnectionInformation(String connectionInformation)",
+      "job_value": "JPA를 활용한 데이터 검색 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드 이름을 보다 명확하게 변경하여 가독성을 높일 수 있다.",
+    "예외 처리를 추가하여 검색 결과가 없을 경우의 상황을 처리할 수 있다."
+  ]
+}
