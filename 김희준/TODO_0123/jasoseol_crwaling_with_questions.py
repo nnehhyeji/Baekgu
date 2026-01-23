@@ -222,7 +222,7 @@ def crawl_employment_questions(page):
             employment_question = []
 
         questions.append({
-            "career_type": job_title,
+            "question_career_type": job_title,
             "job_role": job_role,
             "employment_question": employment_question
         })
