@@ -1,0 +1,39 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\salary\\controller\\SalaryController.java",
+  "project_subject_signals": [
+    "월급 관리",
+    "급여 등록 및 수정",
+    "급여 삭제"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "Lombok",
+    "Swagger"
+  ],
+  "core_features": [
+    {
+      "feature_name": "월급 등록",
+      "feature_description": "사용자가 월급 정보를 등록할 수 있도록 하는 기능",
+      "implementation_method": "@PostMapping을 사용하여 HTTP POST 요청을 처리",
+      "job_value": "RESTful API 설계 및 구현 능력을 보여줌"
+    },
+    {
+      "feature_name": "월급 삭제",
+      "feature_description": "특정 월급 정보를 삭제하는 기능",
+      "implementation_method": "@DeleteMapping을 사용하여 HTTP DELETE 요청을 처리",
+      "job_value": "데이터 삭제 로직 구현 및 RESTful API 활용 능력을 보여줌"
+    },
+    {
+      "feature_name": "월급 수정",
+      "feature_description": "기존의 월급 정보를 수정하는 기능",
+      "implementation_method": "@PutMapping을 사용하여 HTTP PUT 요청을 처리",
+      "job_value": "데이터 업데이트 로직 구현 및 API 설계 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "입력 데이터 검증 로직을 추가하여 유효하지 않은 데이터가 처리되지 않도록 개선할 수 있음.",
+    "예외 처리 로직을 강화하여 API 호출 시 발생할 수 있는 오류에 대한 명확한 피드백을 제공할 수 있음."
+  ]
+}

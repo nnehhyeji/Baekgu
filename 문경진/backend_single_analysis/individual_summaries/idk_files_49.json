@@ -1,0 +1,33 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\global\\stream\\service\\NotificationService.java",
+  "project_subject_signals": [
+    "알림 서비스",
+    "회원 관리",
+    "실시간 데이터 전송"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "SseEmitter",
+    "lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "구독 기능",
+      "feature_description": "회원이 알림을 구독할 수 있는 기능",
+      "implementation_method": "SseEmitter를 생성하여 특정 회원의 알림을 수신하도록 설정",
+      "job_value": "실시간 데이터 전송 및 이벤트 기반 프로그래밍 능력"
+    },
+    {
+      "feature_name": "회원 알림 전송",
+      "feature_description": "특정 회원에게 알림을 전송하는 기능",
+      "implementation_method": "HashSet에 포함된 회원 ID를 통해 SseEmitter를 찾아 알림 메시지를 전송",
+      "job_value": "효율적인 데이터 처리 및 예외 처리 능력"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 개선하여 더 구체적인 에러 메시지를 제공할 수 있도록 할 것",
+    "SseEmitter의 상태를 관리하는 로직을 강화하여 메모리 누수를 방지할 것"
+  ]
+}

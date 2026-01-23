@@ -1,0 +1,39 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\account\\controller\\AccountController.java",
+  "project_subject_signals": [
+    "계좌 관리",
+    "금융 서비스",
+    "ATM 거래"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Lombok",
+    "Swagger"
+  ],
+  "core_features": [
+    {
+      "feature_name": "계좌 생성",
+      "feature_description": "사용자가 계좌를 생성할 수 있는 기능",
+      "implementation_method": "@PostMapping을 통해 요청을 처리하고, AccountService를 호출하여 계좌 생성 로직을 수행",
+      "job_value": "백엔드 API 설계 및 구현 능력"
+    },
+    {
+      "feature_name": "ATM 입금",
+      "feature_description": "ATM을 통해 계좌에 돈을 입금하는 기능",
+      "implementation_method": "@PostMapping을 통해 요청을 처리하고, AccountService의 atmDeposit 메서드를 호출하여 입금 로직을 수행",
+      "job_value": "금융 거래 처리 및 API 연동 능력"
+    },
+    {
+      "feature_name": "ATM 출금",
+      "feature_description": "ATM을 통해 계좌에서 돈을 출금하는 기능",
+      "implementation_method": "@PostMapping을 통해 요청을 처리하고, AccountService의 atmWithdraw 메서드를 호출하여 출금 로직을 수행",
+      "job_value": "금융 거래 처리 및 API 연동 능력"
+    }
+  ],
+  "improvement_suggestions": [
+    "입금 및 출금 기능에 대한 예외 처리 로직을 추가하여 안정성을 높일 수 있음",
+    "API 문서화를 위한 Swagger 주석을 더욱 상세히 작성하여 사용성을 개선할 수 있음"
+  ]
+}

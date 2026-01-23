@@ -1,0 +1,26 @@
+{
+  "path": "card\\src\\main\\java\\com\\ssafy\\card\\domain\\client\\service\\ClientService.java",
+  "project_subject_signals": [
+    "인증 및 서명 검증",
+    "API 통신"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "RestTemplate",
+    "lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "서명 검증",
+      "feature_description": "사용자의 서명을 검증하는 기능",
+      "implementation_method": "RestTemplate을 사용하여 외부 CA API에 POST 요청을 보내고 응답을 처리함",
+      "job_value": "API 통신 및 예외 처리를 통해 안정적인 서비스 구현 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 개선하여 다양한 오류 상황에 대한 세부 정보를 제공할 수 있음",
+    "API 호출 시 타임아웃 설정을 추가하여 안정성을 높일 수 있음"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\member\\repository\\SignatureRepository.java",
+  "project_subject_signals": [
+    "회원 관리",
+    "서명 관련 기능"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "JpaRepository",
+    "Repository"
+  ],
+  "core_features": [
+    {
+      "feature_name": "회원별 서명 조회",
+      "feature_description": "특정 회원에 대한 서명을 조회하는 기능",
+      "implementation_method": "Member 객체를 인자로 받아 해당 회원의 서명을 리스트로 반환하는 메서드 구현",
+      "job_value": "데이터베이스와의 상호작용을 통해 회원 정보를 효율적으로 관리하는 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 추가적인 쿼리 조건을 제공하여 더 세부적인 검색 기능을 구현할 수 있음"
+  ]
+}

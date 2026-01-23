@@ -1,0 +1,30 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\salary\\service\\SalaryService.java",
+  "project_subject_signals": [
+    "급여 관리",
+    "회계 시스템",
+    "재무 서비스"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "급여 저장",
+      "feature_description": "사용자의 급여 정보를 저장하는 기능",
+      "implementation_method": "Salary 객체를 생성하고 salaryRepository를 통해 저장",
+      "job_value": "데이터베이스와의 상호작용 및 ORM 사용 능력"
+    },
+    {
+      "feature_name": "계좌 급여일 업데이트",
+      "feature_description": "급여 정보를 기반으로 계좌의 급여일을 업데이트하는 기능",
+      "implementation_method": "Account 객체를 조회하고 급여일을 설정한 후 다시 저장",
+      "job_value": "비즈니스 로직 구현 및 데이터 일관성 유지 능력"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리를 추가하여 데이터 저장 실패 시 적절한 피드백을 제공할 수 있도록 개선할 수 있음.",
+    "메서드의 단일 책임 원칙을 적용하여 각 기능을 더 작은 메서드로 분리할 수 있음."
+  ]
+}

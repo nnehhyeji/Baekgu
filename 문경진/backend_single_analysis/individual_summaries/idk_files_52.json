@@ -1,0 +1,38 @@
+{
+  "path": "bank\\src\\main\\java\\com\\ssafy\\bank\\repository\\AccountRepository.java",
+  "project_subject_signals": [
+    "은행 계좌 관리",
+    "회원 관리",
+    "금융 서비스"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "Spring Data JPA"
+  ],
+  "core_features": [
+    {
+      "feature_name": "계좌 조회",
+      "feature_description": "특정 은행에 속한 계좌를 조회할 수 있다.",
+      "implementation_method": "findByBank(Bank selectedBank) 메서드를 사용하여 은행을 기준으로 계좌를 검색한다.",
+      "job_value": "데이터베이스와의 상호작용을 통해 비즈니스 로직을 구현하는 능력을 보여준다."
+    },
+    {
+      "feature_name": "회원별 계좌 조회",
+      "feature_description": "특정 회원의 계좌를 조회할 수 있다.",
+      "implementation_method": "findByMember(Member member) 메서드를 사용하여 회원을 기준으로 계좌를 검색한다.",
+      "job_value": "사용자 요구에 맞춘 데이터 처리 능력을 나타낸다."
+    },
+    {
+      "feature_name": "계좌 존재 여부 확인",
+      "feature_description": "계좌 번호를 통해 계좌의 존재 여부를 확인할 수 있다.",
+      "implementation_method": "existsByAccountNumber(String accountNumber) 메서드를 사용하여 계좌 번호의 존재 여부를 체크한다.",
+      "job_value": "효율적인 데이터 검증 및 관리 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드 이름을 보다 명확하게 변경하여 가독성을 높일 수 있다.",
+    "예외 처리를 추가하여 데이터베이스 접근 시 발생할 수 있는 오류를 관리할 수 있다."
+  ]
+}

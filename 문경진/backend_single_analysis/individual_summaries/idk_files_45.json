@@ -1,0 +1,32 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\targetsaving\\repository\\TargetSavingRepository.java",
+  "project_subject_signals": [
+    "목표 저축",
+    "계좌 관리",
+    "돈 포켓"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Spring Data JPA"
+  ],
+  "core_features": [
+    {
+      "feature_name": "계좌에 따른 목표 저축 조회",
+      "feature_description": "특정 계좌에 연결된 목표 저축을 조회하는 기능",
+      "implementation_method": "findByAccount 메서드를 통해 Optional<TargetSaving>을 반환",
+      "job_value": "JPA를 활용한 데이터베이스 조회 능력을 보여줌"
+    },
+    {
+      "feature_name": "포켓에 따른 목표 저축 조회",
+      "feature_description": "특정 포켓에 연결된 목표 저축을 조회하는 기능",
+      "implementation_method": "findByPocket 메서드를 통해 Optional<TargetSaving>을 반환",
+      "job_value": "JPA를 활용한 데이터베이스 조회 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 주석을 추가하여 코드 가독성을 높일 수 있음",
+    "예외 처리 로직을 추가하여 데이터 조회 실패 시의 대응을 강화할 수 있음"
+  ]
+}

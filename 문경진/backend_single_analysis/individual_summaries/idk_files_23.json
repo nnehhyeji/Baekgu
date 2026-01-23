@@ -1,0 +1,26 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\member\\service\\SMSService.java",
+  "project_subject_signals": [
+    "SMS 발송 기능",
+    "회원 관리"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "Lombok",
+    "Nurigo SDK"
+  ],
+  "core_features": [
+    {
+      "feature_name": "SMS 발송 요청",
+      "feature_description": "특정 번호로 SMS를 발송하는 기능",
+      "implementation_method": "Nurigo SDK를 사용하여 SMS 메시지를 생성하고 발송",
+      "job_value": "SMS 발송 기능 구현 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 강화하여 다양한 오류 상황에 대한 대응을 추가할 수 있음",
+    "SMS 발송 결과에 대한 로깅을 추가하여 문제 발생 시 디버깅을 용이하게 할 수 있음"
+  ]
+}

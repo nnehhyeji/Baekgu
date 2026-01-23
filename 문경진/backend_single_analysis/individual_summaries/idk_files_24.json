@@ -1,0 +1,30 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\mydata\\controller\\MydataController.java",
+  "project_subject_signals": [
+    "자동이체",
+    "결제 정보",
+    "자산 관리"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "ResponseEntity"
+  ],
+  "core_features": [
+    {
+      "feature_name": "자동이체 정보 조회",
+      "feature_description": "회원의 연결 정보를 바탕으로 자동이체 목록을 조회한다.",
+      "implementation_method": "clientBankService.getAutoTransferInfo 메서드를 사용하여 자동이체 정보를 가져온다.",
+      "job_value": "API를 통해 외부 서비스와의 연동 능력을 보여준다."
+    },
+    {
+      "feature_name": "응답 데이터 생성",
+      "feature_description": "조회한 정보를 바탕으로 응답 데이터를 생성한다.",
+      "implementation_method": "mydataService.getAssetListInfo 메서드를 호출하여 응답 DTO를 생성한다.",
+      "job_value": "서비스 로직을 구현하고 데이터 처리 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "주석 처리된 코드 부분을 정리하여 가독성을 높일 수 있다.",
+    "예외 처리 로직을 추가하여 안정성을 강화할 수 있다."
+  ]
+}
