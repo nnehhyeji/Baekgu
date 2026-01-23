@@ -1,0 +1,38 @@
+{
+  "path": "card\\src\\main\\java\\com\\ssafy\\card\\domain\\member\\repository\\MemberRepository.java",
+  "project_subject_signals": [
+    "회원 관리",
+    "디지털 서명",
+    "전화번호 및 생년월일 기반 조회"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Spring Data JPA"
+  ],
+  "core_features": [
+    {
+      "feature_name": "회원 생년월일 조회",
+      "feature_description": "회원의 생년월일을 기반으로 회원 정보를 조회하는 기능",
+      "implementation_method": "findByBirthDate 메서드를 통해 Optional<Member>를 반환",
+      "job_value": "데이터베이스에서 특정 조건으로 회원 정보를 효율적으로 조회하는 능력을 보여줌"
+    },
+    {
+      "feature_name": "전화번호 조회",
+      "feature_description": "회원의 전화번호를 기반으로 회원 정보를 조회하는 기능",
+      "implementation_method": "findByPhoneNumber 메서드를 통해 Optional<Member>를 반환",
+      "job_value": "사용자 입력에 따라 데이터베이스에서 정보를 검색하는 기술을 나타냄"
+    },
+    {
+      "feature_name": "디지털 서명 조회",
+      "feature_description": "디지털 서명을 기반으로 회원 정보를 조회하는 기능",
+      "implementation_method": "findByDigitalSigniture 메서드를 통해 Optional<Member>를 반환",
+      "job_value": "특정 엔티티와의 관계를 통해 데이터를 조회하는 능력을 강조함"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드 이름을 보다 직관적으로 변경하여 가독성을 높일 수 있음",
+    "예외 처리 로직을 추가하여 조회 실패 시의 대응을 강화할 수 있음"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\pocket\\service\\PocketService.java",
+  "project_subject_signals": [
+    "돈 포켓",
+    "목표 저축",
+    "자동 이체"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "AccountRepository",
+    "TransactionRepository",
+    "AutoTransferRepository",
+    "MemberRepository",
+    "MydataRepository"
+  ],
+  "core_features": [
+    {
+      "feature_name": "돈 포켓 입금 처리",
+      "feature_description": "돈 포켓이 활성화되고 결제가 이루어지지 않은 경우, 계좌에서 잔액을 확인하여 돈 포켓에 입금하는 기능.",
+      "implementation_method": "pocketRepository.findByExpectedDate() 메서드를 통해 돈 포켓 리스트를 가져오고, 조건에 따라 입금을 수행.",
+      "job_value": "계좌와 돈 포켓 간의 연동 및 상태 관리를 통해 금융 서비스의 핵심 로직을 구현하는 능력을 보여줌."
+    }
+  ],
+  "improvement_suggestions": [
+    "입금 처리 로직에서 예외 처리를 추가하여 안정성을 높일 수 있음.",
+    "계좌 잔액 확인 로직을 별도의 메서드로 분리하여 코드의 가독성을 향상시킬 수 있음."
+  ]
+}

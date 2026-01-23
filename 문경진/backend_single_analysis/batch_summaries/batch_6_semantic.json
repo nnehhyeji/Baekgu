@@ -1,0 +1,49 @@
+{
+  "batch_id": 6,
+  "project_subject_candidates": [
+    "자동이체",
+    "회원 관리",
+    "금융 서비스"
+  ],
+  "frameworks": [
+    "Spring",
+    "Spring Boot",
+    "Jakarta EE",
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "JUnit",
+    "AssertJ",
+    "Swagger",
+    "Lombok",
+    "io.swagger.v3.oas.annotations",
+    "JpaRepository",
+    "Optional",
+    "RestTemplate"
+  ],
+  "core_features": [
+    {
+      "feature_name": "자동이체 정보 조회",
+      "feature_description": "회원의 자동이체 정보를 조회하는 기능입니다.",
+      "implementation_method": "JwtTokenProvider를 통해 인증 정보를 얻고, MemberRepository를 통해 회원 정보를 조회합니다.",
+      "job_value": "인증 및 데이터베이스 조회를 통한 비즈니스 로직 구현 능력을 보여줍니다."
+    },
+    {
+      "feature_name": "계좌 조회",
+      "feature_description": "특정 은행에 속한 계좌를 조회할 수 있다.",
+      "implementation_method": "findByBank(Bank selectedBank) 메서드를 사용하여 은행을 기준으로 계좌를 검색한다.",
+      "job_value": "데이터베이스와의 상호작용을 통해 비즈니스 로직을 구현하는 능력을 보여준다."
+    },
+    {
+      "feature_name": "서명 검증",
+      "feature_description": "사용자의 서명을 검증하는 기능",
+      "implementation_method": "RestTemplate을 사용하여 외부 API에 POST 요청을 보내어 서명을 검증함.",
+      "job_value": "API 통신 및 외부 서비스와의 연동 능력을 보여줌."
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 개선하여 더 명확한 오류 메시지를 제공할 수 있음.",
+    "API 문서화를 통해 사용자가 API를 쉽게 이해하고 사용할 수 있도록 개선할 수 있음.",
+    "메서드에 대한 주석을 추가하여 코드 가독성을 높일 수 있음."
+  ]
+}

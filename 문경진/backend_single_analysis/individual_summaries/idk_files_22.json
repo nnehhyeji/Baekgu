@@ -1,0 +1,39 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\member\\service\\MemberService.java",
+  "project_subject_signals": [
+    "회원 관리",
+    "알림 설정",
+    "자동이체 기능"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "jakarta.transaction",
+    "lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "자동이체 알림 설정 변경",
+      "feature_description": "회원의 자동이체 알림 설정을 변경하는 기능",
+      "implementation_method": "@Transactional 어노테이션을 사용하여 트랜잭션을 관리하며, 인증된 회원 정보를 기반으로 설정을 업데이트함",
+      "job_value": "트랜잭션 관리 및 인증 시스템 이해도를 보여줌"
+    },
+    {
+      "feature_name": "입출금 알림 설정 변경",
+      "feature_description": "회원의 입출금 알림 설정을 변경하는 기능",
+      "implementation_method": "@Transactional 어노테이션을 사용하여 트랜잭션을 관리하며, 인증된 회원 정보를 기반으로 설정을 업데이트함",
+      "job_value": "트랜잭션 관리 및 인증 시스템 이해도를 보여줌"
+    },
+    {
+      "feature_name": "회원 정보 조회",
+      "feature_description": "인증된 회원의 알림 설정 정보를 조회하는 기능",
+      "implementation_method": "인증된 회원 정보를 가져와서 알림 설정 상태를 반환하는 DTO를 생성함",
+      "job_value": "DTO 사용 및 데이터 조회 기술을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리를 강화하여 회원 정보 조회 및 설정 변경 시 발생할 수 있는 오류를 보다 명확하게 처리할 수 있음",
+    "메서드 이름을 보다 직관적으로 변경하여 코드 가독성을 높일 수 있음"
+  ]
+}

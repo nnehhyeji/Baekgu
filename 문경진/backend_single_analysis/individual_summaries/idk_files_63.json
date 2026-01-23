@@ -1,0 +1,32 @@
+{
+  "path": "ca\\src\\main\\java\\com\\ssafy\\ca\\service\\CaService.java",
+  "project_subject_signals": [
+    "디지털 서명 검증",
+    "회원 관리",
+    "요청 데이터 유효성 검사"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "디지털 서명 검증",
+      "feature_description": "사용자의 동의 정보를 디지털 서명으로 검증하는 기능",
+      "implementation_method": "DigitalSignature.verifySignature 메서드를 사용하여 서명을 검증",
+      "job_value": "디지털 서명 및 보안 관련 기술 이해도를 보여줌"
+    },
+    {
+      "feature_name": "입력 데이터 유효성 검사",
+      "feature_description": "사용자가 입력한 이름, 생년월일, 전화번호의 유효성을 검사하는 기능",
+      "implementation_method": "isValidInput 메서드를 통해 각 필드의 조건을 체크하고 예외 처리",
+      "job_value": "입력 데이터 검증 및 예외 처리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "입력 데이터 유효성 검사를 위한 정규 표현식 사용을 고려하여 코드 가독성을 높일 수 있음.",
+    "예외 처리 시 사용자에게 보다 구체적인 오류 메시지를 제공하여 디버깅을 용이하게 할 수 있음."
+  ]
+}

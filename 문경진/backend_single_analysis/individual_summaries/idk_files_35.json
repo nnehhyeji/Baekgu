@@ -1,0 +1,25 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\pocket\\repository\\PocketTransactionRepository.java",
+  "project_subject_signals": [
+    "돈포켓",
+    "자동이체",
+    "목표저축"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "Optional"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Find AutoTransfer by Pocket",
+      "feature_description": "Pocket에 연결된 AutoTransfer를 찾는 기능",
+      "implementation_method": "JpaRepository를 상속받아 Optional<AutoTransfer>를 반환하는 메서드를 구현",
+      "job_value": "JPA를 활용한 데이터베이스 접근 및 쿼리 작성 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 추가적인 주석을 작성하여 코드 가독성을 향상시킬 수 있음"
+  ]
+}

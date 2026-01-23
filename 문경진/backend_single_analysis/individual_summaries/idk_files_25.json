@@ -1,0 +1,33 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\mydata\\repository\\AssetRepository.java",
+  "project_subject_signals": [
+    "자산 관리",
+    "계좌 정보",
+    "데이터 저장 및 조회"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "Optional",
+    "List"
+  ],
+  "core_features": [
+    {
+      "feature_name": "계좌 번호와 지정된 기관 이름으로 자산 조회",
+      "feature_description": "계좌 번호와 기관 이름을 기반으로 특정 자산을 조회하는 기능",
+      "implementation_method": "findByAccountNumberAndDesignatedOrgName 메서드를 통해 구현됨",
+      "job_value": "데이터베이스에서 특정 조건에 맞는 데이터를 효율적으로 조회하는 능력을 보여줌"
+    },
+    {
+      "feature_name": "Mydata에 따른 자산 목록 조회",
+      "feature_description": "Mydata 객체를 기반으로 관련된 자산 목록을 조회하는 기능",
+      "implementation_method": "findByMydata 메서드를 통해 구현됨",
+      "job_value": "객체 지향 프로그래밍과 데이터 관계를 이해하고 활용하는 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 주석을 추가하여 코드 가독성을 높일 수 있음",
+    "예외 처리 로직을 추가하여 안정성을 강화할 수 있음"
+  ]
+}

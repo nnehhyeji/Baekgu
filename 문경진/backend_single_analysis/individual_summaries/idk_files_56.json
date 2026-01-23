@@ -1,0 +1,33 @@
+{
+  "path": "bank\\src\\main\\java\\com\\ssafy\\bank\\repository\\OrganizationMemberRepository.java",
+  "project_subject_signals": [
+    "조직 구성원 관리",
+    "회원 관리",
+    "은행 관련 기능"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "JpaRepository",
+    "Repository"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Find Organization Member",
+      "feature_description": "조직과 회원을 기반으로 조직 구성원을 찾는 기능",
+      "implementation_method": "Optional<OrganizationMember> findByOrganizationAndMember(Organization organization, Member member) 메서드를 통해 구현됨",
+      "job_value": "데이터베이스에서 특정 조건에 맞는 데이터를 조회하는 능력을 보여줌"
+    },
+    {
+      "feature_name": "Check Organization Member Existence",
+      "feature_description": "조직과 회원의 조합이 존재하는지 확인하는 기능",
+      "implementation_method": "Boolean existsByOrganizationAndMember(Organization organization, Member member) 메서드를 통해 구현됨",
+      "job_value": "효율적인 데이터 검증 및 조건 체크 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 Javadoc 주석을 추가하여 코드 가독성을 높일 수 있음",
+    "예외 처리 로직을 추가하여 데이터 조회 시 발생할 수 있는 오류를 관리할 수 있음"
+  ]
+}

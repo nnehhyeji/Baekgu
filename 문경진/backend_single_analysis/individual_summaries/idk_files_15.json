@@ -1,0 +1,27 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\client\\service\\ClientBankService.java",
+  "project_subject_signals": [
+    "금융 서비스",
+    "자동이체 기능",
+    "계좌 정보 조회"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "RestTemplate",
+    "HttpEntity",
+    "ResponseEntity"
+  ],
+  "core_features": [
+    {
+      "feature_name": "계좌 정보 조회",
+      "feature_description": "사용자의 계좌 정보를 외부 API를 통해 조회하는 기능",
+      "implementation_method": "RestTemplate을 사용하여 GET 요청을 보내고, 응답을 DTO로 변환하여 처리",
+      "job_value": "API 통신 및 데이터 처리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리를 강화하여 API 호출 실패 시 사용자에게 적절한 피드백을 제공할 수 있도록 개선할 필요가 있음."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\piggybank\\repository\\PiggyBankRepository.java",
+  "project_subject_signals": [
+    "돈포켓",
+    "목표저축",
+    "자동이체"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "Optional"
+  ],
+  "core_features": [
+    {
+      "feature_name": "findByAccount",
+      "feature_description": "특정 계좌에 연결된 PiggyBank을 찾는 기능",
+      "implementation_method": "Account 객체를 매개변수로 받아 Optional<PiggyBank>을 반환하는 메서드",
+      "job_value": "데이터베이스에서 특정 조건에 맞는 데이터를 조회하는 능력을 보여줌"
+    },
+    {
+      "feature_name": "findByPiggyBankId",
+      "feature_description": "PiggyBank ID로 특정 PiggyBank을 찾는 기능",
+      "implementation_method": "Long 타입의 piggyBankId를 매개변수로 받아 Optional<PiggyBank>을 반환하는 메서드",
+      "job_value": "ID 기반으로 데이터를 조회하는 기술적 역량을 나타냄"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 Javadoc 주석을 추가하여 코드 가독성을 높일 수 있음",
+    "예외 처리를 추가하여 데이터 조회 시 발생할 수 있는 오류를 관리할 수 있음"
+  ]
+}

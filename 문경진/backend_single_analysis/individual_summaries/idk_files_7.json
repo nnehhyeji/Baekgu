@@ -1,0 +1,33 @@
+{
+  "path": "backend\\idk\\src\\main\\java\\com\\ssafy\\idk\\domain\\analyst\\repository\\AnalystRepository.java",
+  "project_subject_signals": [
+    "Analyst",
+    "Member",
+    "Repository"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "java.util.List",
+    "java.util.Optional"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Find All Analysts by Member",
+      "feature_description": "특정 회원에 의해 등록된 모든 Analyst를 조회하는 기능",
+      "implementation_method": "findAllByMember(Member member) 메서드를 사용하여 구현",
+      "job_value": "데이터베이스에서 특정 조건에 맞는 데이터를 효율적으로 조회하는 능력을 보여줌"
+    },
+    {
+      "feature_name": "Find Analyst by Member, Year, and Month",
+      "feature_description": "특정 회원, 연도 및 월에 따라 Analyst를 조회하는 기능",
+      "implementation_method": "findByMemberAndYearAndMonth(Member member, Integer year, Integer month) 메서드를 사용하여 구현",
+      "job_value": "복합 조건을 기반으로 데이터를 조회하는 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 주석을 추가하여 코드의 가독성을 높일 수 있음",
+    "예외 처리 로직을 추가하여 데이터 조회 시 발생할 수 있는 오류를 관리할 수 있음"
+  ]
+}
