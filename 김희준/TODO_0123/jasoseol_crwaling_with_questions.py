@@ -211,9 +211,9 @@ def crawl_employment_questions(page):
 
             employment_question = [
                 {
-                    "question": normalize_text(q.get("question")),
-                    "number": q.get("number"),
-                    "total_count": q.get("total_count"),
+                    "question_content": normalize_text(q.get("question")),
+                    "question_number": q.get("number"),
+                    "max_chars": q.get("total_count"),
                 }
                 for q in res_json.get("employment_question", [])
             ]
@@ -224,7 +224,7 @@ def crawl_employment_questions(page):
         questions.append({
             "question_career_type": job_title,
             "job_role": job_role,
-            "employment_question": employment_question
+            "question_text": employment_question
         })
 
         time.sleep(0.2)
