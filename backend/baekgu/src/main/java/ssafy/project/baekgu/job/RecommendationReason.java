@@ -1,0 +1,32 @@
+package ssafy.project.baekgu.job;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+import ssafy.project.baekgu.user.User;
+
+@Entity
+@Getter
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Table(name = "recommendation_reasons")
+public class RecommendationReason {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User userId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "posting_id", nullable = false)
+    private JobPosting jobPostingId;
+
+    @NotNull
+    @Column(name = "recommendation_reason", columnDefinition = "TEXT")
+    private String recommendationReason;
+
+}
