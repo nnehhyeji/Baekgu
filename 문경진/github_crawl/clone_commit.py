@@ -54,12 +54,10 @@ def structure_commits(commits):
     for c in commits:
         commit_info = c.get("commit", {})
         author_info = commit_info.get("author", {}) or {}
-        committer_info = commit_info.get("committer", {}) or {}
 
         structured.append({
             "message": commit_info.get("message"),
-            "author_name": author_info.get("name"),
-            "author_date": author_info.get("date")
+            "author_name": author_info.get("name")
         })
 
     return structured

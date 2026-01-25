@@ -93,7 +93,8 @@ prompt = f"""
   "target_roles": "",
   "core_skills": [string],
   "project_experience_summary": [string],
-  "strength_keywords": [string]
+  "strength_keywords": [string],
+  "collaboration_skills": [string]
 }}
 
 ---
