@@ -1,0 +1,27 @@
+{
+  "target_roles": "Backend",
+  "core_skills": [
+    "Java",
+    "Spring",
+    "Spring Boot",
+    "Spring Data JPA",
+    "Jakarta EE",
+    "RESTful API 설계 및 구현",
+    "데이터베이스 연동",
+    "회원 관리",
+    "실시간 데이터 처리",
+    "객체 지향 설계"
+  ],
+  "project_experience_summary": [
+    "RESTful API를 사용하여 지출 및 목표 저축 관리 기능을 구현하고, 금융 거래 처리 및 데이터베이스 연동을 통해 계좌 및 자동이체 관리 기능을 개발했습니다.",
+    "회원 정보 관리 기능을 구현하며 회원 검색 및 알림 설정 변경 메서드를 개발했고, HTTP POST 요청을 활용하여 결제 요청 및 승인 기능을 구현했습니다.",
+    "SseEmitter를 활용하여 특정 사용자에게 실시간 데이터를 전송하고 알림을 제공하는 기능을 개발했습니다."
+  ],
+  "strength_keywords": [
+    "API 설계",
+    "데이터 처리",
+    "금융 서비스",
+    "실시간 통신",
+    "자바 기반 백엔드"
+  ]
+}
