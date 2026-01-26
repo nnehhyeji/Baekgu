@@ -44,6 +44,21 @@ public class UserServiceImpl implements UserService {
     @Override
     public SignupResponseDto signup(SignupRequestDto signupRequestDto) {
 
+        String email = signupRequestDto.getEmail();
+        String isVerified = redisTemplate.opsForValue().get(VERIFIED_PREFIX + email);
+
+        if (isVerified == null || !isVerified.equals("true")) {
+            throw new CustomException("이메일 인증이 완료되지 않았습니다.", ErrorCode.INVALID_PARAMETER);
+        }
+
+        if (userRepository.existsByEmail(signupRequestDto.getEmail())) {
+            throw new CustomException("이미 존재하는 이메일입니다.", ErrorCode.ALREADY_EXISTS_EMAIL);  // 재검사
+        }
+
+        if (userRepository.existsByNickname(signupRequestDto.getNickname())) {
+            throw new CustomException("이미 존재하는 닉네임입니다.", ErrorCode.ALREADY_EXISTS_NICKNAME);
+        }
+
         String encodedPassword = passwordEncoder.encode(signupRequestDto.getPassword());
 
         User.UserBuilder userBuilder = User.builder()
