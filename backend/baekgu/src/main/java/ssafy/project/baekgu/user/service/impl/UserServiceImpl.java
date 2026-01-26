@@ -12,10 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.user.dto.request.*;
-import ssafy.project.baekgu.user.dto.response.CheckDuplicateEmailResponseDto;
-import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
-import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
-import ssafy.project.baekgu.user.dto.response.UserInfoResponseDto;
+import ssafy.project.baekgu.user.dto.response.*;
+import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
@@ -36,6 +34,7 @@ public class UserServiceImpl implements UserService {
     private static final long VERIFIED_LIMIT_TIME = 10 * 60L; // 10분 (인증 완료 후 가입 가능 시간)
 
     private final UserRepository userRepository;
+    private final SocialAccountRepository socialAccountRepository;
 
     private final StringRedisTemplate redisTemplate;
     private final JavaMailSender mailSender;
@@ -157,6 +156,18 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new CustomException("해당 유저를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
         return UserInfoResponseDto.from(user);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyPageResponseDto getMyPageInfo(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 유저입니다.", ErrorCode.ACCESS_DENIED));
+
+        SocialAccount socialAccount = socialAccountRepository.findByUserId(user.getId())
+                .orElse(null);
+
+        return MyPageResponseDto.from(user, socialAccount);
     }
 
     private void sendEmailWithTempPassword(String toEmail, String tempPassword) {

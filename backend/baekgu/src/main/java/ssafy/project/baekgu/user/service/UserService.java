@@ -1,10 +1,7 @@
 package ssafy.project.baekgu.user.service;
 
 import ssafy.project.baekgu.user.dto.request.*;
-import ssafy.project.baekgu.user.dto.response.CheckDuplicateEmailResponseDto;
-import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
-import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
-import ssafy.project.baekgu.user.dto.response.UserInfoResponseDto;
+import ssafy.project.baekgu.user.dto.response.*;
 
 public interface UserService {
 
@@ -21,5 +18,7 @@ public interface UserService {
     void sendTempPasswordByEmail(TempPasswordRequestDto tempPasswordRequestDto);
 
     UserInfoResponseDto checkUserInfo(Long userId);
+
+    MyPageResponseDto getMyPageInfo(Long userId);
 
 }

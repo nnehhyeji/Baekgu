@@ -9,10 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.user.dto.request.*;
-import ssafy.project.baekgu.user.dto.response.CheckDuplicateEmailResponseDto;
-import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
-import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
-import ssafy.project.baekgu.user.dto.response.UserInfoResponseDto;
+import ssafy.project.baekgu.user.dto.response.*;
 import ssafy.project.baekgu.user.service.UserService;
 
 @Slf4j
@@ -82,6 +79,14 @@ public class UserController {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         UserInfoResponseDto userInfoResponseDto = userService.checkUserInfo(userId);
         return SuccessResponse.success("유저 확인에 성공했습니다.", userInfoResponseDto);
+    }
+
+    @GetMapping("/mypage")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse getMyPage(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        MyPageResponseDto myPageResponseDto = userService.getMyPageInfo(userId);
+        return SuccessResponse.success("유저 정보 조회에 성공했습니다.", myPageResponseDto);
     }
 
 }
