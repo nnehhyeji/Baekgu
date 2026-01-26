@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.user.dto.request.*;
+import ssafy.project.baekgu.user.dto.response.CheckDuplicateEmailResponseDto;
 import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
 import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
 import ssafy.project.baekgu.user.service.UserService;
@@ -36,6 +37,18 @@ public class UserController {
             return SuccessResponse.success("사용가능한 닉네임입니다.", checkDuplicateNicknameResponseDto);
         } else {
             return SuccessResponse.success("이미 존재하는 닉네임입니다.", checkDuplicateNicknameResponseDto);
+        }
+    }
+
+    @PostMapping("/check/emails")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse checkDuplicateEmail(
+            @RequestBody @Valid CheckDuplicateEmailRequestDto checkDuplicateEmailRequestDto) {
+        CheckDuplicateEmailResponseDto checkDuplicateEmailResponseDto = userService.isAvailableEmail(checkDuplicateEmailRequestDto);
+        if (checkDuplicateEmailResponseDto.isAvailable()) {
+            return SuccessResponse.success("사용가능한 이메일입니다.", checkDuplicateEmailResponseDto);
+        } else {
+            return SuccessResponse.success("이미 존재하는 이메일입니다.", checkDuplicateEmailResponseDto);
         }
     }
 

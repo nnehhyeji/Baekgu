@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.user.dto.request.*;
+import ssafy.project.baekgu.user.dto.response.CheckDuplicateEmailResponseDto;
 import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
 import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
 import ssafy.project.baekgu.user.entity.User;
@@ -82,6 +83,22 @@ public class UserServiceImpl implements UserService {
             responseDto = new CheckDuplicateNicknameResponseDto(false);
         } else {
             responseDto = new CheckDuplicateNicknameResponseDto(true);
+        }
+
+        return responseDto;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CheckDuplicateEmailResponseDto isAvailableEmail(CheckDuplicateEmailRequestDto checkDuplicateEmailRequestDto) {
+
+        boolean result = userRepository.existsByEmail(checkDuplicateEmailRequestDto.getEmail());
+        CheckDuplicateEmailResponseDto responseDto = null;
+
+        if (result) {
+            responseDto = new CheckDuplicateEmailResponseDto(false);
+        } else {
+            responseDto = new CheckDuplicateEmailResponseDto(true);
         }
 
         return responseDto;
