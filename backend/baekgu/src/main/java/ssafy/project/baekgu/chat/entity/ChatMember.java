@@ -23,11 +23,11 @@ public class ChatMember {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User userId;
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "chat_room_id", nullable = false)
-    private ChatRoom chatRoomId;
+    private ChatRoom chatRoom;
 
     @Column(name = "last_read_at")
     // 여기는 뭐 추가해줘야하지 음

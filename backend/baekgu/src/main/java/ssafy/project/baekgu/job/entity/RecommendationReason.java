@@ -19,11 +19,11 @@ public class RecommendationReason {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User userId;
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "posting_id", nullable = false)
-    private JobPosting jobPostingId;
+    private JobPosting jobPosting;
 
     @NotNull
     @Column(name = "recommendation_reason", columnDefinition = "TEXT")

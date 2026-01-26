@@ -18,7 +18,7 @@ public class CoverLetterQuestion {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cover_letter_id", nullable = false)
-    private CoverLetter coverLetterId;
+    private CoverLetter coverLetter;
 
     @NotNull
     @Column(name = "question_text")

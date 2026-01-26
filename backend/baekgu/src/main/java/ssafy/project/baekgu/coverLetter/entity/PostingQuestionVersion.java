@@ -24,11 +24,11 @@ public class PostingQuestionVersion {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cover_letter_question_id", nullable = false)
-    private CoverLetterQuestion coverLetterQuestionId;
+    private CoverLetterQuestion coverLetterQuestion;
 
     @NotNull
     @Column(name = "gitRepoId")
-    private Long gitRepoId;
+    private Long gitRepo;
 
     @NotNull
     @Column(name = "version_name")

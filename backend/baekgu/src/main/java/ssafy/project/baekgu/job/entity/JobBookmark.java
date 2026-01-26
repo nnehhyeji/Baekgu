@@ -17,10 +17,10 @@ public class JobBookmark {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "job_posting_id", nullable = false)
-    private JobPosting jobPostingId;
+    private JobPosting jobPosting;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "folder_id", nullable = false)
-    private JobBookmarkFolder jobBookmarkFolderId;
+    private JobBookmarkFolder jobBookmarkFolder;
 
 }

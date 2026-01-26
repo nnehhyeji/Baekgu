@@ -18,7 +18,7 @@ public class PostingQuestion {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "posting_id", nullable = false)
-    private JobPosting jobPostingId;
+    private JobPosting jobPosting;
 
     @NotNull
     @Column(name = "question_text")

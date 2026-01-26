@@ -28,11 +28,11 @@ public class CoverLetter {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User userId;
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "job_posting_id", nullable = false)
-    private JobPosting jobPostingId;
+    private JobPosting jobPosting;
 
     @NotNull
     @Column(name = "job_posting_created_at")

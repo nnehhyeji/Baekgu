@@ -19,11 +19,11 @@ public class Payment {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User userId;
+    private User user;
 
     @NotNull
     @Column(name = "order_id")
-    private Long orderId;
+    private Long order;
 
     @Column(name = "payment_key")
     private String paymentKey;

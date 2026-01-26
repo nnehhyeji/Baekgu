@@ -18,7 +18,7 @@ public class SocialAccount {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User userId;
+    private User user;
 
     @NotNull
     @Builder.Default
@@ -26,7 +26,7 @@ public class SocialAccount {
 
     @NotNull
     @Column(name = "provider_user_Id")
-    private Long providerUserId;
+    private Long providerUser;
 
     @NotNull
     @Column(name = "github_url")

@@ -18,7 +18,7 @@ public class SingleAnalysis {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "custom_user_report_id")
-    private CustomUserReport customUserReportId;
+    private CustomUserReport customUserReport;
 
     @NotNull
     @Column(columnDefinition = "JSON")
