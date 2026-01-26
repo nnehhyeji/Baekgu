@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ssafy.project.baekgu.chat.repository.ChatMemberRepository;
+import ssafy.project.baekgu.chat.repository.ChatRoomRepository;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.job.dto.condition.JobPostingSearchCond;
@@ -32,6 +34,7 @@ public class JobServiceImpl implements JobService {
     private final JobPostingRepository jobPostingRepository;
     private final JobBookmarkRepository jobBookmarkRepository;
     private final RecommendationReasonRepository recommendationReasonRepository;
+    private final ChatMemberRepository chatMemberRepository;
 
 
     @Override
@@ -52,7 +55,12 @@ public class JobServiceImpl implements JobService {
                 userId
             );
 
-        return JobPostingResponseDto.from(jobPosting, bookmarkCount, isBookmarked);
+        boolean isChatJoined =
+            chatMemberRepository
+                .existsByChatRoom_JobPosting_IdAndUser_Id(jobPostingId, userId);
+
+
+        return JobPostingResponseDto.from(jobPosting, bookmarkCount, isBookmarked, isChatJoined);
     }
 
     @Override
