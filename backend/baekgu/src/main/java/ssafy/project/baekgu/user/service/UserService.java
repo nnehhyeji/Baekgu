@@ -21,4 +21,6 @@ public interface UserService {
 
     MyPageResponseDto getMyPageInfo(Long userId);
 
+    MyPageResponseDto updateMyPage(Long userId, MyPageUpdateRequestDto requestDto);
+
 }

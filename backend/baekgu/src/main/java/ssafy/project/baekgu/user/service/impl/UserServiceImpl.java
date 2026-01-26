@@ -170,6 +170,30 @@ public class UserServiceImpl implements UserService {
         return MyPageResponseDto.from(user, socialAccount);
     }
 
+    @Override
+    public MyPageResponseDto updateMyPage(Long userId, MyPageUpdateRequestDto requestDto) {
+        // 1. 유저 조회
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 유저입니다.", ErrorCode.ACCESS_DENIED));
+
+        // 2. 비밀번호가 들어온 경우에만 암호화
+        String encodedPassword = null;
+        if (requestDto.password() != null && !requestDto.password().isBlank()) {
+            encodedPassword = passwordEncoder.encode(requestDto.password());
+        }
+
+        // 3. 엔티티 업데이트 (Dirty Checking에 의해 트랜잭션 종료 시 DB 반영)
+        user.updateProfile(
+                requestDto.description(),
+                requestDto.team(),
+                requestDto.nickname(),
+                encodedPassword,
+                requestDto.phoneNumber()
+        );
+        SocialAccount socialAccount = socialAccountRepository.findByUserId(user.getId()).orElse(null);
+        return MyPageResponseDto.from(user, socialAccount);
+    }
+
     private void sendEmailWithTempPassword(String toEmail, String tempPassword) {
         try {
             MimeMessage message = mailSender.createMimeMessage();

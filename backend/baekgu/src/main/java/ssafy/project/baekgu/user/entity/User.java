@@ -66,4 +66,13 @@ public class User {
         this.userRole = userRole;
         this.providerType = true;
     }
+
+    // 마이페이지 수정 화면 보니 들어간 값들만 수정함, -> 아래처럼 들어오는 값들만 수정
+    public void updateProfile(String description, String team, String nickname, String encodedPassword, String phoneNumber) {
+        if (description != null) this.description = description;
+        if (team != null) this.team = team;
+        if (nickname != null) this.nickname = nickname;
+        if (encodedPassword != null && !encodedPassword.isBlank()) this.password = encodedPassword;
+        if (phoneNumber != null) this.phoneNumber = phoneNumber;
+    }
 }

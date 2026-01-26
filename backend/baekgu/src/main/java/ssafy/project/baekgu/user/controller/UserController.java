@@ -89,4 +89,15 @@ public class UserController {
         return SuccessResponse.success("유저 정보 조회에 성공했습니다.", myPageResponseDto);
     }
 
+    @PatchMapping("/me")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse updateMyPage(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @RequestBody MyPageUpdateRequestDto requestDto) {
+
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        MyPageResponseDto myPageResponseDto = userService.updateMyPage(userId, requestDto);
+        return SuccessResponse.success("마이페이지 수정에 성공했습니다.", myPageResponseDto);
+    }
+
 }
