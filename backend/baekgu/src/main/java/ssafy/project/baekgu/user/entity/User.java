@@ -39,7 +39,7 @@ public class User {
 
     @NotNull
     @Column(name = "provider_type")
-    private Boolean providerType = false;
+    private Boolean providerType;
 
     @NotNull
     @CreatedDate
