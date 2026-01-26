@@ -10,11 +10,14 @@ import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.job.dto.condition.JobPostingSearchCond;
 import ssafy.project.baekgu.job.dto.response.JobPostingListResponseDto;
 import ssafy.project.baekgu.job.dto.response.JobPostingResponseDto;
+import ssafy.project.baekgu.job.dto.response.RecommendationReasonResponseDto;
 import ssafy.project.baekgu.job.entity.CareerType;
 import ssafy.project.baekgu.job.entity.CompanyType;
 import ssafy.project.baekgu.job.entity.JobPosting;
+import ssafy.project.baekgu.job.entity.RecommendationReason;
 import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
 import ssafy.project.baekgu.job.repository.JobPostingRepository;
+import ssafy.project.baekgu.job.repository.RecommendationReasonRepository;
 import ssafy.project.baekgu.job.service.JobService;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.repository.UserRepository;
@@ -28,6 +31,7 @@ public class JobServiceImpl implements JobService {
     private final UserRepository userRepository;
     private final JobPostingRepository jobPostingRepository;
     private final JobBookmarkRepository jobBookmarkRepository;
+    private final RecommendationReasonRepository recommendationReasonRepository;
 
 
     @Override
@@ -53,10 +57,28 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public JobPostingListResponseDto searchJobPosting(JobPostingSearchCond cond) {
+        
 
         List<JobPostingResponseDto> jobPostingResponseDtos = jobPostingRepository.searchJobPosting(cond);
 
         return JobPostingListResponseDto.from(jobPostingResponseDtos);
+    }
+
+    @Override
+    public RecommendationReasonResponseDto getRecommendationReason(Long userId, Long jobPostingId) {
+
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        RecommendationReason recommendationReason = recommendationReasonRepository.findByUser_IdAndJobPosting_Id(userId, jobPostingId)
+            .orElse(null);
+
+        // 추천 이유가 db에 없으므로 AI를 돌림
+        if(recommendationReason == null) {
+            
+        }
+
+        return new RecommendationReasonResponseDto(recommendationReason.getRecommendationReason());
     }
 
 
