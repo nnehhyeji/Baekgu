@@ -1,4 +1,4 @@
-package ssafy.project.baekgu.auth.service;
+package ssafy.project.baekgu.auth.security;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;

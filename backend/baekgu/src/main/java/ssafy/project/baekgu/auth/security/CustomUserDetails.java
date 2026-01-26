@@ -1,4 +1,4 @@
-package ssafy.project.baekgu.auth.service;
+package ssafy.project.baekgu.auth.security;
 
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
