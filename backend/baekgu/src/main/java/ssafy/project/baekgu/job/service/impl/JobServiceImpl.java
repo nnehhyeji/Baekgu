@@ -57,7 +57,6 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public JobPostingListResponseDto searchJobPosting(JobPostingSearchCond cond) {
-        
 
         List<JobPostingResponseDto> jobPostingResponseDtos = jobPostingRepository.searchJobPosting(cond);
 
