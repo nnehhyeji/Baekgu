@@ -38,13 +38,7 @@ public class UserServiceImpl implements UserService {
         User user = userBuilder.build();
         userRepository.save(user);
 
-        if (user.getProviderType()) {
-            return SignupResponseDto.from(user, null);
-        } else {
-            SocialAccount socialAccount = socialAccountRepository.findByUserId(user)
-                    .orElseThrow(() -> new CustomException("존재하는 깃허브 계정이 없습니다.", ErrorCode.GITHUB_REPO_NOT_FOUND));
-            return SignupResponseDto.from(user, socialAccount.getGithubUrl());
-        }
+        return SignupResponseDto.from(user);
 
     }
 

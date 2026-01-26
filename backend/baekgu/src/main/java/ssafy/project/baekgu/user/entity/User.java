@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "users")
 public class User {
 
@@ -35,11 +37,12 @@ public class User {
     @NotNull
     @Column(name = "profile_image")
     @Builder.Default
-    private String profileImage = null; // 프로필 이미지 기본 이미지 선정하기
+    private String profileImage = "https://naver.com"; // 프로필 이미지 기본 이미지 선정하기
 
     @NotNull
     @Column(name = "provider_type")
-    private Boolean providerType;
+    @Builder.Default
+    private Boolean providerType = false;
 
     @NotNull
     @CreatedDate

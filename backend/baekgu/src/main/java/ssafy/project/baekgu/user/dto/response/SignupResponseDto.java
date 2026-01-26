@@ -25,10 +25,9 @@ public record SignupResponseDto(
         String nickname,
         String profileImage,
         Boolean providerType,
-        String githubUrl,
         LocalDateTime createdAt
 ) {
-    public static SignupResponseDto from(User user, String githubUrl) {
+    public static SignupResponseDto from(User user) {
         return new SignupResponseDto(
                 user.getId(),
                 user.getEmail(),
@@ -36,7 +35,6 @@ public record SignupResponseDto(
                 user.getNickname(),
                 user.getProfileImage(),
                 user.getProviderType(),
-                githubUrl,
                 user.getCreatedAt()
         );
     }
