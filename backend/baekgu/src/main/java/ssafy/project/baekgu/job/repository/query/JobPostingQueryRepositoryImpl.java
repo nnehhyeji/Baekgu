@@ -1,6 +1,8 @@
 package ssafy.project.baekgu.job.repository.query;
 
 
+import static ssafy.project.baekgu.chat.entity.QChatMember.chatMember;
+import static ssafy.project.baekgu.chat.entity.QChatRoom.chatRoom;
 import static ssafy.project.baekgu.job.entity.QJobBookmark.jobBookmark;
 import static ssafy.project.baekgu.job.entity.QJobBookmarkFolder.jobBookmarkFolder;
 import static ssafy.project.baekgu.job.entity.QJobPosting.jobPosting;
@@ -45,6 +47,20 @@ public class JobPostingQueryRepositoryImpl implements JobPostingQueryRepository 
                     )
                     .exists();
 
+        Expression<Boolean> isChatJoinedExpr =
+            (userId == null)
+                ? Expressions.constant(false)
+                : JPAExpressions
+                    .selectOne()
+                    .from(chatMember)
+                    .join(chatMember.chatRoom, chatRoom)
+                    .where(
+                        chatMember.user.id.eq(userId),
+                        chatRoom.jobPosting.id.eq(jobPosting.id),          // 공고 매칭
+                        chatMember.isParticipated.isTrue()                 // 참여중만
+                    )
+                    .exists();
+
 
         return query
             .select(Projections.constructor(
@@ -64,7 +80,8 @@ public class JobPostingQueryRepositoryImpl implements JobPostingQueryRepository 
                 jobPosting.companyAnalysis,
                 jobPosting.viewCount,
                 jobBookmark.id.countDistinct(),
-                isBookmarkedExpr
+                isBookmarkedExpr,
+                isChatJoinedExpr
             ))
             .from(jobPosting)
             .leftJoin(jobBookmark).on(jobBookmark.jobPosting.id.eq(jobPosting.id))
