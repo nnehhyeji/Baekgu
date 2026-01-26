@@ -16,6 +16,7 @@ import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.job.dto.condition.JobPostingSearchCond;
 import ssafy.project.baekgu.job.dto.response.JobPostingListResponseDto;
 import ssafy.project.baekgu.job.dto.response.JobPostingResponseDto;
+import ssafy.project.baekgu.job.dto.response.RecommendationReasonResponseDto;
 import ssafy.project.baekgu.job.entity.CareerType;
 import ssafy.project.baekgu.job.entity.CompanyType;
 import ssafy.project.baekgu.job.entity.EmploymentType;
@@ -59,6 +60,18 @@ public class JobController {
         JobPostingListResponseDto jobPostingListResponseDto = jobService.searchJobPosting(jobPostingSearchCond);
 
         return new SuccessResponse("공고 검색을 성공했습니다.", jobPostingListResponseDto);
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/{jobPostingId}/reason")
+    public SuccessResponse getRecommendationReason(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("jobPostingId") Long jobPostingId
+    ) {
+        RecommendationReasonResponseDto recommendationReasonResponseDto = jobService.getRecommendationReason(
+            customUserDetails.getUserId(), jobPostingId);
+
+        return new SuccessResponse("공고 추천 이유 조회를 성공했습니다.", recommendationReasonResponseDto);
     }
 
 }
