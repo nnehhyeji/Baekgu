@@ -11,10 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
-import ssafy.project.baekgu.user.dto.request.CheckDuplicateNicknameRequestDto;
-import ssafy.project.baekgu.user.dto.request.CheckEmailCodeRequestDto;
-import ssafy.project.baekgu.user.dto.request.SendEmailCodeRequestDto;
-import ssafy.project.baekgu.user.dto.request.SignupRequestDto;
+import ssafy.project.baekgu.user.dto.request.*;
 import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
 import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
 import ssafy.project.baekgu.user.entity.User;
@@ -24,6 +21,7 @@ import ssafy.project.baekgu.user.repository.UserRepository;
 import ssafy.project.baekgu.user.service.UserService;
 
 import java.time.Duration;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -90,6 +88,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public void sendToEmail(SendEmailCodeRequestDto sendEmailCodeRequestDto) {
         if (userRepository.existsByEmail(sendEmailCodeRequestDto.getEmail())) {
             throw new CustomException("이미 가입된 이메일입니다.", ErrorCode.ALREADY_EXISTS_EMAIL);
@@ -118,6 +117,36 @@ public class UserServiceImpl implements UserService {
                 VERIFIED_PREFIX + checkEmailCodeRequestDto.getEmail(),
                 "true",
                 Duration.ofSeconds(VERIFIED_LIMIT_TIME));
+    }
+
+    @Override
+    public void sendTempPasswordByEmail(TempPasswordRequestDto tempPasswordRequestDto) {
+
+        User user = userRepository.findByEmail(tempPasswordRequestDto.getEmail())
+                .orElseThrow(() -> new CustomException("해당 이메일의 유저를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        String tempPassword = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+
+        String encodedPassword = passwordEncoder.encode(tempPassword);
+        user.updatePassword(encodedPassword);
+
+        sendEmailWithTempPassword(user.getEmail(), tempPassword);
+    }
+
+    private void sendEmailWithTempPassword(String toEmail, String tempPassword) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setTo(toEmail);
+            helper.setSubject("[Baekgu] 임시 비밀번호 발급 안내");
+            helper.setText("안녕하세요. 요청하신 임시 비밀번호는 <h3>" + tempPassword + "</h3> 입니다.<br>" +
+                    "로그인 후 반드시 비밀번호를 변경해 주세요.", true);
+
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new CustomException("이메일 발송에 실패했습니다.", ErrorCode.INTERNAL_SERVER_ERROR);
+        }
     }
 
     private void sendEmail(String toEmail, String code) {

@@ -57,4 +57,8 @@ public class User {
     private String team;
 
     private String phoneNumber;
+
+    public void updatePassword(String encodedPassword) {
+        this.password = encodedPassword;
+    }
 }
