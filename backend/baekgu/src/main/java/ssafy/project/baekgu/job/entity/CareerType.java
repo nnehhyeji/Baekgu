@@ -5,5 +5,5 @@ public enum CareerType {
     EXPERIENCED,     // 경력
     CONTRACT,        // 계약직
     INTERN,          // 인턴
-    TRAINING;        // 교육
+    TRAINING        // 교육
 }

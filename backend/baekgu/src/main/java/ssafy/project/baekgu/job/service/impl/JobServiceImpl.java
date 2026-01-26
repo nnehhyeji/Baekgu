@@ -1,12 +1,17 @@
 package ssafy.project.baekgu.job.service.impl;
 
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.job.dto.condition.JobPostingSearchCond;
+import ssafy.project.baekgu.job.dto.response.JobPostingListResponseDto;
 import ssafy.project.baekgu.job.dto.response.JobPostingResponseDto;
+import ssafy.project.baekgu.job.entity.CareerType;
+import ssafy.project.baekgu.job.entity.CompanyType;
 import ssafy.project.baekgu.job.entity.JobPosting;
 import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
 import ssafy.project.baekgu.job.repository.JobPostingRepository;
@@ -45,4 +50,14 @@ public class JobServiceImpl implements JobService {
 
         return JobPostingResponseDto.from(jobPosting, bookmarkCount, isBookmarked);
     }
+
+    @Override
+    public JobPostingListResponseDto searchJobPosting(JobPostingSearchCond cond) {
+
+        List<JobPostingResponseDto> jobPostingResponseDtos = jobPostingRepository.searchJobPosting(cond);
+
+        return JobPostingListResponseDto.from(jobPostingResponseDtos);
+    }
+
+
 }
