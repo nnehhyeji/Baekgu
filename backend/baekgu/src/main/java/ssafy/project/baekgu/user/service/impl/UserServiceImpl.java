@@ -1,30 +1,45 @@
 package ssafy.project.baekgu.user.service.impl;
 
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.user.dto.request.CheckDuplicateNicknameRequestDto;
+import ssafy.project.baekgu.user.dto.request.CheckEmailCodeRequestDto;
+import ssafy.project.baekgu.user.dto.request.SendEmailCodeRequestDto;
 import ssafy.project.baekgu.user.dto.request.SignupRequestDto;
 import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
 import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
-import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 import ssafy.project.baekgu.user.service.UserService;
 
+import java.time.Duration;
+
 @Service
 @Transactional
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
-    private final PasswordEncoder passwordEncoder;
+    private static final String AUTH_CODE_PREFIX = "email_code:";
+    private static final String VERIFIED_PREFIX = "email_verified:";
+    private static final long CODE_LIMIT_TIME = 5 * 60L; // 5분 (인증번호 유효시간)
+    private static final long VERIFIED_LIMIT_TIME = 10 * 60L; // 10분 (인증 완료 후 가입 가능 시간)
+
     private final UserRepository userRepository;
-    private final SocialAccountRepository socialAccountRepository;
+
+    private final StringRedisTemplate redisTemplate;
+    private final JavaMailSender mailSender;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public SignupResponseDto signup(SignupRequestDto signupRequestDto) {
@@ -57,6 +72,50 @@ public class UserServiceImpl implements UserService {
         }
 
         return responseDto;
+    }
+
+    @Override
+    public void sendToEmail(SendEmailCodeRequestDto sendEmailCodeRequestDto) {
+        if (userRepository.existsByEmail(sendEmailCodeRequestDto.getEmail())) {
+            throw new CustomException("이미 가입된 이메일입니다.", ErrorCode.ALREADY_EXISTS_EMAIL);
+        }
+
+        String code = String.valueOf((int) (Math.random() * 899999) + 100000);
+        redisTemplate.opsForValue().set(
+                AUTH_CODE_PREFIX + sendEmailCodeRequestDto.getEmail(),
+                code,
+                Duration.ofSeconds(CODE_LIMIT_TIME)
+        );
+
+        sendEmail(sendEmailCodeRequestDto.getEmail(), code);
+    }
+
+    @Override
+    public void verifiedCode(CheckEmailCodeRequestDto checkEmailCodeRequestDto) {
+        String savedCode = redisTemplate.opsForValue().get(AUTH_CODE_PREFIX + checkEmailCodeRequestDto.getEmail());
+
+        if (savedCode == null || !savedCode.equals(checkEmailCodeRequestDto.getCode())) {
+            throw new CustomException("인증번호가 일치하지 않거나 만료되었습니다.", ErrorCode.INVALID_PARAMETER);
+        }
+        // 인증 성공 -> 기존 인증번호 삭제 -> 인증됨 상태를 10분간 기록
+        redisTemplate.delete(AUTH_CODE_PREFIX + checkEmailCodeRequestDto.getEmail());
+        redisTemplate.opsForValue().set(
+                VERIFIED_PREFIX + checkEmailCodeRequestDto.getEmail(),
+                "true",
+                Duration.ofSeconds(VERIFIED_LIMIT_TIME));
+    }
+
+    private void sendEmail(String toEmail, String code) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setTo(toEmail);
+            helper.setSubject("[Baekgu] 회원가입 이메일 인증번호"); // 이부분은 프론트에서 해도되긴하는디
+            helper.setText("인증번호: <h3>" + code + "</h3><br>5분 내에 입력해주세요.", true);
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new CustomException("이메일 발송 실패", ErrorCode.INTERNAL_SERVER_ERROR);
+        }
     }
 
 

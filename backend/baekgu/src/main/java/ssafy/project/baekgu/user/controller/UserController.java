@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.user.dto.request.CheckDuplicateNicknameRequestDto;
+import ssafy.project.baekgu.user.dto.request.CheckEmailCodeRequestDto;
+import ssafy.project.baekgu.user.dto.request.SendEmailCodeRequestDto;
 import ssafy.project.baekgu.user.dto.request.SignupRequestDto;
 import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
 import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
@@ -38,6 +40,20 @@ public class UserController {
         } else {
             return SuccessResponse.success("이미 존재하는 닉네임입니다.", checkDuplicateNicknameResponseDto);
         }
+    }
+
+    @PostMapping("/email-verifications/request")
+    @ResponseStatus(HttpStatus.CREATED)
+    public SuccessResponse sendEmailCode(@RequestBody SendEmailCodeRequestDto sendEmailCodeRequestDto) {
+        userService.sendToEmail(sendEmailCodeRequestDto);
+        return SuccessResponse.success("인증번호가 발송되었습니다.", null);
+    }
+
+    @PostMapping("/email-verifications")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse verificationEmail(@RequestBody CheckEmailCodeRequestDto checkEmailCodeRequestDto) {
+        userService.verifiedCode(checkEmailCodeRequestDto);
+        return SuccessResponse.success("이메일 인증에 성공했습니다.", null);
     }
 
 }
