@@ -112,6 +112,7 @@ public class AuthServiceImpl implements AuthService {
                 .orElseGet(() -> registerNewUser(githubInfo));
 
         // 3. SocialAccount 정보 업데이트 또는 생성 (필드 매핑 수정)
+        user.updateUserToGithubUser(UserRole.GIT_USER);
         SocialAccount socialAccount = linkSocialAccount(user, githubInfo);
 
         // 4. Spring Security 인증 객체 생성

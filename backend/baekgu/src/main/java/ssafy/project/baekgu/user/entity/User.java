@@ -61,4 +61,9 @@ public class User {
     public void updatePassword(String encodedPassword) {
         this.password = encodedPassword;
     }
+
+    public void updateUserToGithubUser(UserRole userRole) {
+        this.userRole = userRole;
+        this.providerType = true;
+    }
 }
