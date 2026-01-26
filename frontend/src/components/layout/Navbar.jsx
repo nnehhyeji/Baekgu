@@ -49,7 +49,7 @@ const Navbar = () => {
 
       {/* Right: Login Info */}
       <div className="hidden md:flex items-center gap-2">
-        <span className="text-sm text-gray-500">로그인이 필요합니다.</span>
+        <Link to="/login" className="text-sm text-gray-500 hover:text-black transition-colors">로그인이 필요합니다.</Link>
         <div className="bg-[#A04545] text-white text-[10px] px-1.5 py-0.5 rounded-sm relative shadow-sm">
           <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-[#A04545]"></div>
           Welcome!
@@ -66,7 +66,7 @@ const Navbar = () => {
           <Link to="/chat-rooms" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>채팅</Link>
           <Link to="/mypage" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>마이페이지</Link>
           <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-sm text-gray-500">로그인이 필요합니다.</span>
+            <Link to="/login" className="text-sm text-gray-500 hover:text-black" onClick={() => setIsMenuOpen(false)}>로그인이 필요합니다.</Link>
           </div>
         </div>
       )}
