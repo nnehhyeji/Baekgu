@@ -10,6 +10,7 @@ import java.util.Optional;
 @Repository
 public interface SocialAccountRepository extends JpaRepository<SocialAccount, Long> {
 
-    Optional<SocialAccount> findByUserId(User user);
-
+    Optional<SocialAccount> findByUserIdAndProvider(Long userId, String provider);
+    Optional<SocialAccount> findByUserId(Long userId);
 }
+

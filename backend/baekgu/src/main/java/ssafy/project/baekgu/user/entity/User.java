@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import ssafy.project.baekgu.common.utils.Commons;
 
 import java.time.LocalDateTime;
 
@@ -61,4 +62,27 @@ public class User {
     public void updatePassword(String encodedPassword) {
         this.password = encodedPassword;
     }
+
+    public void updateUserToGithubUser(UserRole userRole) {
+        this.userRole = userRole;
+        this.providerType = true;
+    }
+
+    // 마이페이지 수정 화면 보니 들어간 값들만 수정함, -> 아래처럼 들어오는 값들만 수정
+    public void updateProfile(String description, String team, String nickname, String encodedPassword, String phoneNumber) {
+        if (description != null) this.description = description;
+        if (team != null) this.team = team;
+        if (nickname != null) this.nickname = nickname;
+        if (encodedPassword != null && !encodedPassword.isBlank()) this.password = encodedPassword;
+        if (phoneNumber != null) this.phoneNumber = phoneNumber;
+    }
+
+    public void updateProfileImage(String profileImageUrl) {
+        this.profileImage = profileImageUrl;
+    }
+
+    public void deleteProfileImage() {
+        this.profileImage = Commons.DEFAULT_IMAGE;
+    }
+
 }

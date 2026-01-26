@@ -9,11 +9,13 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.common.utils.S3Service;
 import ssafy.project.baekgu.user.dto.request.*;
-import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
-import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
+import ssafy.project.baekgu.user.dto.response.*;
+import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
@@ -34,10 +36,12 @@ public class UserServiceImpl implements UserService {
     private static final long VERIFIED_LIMIT_TIME = 10 * 60L; // 10분 (인증 완료 후 가입 가능 시간)
 
     private final UserRepository userRepository;
+    private final SocialAccountRepository socialAccountRepository;
 
     private final StringRedisTemplate redisTemplate;
     private final JavaMailSender mailSender;
     private final PasswordEncoder passwordEncoder;
+    private final S3Service s3Service;
 
     @Override
     public SignupResponseDto signup(SignupRequestDto signupRequestDto) {
@@ -89,6 +93,22 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
+    public CheckDuplicateEmailResponseDto isAvailableEmail(CheckDuplicateEmailRequestDto checkDuplicateEmailRequestDto) {
+
+        boolean result = userRepository.existsByEmail(checkDuplicateEmailRequestDto.getEmail());
+        CheckDuplicateEmailResponseDto responseDto = null;
+
+        if (result) {
+            responseDto = new CheckDuplicateEmailResponseDto(false);
+        } else {
+            responseDto = new CheckDuplicateEmailResponseDto(true);
+        }
+
+        return responseDto;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public void sendToEmail(SendEmailCodeRequestDto sendEmailCodeRequestDto) {
         if (userRepository.existsByEmail(sendEmailCodeRequestDto.getEmail())) {
             throw new CustomException("이미 가입된 이메일입니다.", ErrorCode.ALREADY_EXISTS_EMAIL);
@@ -131,6 +151,68 @@ public class UserServiceImpl implements UserService {
         user.updatePassword(encodedPassword);
 
         sendEmailWithTempPassword(user.getEmail(), tempPassword);
+    }
+
+    @Override
+    public UserInfoResponseDto checkUserInfo(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("해당 유저를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        return UserInfoResponseDto.from(user);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyPageResponseDto getMyPageInfo(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 유저입니다.", ErrorCode.ACCESS_DENIED));
+
+        SocialAccount socialAccount = socialAccountRepository.findByUserId(user.getId())
+                .orElse(null);
+
+        return MyPageResponseDto.from(user, socialAccount);
+    }
+
+    @Override
+    public MyPageResponseDto updateMyPage(Long userId, MyPageUpdateRequestDto requestDto) {
+        // 1. 유저 조회
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 유저입니다.", ErrorCode.ACCESS_DENIED));
+
+        // 2. 비밀번호가 들어온 경우에만 암호화
+        String encodedPassword = null;
+        if (requestDto.password() != null && !requestDto.password().isBlank()) {
+            encodedPassword = passwordEncoder.encode(requestDto.password());
+        }
+
+        // 3. 엔티티 업데이트 (Dirty Checking에 의해 트랜잭션 종료 시 DB 반영)
+        user.updateProfile(
+                requestDto.description(),
+                requestDto.team(),
+                requestDto.nickname(),
+                encodedPassword,
+                requestDto.phoneNumber()
+        );
+        SocialAccount socialAccount = socialAccountRepository.findByUserId(user.getId()).orElse(null);
+        return MyPageResponseDto.from(user, socialAccount);
+    }
+
+    @Override
+    public String updateProfileImage(Long userId, MultipartFile file) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 유저입니다.", ErrorCode.ACCESS_DENIED));
+
+        String newImageUrl = s3Service.uploadProfileImage(file, userId);
+        user.updateProfileImage(newImageUrl);
+
+        return newImageUrl;
+    }
+
+    @Override
+    public void deleteProfileImage(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 유저입니다.", ErrorCode.ACCESS_DENIED));
+        user.deleteProfileImage();
     }
 
     private void sendEmailWithTempPassword(String toEmail, String tempPassword) {

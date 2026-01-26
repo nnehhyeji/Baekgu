@@ -1,8 +1,8 @@
 package ssafy.project.baekgu.user.service;
 
+import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.baekgu.user.dto.request.*;
-import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
-import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
+import ssafy.project.baekgu.user.dto.response.*;
 
 public interface UserService {
 
@@ -10,10 +10,22 @@ public interface UserService {
 
     CheckDuplicateNicknameResponseDto isAvailableNickname(CheckDuplicateNicknameRequestDto checkDuplicateNicknameRequestDto);
 
+    CheckDuplicateEmailResponseDto isAvailableEmail(CheckDuplicateEmailRequestDto checkDuplicateEmailRequestDto);
+
     void sendToEmail(SendEmailCodeRequestDto sendEmailCodeRequestDto);
 
     void verifiedCode(CheckEmailCodeRequestDto checkEmailCodeRequestDto);
 
     void sendTempPasswordByEmail(TempPasswordRequestDto tempPasswordRequestDto);
+
+    UserInfoResponseDto checkUserInfo(Long userId);
+
+    MyPageResponseDto getMyPageInfo(Long userId);
+
+    MyPageResponseDto updateMyPage(Long userId, MyPageUpdateRequestDto requestDto);
+
+    String updateProfileImage(Long userId, MultipartFile file);
+
+    void deleteProfileImage(Long userId);
 
 }
