@@ -1,0 +1,48 @@
+package ssafy.project.baekgu.job.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ssafy.project.baekgu.common.advice.CustomException;
+import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.job.dto.response.JobPostingResponseDto;
+import ssafy.project.baekgu.job.entity.JobPosting;
+import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
+import ssafy.project.baekgu.job.repository.JobPostingRepository;
+import ssafy.project.baekgu.job.service.JobService;
+import ssafy.project.baekgu.user.entity.User;
+import ssafy.project.baekgu.user.repository.UserRepository;
+
+@Slf4j
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class JobServiceImpl implements JobService {
+
+    private final UserRepository userRepository;
+    private final JobPostingRepository jobPostingRepository;
+    private final JobBookmarkRepository jobBookmarkRepository;
+
+
+    @Override
+    public JobPostingResponseDto getJobPostingDetail(Long userId, Long jobPostingId) {
+
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        JobPosting jobPosting = jobPostingRepository.findById(jobPostingId)
+            .orElseThrow(() -> new CustomException("jobPosting ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.JOB_POSTING_NOT_FOUND));
+
+        jobPosting.increaseViewCount();
+        long bookmarkCount = jobBookmarkRepository.countByJobPostingId_Id(jobPostingId);
+
+        boolean isBookmarked =
+            jobBookmarkRepository.existsByJobPostingId_IdAndJobBookmarkFolderId_UserId(
+                jobPostingId,
+                userId
+            );
+
+        return JobPostingResponseDto.from(jobPosting, bookmarkCount, isBookmarked);
+    }
+}
