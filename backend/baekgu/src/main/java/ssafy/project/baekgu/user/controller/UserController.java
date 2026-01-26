@@ -4,12 +4,15 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.user.dto.request.*;
 import ssafy.project.baekgu.user.dto.response.CheckDuplicateEmailResponseDto;
 import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
 import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
+import ssafy.project.baekgu.user.dto.response.UserInfoResponseDto;
 import ssafy.project.baekgu.user.service.UserService;
 
 @Slf4j
@@ -71,6 +74,14 @@ public class UserController {
     public SuccessResponse sendTempPassword(@RequestBody TempPasswordRequestDto tempPasswordRequestDto) {
         userService.sendTempPasswordByEmail(tempPasswordRequestDto);
         return SuccessResponse.success("임시 비밀번호가 발급되었습니다.", null);
+    }
+
+    @GetMapping("/info")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse userInfo(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        UserInfoResponseDto userInfoResponseDto = userService.checkUserInfo(userId);
+        return SuccessResponse.success("유저 확인에 성공했습니다.", userInfoResponseDto);
     }
 
 }

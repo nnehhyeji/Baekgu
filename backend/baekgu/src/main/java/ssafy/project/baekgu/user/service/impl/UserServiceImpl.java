@@ -15,6 +15,7 @@ import ssafy.project.baekgu.user.dto.request.*;
 import ssafy.project.baekgu.user.dto.response.CheckDuplicateEmailResponseDto;
 import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
 import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
+import ssafy.project.baekgu.user.dto.response.UserInfoResponseDto;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
@@ -148,6 +149,14 @@ public class UserServiceImpl implements UserService {
         user.updatePassword(encodedPassword);
 
         sendEmailWithTempPassword(user.getEmail(), tempPassword);
+    }
+
+    @Override
+    public UserInfoResponseDto checkUserInfo(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("해당 유저를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        return UserInfoResponseDto.from(user);
     }
 
     private void sendEmailWithTempPassword(String toEmail, String tempPassword) {
