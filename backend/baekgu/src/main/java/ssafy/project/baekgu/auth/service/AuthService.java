@@ -11,4 +11,6 @@ public interface AuthService {
 
     AuthResultDto oauthLogin(String provider, String code, HttpServletRequest request, HttpServletResponse response);
 
+    void logout(Long userId);
+
 }

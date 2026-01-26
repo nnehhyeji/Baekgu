@@ -93,6 +93,11 @@ public class AuthServiceImpl implements AuthService {
                 .build();
     }
 
+    @Override
+    public void logout(Long userId) {
+        redisJwtService.delete(userId);
+    }
+
     @Transactional
     @Override
     public AuthResultDto oauthLogin(String provider, String code, HttpServletRequest request, HttpServletResponse response) {
