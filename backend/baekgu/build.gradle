@@ -50,6 +50,10 @@ dependencies {
 
 	// 레디스 의존성 설치
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+	// 또는 전체 starter를 사용하는 경우
+	implementation 'io.awspring.cloud:spring-cloud-aws-starter:4.0.0-M1'
+	implementation 'software.amazon.awssdk:s3:2.20.0' // 또는 최신 버전
 }
 
 tasks.named('test') {

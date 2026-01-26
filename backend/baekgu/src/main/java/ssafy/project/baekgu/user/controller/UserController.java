@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.user.dto.request.*;
@@ -94,10 +95,28 @@ public class UserController {
     public SuccessResponse updateMyPage(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @RequestBody MyPageUpdateRequestDto requestDto) {
-
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         MyPageResponseDto myPageResponseDto = userService.updateMyPage(userId, requestDto);
         return SuccessResponse.success("마이페이지 수정에 성공했습니다.", myPageResponseDto);
+    }
+
+    @PutMapping("/profile-image")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse updateProfileImage(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @RequestPart("profile-image")MultipartFile profileImage) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        String profileImageUrl = userService.updateProfileImage(userId, profileImage);
+        return SuccessResponse.success("프로필 이미지 수정에 성공했습니다.", profileImageUrl);
+    }
+
+    @DeleteMapping("/profile-image")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse deleteProfileImage(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        userService.deleteProfileImage(userId);
+        return SuccessResponse.success("프로필 이미지 삭제에 성공했습니다.", null);
     }
 
 }

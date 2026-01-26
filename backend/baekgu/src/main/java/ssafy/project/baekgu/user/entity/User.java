@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import ssafy.project.baekgu.common.utils.Commons;
 
 import java.time.LocalDateTime;
 
@@ -75,4 +76,13 @@ public class User {
         if (encodedPassword != null && !encodedPassword.isBlank()) this.password = encodedPassword;
         if (phoneNumber != null) this.phoneNumber = phoneNumber;
     }
+
+    public void updateProfileImage(String profileImageUrl) {
+        this.profileImage = profileImageUrl;
+    }
+
+    public void deleteProfileImage() {
+        this.profileImage = Commons.DEFAULT_IMAGE;
+    }
+
 }

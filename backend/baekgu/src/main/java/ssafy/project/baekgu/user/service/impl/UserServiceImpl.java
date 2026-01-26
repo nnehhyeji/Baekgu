@@ -9,8 +9,10 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.common.utils.S3Service;
 import ssafy.project.baekgu.user.dto.request.*;
 import ssafy.project.baekgu.user.dto.response.*;
 import ssafy.project.baekgu.user.entity.SocialAccount;
@@ -39,6 +41,7 @@ public class UserServiceImpl implements UserService {
     private final StringRedisTemplate redisTemplate;
     private final JavaMailSender mailSender;
     private final PasswordEncoder passwordEncoder;
+    private final S3Service s3Service;
 
     @Override
     public SignupResponseDto signup(SignupRequestDto signupRequestDto) {
@@ -192,6 +195,24 @@ public class UserServiceImpl implements UserService {
         );
         SocialAccount socialAccount = socialAccountRepository.findByUserId(user.getId()).orElse(null);
         return MyPageResponseDto.from(user, socialAccount);
+    }
+
+    @Override
+    public String updateProfileImage(Long userId, MultipartFile file) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 유저입니다.", ErrorCode.ACCESS_DENIED));
+
+        String newImageUrl = s3Service.uploadProfileImage(file, userId);
+        user.updateProfileImage(newImageUrl);
+
+        return newImageUrl;
+    }
+
+    @Override
+    public void deleteProfileImage(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 유저입니다.", ErrorCode.ACCESS_DENIED));
+        user.deleteProfileImage();
     }
 
     private void sendEmailWithTempPassword(String toEmail, String tempPassword) {
