@@ -6,7 +6,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.user.dto.request.CheckDuplicateNicknameRequestDto;
 import ssafy.project.baekgu.user.dto.request.SignupRequestDto;
+import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
 import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
@@ -40,6 +42,21 @@ public class UserServiceImpl implements UserService {
 
         return SignupResponseDto.from(user);
 
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CheckDuplicateNicknameResponseDto isAvailableNickname(CheckDuplicateNicknameRequestDto checkDuplicateNicknameRequestDto) {
+        boolean result = userRepository.existsByNickname(checkDuplicateNicknameRequestDto.getNickname());
+        CheckDuplicateNicknameResponseDto responseDto = null;
+
+        if (result) {
+            responseDto = new CheckDuplicateNicknameResponseDto(false);
+        } else {
+            responseDto = new CheckDuplicateNicknameResponseDto(true);
+        }
+
+        return responseDto;
     }
 
 

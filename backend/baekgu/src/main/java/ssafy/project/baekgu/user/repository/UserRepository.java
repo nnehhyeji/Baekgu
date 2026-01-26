@@ -7,4 +7,6 @@ import ssafy.project.baekgu.user.entity.User;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
+    boolean existsByNickname(String nickname);
+
 }
