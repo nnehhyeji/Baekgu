@@ -52,10 +52,6 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
                         throw e; // RT도 없으면 에러 던짐
                     }
                 }
-            } else if (refreshToken != null) {
-                // AT가 아예 없는 경우 RT로 인증 시도
-                jwtTokenProvider.isValidateToken(refreshToken);
-                reissueTokens(refreshToken, request, response);
             }
         } catch (Exception e) {
             log.error("JWT Authentication failed: {}", e.getMessage());

@@ -8,6 +8,7 @@ import lombok.*;
 @Getter
 public class AuthResultDto {
     private LocalLoginResponseDto localLoginResponseDto;
+    private SocialAccountResponseDto socialAccountResponseDto;
     private String accessToken;
     private String refreshToken;
 }
