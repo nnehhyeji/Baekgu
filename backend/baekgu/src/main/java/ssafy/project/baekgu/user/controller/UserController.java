@@ -6,10 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
-import ssafy.project.baekgu.user.dto.request.CheckDuplicateNicknameRequestDto;
-import ssafy.project.baekgu.user.dto.request.CheckEmailCodeRequestDto;
-import ssafy.project.baekgu.user.dto.request.SendEmailCodeRequestDto;
-import ssafy.project.baekgu.user.dto.request.SignupRequestDto;
+import ssafy.project.baekgu.user.dto.request.*;
 import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
 import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
 import ssafy.project.baekgu.user.service.UserService;
@@ -54,6 +51,13 @@ public class UserController {
     public SuccessResponse verificationEmail(@RequestBody CheckEmailCodeRequestDto checkEmailCodeRequestDto) {
         userService.verifiedCode(checkEmailCodeRequestDto);
         return SuccessResponse.success("이메일 인증에 성공했습니다.", null);
+    }
+
+    @PostMapping("/temp/password")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse sendTempPassword(@RequestBody TempPasswordRequestDto tempPasswordRequestDto) {
+        userService.sendTempPasswordByEmail(tempPasswordRequestDto);
+        return SuccessResponse.success("임시 비밀번호가 발급되었습니다.", null);
     }
 
 }
