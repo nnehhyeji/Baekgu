@@ -78,5 +78,7 @@ public class JobPosting {
     @Column(name = "view_count")
     private Long viewCount = 0L;
 
-
+    public void increaseViewCount() {
+        this.viewCount++;
+    }
 }
