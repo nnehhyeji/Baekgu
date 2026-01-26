@@ -23,9 +23,10 @@ public record JobPostingResponseDto(Long postingId,
                                     String companyAnalysis,
                                     Long viewCount,
                                     Long bookmarkCount,
-                                    boolean isBookmarked
+                                    boolean isBookmarked,
+                                    boolean isChatJoined
                                     ) {
-    public static JobPostingResponseDto from(JobPosting jobPosting, Long bookmarkCount, boolean isBookmarked) {
+    public static JobPostingResponseDto from(JobPosting jobPosting, Long bookmarkCount, boolean isBookmarked, boolean isChatJoined) {
         return new JobPostingResponseDto(
             jobPosting.getId(),
             jobPosting.getCompanyName(),
@@ -42,7 +43,8 @@ public record JobPostingResponseDto(Long postingId,
             jobPosting.getCompanyAnalysis(),
             jobPosting.getViewCount(),
             bookmarkCount,
-            isBookmarked
+            isBookmarked,
+            isChatJoined
         );
     }
 }
