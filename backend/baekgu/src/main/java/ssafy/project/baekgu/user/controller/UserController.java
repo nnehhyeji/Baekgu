@@ -6,7 +6,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
+import ssafy.project.baekgu.user.dto.request.CheckDuplicateNicknameRequestDto;
+import ssafy.project.baekgu.user.dto.request.CheckEmailCodeRequestDto;
+import ssafy.project.baekgu.user.dto.request.SendEmailCodeRequestDto;
 import ssafy.project.baekgu.user.dto.request.SignupRequestDto;
+import ssafy.project.baekgu.user.dto.response.CheckDuplicateNicknameResponseDto;
 import ssafy.project.baekgu.user.dto.response.SignupResponseDto;
 import ssafy.project.baekgu.user.service.UserService;
 
@@ -24,4 +28,32 @@ public class UserController {
         SignupResponseDto signupResponseDto = userService.signup(signupRequestDto);
         return SuccessResponse.success("회원가입 성공", signupResponseDto);
     }
+
+    @PostMapping("/validation/nickname")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse checkDuplicateNickname(
+            @RequestBody @Valid CheckDuplicateNicknameRequestDto checkDuplicateNicknameRequestDto) {
+        CheckDuplicateNicknameResponseDto checkDuplicateNicknameResponseDto = userService.isAvailableNickname(
+                checkDuplicateNicknameRequestDto);
+        if (checkDuplicateNicknameResponseDto.isAvailable()) {
+            return SuccessResponse.success("사용가능한 닉네임입니다.", checkDuplicateNicknameResponseDto);
+        } else {
+            return SuccessResponse.success("이미 존재하는 닉네임입니다.", checkDuplicateNicknameResponseDto);
+        }
+    }
+
+    @PostMapping("/email-verifications/request")
+    @ResponseStatus(HttpStatus.CREATED)
+    public SuccessResponse sendEmailCode(@RequestBody SendEmailCodeRequestDto sendEmailCodeRequestDto) {
+        userService.sendToEmail(sendEmailCodeRequestDto);
+        return SuccessResponse.success("인증번호가 발송되었습니다.", null);
+    }
+
+    @PostMapping("/email-verifications")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse verificationEmail(@RequestBody CheckEmailCodeRequestDto checkEmailCodeRequestDto) {
+        userService.verifiedCode(checkEmailCodeRequestDto);
+        return SuccessResponse.success("이메일 인증에 성공했습니다.", null);
+    }
+
 }
