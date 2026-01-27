@@ -19,6 +19,10 @@ public class JobPosting {
     private Long id;
 
     @NotNull
+    @Column(name = "jasoseol_id")
+    private Long jasoseolId;
+
+    @NotNull
     @Column(name = "company_name")
     private String companyName;
 
