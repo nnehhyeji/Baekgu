@@ -28,7 +28,7 @@ public class ChatController {
         @PathVariable("jobPostingId") Long jobPostingId
     ) {
 
-//        chatService.
+        chatService.joinChatRoom(customUserDetails.getUserId(), jobPostingId);
 
         return new SuccessResponse("채팅방에 참여에 성공했습니다.", null);
     }

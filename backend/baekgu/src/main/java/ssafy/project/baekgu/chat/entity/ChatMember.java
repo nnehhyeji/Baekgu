@@ -14,7 +14,15 @@ import java.time.LocalDateTime;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @EntityListeners(AuditingEntityListener.class)
-@Table(name = "chat_members")
+@Table(
+    name = "chat_members",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "uk_chat_member_user_room",
+            columnNames = {"user_id", "chat_room_id"}
+        )
+    }
+)
 public class ChatMember {
 
     @Id
@@ -36,4 +44,14 @@ public class ChatMember {
     @NotNull
     @Column(name = "is_participated")
     private Boolean isParticipated; // TINYINT 매핑
+
+    public void participate() {
+        this.isParticipated = true;
+        this.lastReadAt = LocalDateTime.now();
+    }
+
+    public void leave() {
+        this.isParticipated = false;
+    }
+
 }
