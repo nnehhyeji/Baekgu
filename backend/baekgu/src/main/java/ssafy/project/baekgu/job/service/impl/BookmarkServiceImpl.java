@@ -1,14 +1,20 @@
 package ssafy.project.baekgu.job.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.common.utils.PageInfo;
+import ssafy.project.baekgu.common.utils.SortInfo;
 import ssafy.project.baekgu.job.dto.request.CreateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.request.UpdateBookmarkFolderRequestDto;
+import ssafy.project.baekgu.job.dto.response.BookmarkDetailResponseDto;
 import ssafy.project.baekgu.job.dto.response.BookmarkFolderListResponseDto;
 import ssafy.project.baekgu.job.dto.response.BookmarkFolderResponseDto;
+import ssafy.project.baekgu.job.dto.response.BookmarkListPageResponseDto;
 import ssafy.project.baekgu.job.entity.JobBookmark;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
 import ssafy.project.baekgu.job.entity.JobPosting;
@@ -144,6 +150,40 @@ public class BookmarkServiceImpl implements BookmarkService {
         }
 
         jobBookmarkRepository.deleteByJobBookmarkFolderIdAndJobPostingId(bookmarkFolderId, jobPostingId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BookmarkListPageResponseDto getJobPostingsInFolder(Long userId, Long folderId, Pageable pageable) {
+        JobBookmarkFolder folder = jobBookmarkFolderRepository.findById(folderId)
+                .orElseThrow(() -> new CustomException("해당 폴더를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        if (!folder.getUser().getId().equals(userId)) {
+            throw new CustomException("조회 권한이 없습니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        Page<JobBookmark> bookmarkPage = jobBookmarkRepository.findAllByJobBookmarkFolderId(folderId, pageable);
+
+        List<BookmarkDetailResponseDto> bookmarkDetails = bookmarkPage.getContent().stream()
+                .map(b -> BookmarkDetailResponseDto.builder()
+                        .bookmarkId(b.getId())
+                        .companyName(b.getJobPosting().getCompanyName())
+                        .companyImage(b.getJobPosting().getCompanyImage())
+                        .recruitTitle(b.getJobPosting().getRecruitTitle())
+                        .jobTitle(b.getJobPosting().getJobTitle())
+                        .employmentType(b.getJobPosting().getEmploymentType())
+                        .employmentStartDate(b.getJobPosting().getEmploymentStartDate())
+                        .employmentEndDate(b.getJobPosting().getEmploymentEndDate())
+                        .build())
+                .toList();
+
+        return BookmarkListPageResponseDto.builder()
+                .pageInfo(PageInfo.of(bookmarkPage))
+                .sortInfo(SortInfo.of(bookmarkPage))
+                .folderId(folder.getId())
+                .folderName(folder.getFolderName())
+                .bookmarks(bookmarkDetails)
+                .build();
     }
 
 

@@ -1,8 +1,10 @@
 package ssafy.project.baekgu.job.service;
 
+import org.springframework.data.domain.Pageable;
 import ssafy.project.baekgu.job.dto.request.CreateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.request.UpdateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.response.BookmarkFolderListResponseDto;
+import ssafy.project.baekgu.job.dto.response.BookmarkListPageResponseDto;
 
 public interface BookmarkService {
 
@@ -17,5 +19,7 @@ public interface BookmarkService {
     void addJobPostingInBookmarkFolder(Long userId, Long bookmarkFolderId, Long jobPostingId);
 
     void deleteJobPostingFromBookmarkFolder(Long userId, Long bookmarkFolderId, Long jobPostingId);
+
+    BookmarkListPageResponseDto getJobPostingsInFolder(Long userId, Long folderId, Pageable pageable);
 
 }

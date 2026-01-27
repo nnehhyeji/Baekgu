@@ -1,6 +1,9 @@
 package ssafy.project.baekgu.job.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -9,6 +12,7 @@ import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.job.dto.request.CreateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.request.UpdateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.response.BookmarkFolderListResponseDto;
+import ssafy.project.baekgu.job.dto.response.BookmarkListPageResponseDto;
 import ssafy.project.baekgu.job.service.BookmarkService;
 
 @RestController
@@ -85,6 +89,18 @@ public class BookmarkController {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         bookmarkService.deleteJobPostingFromBookmarkFolder(userId, bookmarkFolderId, jobPostingId);
         return SuccessResponse.success("해당 공고를 북마크에서 삭제했습니다.", null);
+    }
+
+    @GetMapping("/{bookmarkFolderId}")
+    @ResponseStatus(HttpStatus.OK) // 해당 공고 필터링이 필요한가요?
+    public SuccessResponse getJobPostingsInFolder(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long bookmarkFolderId,
+            @PageableDefault(size = 10, direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        BookmarkListPageResponseDto response = bookmarkService.getJobPostingsInFolder(userId, bookmarkFolderId, pageable);
+        return SuccessResponse.success("북마크 목록 조회 성공", response);
     }
 
 }

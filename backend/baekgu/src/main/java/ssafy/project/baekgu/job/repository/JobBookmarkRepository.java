@@ -1,6 +1,10 @@
 package ssafy.project.baekgu.job.repository;
 
+import io.lettuce.core.dynamic.annotation.Param;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetterQuestion;
 import ssafy.project.baekgu.job.entity.JobBookmark;
 import ssafy.project.baekgu.job.entity.JobPosting;
@@ -11,12 +15,14 @@ public interface JobBookmarkRepository extends JpaRepository<JobBookmark, Long> 
     long countByJobPostingId_Id(Long jobPostingId);
 
     boolean existsByJobPostingId_IdAndJobBookmarkFolderId_UserId(
-        Long jobPostingId,
-        Long userId
+            Long jobPostingId,
+            Long userId
     );
 
     boolean existsByJobBookmarkFolderIdAndJobPostingId(Long folderId, Long jobPostingId);
 
     void deleteByJobBookmarkFolderIdAndJobPostingId(Long folderId, Long jobPostingId);
 
+    @Query("SELECT b FROM JobBookmark b JOIN FETCH b.jobPosting WHERE b.jobBookmarkFolder.id = :folderId")
+    Page<JobBookmark> findAllByJobBookmarkFolderId(@Param("folderId") Long folderId, Pageable pageable);
 }
