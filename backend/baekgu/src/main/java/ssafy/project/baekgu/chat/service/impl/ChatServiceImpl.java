@@ -65,8 +65,24 @@ public class ChatServiceImpl implements ChatService {
             return;
         }
 
+        // 이미 참여중
+        if (Boolean.TRUE.equals(chatMember.getIsParticipated())) return;
+
         // 재참여
         chatMember.participate();
 
+    }
+
+    @Override
+    public void leaveChatRoom(Long userId, Long chatRoomId) {
+
+        ChatMember chatMember = chatMemberRepository.findByUser_IdAndChatRoom_Id(userId, chatRoomId)
+            .orElse(null);
+
+        // 이미 없는 회원
+        if(chatMember == null) return;
+        if (Boolean.FALSE.equals(chatMember.getIsParticipated())) return;
+
+        chatMember.leave();
     }
 }
