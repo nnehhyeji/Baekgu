@@ -15,7 +15,9 @@ const InputGroup = ({
     readOnly = false,
     className = '',
     // Removed custom 'noBorder' prop to maintain standard reusability
-    inlineLabel = ''
+    inlineLabel = '',
+    buttonClassName = '',
+    autoComplete
 }) => {
     const [showPassword, setShowPassword] = React.useState(false);
     const isPasswordType = type === 'password';
@@ -47,10 +49,11 @@ const InputGroup = ({
                     onChange={onChange}
                     placeholder={placeholder}
                     readOnly={readOnly}
+                    autoComplete={autoComplete}
                     className={`
                         flex-1 px-4 py-3 rounded-none border text-sm outline-none transition-colors
-                        ${errorMessage ? 'border-red-500 bg-red-50' : 'border-gray-200 focus:border-[#9CA389]'}
-                        ${readOnly ? 'bg-gray-50 text-gray-500' : 'bg-white text-gray-800'}
+                        ${errorMessage ? 'border-red-500 bg-red-50' : 'border-[#C7C7C7] focus:border-[#9FAA7C]'}
+                        ${readOnly ? 'bg-gray-50 text-[#A5A5A5]' : 'bg-white text-gray-800'}
                         ${isPasswordType ? 'pr-10' : ''}
                         ${buttonText ? 'pr-24' : ''}
                         ${inlineLabel ? 'pl-36' : ''} 
@@ -60,7 +63,7 @@ const InputGroup = ({
 
                 {/* Inline Label - Positioned Absolutely to be visually inside but not affecting layout structure weirdly */}
                 {inlineLabel && (
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm whitespace-nowrap pointer-events-none z-20">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A5A5A5] text-sm whitespace-nowrap pointer-events-none z-20">
                         {inlineLabel}
                     </div>
                 )}
@@ -70,7 +73,7 @@ const InputGroup = ({
                     <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A5A5A5] hover:text-gray-600 focus:outline-none z-20"
                     >
                         {showPassword ? (
                             // Eye Icon (Visible) - User requested swap
@@ -92,7 +95,8 @@ const InputGroup = ({
                     <button
                         type="button"
                         onClick={onButtonClick}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 text-xs font-medium text-white bg-[#9CA389] hover:bg-[#8A9178] rounded-full whitespace-nowrap transition-colors"
+                        className={`absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-colors z-20 ${buttonClassName || "text-white bg-[#9FAA7C] hover:bg-[#8F996F]"
+                            }`}
                     >
                         {buttonText}
                     </button>
@@ -100,8 +104,8 @@ const InputGroup = ({
             </div>
 
             {/* Messages */}
-            {errorMessage && <p className="text-xs text-red-500 mt-0.5">{errorMessage}</p>}
-            {!errorMessage && helperText && <p className="text-[10px] text-gray-400 mt-0.5">{helperText}</p>}
+            {errorMessage && typeof errorMessage === 'string' && <p className="text-[10px] text-red-500 mt-0.5">{errorMessage}</p>}
+            {!errorMessage && helperText && <p className="text-[10px] text-[#A5A5A5] mt-0.5">{helperText}</p>}
         </div>
     );
 };

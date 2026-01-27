@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import InputGroup from '../../common/InputGroup';
 import Button from '../../common/Button';
+import { useNavigate } from 'react-router-dom';
 
 const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         nickname: '',
         password: '',
@@ -18,7 +20,8 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
     const [nicknameStatus, setNicknameStatus] = useState('idle'); // idle, available, duplicate, invalid
 
     // Validation Regex
-    const nicknameRegex = /^[a-zA-Z0-9가-힣]{2,10}$/;
+    // Backend compliant regex
+    const nicknameRegex = /^[가-힣a-zA-Z0-9]{2,10}$/;
     const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,20}$/;
 
     // Handlers
@@ -35,7 +38,9 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
             setNicknameStatus('invalid');
             return;
         }
-        // Simulation: "baekgu" is taken
+        // 백엔드와 연결해야 함 
+        // TODO: Replace with actual API call (e.g., axios.get('/api/check-nickname'))
+        // 현재는 "baekgu" 만 중복된 것으로 시뮬레이션 중
         if (formData.nickname === 'baekgu') {
             setNicknameStatus('duplicate');
         } else {
@@ -68,9 +73,9 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
     return (
         <div className="flex flex-col items-center justify-center w-full max-w-[600px] gap-8">
             {/* Message Box */}
-            <div className="w-full bg-[#fcfcfc] border-l-4 border-gray-200 p-6">
-                <h3 className="text-gray-500 font-medium text-lg">백구의 친구가 되어주셔서 감사합니다.</h3>
-                <p className="text-gray-400 text-sm">** We are friends ! **</p>
+            <div className="w-full bg-[#C2BAB5]/[0.08] border-l-4 border-[#C2BAB5] p-6 text-center">
+                <h3 className="text-gray-800 font-bold text-lg mb-1">백구의 친구가 되어주셔서 감사합니다.</h3>
+                <p className="text-[#A5A5A5] text-sm">** We are friends ! **</p>
             </div>
 
             {/* Form Fields */}
@@ -92,18 +97,19 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
                             name="nickname"
                             value={formData.nickname}
                             onChange={handleChange}
-                            buttonText="중복 확인"
+                            buttonText={nicknameStatus === 'available' ? "사용 가능" : "중복 확인"}
+                            buttonClassName={nicknameStatus === 'available' ? "bg-transparent text-[#C2BAB5]" : ""}
                             onButtonClick={handleNicknameCheck}
                             inlineLabel="닉네임"
-                            className="rounded-t-none border-t-0 focus:z-10 relative"
+                            className={`rounded-t-none -mt-px focus:z-10 relative ${nicknameStatus === 'invalid' || nicknameStatus === 'duplicate' ? 'z-10' : ''}`}
                             errorMessage={
                                 nicknameStatus === 'invalid' ? "한글, 영문, 숫자만 가능 (특수문자 금지), 2~10자" :
                                     nicknameStatus === 'duplicate' ? "이미 존재하는 닉네임입니다." : ""
                             }
                             helperText={
                                 nicknameStatus === 'available'
-                                    ? <span className="text-blue-500">사용 가능한 닉네임입니다.</span>
-                                    : "사용가능한 닉네임입니다. 중복 확인을 눌러주세요."
+                                    ? <span className="text-blue-400">사용 가능한 닉네임입니다.</span>
+                                    : "한글, 영문, 숫자만 가능 (특수문자 금지), 2~10자"
                             }
                         />
                     </div>
@@ -111,7 +117,12 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
 
                 {/* Password Section */}
                 <div>
-                    <h4 className="text-sm font-bold text-gray-800 mb-2">비밀번호 <span className="text-blue-500">•</span></h4>
+                    <h4 className="text-sm font-bold text-gray-800 mb-2">
+                        비밀번호 <span className="text-blue-500 mr-2">•</span>
+                        <span className={`text-[10px] font-normal ${errors.password ? 'text-red-400' : 'text-[#A5A5A5]'}`}>
+                            영문, 숫자, 특수문자 포함 8자 이상 20자 이하를 사용해 주세요.
+                        </span>
+                    </h4>
 
                     <div className="flex flex-col">
                         <InputGroup
@@ -121,8 +132,8 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
                             value={formData.password}
                             onChange={handleChange}
                             inlineLabel="비밀번호"
-                            className="rounded-b-none focus:z-10 relative"
-                            errorMessage={errors.password}
+                            className={`rounded-b-none focus:z-10 relative ${errors.password ? 'z-10' : ''}`}
+                            errorMessage={!!errors.password}
                         />
                         <InputGroup
                             type="password"
@@ -131,9 +142,9 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
                             value={formData.confirmPassword}
                             onChange={handleChange}
                             inlineLabel="비밀번호 확인"
-                            className="rounded-t-none border-t-0 focus:z-10 relative"
+                            className={`rounded-t-none -mt-px focus:z-10 relative ${errors.confirmPassword ? 'z-10' : ''}`}
                             errorMessage={errors.confirmPassword}
-                            helperText={!errors.confirmPassword && "영문, 숫자, 특수문자 포함 8자 이상 20자 이하를 사용해 주세요."}
+                            helperText={errors.confirmPassword && "비밀번호가 일치하지 않습니다."}
                         />
                     </div>
                 </div>
@@ -143,9 +154,14 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
             <div className="w-full mt-4">
                 <Button
                     variant="primary"
-                    className={!isFormValid ? "bg-gray-300 hover:bg-gray-300 cursor-not-allowed text-white" : ""}
+                    className={!isFormValid
+                        ? "!bg-white !border !border-[#C2BAB5] !text-[#C2BAB5] hover:!bg-white cursor-not-allowed shadow-none"
+                        : ""}
                     disabled={!isFormValid}
-                    onClick={() => alert("가입이 완료되었습니다!")}
+                    onClick={() => {
+                        alert("가입이 완료되었습니다!");
+                        navigate('/login');
+                    }}
                 >
                     가입하기
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 ml-1">
