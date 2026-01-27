@@ -20,7 +20,7 @@ public class SignupRequestDto {
     // 비밀번호: 영문, 숫자, 특수문자 포함 8자 이상 20자 이하 (가장 표준적인 보안 정책)
     @NotBlank(message = "Password is required")
     @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d)(?=.*[@$!%*#?&])[A-Za-z\\d@$!%*#?&]{8,20}$",
-            message = "영문, 숫자, 특수문자 퐇감 8자 이상 20자 이하의 비밀번호로 설정해주세요.")
+            message = "영문, 숫자, 특수문자 포함 8자 이상 20자 이하의 비밀번호로 설정해주세요.")
     private String password;
 
     // 닉네임: 한글, 영문, 숫자만 가능 (특수문자 금지), 2~10자
