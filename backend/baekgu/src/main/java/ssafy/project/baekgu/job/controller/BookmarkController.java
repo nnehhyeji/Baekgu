@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.job.dto.request.CreateBookmarkFolderRequestDto;
+import ssafy.project.baekgu.job.dto.response.BookmarkFolderListResponseDto;
 import ssafy.project.baekgu.job.service.BookmarkService;
 
 @RestController
@@ -25,6 +26,15 @@ public class BookmarkController {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         String bookmarkFolderName = bookmarkService.createBookmarkFolder(userId, createBookmarkFolderRequestDto);
         return SuccessResponse.success("북마크 폴더 생성 성공", bookmarkFolderName);
+    }
+
+    @GetMapping("")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse getBookmarkFolderList(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        BookmarkFolderListResponseDto bookmarkFolderListResponseDto = bookmarkService.getBookmarkFolderList(userId);
+        return SuccessResponse.success("북마크 폴더 리스트 조회 성공", bookmarkFolderListResponseDto);
     }
 
 }
