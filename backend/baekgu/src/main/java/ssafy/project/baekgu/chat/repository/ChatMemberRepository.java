@@ -2,11 +2,10 @@ package ssafy.project.baekgu.chat.repository;
 
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
-import ssafy.project.baekgu.ai.entity.CustomUserReport;
 import ssafy.project.baekgu.chat.entity.ChatMember;
 
 public interface ChatMemberRepository extends JpaRepository<ChatMember, Long> {
-    boolean existsByChatRoom_JobPosting_IdAndUser_Id(
+    boolean existsByChatRoom_JobPosting_IdAndUser_IdAndIsParticipatedTrue(
         Long jobPostingId,
         Long userId
     );
