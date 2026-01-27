@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.job.dto.request.CreateBookmarkFolderRequestDto;
+import ssafy.project.baekgu.job.dto.request.UpdateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.response.BookmarkFolderListResponseDto;
 import ssafy.project.baekgu.job.service.BookmarkService;
 
@@ -35,6 +36,31 @@ public class BookmarkController {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         BookmarkFolderListResponseDto bookmarkFolderListResponseDto = bookmarkService.getBookmarkFolderList(userId);
         return SuccessResponse.success("북마크 폴더 리스트 조회 성공", bookmarkFolderListResponseDto);
+    }
+
+    @PutMapping("/{bookmarkFolderId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse updateBookmarkFolder(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long bookmarkFolderId,
+            @RequestBody UpdateBookmarkFolderRequestDto updateBookmarkFolderRequestDto
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        String updateBookmarkFolderName = bookmarkService.updateBookmarkFolder(userId, bookmarkFolderId, updateBookmarkFolderRequestDto);
+
+        return SuccessResponse.success("북마크 폴더 이름 수정 성공", updateBookmarkFolderName);
+    }
+
+    @DeleteMapping("/{bookmarkFolderId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse deleteBookmarkFolder(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long bookmarkFolderId
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        bookmarkService.deleteBookmarkFolder(userId, bookmarkFolderId);
+
+        return SuccessResponse.success("북마크 폴더 삭제 성공", null);
     }
 
 }

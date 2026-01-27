@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.job.dto.request.CreateBookmarkFolderRequestDto;
+import ssafy.project.baekgu.job.dto.request.UpdateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.response.BookmarkFolderListResponseDto;
 import ssafy.project.baekgu.job.dto.response.BookmarkFolderResponseDto;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
@@ -56,6 +57,37 @@ public class BookmarkServiceImpl implements BookmarkService {
         return BookmarkFolderListResponseDto.builder()
                 .bookmarkFolders(folderList)
                 .build();
+    }
+
+    @Override
+    public String updateBookmarkFolder(Long userId, Long folderId, UpdateBookmarkFolderRequestDto requestDto) {
+
+        JobBookmarkFolder folder = jobBookmarkFolderRepository.findById(folderId)
+                .orElseThrow(() -> new CustomException("해당 폴더를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        if (!folder.getUser().getId().equals(userId)) {
+            throw new CustomException("수정 권한이 없습니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        if (jobBookmarkFolderRepository.existsByFolderName(requestDto.getFolderName())) {
+            throw new CustomException("이미 존재하는 폴더 이름입니다.", ErrorCode.ALREADY_BOOKMARKED);
+        }
+
+        folder.updateFolderName(requestDto.getFolderName());
+        return requestDto.getFolderName();
+    }
+
+    @Override
+    public void deleteBookmarkFolder(Long userId, Long folderId) {
+
+        JobBookmarkFolder folder = jobBookmarkFolderRepository.findById(folderId)
+                .orElseThrow(() -> new CustomException("해당 폴더를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        if (!folder.getUser().getId().equals(userId)) {
+            throw new CustomException("삭제 권한이 없습니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        jobBookmarkFolderRepository.delete(folder);
     }
 
 }
