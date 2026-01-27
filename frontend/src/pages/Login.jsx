@@ -13,7 +13,7 @@ const Login = () => {
     });
     const [rememberEmail, setRememberEmail] = useState(false);
 
-    // Redirect to home if already logged in
+    // 로그인 상태라면 홈으로 리다이렉트 (접근 제한)
     useEffect(() => {
         if (user) {
             navigate('/');
@@ -34,7 +34,7 @@ const Login = () => {
         }
 
         // Success: Set global user state and redirect
-        // Mocking user nickname as "jiwoo" for now
+        // [임시] 닉네임이 입력되었다면 로그인 성공 처리 (백엔드 연동 전)
         login('jiwoo');
     };
 
@@ -43,7 +43,7 @@ const Login = () => {
     return (
         <div className="w-full flex flex-col items-center justify-center min-h-[calc(100vh-64px)] bg-white px-4 py-10">
             <div className="w-full max-w-[600px] flex flex-col items-center gap-8">
-                {/* Header */}
+                {/* 로고 영역 */}
                 <div className="text-center space-y-2">
                     <h2 className="text-xl font-medium text-gray-800">준비의 일상 속 매일 만나는 서비스</h2>
                     <h1 className="text-xl font-medium text-gray-800">당신 가까이에 백구</h1>
@@ -64,7 +64,7 @@ const Login = () => {
                     <div className="flex-1 h-px bg-gray-200"></div>
                 </div>
 
-                {/* Login Form */}
+                {/* 로그인 폼 */}
                 <div className="w-full space-y-4">
                     <div className="flex flex-col">
                         <InputGroup
@@ -86,7 +86,7 @@ const Login = () => {
                         />
                     </div>
 
-                    {/* Remember Email Checkbox */}
+                    {/* 이메일 기억하기 체크박스 */}
                     <div className="flex items-center gap-2">
                         <button
                             type="button"
@@ -107,7 +107,7 @@ const Login = () => {
                         </span>
                     </div>
 
-                    {/* Login Action Button */}
+                    {/* 로그인 액션 버튼 */}
                     <Button
                         variant="primary"
                         className="!bg-[#C2BAB5] !text-white hover:!bg-[#AFA8A3] shadow-none"
@@ -116,7 +116,7 @@ const Login = () => {
                         로그인
                     </Button>
 
-                    {/* Footer Links */}
+                    {/* 하단 링크 (회원가입, 비밀번호 찾기) */}
                     <div className="w-full flex items-center justify-between text-xs text-[#A5A5A5] pt-2">
                         <Link to="/signup" className="hover:underline">회원가입</Link>
                         <Link to="/find-password" className="hover:underline">비밀번호 찾기</Link>

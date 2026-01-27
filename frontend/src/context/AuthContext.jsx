@@ -3,11 +3,11 @@ import React, { createContext, useContext, useState } from 'react';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-    // Mock User State. In real app, check localStorage or API.
+    // [임시 사용자 상태] 실제 앱에서는 로컬 스토리지나 API를 확인해야 합니다.
     const [user, setUser] = useState(null);
 
     const login = (nickname) => {
-        // [Frontend Simulation]
+        // [프론트엔드 시뮬레이션]
         // 백엔드 연결 전까지 프론트엔드 개발을 위해 "가짜 로그인"을 수행합니다.
         // 나중에는 이 부분에 axios.post('/api/login') 코드가 들어갑니다.
         setUser({ nickname });

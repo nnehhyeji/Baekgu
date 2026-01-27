@@ -18,9 +18,9 @@ const Navbar = () => {
 
   return (
     <nav className="w-full h-16 flex items-center px-8 bg-white border-b border-gray-100 relative z-50">
-      {/* Left: Hamburger & Logo */}
+      {/* 좌측: 햄버거 메뉴 & 로고 */}
       <div className="flex items-center gap-4 z-10 shrink-0">
-        {/* Hamburger Icon (Always Visible) */}
+        {/* 햄버거 아이콘 (항상 노출) */}
         <button
           className="p-1 text-gray-700 hover:text-black focus:outline-none"
           onClick={toggleMenu}
@@ -45,7 +45,7 @@ const Navbar = () => {
         </Link>
       </div>
 
-      {/* Center: Desktop Navigation (Left-aligned relative to logo) */}
+      {/* 중앙: 데스크톱 네비게이션 (로고 기준 좌측 정렬) */}
       <div className="hidden md:flex items-center gap-10 text-sm font-medium text-gray-600 ml-16">
         <Link to="/" className="hover:text-black transition-colors">HOME</Link>
         <Link to="/job-postings" className="hover:text-black transition-colors">공고</Link>
@@ -55,7 +55,7 @@ const Navbar = () => {
         <Link to="/mypage" className="hover:text-black transition-colors">마이페이지</Link>
       </div>
 
-      {/* Right: Login Info (Pushed to far right) */}
+      {/* 우측: 유저 정보 (최우측 배치) */}
       <div className="hidden md:flex items-center gap-2 z-10 ml-auto">
         {user ? (
           <div className="flex items-center gap-3">
@@ -77,7 +77,7 @@ const Navbar = () => {
         )}
       </div>
 
-      {/* Mobile Menu Dropdown */}
+      {/* 모바일 메뉴 드롭다운 */}
       {isMenuOpen && (
         <div className="absolute top-16 left-0 w-full bg-white border-b border-gray-100 shadow-lg flex flex-col p-4 space-y-4 z-40">
           <Link to="/" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>HOME</Link>

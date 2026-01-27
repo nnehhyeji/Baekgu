@@ -3,7 +3,7 @@ import InputGroup from '../../common/InputGroup';
 import Button from '../../common/Button';
 import { useNavigate } from 'react-router-dom';
 
-const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
+const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 단계 진행에 사용됨
     const navigate = useNavigate();
     const [formData, setFormData] = useState({
         nickname: '',
@@ -17,10 +17,10 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
         confirmPassword: ''
     });
 
-    const [nicknameStatus, setNicknameStatus] = useState('idle'); // idle, available, duplicate, invalid
+    const [nicknameStatus, setNicknameStatus] = useState('idle'); // 상태: idle, available, duplicate, invalid
 
-    // Validation Regex
-    // Backend compliant regex
+    // 유효성 검사 (Regex)
+    // 백엔드 규격에 맞는 정규식
     const nicknameRegex = /^[가-힣a-zA-Z0-9]{2,10}$/;
     const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,20}$/;
 
@@ -29,8 +29,7 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
 
-        // Reset specific errors on change
-        if (name === 'nickname') setNicknameStatus('idle');
+        // 입력 변경 시 특정 에러 상태 초기화
     };
 
     const handleNicknameCheck = () => {
@@ -39,7 +38,7 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
             return;
         }
         // 백엔드와 연결해야 함 
-        // TODO: Replace with actual API call (e.g., axios.get('/api/check-nickname'))
+        // TODO: 실제 API 호출로 대체 필요 (예: axios.get('/api/check-nickname'))
         // 현재는 "baekgu" 만 중복된 것으로 시뮬레이션 중
         if (formData.nickname === 'baekgu') {
             setNicknameStatus('duplicate');
@@ -48,16 +47,16 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
         }
     };
 
-    // Real-time Password Validation
+    // 실시간 비밀번호 유효성 검사
     useEffect(() => {
-        // Password Format
+        // 비밀번호 형식 검사
         if (formData.password && !passwordRegex.test(formData.password)) {
             setErrors(prev => ({ ...prev, password: '영문, 숫자, 특수문자 포함 8자 이상 20자 이하를 사용해 주세요.' }));
         } else {
             setErrors(prev => ({ ...prev, password: '' }));
         }
 
-        // Password Match
+        // 비밀번호 일치 확인
         if (formData.confirmPassword && formData.password !== formData.confirmPassword) {
             setErrors(prev => ({ ...prev, confirmPassword: '비밀번호가 일치하지 않습니다.' }));
         } else {
@@ -72,7 +71,7 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
 
     return (
         <div className="flex flex-col items-center justify-center w-full max-w-[600px] gap-8">
-            {/* Message Box */}
+            {/* 메시지 박스 */}
             <div className="w-full bg-[#C2BAB5]/[0.08] border-l-4 border-[#C2BAB5] p-6 text-center">
                 <h3 className="text-gray-800 font-bold text-lg mb-1">백구의 친구가 되어주셔서 감사합니다.</h3>
                 <p className="text-[#A5A5A5] text-sm">** We are friends ! **</p>
@@ -80,7 +79,7 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
 
             {/* Form Fields */}
             <div className="w-full space-y-8">
-                {/* User Info Section */}
+                {/* 사용자 정보 섹션 */}
                 <div>
                     <h4 className="text-sm font-bold text-gray-800 mb-2">사용자 정보 <span className="text-blue-500">•</span></h4>
 
@@ -115,7 +114,7 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
                     </div>
                 </div>
 
-                {/* Password Section */}
+                {/* 비밀번호 섹션 */}
                 <div>
                     <h4 className="text-sm font-bold text-gray-800 mb-2">
                         비밀번호 <span className="text-blue-500 mr-2">•</span>
@@ -150,7 +149,7 @@ const UserInfoForm = ({ onNext }) => { // onNext could be used for final submit
                 </div>
             </div>
 
-            {/* Buttons */}
+            {/* 버튼 영역 */}
             <div className="w-full mt-4">
                 <Button
                     variant="primary"

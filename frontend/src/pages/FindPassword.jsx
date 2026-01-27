@@ -14,8 +14,8 @@ const FindPassword = () => {
             return;
         }
 
-        // [Mock Logic] DB Check Simulation
-        // For testing, let's assume only 'team@naver.com' is registered.
+        // [임시 로직] DB 조회 시뮬레이션
+        // 테스트용: 'team@naver.com'만 가입된 것으로 가정합니다.
         // 모든 이메일을 허용하려면 이 조건을 변경하세요.
         const mockRegisteredEmail = 'team@naver.com';
 
@@ -24,7 +24,7 @@ const FindPassword = () => {
             return;
         }
 
-        // Success Case
+        // 성공 처리 (전송 완료 상태로 변경)
         setIsSent(true);
     };
 
@@ -32,7 +32,7 @@ const FindPassword = () => {
         <div className="w-full flex flex-col items-center justify-center min-h-[calc(100vh-64px)] bg-white px-4 py-10">
             <div className="w-full max-w-[600px] flex flex-col items-center gap-8">
 
-                {/* Header Section */}
+                {/* 헤더 영역 (안내 문구) */}
                 {isSent ? (
                     <div className="w-full bg-[#C2BAB5]/[0.08] border-l-4 border-[#C2BAB5] p-6 text-center mb-4">
                         <h2 className="text-xl font-bold text-gray-800 mb-1">비밀번호 찾기</h2>
@@ -49,7 +49,7 @@ const FindPassword = () => {
                     </div>
                 )}
 
-                {/* Form Section */}
+                {/* 폼 영역 (입력 필드 및 버튼) */}
                 <div className="w-full space-y-6">
                     <div className="space-y-4">
                         <InputGroup
@@ -62,7 +62,7 @@ const FindPassword = () => {
                             buttonClassName="text-white bg-[#9FAA7C] hover:bg-[#8F996F]"
                         />
 
-                        {/* Resend Link - Only visible after sending */}
+                        {/* 재전송 링크 - 전송 후에만 노출됨 */}
                         {isSent && (
                             <div className="flex items-center gap-1 text-xs text-gray-500">
                                 <span>임시 비밀번호를 받지 못하셨나요?</span>
@@ -76,7 +76,7 @@ const FindPassword = () => {
                         )}
                     </div>
 
-                    {/* Login Button */}
+                    {/* 로그인 버튼 */}
                     <Button
                         variant="primary"
                         className="!bg-[#C2BAB5] !text-white hover:!bg-[#AFA8A3]"
