@@ -9,8 +9,12 @@ import ssafy.project.baekgu.job.dto.request.CreateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.request.UpdateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.response.BookmarkFolderListResponseDto;
 import ssafy.project.baekgu.job.dto.response.BookmarkFolderResponseDto;
+import ssafy.project.baekgu.job.entity.JobBookmark;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
+import ssafy.project.baekgu.job.entity.JobPosting;
 import ssafy.project.baekgu.job.repository.JobBookmarkFolderRepository;
+import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
+import ssafy.project.baekgu.job.repository.JobPostingRepository;
 import ssafy.project.baekgu.job.service.BookmarkService;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.repository.UserRepository;
@@ -24,6 +28,8 @@ public class BookmarkServiceImpl implements BookmarkService {
 
     private final UserRepository userRepository;
     private final JobBookmarkFolderRepository jobBookmarkFolderRepository;
+    private final JobPostingRepository jobPostingRepository;
+    private final JobBookmarkRepository jobBookmarkRepository;
 
     @Override
     public String createBookmarkFolder(Long userId, CreateBookmarkFolderRequestDto createBookmarkFolderRequestDto) {
@@ -78,16 +84,45 @@ public class BookmarkServiceImpl implements BookmarkService {
     }
 
     @Override
-    public void deleteBookmarkFolder(Long userId, Long folderId) {
+    public void deleteBookmarkFolder(Long userId, Long bookmarkFolderId) {
 
-        JobBookmarkFolder folder = jobBookmarkFolderRepository.findById(folderId)
+        JobBookmarkFolder bookmarkFolder = jobBookmarkFolderRepository.findById(bookmarkFolderId)
                 .orElseThrow(() -> new CustomException("해당 폴더를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
 
-        if (!folder.getUser().getId().equals(userId)) {
+        if (!bookmarkFolder.getUser().getId().equals(userId)) {
             throw new CustomException("삭제 권한이 없습니다.", ErrorCode.ACCESS_DENIED);
         }
 
-        jobBookmarkFolderRepository.delete(folder);
+        jobBookmarkFolderRepository.delete(bookmarkFolder);
+    }
+
+    @Override
+    public void addJobPostingInBookmarkFolder(Long userId, Long bookmarkFolderId, Long jobPostingId) {
+
+        userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("해당 유저를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        JobBookmarkFolder folder = jobBookmarkFolderRepository.findById(bookmarkFolderId)
+                .orElseThrow(() -> new CustomException("해당 폴더를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        JobPosting jobPosting = jobPostingRepository.findById(jobPostingId)
+                .orElseThrow(() -> new CustomException("해당 공고를 찾을 수 없습니다.", ErrorCode.JOB_POSTING_NOT_FOUND));
+
+        if (!folder.getUser().getId().equals(userId)) {
+            throw new CustomException("권한이 없는 폴더입니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        if (jobBookmarkRepository.existsByJobBookmarkFolderIdAndJobPostingId(bookmarkFolderId, jobPostingId)) {
+            throw new CustomException("이미 이 폴더에 북마크된 공고입니다.", ErrorCode.ALREADY_BOOKMARKED);
+        }
+
+        JobBookmark jobBookmark = JobBookmark.builder()
+                .jobPosting(jobPosting)
+                .jobBookmarkFolder(folder)
+                .build();
+
+        jobBookmarkRepository.save(jobBookmark);
+
     }
 
 }

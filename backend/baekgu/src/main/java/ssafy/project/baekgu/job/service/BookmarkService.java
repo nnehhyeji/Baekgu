@@ -14,4 +14,6 @@ public interface BookmarkService {
 
     void deleteBookmarkFolder(Long userId, Long folderId);
 
+    void addJobPostingInBookmarkFolder(Long userId, Long bookmarkFolderId, Long jobPostingId);
+
 }
