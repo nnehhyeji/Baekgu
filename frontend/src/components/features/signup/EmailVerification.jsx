@@ -7,12 +7,12 @@ const EmailVerification = ({ onNext }) => {
     const [email, setEmail] = useState('');
     const [verificationCode, setVerificationCode] = useState('');
 
-    // Status States
-    const [emailStatus, setEmailStatus] = useState('idle'); // idle, checking, available, duplicate
+    // 상태 관리 (Status States)
+    const [emailStatus, setEmailStatus] = useState('idle'); // 상태: idle, checking, available, duplicate
     const [isCodeSent, setIsCodeSent] = useState(false);
-    const [timer, setTimer] = useState(300); // 5 minutes in seconds
+    const [timer, setTimer] = useState(300); // 5분 (초 단위)
 
-    // Timer Logic
+    // 타이머 로직
     useEffect(() => {
         let interval;
         if (isCodeSent && timer > 0) {
@@ -31,13 +31,22 @@ const EmailVerification = ({ onNext }) => {
         return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
     };
 
-    // Handlers
+    // 핸들러 함수들
     const handleDuplicateCheck = () => {
+        // 백엔드 규격 정규식
+        const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,6}$/;
+
         if (!email) {
             alert("이메일을 입력해주세요.");
             return;
         }
-        // Simulation: For demo purposes, let's say 'test@test.com' is duplicate
+        if (!emailRegex.test(email)) {
+            setEmailStatus('invalid');
+            return;
+        }
+
+        // 테스트 용도
+        // 시뮬레이션: 테스트 목적, 'test@test.com'은 중복된 것으로 가정
         if (email === 'test@test.com') {
             setEmailStatus('duplicate');
         } else {
@@ -45,20 +54,24 @@ const EmailVerification = ({ onNext }) => {
         }
     };
 
-    // Mock Server State
+    // 가상 서버 상태 (Mock Server State)
     const [mockServerCode, setMockServerCode] = useState('');
 
     const handleSendCode = () => {
+        if (emailStatus !== 'available') {
+            alert("이메일 중복 확인을 해주세요.");
+            return;
+        }
         setIsCodeSent(true);
-        setTimer(300); // Reset timer
+        setTimer(300); // 타이머 초기화
         const newCode = Math.floor(100000 + Math.random() * 900000).toString();
         setMockServerCode(newCode);
         alert(`[TEST] 인증코드가 ${email}로 전송되었습니다.\n인증코드: ${newCode}`);
     };
 
     const handleResend = () => {
-        setTimer(300); // Reset timer
-        setVerificationCode(''); // Clear input
+        setTimer(300); // 타이머 초기화
+        setVerificationCode(''); // 입력창 초기화
         const newCode = Math.floor(100000 + Math.random() * 900000).toString();
         setMockServerCode(newCode);
         alert(`[TEST] 인증코드가 ${email}로 재전송되었습니다.\n새로운 인증코드: ${newCode}`);
@@ -72,44 +85,57 @@ const EmailVerification = ({ onNext }) => {
         }
     };
 
+    const handleResetEmail = () => {
+        setIsCodeSent(false);
+        setVerificationCode('');
+        setTimer(300);
+    };
+
     return (
         <div className="flex flex-col items-center justify-center w-full max-w-[600px] gap-8">
-            {/* Message Box - Only show after code is sent */}
+            {/* 메시지 박스 - 코드 전송 후에만 노출 */}
             {isCodeSent && (
-                <div className="w-full bg-[#fcfcfc] border-l-4 border-gray-200 p-6 text-center">
+                <div className="w-full bg-[#C2BAB5]/[0.08] border-l-4 border-[#C2BAB5] p-6 text-center">
                     <h3 className="text-gray-800 font-bold text-lg mb-1">이메일을 확인해주세요</h3>
-                    <p className="text-gray-500 text-sm">
+                    <p className="text-[#A5A5A5] text-sm">
                         <span className="font-medium text-gray-700">{email}</span>으로 인증코드를 전송했습니다.<br />
                         아래에 코드를 입력해주세요.
                     </p>
                 </div>
             )}
 
-            {/* Form Fields */}
+            {/* 입력 폼 영역 */}
             <div className="w-full space-y-6">
                 <InputGroup
                     label="이메일"
                     required
                     placeholder="team@naver.com"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (emailStatus !== 'idle') setEmailStatus('idle');
+                    }}
                     buttonText={emailStatus === 'available' ? "사용 가능" : "중복 확인"}
+                    buttonClassName={emailStatus === 'available' ? "bg-transparent text-[#C2BAB5]" : ""}
                     onButtonClick={handleDuplicateCheck}
-                    // Helper Text Logic
-                    errorMessage={emailStatus === 'duplicate' ? "이미 존재하는 이메일입니다." : ""}
-                    helperText={
-                        emailStatus === 'available'
-                            ? <span className="text-blue-500">사용 가능한 이메일입니다.</span>
-                            : "* 이메일 중복 확인 후 인증번호를 전송할 수 있습니다."
+                    // 안내 메시지 로직
+                    errorMessage={
+                        emailStatus === 'duplicate' ? "이미 존재하는 이메일입니다." :
+                            emailStatus === 'invalid' ? "올바른 이메일 형식이 아닙니다." : ""
                     }
-                    readOnly={isCodeSent} // Lock email after code sent
+                    helperText={
+                        emailStatus === 'available' && !isCodeSent
+                            ? <span className="text-blue-500">사용 가능한 이메일입니다.</span>
+                            : (!isCodeSent && "* 이메일 중복 확인 후 인증코드를 전송할 수 있습니다.")
+                    }
+                    readOnly={isCodeSent} // 코드 전송 후 이메일 수정 불가
                 />
 
                 <InputGroup
                     label={
                         <div className="flex justify-start gap-2 w-full items-center">
                             <span>인증 코드 입력</span>
-                            {isCodeSent && <span className="text-gray-500 font-normal text-xs">남은 시간: {formatTime(timer)}</span>}
+                            {isCodeSent && <span className="text-[#A5A5A5] font-normal text-xs">남은 시간: {formatTime(timer)}</span>}
                         </div>
                     }
                     required
@@ -121,26 +147,29 @@ const EmailVerification = ({ onNext }) => {
                             setVerificationCode(value);
                         }
                     }}
-                    // Send Code Button Logic
+                    // 전송 버튼 로직
                     buttonText={isCodeSent ? "재전송" : "인증코드 보내기"}
                     onButtonClick={isCodeSent ? handleResend : handleSendCode}
-                    // Helper Text for Resend
+                    // 재전송 안내 텍스트
                     helperText={isCodeSent && (
                         <span className="flex items-center gap-1">
-                            이메일을 받지 못하셨나요?
-                            <button onClick={handleResend} className="text-blue-500 hover:underline">재전송</button>
+                            이메일을 잘못 입력하셨나요?
+                            <button onClick={handleResetEmail} className="text-blue-500 hover:underline">다시 작성하기</button>
                         </span>
                     )}
+                    readOnly={!isCodeSent}
                 />
             </div>
 
-            {/* Buttons */}
+            {/* 버튼 영역 */}
             <div className="w-full space-y-3 mt-4">
                 <Button
                     variant="primary"
                     onClick={handleVerify}
-                    disabled={!isCodeSent || verificationCode.length < 4} // Disable until code sent & entered
-                    className={(!isCodeSent || verificationCode.length < 4) ? "bg-gray-300 hover:bg-gray-300 cursor-not-allowed text-white" : ""}
+                    disabled={!isCodeSent || verificationCode.length < 6} // 코드 전송 전이거나 입력 미완료 시 비활성화
+                    className={(!isCodeSent || verificationCode.length < 6)
+                        ? "!bg-white !border !border-[#C2BAB5] !text-[#C2BAB5] hover:!bg-white cursor-not-allowed shadow-none"
+                        : ""}
                 >
                     다음
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 ml-1">
@@ -149,10 +178,10 @@ const EmailVerification = ({ onNext }) => {
                 </Button>
             </div>
 
-            {/* Login Link */}
-            <div className="flex items-center gap-1 text-xs text-gray-500 justify-center">
+            {/* 로그인 링크 */}
+            <div className="flex items-center gap-1 text-xs text-[#A5A5A5] justify-center">
                 <span>이미 계정이 있으신가요?</span>
-                <Link to="/login" className="text-[#9CA389] hover:underline font-medium cursor-pointer">로그인</Link>
+                <Link to="/login" className="text-[#9FAA7C] hover:underline font-medium cursor-pointer">로그인</Link>
             </div>
         </div>
     );

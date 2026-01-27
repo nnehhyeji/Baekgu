@@ -14,8 +14,11 @@ const InputGroup = ({
     required = false,
     readOnly = false,
     className = '',
-    // Removed custom 'noBorder' prop to maintain standard reusability
-    inlineLabel = ''
+    // 'noBorder' 커스텀 prop 제거 (표준 재사용성 유지를 위함)
+    inlineLabel = '',
+    buttonClassName = '',
+    autoComplete,
+    showPasswordToggle = true
 }) => {
     const [showPassword, setShowPassword] = React.useState(false);
     const isPasswordType = type === 'password';
@@ -23,22 +26,22 @@ const InputGroup = ({
 
     return (
         <div className={`flex flex-col gap-1.5 w-full`}>
-            {/* Label (Top) - Only render if no inlineLabel */}
+            {/* 라벨 (상단) - 인라인 라벨이 없을 때만 렌더링 */}
             {label && !inlineLabel && (
                 <div className="mb-1.5">
-                    {/* Check if label is string or element */}
+                    {/* 라벨이 문자열인지 엘리먼트인지 체크 */}
                     {typeof label === 'string' ? (
                         <label className="text-sm font-bold text-gray-800 flex items-center gap-0.5">
                             {label}
                             {required && <span className="text-blue-500">•</span>}
                         </label>
                     ) : (
-                        label // If it's a React element (like the timer div), render it directly
+                        label // React 엘리먼트(타이머 등)인 경우 직접 렌더링
                     )}
                 </div>
             )}
 
-            {/* Input Wrapper */}
+            {/* 인풋 필드 래퍼 */}
             <div className={`flex gap-2 w-full relative items-center`}>
                 <input
                     type={inputType}
@@ -47,10 +50,11 @@ const InputGroup = ({
                     onChange={onChange}
                     placeholder={placeholder}
                     readOnly={readOnly}
+                    autoComplete={autoComplete}
                     className={`
                         flex-1 px-4 py-3 rounded-none border text-sm outline-none transition-colors
-                        ${errorMessage ? 'border-red-500 bg-red-50' : 'border-gray-200 focus:border-[#9CA389]'}
-                        ${readOnly ? 'bg-gray-50 text-gray-500' : 'bg-white text-gray-800'}
+                        ${errorMessage ? 'border-red-500 bg-red-50' : 'border-[#C7C7C7] focus:border-[#9FAA7C]'}
+                        ${readOnly ? 'bg-gray-50 text-[#A5A5A5]' : 'bg-white text-gray-800'}
                         ${isPasswordType ? 'pr-10' : ''}
                         ${buttonText ? 'pr-24' : ''}
                         ${inlineLabel ? 'pl-36' : ''} 
@@ -58,22 +62,22 @@ const InputGroup = ({
                     `}
                 />
 
-                {/* Inline Label - Positioned Absolutely to be visually inside but not affecting layout structure weirdly */}
+                {/* 인라인 라벨 - 내부적으로는 absolute 포지셔닝으로 배치됨 */}
                 {inlineLabel && (
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm whitespace-nowrap pointer-events-none z-20">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A5A5A5] text-sm whitespace-nowrap pointer-events-none z-20">
                         {inlineLabel}
                     </div>
                 )}
 
-                {/* Password Toggle Button */}
-                {isPasswordType && (
+                {/* 비밀번호 보기/숨기기 버튼 */}
+                {isPasswordType && showPasswordToggle && (
                     <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A5A5A5] hover:text-gray-600 focus:outline-none z-20"
                     >
                         {showPassword ? (
-                            // Eye Icon (Visible) - User requested swap
+                            // 눈 아이콘 (보임) - 사용자 요청으로 변경됨
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -87,12 +91,13 @@ const InputGroup = ({
                     </button>
                 )}
 
-                {/* Optional Side Button */}
+                {/* 우측 버튼 (인증번호 받기 등) */}
                 {buttonText && (
                     <button
                         type="button"
                         onClick={onButtonClick}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 text-xs font-medium text-white bg-[#9CA389] hover:bg-[#8A9178] rounded-full whitespace-nowrap transition-colors"
+                        className={`absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-colors z-20 ${buttonClassName || "text-white bg-[#9FAA7C] hover:bg-[#8F996F]"
+                            }`}
                     >
                         {buttonText}
                     </button>
@@ -100,8 +105,8 @@ const InputGroup = ({
             </div>
 
             {/* Messages */}
-            {errorMessage && <p className="text-xs text-red-500 mt-0.5">{errorMessage}</p>}
-            {!errorMessage && helperText && <p className="text-[10px] text-gray-400 mt-0.5">{helperText}</p>}
+            {errorMessage && typeof errorMessage === 'string' && <p className="text-[10px] text-red-500 mt-0.5">{errorMessage}</p>}
+            {!errorMessage && helperText && <p className="text-[10px] text-[#A5A5A5] mt-0.5">{helperText}</p>}
         </div>
     );
 };

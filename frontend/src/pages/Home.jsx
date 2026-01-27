@@ -12,7 +12,7 @@ const Home = () => {
             </div>
 
             {/* Bottom Section - Olive Green Background */}
-            <div className="flex-[1.5] bg-[#9CA389] w-full">
+            <div className="flex-[1.5] bg-[#9FAA7C] w-full">
                 {/* Existing content or empty as per design */}
             </div>
         </div>
