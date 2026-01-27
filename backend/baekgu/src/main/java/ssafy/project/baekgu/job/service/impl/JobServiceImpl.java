@@ -57,7 +57,7 @@ public class JobServiceImpl implements JobService {
 
         boolean isChatJoined =
             chatMemberRepository
-                .existsByChatRoom_JobPosting_IdAndUser_Id(jobPostingId, userId);
+                .existsByChatRoom_JobPosting_IdAndUser_IdAndIsParticipatedTrue(jobPostingId, userId);
 
 
         return JobPostingResponseDto.from(jobPosting, bookmarkCount, isBookmarked, isChatJoined);
