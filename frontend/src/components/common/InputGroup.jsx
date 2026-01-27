@@ -17,7 +17,8 @@ const InputGroup = ({
     // Removed custom 'noBorder' prop to maintain standard reusability
     inlineLabel = '',
     buttonClassName = '',
-    autoComplete
+    autoComplete,
+    showPasswordToggle = true
 }) => {
     const [showPassword, setShowPassword] = React.useState(false);
     const isPasswordType = type === 'password';
@@ -69,7 +70,7 @@ const InputGroup = ({
                 )}
 
                 {/* Password Toggle Button */}
-                {isPasswordType && (
+                {isPasswordType && showPasswordToggle && (
                     <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
