@@ -1,13 +1,132 @@
 package ssafy.project.baekgu.ai.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.reactive.function.client.WebClient;
+import ssafy.project.baekgu.ai.dto.response.ForUserJobPostingResponseDto;
+import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
+import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingResponseDto;
+import ssafy.project.baekgu.ai.entity.CustomUserReport;
+import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
+import ssafy.project.baekgu.ai.service.CustomUserReportService;
+import ssafy.project.baekgu.common.advice.CustomException;
+import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.common.utils.PageInfo;
+import ssafy.project.baekgu.common.utils.SortInfo;
+import ssafy.project.baekgu.job.dto.response.BookmarkListPageResponseDto;
+import ssafy.project.baekgu.job.entity.JobPosting;
+import ssafy.project.baekgu.job.repository.JobPostingRepository;
+import ssafy.project.baekgu.user.entity.User;
+import ssafy.project.baekgu.user.entity.UserRole;
+import ssafy.project.baekgu.user.repository.UserRepository;
+
+import java.time.Duration;
+import java.util.Collections;
+import java.util.List;
 
 @Service
 @Transactional
 @RequiredArgsConstructor
-public class CustomUserReportServiceImpl {
+public class CustomUserReportServiceImpl implements CustomUserReportService {
 
+    private final WebClient fastApiWebClient;
+
+    private final JobPostingRepository jobPostingRepository;
+    private final CustomUserReportRepository customUserReportRepository;
+    private final UserRepository userRepository;
+
+    // 비 로그인 회원 - 단순 공고만 추출 -> 그냥DB에서 꺼내줌
+    // 자사 로그인 회원 - 단순 공고만 추출 -> 그냥 DB에서 꺼내줌
+    // GitHub사용자 [레포트 없음] - 단순 공고만 추출 -> 그냥 DB에서 꺼내줌
+    // GitHub사용자 [레포트 있음] - 추천 공고 추출 -> FAST API 호출
+    // GitHub사용자 [레포트 2개이상 있음] - 추천 공고 최신 레포트 기반으로 추출 -> FAST API 호출
+    @Override
+    public RecommendJobPostingListResponseDto getRecommendedJobPostings(Long userId, Long reportId, Pageable pageable) {
+
+        List<Long> targetJasoseolIds = Collections.emptyList();
+        boolean isAiTarget = false;
+
+        if (userId != null) {
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new CustomException("해당 유저를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+            if (UserRole.GIT_USER.equals(user.getUserRole())) {
+
+                if (reportId == null) {
+                    reportId = customUserReportRepository.findFirstByUserIdOrderByCreatedAtDesc(userId)
+                            .orElse(null);
+                }
+
+                if (reportId != null) {
+                    isAiTarget = true;
+                }
+            }
+        }
+
+        if (isAiTarget) {
+            targetJasoseolIds = callFastApiForRecommendation(reportId);
+        }
+
+        Page<JobPosting> pageResult;
+        List<JobPosting> finalContents;
+
+        if (!targetJasoseolIds.isEmpty()) {
+            List<JobPosting> allRecommended = jobPostingRepository.findAllByJasoseolIdInWithOrder(targetJasoseolIds);
+
+            int start = (int) pageable.getOffset();
+            int end = Math.min((start + pageable.getPageSize()), allRecommended.size());
+
+            if (start > allRecommended.size()) {
+                finalContents = Collections.emptyList();
+            } else {
+                finalContents = allRecommended.subList(start, end);
+            }
+            pageResult = new PageImpl<>(finalContents, pageable, allRecommended.size());
+        } else {
+            pageResult = jobPostingRepository.findAll(pageable);
+            finalContents = pageResult.getContent();
+        }
+
+        return RecommendJobPostingListResponseDto.builder()
+                .pageInfo(PageInfo.of(pageResult))
+                .sortInfo(SortInfo.of(pageResult))
+                .bookmarks(finalContents.stream().map(this::convertToDto).toList())
+                .build();
+
+    }
+
+    private List<Long> callFastApiForRecommendation(Long reportId) {
+        try {
+            ForUserJobPostingResponseDto responseDto = fastApiWebClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/아직미정")
+                            .queryParam("reportId", reportId)
+                            .build())
+                    .retrieve()
+                    .bodyToMono(ForUserJobPostingResponseDto.class)
+                    .timeout(Duration.ofSeconds(5)) // -> 나중에 트래픽 체크해서 몇초할지 체크
+                    .block();
+            return (reportId != null) ? responseDto.jasoseolIds() : Collections.emptyList();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    private RecommendJobPostingResponseDto convertToDto(JobPosting job) {
+        return RecommendJobPostingResponseDto.builder()
+                .companyName(job.getCompanyName())
+                .companyImage(job.getCompanyImage())
+                .recruitTitle(job.getRecruitTitle())
+                .jobTitle(job.getJobTitle())
+                .employmentType(job.getEmploymentType())
+                .employmentStartDate(job.getEmploymentStartDate())
+                .employmentEndDate(job.getEmploymentEndDate())
+                .build();
+    }
 
 }
+
