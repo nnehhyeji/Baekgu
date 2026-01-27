@@ -1,7 +1,10 @@
 package ssafy.project.baekgu.ai.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -19,6 +22,20 @@ public class GithubRepository {
     @JoinColumn(name = "single_analysis_id")
     private SingleAnalysis singleAnalysis;
 
+    @NotNull
+    @Column(name = "repo_name")
+    private String repoName;
 
-    // 추가해야함 API 들어오는것들 뭐가 있을까?
+    @NotNull
+    @Column(name = "repo_full_name", unique = true)
+    private String repoFullName; // owner/name 형태의 고유 식별자 (예: user123/baekgu-project)
+
+    @NotNull
+    @Column(name = "repo_url")
+    private String repoUrl;
+
+    @NotNull
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt; // 깃허브 상의 최종 업데이트 일시
+
 }
