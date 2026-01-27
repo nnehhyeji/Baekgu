@@ -5,4 +5,6 @@ import ssafy.project.baekgu.job.entity.JobBookmark;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
 
 public interface JobBookmarkFolderRepository extends JpaRepository<JobBookmarkFolder, Long> {
+
+    boolean existsByFolderName(String folderName);
 }
