@@ -125,4 +125,26 @@ public class BookmarkServiceImpl implements BookmarkService {
 
     }
 
+    @Override
+    @Transactional
+    public void deleteJobPostingFromBookmarkFolder(Long userId, Long bookmarkFolderId, Long jobPostingId) {
+
+        userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("해당 유저를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        JobBookmarkFolder folder = jobBookmarkFolderRepository.findById(bookmarkFolderId)
+                .orElseThrow(() -> new CustomException("해당 폴더를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        if (!folder.getUser().getId().equals(userId)) {
+            throw new CustomException("권한이 없는 폴더입니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        if (!jobBookmarkRepository.existsByJobBookmarkFolderIdAndJobPostingId(bookmarkFolderId, jobPostingId)) {
+            throw new CustomException("해당 폴더에 북마크된 공고가 없습니다.", ErrorCode.NOT_FOUND);
+        }
+
+        jobBookmarkRepository.deleteByJobBookmarkFolderIdAndJobPostingId(bookmarkFolderId, jobPostingId);
+    }
+
+
 }

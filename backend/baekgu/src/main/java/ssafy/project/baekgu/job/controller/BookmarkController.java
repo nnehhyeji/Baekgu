@@ -75,4 +75,16 @@ public class BookmarkController {
         return SuccessResponse.success("해당 공고를 북마크에 추가했습니다.", null);
     }
 
+    @DeleteMapping("/{bookmarkFolderId}/job-postings/{jobPostingId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse deleteJobPostingFromBookmarkFolder(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long bookmarkFolderId,
+            @PathVariable Long jobPostingId
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        bookmarkService.deleteJobPostingFromBookmarkFolder(userId, bookmarkFolderId, jobPostingId);
+        return SuccessResponse.success("해당 공고를 북마크에서 삭제했습니다.", null);
+    }
+
 }
