@@ -29,7 +29,7 @@ RUN groupadd -g 10001 app \
  && mkdir -p /app/logs \
  && chown -R appuser:app /app
 
-COPY --from=builder --chown=appuser:app /app/build/libs/app.jar /app/app.jar
+COPY --from=builder --chown=appuser:app /app/build/libs/*.jar /app/app.jar
 
 USER appuser
 EXPOSE 8080
