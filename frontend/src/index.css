@@ -1,1 +1,23 @@
 @import "tailwindcss";
+
+@theme {
+    /* Brand Colors */
+    --color-primary: #9FAA7C;
+    /* Green (Main) */
+    --color-point: #953737;
+    /* Wine Red (Point) */
+    --color-accent-blue: #8393A7;
+    --color-accent-yellow: #CCD08F;
+
+    /* Neutrals */
+    --color-gray-dark: #7A7777;
+    --color-gray-warm: #C2BAB5;
+    --color-gray-medium: #C7C7C7;
+    --color-gray-light: #F3F3F3;
+    --color-bg-base: #FBFAF6;
+    /* Cream White */
+
+    /* Utilities */
+    --color-primary-hover: #8F996F;
+    --color-point-hover: #7a2b2b;
+}
