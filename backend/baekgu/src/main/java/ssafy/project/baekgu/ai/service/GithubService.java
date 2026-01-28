@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface GithubService {
 
-    List<GithubRepoResponseDto> getMyGithubRepositories(String accessToken);
+    List<GithubRepoResponseDto> getMyGithubRepositories(Long userId);
 }
