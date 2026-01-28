@@ -3,6 +3,7 @@ import InputGroup from '../../common/InputGroup';
 import StackedInputGroup from '../../common/StackedInputGroup';
 import Button from '../../common/Button';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 단계 진행에 사용됨
     const navigate = useNavigate();
@@ -26,11 +27,15 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
     const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,20}$/;
 
     // Handlers
+    // Handlers
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
 
-        // 입력 변경 시 특정 에러 상태 초기화
+        // 닉네임이 변경되면 중복 확인 상태 초기화 (다시 확인해야 함)
+        if (name === 'nickname') {
+            setNicknameStatus('idle');
+        }
     };
 
     const handleNicknameCheck = () => {
@@ -159,8 +164,13 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                         : ""}
                     disabled={!isFormValid}
                     onClick={() => {
-                        alert("가입이 완료되었습니다!");
-                        navigate('/login');
+                        toast.success("가입이 완료되었습니다!", {
+                            position: "top-center",
+                            autoClose: 1500, // 토스트 유지 시간
+                            onClose: () => navigate('/login'), // 토스트 닫히면 이동
+                            closeOnClick: true,
+                        });
+                        // navigate('/login'); // 즉시 이동 제거 (onClose로 대체)
                     }}
                 >
                     가입하기

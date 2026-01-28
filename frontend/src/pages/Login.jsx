@@ -4,6 +4,7 @@ import InputGroup from '../components/common/InputGroup';
 import StackedInputGroup from '../components/common/StackedInputGroup';
 import Button from '../components/common/Button';
 import useAuthStore from '../store/useAuthStore';
+import { toast } from 'react-toastify';
 
 const Login = () => {
     const navigate = useNavigate();
@@ -30,7 +31,7 @@ const Login = () => {
         // Mock Login Logic
         // In a real app, you would validate against backend here
         if (!formData.email || !formData.password) {
-            alert('이메일과 비밀번호를 입력해주세요.');
+            toast.error('이메일과 비밀번호를 입력해주세요.');
             return;
         }
 
