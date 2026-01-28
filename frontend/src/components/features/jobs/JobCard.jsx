@@ -1,8 +1,11 @@
 import React from 'react';
 
-const JobCard = ({ job }) => {
+const JobCard = ({ job, onClick }) => {
   return (
-    <div className="flex flex-col group cursor-pointer border border-gray-100 bg-white rounded-none overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.03]">
+    <div
+      onClick={onClick}
+      className="flex flex-col group cursor-pointer border border-gray-100 bg-white rounded-none overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.03]"
+    >
       {/* 이미지 / 썸네일 영역 */}
       <div className="relative w-full aspect-[4/3] bg-gray-50 border-b border-gray-100">
         <img

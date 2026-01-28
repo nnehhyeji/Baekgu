@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import JobCard from '../components/features/jobs/JobCard';
 import JobFilter from '../components/features/jobs/JobFilter';
+import JobDetailModal from '../components/features/jobs/JobDetailModal';
 
 // 스크린샷과 일치하는 임시 데이터 (Mock Data)
 const MOCK_JOBS = [
@@ -79,6 +80,8 @@ const MOCK_JOBS = [
 const JobPostings = () => {
     // 필터링된 공고 목록 상태
     const [filteredJobs, setFilteredJobs] = useState(MOCK_JOBS);
+    // 선택된 공고 상태 (모달용)
+    const [selectedJob, setSelectedJob] = useState(null);
 
     // 검색 핸들러
     const handleSearch = (keyword) => {
@@ -93,6 +96,16 @@ const JobPostings = () => {
             job.title.toLowerCase().includes(lowerKeyword)
         );
         setFilteredJobs(results);
+    };
+
+    // 공고 클릭 핸들러
+    const handleJobClick = (job) => {
+        setSelectedJob(job);
+    };
+
+    // 모달 닫기
+    const handleCloseModal = () => {
+        setSelectedJob(null);
     };
 
     return (
@@ -127,7 +140,11 @@ const JobPostings = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-12">
                     {filteredJobs.length > 0 ? (
                         filteredJobs.map((job) => (
-                            <JobCard key={job.id} job={job} />
+                            <JobCard
+                                key={job.id}
+                                job={job}
+                                onClick={() => handleJobClick(job)}
+                            />
                         ))
                     ) : (
                         <div className="col-span-full py-20 text-center text-gray-500">
@@ -136,6 +153,14 @@ const JobPostings = () => {
                     )}
                 </div>
             </div>
+
+            {/* 공고 상세 모달 */}
+            {selectedJob && (
+                <JobDetailModal
+                    job={selectedJob}
+                    onClose={handleCloseModal}
+                />
+            )}
         </div>
     );
 };
