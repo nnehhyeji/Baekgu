@@ -31,4 +31,13 @@ public class SocialAccount {
     @NotNull
     @Column(name = "github_url")
     private String githubUrl;
+
+    @NotNull
+    @Column(name = "github_access_token")
+    private String githubAccessToken;
+
+    public void updateAccessToken(String token) {
+        this.githubAccessToken = token;
+    }
+
 }

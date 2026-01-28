@@ -51,7 +51,7 @@ public class AuthController {
     @GetMapping("/oauth/github")
     public void redirectToGithub(HttpServletResponse response) throws IOException {
         String url = "https://github.com/login/oauth/authorize?client_id=" + clientId
-                + "&scope=user:email";
+                + "&scope=user:email repo"; //
         response.sendRedirect(url);
     }
 

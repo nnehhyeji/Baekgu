@@ -22,6 +22,8 @@ public class QSocialAccount extends EntityPathBase<SocialAccount> {
 
     public static final QSocialAccount socialAccount = new QSocialAccount("socialAccount");
 
+    public final StringPath githubAccessToken = createString("githubAccessToken");
+
     public final StringPath githubUrl = createString("githubUrl");
 
     public final NumberPath<Long> id = createNumber("id", Long.class);
