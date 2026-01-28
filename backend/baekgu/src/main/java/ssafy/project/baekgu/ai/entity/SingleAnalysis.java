@@ -3,6 +3,10 @@ package ssafy.project.baekgu.ai.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import java.util.List;
 
 @Entity
 @Getter
@@ -21,16 +25,19 @@ public class SingleAnalysis {
     private CustomUserReport customUserReport;
 
     @NotNull
-    @Column(columnDefinition = "JSON")
-    private String languages;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "languages", columnDefinition = "json")
+    private List<String> languages;
 
     @NotNull
-    @Column(columnDefinition = "JSON")
-    private String libraries;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "libraries", columnDefinition = "json")
+    private List<String> libraries;
 
     @NotNull
-    @Column(columnDefinition = "JSON")
-    private String frameworks;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "frameworks", columnDefinition = "json")
+    private List<String> frameworks;
 
     @NotNull
     private String domain;
