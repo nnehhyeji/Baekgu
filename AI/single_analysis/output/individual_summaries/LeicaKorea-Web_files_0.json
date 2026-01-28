@@ -1,0 +1,36 @@
+{
+  "path": "README.md",
+  "project_subject_signals": [
+    "웹사이트 개발",
+    "게시물 관리",
+    "사용자 권한 관리"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "로그인",
+      "feature_description": "서버 관리자가 지정한 계정으로 로그인을 진행한다.",
+      "implementation_method": "관리자만 미리 지정된 URL로 접속하여 로그인한다.",
+      "job_value": "사용자 인증 및 권한 관리 능력을 보여준다."
+    },
+    {
+      "feature_name": "게시물 조회",
+      "feature_description": "메인 페이지에서 최신 게시물을 상위 5개 조회한다.",
+      "implementation_method": "카테고리를 선택하면 해당 카테고리의 게시물이 나타난다.",
+      "job_value": "데이터 조회 및 UI 구성 능력을 보여준다."
+    },
+    {
+      "feature_name": "서버 배포 및 CI/CD",
+      "feature_description": "서버 배포 및 지속적 통합/배포 프로세스를 구현한다.",
+      "implementation_method": "AWS와 Docker를 활용하여 서버를 배포한다.",
+      "job_value": "DevOps 및 클라우드 환경에서의 배포 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "사용자 경험을 향상시키기 위해 로그인 UI를 개선할 수 있다.",
+    "게시물 조회 시 더 많은 필터링 옵션을 제공하여 사용자 편의성을 높일 수 있다."
+  ]
+}

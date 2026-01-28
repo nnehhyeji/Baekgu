@@ -1,0 +1,36 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/submission/service/impl/SubmissionServiceImpl.java",
+  "project_subject_signals": [
+    "회원 인증",
+    "코드 제출",
+    "매칭 알고리즘"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "Spring Framework"
+  ],
+  "core_features": [
+    {
+      "feature_name": "회원 존재 여부 확인",
+      "feature_description": "주어진 userId로 회원의 존재 여부를 확인한다.",
+      "implementation_method": "userRepository.findById(userId) 메서드를 사용하여 회원 정보를 조회하고, 존재하지 않을 경우 CustomException을 발생시킨다.",
+      "job_value": "데이터베이스와의 상호작용을 통해 사용자 인증 기능을 구현하는 능력을 보여준다."
+    },
+    {
+      "feature_name": "프로그램 존재 여부 확인",
+      "feature_description": "주어진 programId로 프로그램의 존재 여부를 확인한다.",
+      "implementation_method": "programRepository.findById(programId) 메서드를 사용하여 프로그램 정보를 조회하고, 존재하지 않을 경우 CustomException을 발생시킨다.",
+      "job_value": "데이터베이스와의 상호작용을 통해 프로그램 인증 기능을 구현하는 능력을 보여준다."
+    },
+    {
+      "feature_name": "제출 가능 여부 확인",
+      "feature_description": "사용자가 특정 프로그램에 대해 추가 제출이 가능한지를 확인한다.",
+      "implementation_method": "submissionRepository.canUserMoreSubmit(userId, programType, programId) 메서드를 호출하여 제출 가능 여부를 판단한다.",
+      "job_value": "비즈니스 로직을 구현하여 사용자 경험을 향상시키는 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 중앙 집중화하여 코드 중복을 줄이고 유지보수성을 높일 수 있다.",
+    "메서드의 반환 타입을 명확히 하여 API 문서화 및 사용성을 개선할 수 있다."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/submission/service/impl/ReviewMatchServiceImpl.java",
+  "project_subject_signals": [
+    "리뷰 매칭",
+    "알림 서비스",
+    "제출 관리"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "Lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "리뷰 매칭 알림 생성",
+      "feature_description": "제출된 코드에 대한 리뷰 요청을 매칭하여 알림을 생성하는 기능.",
+      "implementation_method": "AlarmPayload 객체를 생성하고, 특정 형식의 메시지를 포맷하여 알림을 준비함.",
+      "job_value": "알림 시스템을 구현하는 능력을 보여주며, 비즈니스 로직을 이해하고 적용하는 역량을 나타냄."
+    }
+  ],
+  "improvement_suggestions": [
+    "코드의 가독성을 높이기 위해 메서드 분리를 고려할 수 있음.",
+    "예외 처리를 추가하여 알림 생성 과정에서 발생할 수 있는 오류를 관리할 수 있음."
+  ]
+}

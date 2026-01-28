@@ -1,0 +1,40 @@
+{
+  "path": "src/main/resources/application.yml",
+  "project_subject_signals": [
+    "로그인 기능",
+    "게시물 조회 기능",
+    "서버 배포",
+    "CI/CD"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "Spring Redis",
+    "Spring Mail"
+  ],
+  "core_features": [
+    {
+      "feature_name": "메일 전송",
+      "feature_description": "SMTP를 통해 이메일을 전송하는 기능",
+      "implementation_method": "spring.mail 설정을 통해 SMTP 서버와 인증 정보를 구성하여 메일 전송",
+      "job_value": "메일 전송 기능 구현 능력을 보여줌"
+    },
+    {
+      "feature_name": "Redis 캐싱",
+      "feature_description": "Redis를 사용하여 데이터 캐싱 기능",
+      "implementation_method": "spring.redis 설정을 통해 Redis 서버와 연결",
+      "job_value": "고성능 데이터 처리 및 캐싱 기술을 활용할 수 있는 능력을 보여줌"
+    },
+    {
+      "feature_name": "데이터베이스 연결",
+      "feature_description": "데이터베이스와의 연결을 설정하는 기능",
+      "implementation_method": "datasource 설정을 통해 데이터베이스 URL 및 드라이버 클래스 이름을 구성",
+      "job_value": "데이터베이스 관리 및 연결 기술을 이해하고 활용할 수 있는 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "환경 변수나 암호화된 값을 사용하여 민감한 정보를 안전하게 관리할 수 있는 방법을 고려할 것",
+    "파일 크기 제한을 설정하여 서버의 안정성을 높일 수 있는 방안을 모색할 것"
+  ]
+}

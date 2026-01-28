@@ -1,0 +1,51 @@
+{
+  "batch_id": 5,
+  "project_subject_candidates": [
+    "회원 인증 및 코드 제출 관리",
+    "알고리즘 관련 기능 및 평가 시스템",
+    "제출 통계 및 피드백 시스템"
+  ],
+  "frameworks": [
+    "Spring",
+    "Spring Data JPA",
+    "Spring Framework",
+    "QueryDSL"
+  ],
+  "libraries": [
+    "CustomUserDetails",
+    "SuccessResponse",
+    "javax.persistence",
+    "org.springframework.data.jpa.repository",
+    "java.util.List",
+    "Jackson",
+    "Lombok",
+    "org.springframework.data.domain.Pageable",
+    "org.springframework.data.domain.Sort",
+    "com.querydsl.core.group.GroupBy"
+  ],
+  "core_features": [
+    {
+      "feature_name": "회원 인증 및 코드 제출 관리",
+      "feature_description": "사용자 인증 및 코드 제출 관련 기능을 관리하는 시스템입니다.",
+      "implementation_method": "Spring Framework를 사용하여 사용자 인증 및 제출 관리 로직을 구현합니다.",
+      "job_value": "사용자 인증 및 코드 제출 관리의 비즈니스 로직을 이해하고 구현하는 능력을 보여줍니다."
+    },
+    {
+      "feature_name": "제출 통계 조회 및 관리",
+      "feature_description": "제출된 코드에 대한 통계 정보를 조회하고 관리하는 기능입니다.",
+      "implementation_method": "submissionService를 통해 제출 통계를 조회하고, JPA를 사용하여 데이터베이스와 상호작용합니다.",
+      "job_value": "데이터 분석 및 통계 처리 능력을 보여줍니다."
+    },
+    {
+      "feature_name": "AI 평가 시스템",
+      "feature_description": "AI를 통해 제출물에 대한 평가를 수행하고 결과를 관리하는 기능입니다.",
+      "implementation_method": "AI 평가 서비스와 데이터베이스를 연동하여 평가 결과를 저장하고 관리합니다.",
+      "job_value": "AI 기반 평가 시스템 구현 능력을 보여줍니다."
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 추가하여 서비스 호출 시 발생할 수 있는 오류를 보다 명확하게 처리할 수 있습니다.",
+    "API 응답에 대한 문서화를 통해 클라이언트와의 소통을 원활하게 할 수 있습니다.",
+    "입력 데이터에 대한 유효성 검사를 강화하여 보안성을 높일 수 있습니다."
+  ]
+}

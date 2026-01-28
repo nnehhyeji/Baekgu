@@ -1,0 +1,38 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/service/jwt/RedisJwtService.java",
+  "project_subject_signals": [
+    "JWT 관리",
+    "Redis를 이용한 세션 관리"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Lombok",
+    "Spring Data Redis"
+  ],
+  "core_features": [
+    {
+      "feature_name": "setValues",
+      "feature_description": "토큰과 이메일을 Redis에 저장하는 기능",
+      "implementation_method": "RedisTemplate을 사용하여 key-value 형태로 데이터를 저장",
+      "job_value": "Redis를 활용한 데이터 저장 및 관리 능력을 보여줌"
+    },
+    {
+      "feature_name": "getValues",
+      "feature_description": "토큰에 해당하는 값을 Redis에서 조회하는 기능",
+      "implementation_method": "RedisTemplate을 통해 저장된 데이터를 가져오고, Map으로 변환",
+      "job_value": "데이터 조회 및 형변환 처리 능력을 보여줌"
+    },
+    {
+      "feature_name": "delValues",
+      "feature_description": "토큰에 해당하는 값을 Redis에서 삭제하는 기능",
+      "implementation_method": "RedisTemplate의 delete 메서드를 사용하여 데이터 삭제",
+      "job_value": "데이터 삭제 처리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 추가하여 Redis 접근 시 발생할 수 있는 오류를 처리할 수 있도록 개선할 수 있음.",
+    "토큰 유효성 검사 로직을 개선하여, 유효하지 않은 토큰에 대한 처리를 명확히 할 수 있음."
+  ]
+}

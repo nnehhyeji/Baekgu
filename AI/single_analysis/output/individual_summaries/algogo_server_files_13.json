@@ -1,0 +1,34 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/problem/repository/query/ProgramProblemRepositoryImpl.java",
+  "project_subject_signals": [
+    "문제 해결 플랫폼",
+    "프로그램 문제 관리",
+    "문제 난이도 유형"
+  ],
+  "frameworks": [
+    "Spring Data",
+    "QueryDSL"
+  ],
+  "libraries": [
+    "lombok",
+    "javax.persistence"
+  ],
+  "core_features": [
+    {
+      "feature_name": "문제 목록 페이징 조회",
+      "feature_description": "특정 프로그램에 속한 문제 목록을 페이징 처리하여 조회한다.",
+      "implementation_method": "JPAQueryFactory를 사용하여 쿼리를 작성하고, Pageable을 통해 결과를 페이징 처리한다.",
+      "job_value": "JPA 및 QueryDSL을 활용한 데이터베이스 쿼리 작성 능력을 보여준다."
+    },
+    {
+      "feature_name": "문제 총 개수 조회",
+      "feature_description": "특정 프로그램에 속한 문제의 총 개수를 조회한다.",
+      "implementation_method": "JPAQueryFactory를 사용하여 문제 수를 카운트하는 쿼리를 실행한다.",
+      "job_value": "효율적인 데이터 집계 및 쿼리 최적화 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "쿼리 성능을 개선하기 위해 인덱스 최적화를 고려할 수 있다.",
+    "예외 처리 로직을 추가하여 안정성을 높일 수 있다."
+  ]
+}

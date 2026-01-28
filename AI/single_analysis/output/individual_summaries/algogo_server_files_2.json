@@ -1,0 +1,35 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/alarm/repository/AlarmRepository.java",
+  "project_subject_signals": [
+    "알림 관리",
+    "사용자 기반 데이터 처리"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "사용자 알림 조회",
+      "feature_description": "특정 사용자의 알림을 생성일 기준으로 내림차순 정렬하여 조회한다.",
+      "implementation_method": "findByUserIdOrderByCreatedAtDesc 메서드를 사용하여 사용자 ID로 필터링하고 정렬한다.",
+      "job_value": "데이터베이스 쿼리 최적화 및 사용자 경험 향상 능력을 보여준다."
+    },
+    {
+      "feature_name": "읽지 않은 알림 수 카운트",
+      "feature_description": "특정 사용자의 읽지 않은 알림 수를 카운트한다.",
+      "implementation_method": "countByUserIdAndIsReadFalse 메서드를 통해 사용자 ID와 읽지 않은 상태를 기준으로 카운트한다.",
+      "job_value": "효율적인 데이터 처리 및 비즈니스 로직 구현 능력을 보여준다."
+    },
+    {
+      "feature_name": "알림 삭제",
+      "feature_description": "특정 사용자가 소유한 알림을 ID 리스트를 통해 삭제한다.",
+      "implementation_method": "deleteAllByIdsAndUserId 메서드를 사용하여 사용자 ID와 삭제할 알림 ID 리스트를 기반으로 삭제 쿼리를 실행한다.",
+      "job_value": "데이터 무결성을 유지하면서 사용자 권한을 고려한 기능 구현 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "쿼리 성능을 개선하기 위해 인덱스를 추가할 수 있다.",
+    "예외 처리를 추가하여 삭제 시 발생할 수 있는 오류를 관리할 수 있다."
+  ]
+}

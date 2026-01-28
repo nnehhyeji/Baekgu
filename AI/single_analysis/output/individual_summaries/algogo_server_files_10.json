@@ -1,0 +1,38 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/auth/service/security/CookieUtils.java",
+  "project_subject_signals": [
+    "회원 인증",
+    "쿠키 관리",
+    "보안"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "jakarta.servlet"
+  ],
+  "core_features": [
+    {
+      "feature_name": "addTokenCookie",
+      "feature_description": "쿠키에 토큰을 추가하는 기능",
+      "implementation_method": "ResponseCookie를 생성하여 HttpServletResponse에 Set-Cookie 헤더로 추가",
+      "job_value": "HTTP 쿠키 관리 및 보안 관련 개발 역량을 보여줌"
+    },
+    {
+      "feature_name": "getTokenFromCookies",
+      "feature_description": "HTTP 요청에서 특정 토큰을 쿠키에서 추출하는 기능",
+      "implementation_method": "HttpServletRequest에서 쿠키를 가져와 필터링하여 값 반환",
+      "job_value": "서버와 클라이언트 간의 데이터 전송 및 처리 능력을 나타냄"
+    },
+    {
+      "feature_name": "deleteTokenCookie",
+      "feature_description": "토큰 쿠키를 삭제하는 기능",
+      "implementation_method": "addTokenCookie 메서드를 호출하여 빈 값을 가진 쿠키를 추가",
+      "job_value": "쿠키 관리 및 사용자 세션 처리에 대한 이해를 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "쿠키의 만료 시간을 설정할 때, 더 명확한 상수를 사용하여 가독성을 높일 수 있음.",
+    "예외 처리를 추가하여 쿠키가 없거나 잘못된 경우에 대한 대응을 강화할 수 있음."
+  ]
+}

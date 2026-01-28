@@ -1,0 +1,26 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/program/repository/ProgramCategoryRepository.java",
+  "project_subject_signals": [
+    "프로그램 카테고리 관리",
+    "데이터베이스 연동"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "org.springframework.data.jpa.repository",
+    "org.springframework.stereotype.Repository"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Delete ProgramCategory by Program ID",
+      "feature_description": "프로그램 ID에 따라 ProgramCategory를 삭제하는 기능",
+      "implementation_method": "@Modifying과 @Query 어노테이션을 사용하여 JPQL 쿼리로 구현됨",
+      "job_value": "데이터베이스 조작 및 쿼리 작성 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리를 추가하여 삭제 실패 시 적절한 피드백을 제공할 수 있음",
+    "트랜잭션 관리를 통해 데이터 일관성을 보장할 수 있음"
+  ]
+}
