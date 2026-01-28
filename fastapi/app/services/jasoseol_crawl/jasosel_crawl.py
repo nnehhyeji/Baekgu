@@ -14,6 +14,7 @@ from sqlalchemy import and_
 from datetime import datetime
 from app.database import SessionLocal
 from app import models
+from app.services.jasoseol_crawl.recruit_ocr import process_ocr_analysis
 
 load_dotenv()
 
@@ -21,6 +22,35 @@ load_dotenv()
 # 유틸 함수
 # ==============================
 KST_OFFSET = timedelta(hours=9)
+
+# 이미지 다운 함수
+RECRUIT_IMG_DIR = os.getenv("RECRUIT_IMG_DIR")
+os.makedirs(RECRUIT_IMG_DIR, exist_ok=True)
+def download_recruit_image(url: str, rid: str) -> str:
+    """
+    이미지를 다운로드하고 저장된 상대 경로를 반환합니다.
+    """
+    if not url:
+        return ""
+    
+    try:
+        # 파일명 정제: 기업명_ID.png        
+        file_name = f"{rid}.png"
+        save_path = os.path.join(RECRUIT_IMG_DIR, file_name)
+
+        # 이미 존재하면 다운로드 스킵
+        if not os.path.exists(save_path):
+            headers = {"User-Agent": "Mozilla/5.0"}
+            res = requests.get(url, headers=headers, timeout=10)
+            res.raise_for_status()
+            with open(save_path, "wb") as f:
+                f.write(res.content)
+        
+        # DB에는 나중에 웹에서 접근 가능한 경로만 저장
+        return file_name 
+    except Exception as e:
+        print(f"⚠️ 이미지 다운로드 실패 ({rid}: {e}")
+        return ""
 
 def normalize_text(text: str) -> str:
     if not text:
@@ -145,16 +175,19 @@ def save_to_db(recruit_list: list):
     try:
         new_count = 0
         skip_count = 0
+        
+        # 한 번의 크롤링 세션 동안 동일한 rid에 대해 OCR 처리를 한 번만 하기 위한 캐시
+        # (save_to_db 내부에서 이미 들어온 ocr_result를 관리)
+        processed_ocr_rids = {}
 
         for item in recruit_list:
-            # 1. 중복 체크: 이미 존재하는 detail_url, 직무인지 확인
-            target_url = item["jasoseol_id"]
+            # 1. 중복 체크
+            target_jasoseol_id = int(item["jasoseol_id"])
             target_title = item.get("job_title", "기타 직무")
 
-            # URL과 직무명이 동시에 일치하는 행이 있는지 확인
             existing_post = db.query(models.JobPosting).filter(
                 and_(
-                    models.JobPosting.detail_url == target_url,
+                    models.JobPosting.jasoseol_id == target_jasoseol_id,
                     models.JobPosting.job_title == target_title
                 )
             ).first()
@@ -163,23 +196,19 @@ def save_to_db(recruit_list: list):
                 skip_count += 1
                 continue
 
-            # 2. 데이터 가공
-            # ISO 문자열 -> datetime 객체
+            # 2. 데이터 가공 (날짜, Enum 등)
             start_dt = datetime.fromisoformat(item["employment_start_date"]) if item["employment_start_date"] else None
             end_dt = datetime.fromisoformat(item["employment_end_date"]) if item["employment_end_date"] else None
-            
-            # Enum 매핑
             c_type = map_company_type(item.get("company_type"))
             career_val = map_career_type(item.get("question_career_type", []))
-            # EmploymentType은 크롤러에서 이미 'DATE' 또는 'UNTIL_FILLED'로 생성됨
 
             # 3. JobPosting 저장
             new_posting = models.JobPosting(
-                jasoseol_id=item.get("jasoseol_id"),
+                jasoseol_id=target_jasoseol_id,
                 company_name=item["company_name"],
                 company_image=item["company_image"] or "",
                 recruit_title=item["recruit_title"],
-                job_title=item.get("job_title", "기타 직무"),
+                job_title=target_title,
                 company_type=c_type,
                 career_type=career_val,
                 detail_url=item["detail_url"],
@@ -193,9 +222,34 @@ def save_to_db(recruit_list: list):
             )
 
             db.add(new_posting)
-            db.flush() # PK(id)를 얻기 위해 세션 반영
+            db.flush() # new_posting.id 확보
 
-            # 4. PostingQuestion 저장
+            # 4. JobPostingOCR 저장 (같은 rid면 동일한 분석값 입력)
+            if item.get("ocr_result"):
+                ocr = item["ocr_result"]
+                job_groups = ocr.get("job_groups", [])
+                
+                # 여러 직무 정보가 있더라도, 기획하신 대로 모든 직무(job_title)에 대해 
+                # 해당 공고 이미지의 전체 분석 내용을 동일하게 매핑합니다.
+                # (보통 이미지 한 장에 모든 정보가 담겨 있으므로 전체 내용을 저장하는 것이 안전함)
+                main_group = job_groups[0] if job_groups else {}
+
+                new_ocr = models.JobPostingOCR(
+                    job_posting_id=new_posting.id,
+                    company_name=ocr.get("company_name") or item["company_name"],
+                    career_level=main_group.get("career_level"),
+                    employment_type=main_group.get("employment_type"),
+                    category=main_group.get("category"),
+                    job_title=main_group.get("job_title") or target_title,
+                    location=main_group.get("location"),
+                    main_tasks=main_group.get("main_tasks", []),
+                    required_skills=main_group.get("required_skills", []),
+                    qualifications=main_group.get("qualifications", []),
+                    preferred=main_group.get("preferred", [])
+                )
+                db.add(new_ocr)
+
+            # 5. PostingQuestion 저장
             for q in item.get("question_text", []):
                 new_question = models.PostingQuestion(
                     posting_id=new_posting.id,
@@ -206,8 +260,8 @@ def save_to_db(recruit_list: list):
             
             new_count += 1
 
-        db.commit() # 최종 커밋
-        print(f"✅ DB 연동 결과 - 신규: {new_count}건, 중복 스킵: {skip_count}건")
+        db.commit()
+        print(f"✅ DB 연동 완료 - 신규: {new_count}건, 중복 스킵: {skip_count}건")
 
     except Exception as e:
         db.rollback()
@@ -272,7 +326,8 @@ def run_recruit_crawl() -> str:
                     "recruit_title": title,
                     "company_type": company_type,
                     "detail_url": f"{DETAIL_BASE_URL}/{rid}"
-                }                  
+                }
+            break                  
         page += 1
         time.sleep(0.3)
 
@@ -280,6 +335,7 @@ def run_recruit_crawl() -> str:
     # 2️⃣ 상세 페이지 크롤링
     # -------------------------------
     final_recruit_list = []
+    ocr_cache = {}
     idx = 1
     db: Session = SessionLocal()
     with sync_playwright() as p:
@@ -365,13 +421,38 @@ def run_recruit_crawl() -> str:
                             end_date = parse_kst(dates[1])
                         else:
                             employment_type = "UNKNOWN"
+                
+                if rid not in ocr_cache:
+                    print(f"🔍 [OCR] 신규 ID 분석 시작: {rid}")
+                    #  추출된 URL이 있다면 글 번호(rid)로 저장
+                    if recruit_image:
+                        saved_file_name = download_recruit_image(recruit_image,rid)
+                        #  모듈화된 OCR 함수 호출
+                        if saved_file_name:
+                            full_image_path = os.path.join(RECRUIT_IMG_DIR, saved_file_name)
+                            ocr_result = process_ocr_analysis(full_image_path)
+                            ocr_cache[rid] = {
+                            "file_name": saved_file_name,
+                            "result": ocr_result
+                        }
+                        else:
+                            ocr_cache[rid] = {"file_name": "", "result": None}
+                    else:
+                            ocr_cache[rid] = {"file_name": "", "result": None}
+                else:
+                    print(f"♻️ [OCR] 기존 분석 결과 사용 (ID: {rid})")
+                # 캐사 데이터 사용
+                cached_data = ocr_cache[rid]
+                saved_file_name = cached_data["file_name"]
+                ocr_result = cached_data["result"]
 
                 for q_set in employment_questions:
                     item = {
                         **base,
                         "jasoseol_id": rid,
                         "career_site_url": career_site_url,
-                        "recruit_image": recruit_image,
+                        "recruit_image": saved_file_name,
+                        "ocr_result": ocr_result,
                         "employment_type": employment_type,
                         "employment_start_date": to_iso(start_date),
                         "employment_end_date": to_iso(end_date),
@@ -389,17 +470,20 @@ def run_recruit_crawl() -> str:
     # -------------------------------
     # 3️⃣ JSON 저장
     # -------------------------------
-    output_dir = os.getenv("BASE_DIR", "./output")
-    os.makedirs(output_dir, exist_ok=True)
-    today_str = today_kst().strftime("%Y%m%d")
-    output_path = os.path.join(output_dir, f"recruit_full_data_{today_str}.json")
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(final_recruit_list, f, ensure_ascii=False, indent=2)
+    # output_dir = os.getenv("BASE_DIR", "./output")
+    # os.makedirs(output_dir, exist_ok=True)
+    # today_str = today_kst().strftime("%Y%m%d")
+    # output_path = os.path.join(output_dir, f"recruit_full_data_{today_str}.json")
+    # with open(output_path, "w", encoding="utf-8") as f:
+    #     json.dump(final_recruit_list, f, ensure_ascii=False, indent=2)
 
     
     # -------------------------------
     # 3️⃣ DB 저장
     # -------------------------------
     save_to_db(final_recruit_list)
+    today_str = today_kst().strftime("%Y%m%d")
+    output_dir = os.getenv("BASE_DIR", "./output")
+    output_path = os.path.join(output_dir, f"recruit_full_data_{today_str}.json")
 
     return output_path

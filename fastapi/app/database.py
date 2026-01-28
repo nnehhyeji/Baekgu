@@ -15,8 +15,7 @@ engine = create_engine(
     SQLALCHEMY_DATABASE_URL,
     # 크롤러는 연결을 자주 맺고 끊으므로 커넥션 풀 설정이 중요합니다.
     pool_size=10,
-    max_overflow=20,
-    echo=True
+    max_overflow=20,    
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
