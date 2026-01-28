@@ -102,9 +102,11 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResultDto oauthLogin(String provider, String code, HttpServletRequest request, HttpServletResponse response) {
         // 1. GitHub으로부터 토큰 및 유저 정보 가져오기 (이메일 확보 포함)
-        GithubUserResponseDto githubInfo = fetchGithubUserInfo(fetchGithubToken(code));
 
-        // [중요] 이 시점에서 email은 절대로 null이 아니어야 함
+        String githubAccessToken = fetchGithubToken(code);
+
+        GithubUserResponseDto githubInfo = fetchGithubUserInfo(githubAccessToken);
+
         String email = githubInfo.getEmail();
 
         // 2. 이메일로 기존 유저 검색 및 계정 연동
@@ -113,7 +115,8 @@ public class AuthServiceImpl implements AuthService {
 
         // 3. SocialAccount 정보 업데이트 또는 생성 (필드 매핑 수정)
         user.updateUserToGithubUser(UserRole.GIT_USER);
-        SocialAccount socialAccount = linkSocialAccount(user, githubInfo);
+
+        SocialAccount socialAccount = linkSocialAccount(user, githubInfo, githubAccessToken);
 
         // 4. Spring Security 인증 객체 생성
         Authentication auth = createAuthentication(user);
@@ -153,6 +156,7 @@ public class AuthServiceImpl implements AuthService {
         if (response == null || response.get("access_token") == null) {
             throw new CustomException("GitHub 토큰 발급에 실패했습니다.", ErrorCode.INVALID_TOKEN);
         }
+        System.out.println(response.get("access_token"));
         return response.get("access_token");
     }
 
@@ -206,7 +210,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     // 4. 소셜 계정 연동
-    private SocialAccount linkSocialAccount(User user, GithubUserResponseDto info) {
+    private SocialAccount linkSocialAccount(User user, GithubUserResponseDto info, String githubAccessToken) {
         return socialAccountRepository.findByUserIdAndProvider(user.getId(), "GITHUB")
                 .orElseGet(() -> socialAccountRepository.save(
                         SocialAccount.builder()
@@ -214,6 +218,7 @@ public class AuthServiceImpl implements AuthService {
                                 .provider("GITHUB")
                                 .providerUser(info.getId()) // GitHub 고유 번호
                                 .githubUrl(info.getHtmlUrl()) // GitHub 프로필 주소
+                                .githubAccessToken(githubAccessToken)
                                 .build()
                 ));
     }
