@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import InputGroup from '../components/common/InputGroup';
 import Button from '../components/common/Button';
-import { useAuth } from '../context/AuthContext';
+import useAuthStore from '../store/useAuthStore';
 
 const Login = () => {
     const navigate = useNavigate();
-    const { login, user } = useAuth();
+    const { login, user } = useAuthStore();
     const [formData, setFormData] = useState({
         email: '',
         password: ''
@@ -35,7 +35,7 @@ const Login = () => {
 
         // Success: Set global user state and redirect
         // [임시] 닉네임이 입력되었다면 로그인 성공 처리 (백엔드 연동 전)
-        login('jiwoo');
+        login({ nickname: 'jiwoo' }, 'mock-access-token');
     };
 
     const isFormValid = formData.email && formData.password;
