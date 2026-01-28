@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../constants/apiUrls';
+import useAuthStore from '../store/useAuthStore';
 
 // 1. Axios 인스턴스 생성
 const api = axios.create({
@@ -14,7 +15,7 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     // 저장된 토큰이 있다면 헤더에 추가
-    const token = localStorage.getItem('token'); // 또는 useAuthStore에서 가져오기
+    const token = useAuthStore.getState().token;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

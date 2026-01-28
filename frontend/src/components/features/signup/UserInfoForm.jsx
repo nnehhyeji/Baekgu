@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import InputGroup from '../../common/InputGroup';
+import StackedInputGroup from '../../common/StackedInputGroup';
 import Button from '../../common/Button';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 단계 진행에 사용됨
     const navigate = useNavigate();
@@ -25,11 +27,15 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
     const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,20}$/;
 
     // Handlers
+    // Handlers
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
 
-        // 입력 변경 시 특정 에러 상태 초기화
+        // 닉네임이 변경되면 중복 확인 상태 초기화 (다시 확인해야 함)
+        if (name === 'nickname') {
+            setNicknameStatus('idle');
+        }
     };
 
     const handleNicknameCheck = () => {
@@ -80,16 +86,16 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
             {/* Form Fields */}
             <div className="w-full space-y-8">
                 {/* 사용자 정보 섹션 */}
+                {/* 사용자 정보 섹션 */}
                 <div>
                     <h4 className="text-sm font-bold text-gray-800 mb-2">사용자 정보 <span className="text-blue-500">•</span></h4>
 
-                    <div className="flex flex-col">
+                    <StackedInputGroup>
                         <InputGroup
                             placeholder="team@naver.com"
                             readOnly
                             value="team@naver.com"
                             inlineLabel="이메일"
-                            className="rounded-b-none focus:z-10 relative"
                         />
                         <InputGroup
                             placeholder=""
@@ -100,7 +106,7 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                             buttonClassName={nicknameStatus === 'available' ? "bg-transparent text-[#C2BAB5]" : ""}
                             onButtonClick={handleNicknameCheck}
                             inlineLabel="닉네임"
-                            className={`rounded-t-none -mt-px focus:z-10 relative ${nicknameStatus === 'invalid' || nicknameStatus === 'duplicate' ? 'z-10' : ''}`}
+                            className={`${nicknameStatus === 'invalid' || nicknameStatus === 'duplicate' ? 'z-10' : ''}`}
                             errorMessage={
                                 nicknameStatus === 'invalid' ? "한글, 영문, 숫자만 가능 (특수문자 금지), 2~10자" :
                                     nicknameStatus === 'duplicate' ? "이미 존재하는 닉네임입니다." : ""
@@ -111,7 +117,7 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                                     : "한글, 영문, 숫자만 가능 (특수문자 금지), 2~10자"
                             }
                         />
-                    </div>
+                    </StackedInputGroup>
                 </div>
 
                 {/* 비밀번호 섹션 */}
@@ -123,7 +129,7 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                         </span>
                     </h4>
 
-                    <div className="flex flex-col">
+                    <StackedInputGroup>
                         <InputGroup
                             type="password"
                             placeholder="비밀번호"
@@ -131,7 +137,7 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                             value={formData.password}
                             onChange={handleChange}
                             inlineLabel="비밀번호"
-                            className={`rounded-b-none focus:z-10 relative ${errors.password ? 'z-10' : ''}`}
+                            className={`${errors.password ? 'z-10' : ''}`}
                             errorMessage={!!errors.password}
                         />
                         <InputGroup
@@ -141,11 +147,11 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                             value={formData.confirmPassword}
                             onChange={handleChange}
                             inlineLabel="비밀번호 확인"
-                            className={`rounded-t-none -mt-px focus:z-10 relative ${errors.confirmPassword ? 'z-10' : ''}`}
+                            className={`${errors.confirmPassword ? 'z-10' : ''}`}
                             errorMessage={errors.confirmPassword}
                             helperText={errors.confirmPassword && "비밀번호가 일치하지 않습니다."}
                         />
-                    </div>
+                    </StackedInputGroup>
                 </div>
             </div>
 
@@ -158,8 +164,13 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                         : ""}
                     disabled={!isFormValid}
                     onClick={() => {
-                        alert("가입이 완료되었습니다!");
-                        navigate('/login');
+                        toast.success("가입이 완료되었습니다!", {
+                            position: "top-center",
+                            autoClose: 1500, // 토스트 유지 시간
+                            onClose: () => navigate('/login'), // 토스트 닫히면 이동
+                            closeOnClick: true,
+                        });
+                        // navigate('/login'); // 즉시 이동 제거 (onClose로 대체)
                     }}
                 >
                     가입하기
