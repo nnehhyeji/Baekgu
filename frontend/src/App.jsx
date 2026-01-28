@@ -6,6 +6,7 @@ import Signup from './pages/Signup';
 import FindPassword from './pages/FindPassword';
 import MyPage from './pages/MyPage';
 import EditProfilePage from './pages/EditProfilePage';
+import JobPostings from './pages/JobPostings';
 
 
 import { ToastContainer } from 'react-toastify';
@@ -34,8 +35,9 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/mypage" element={<MyPage />} />
         <Route path="/mypage/edit" element={<EditProfilePage />} />
-      </Routes>
-    </BrowserRouter>
+        <Route path="/job-postings" element={<JobPostings />} />
+      </Routes >
+    </BrowserRouter >
   );
 }
 

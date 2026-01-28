@@ -19,6 +19,7 @@ import ssafy.project.baekgu.common.utils.PageInfo;
 import ssafy.project.baekgu.common.utils.SortInfo;
 import ssafy.project.baekgu.job.dto.response.BookmarkListPageResponseDto;
 import ssafy.project.baekgu.job.entity.JobPosting;
+import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
 import ssafy.project.baekgu.job.repository.JobPostingRepository;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
@@ -26,7 +27,9 @@ import ssafy.project.baekgu.user.repository.UserRepository;
 
 import java.time.Duration;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @Transactional
@@ -38,6 +41,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     private final JobPostingRepository jobPostingRepository;
     private final CustomUserReportRepository customUserReportRepository;
     private final UserRepository userRepository;
+    private final JobBookmarkRepository jobBookmarkRepository;
 
     // 비 로그인 회원 - 단순 공고만 추출 -> 그냥DB에서 꺼내줌
     // 자사 로그인 회원 - 단순 공고만 추출 -> 그냥 DB에서 꺼내줌
@@ -91,12 +95,23 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
             finalContents = pageResult.getContent();
         }
 
+        List<Long> bookmarkedIds = Collections.emptyList();
+        if (userId != null && !finalContents.isEmpty()) {
+            List<Long> jobIds = finalContents.stream().map(JobPosting::getId).toList();
+            bookmarkedIds = jobBookmarkRepository.findBookmarkedJobIds(userId, jobIds);
+        }
+
+        // 검색 효율을 위해 Set으로 변환
+        Set<Long> bookmarkedSet = new HashSet<>(bookmarkedIds);
+
         return RecommendJobPostingListResponseDto.builder()
                 .pageInfo(PageInfo.of(pageResult))
                 .sortInfo(SortInfo.of(pageResult))
-                .bookmarks(finalContents.stream().map(this::convertToDto).toList())
+                // 2. convertToDto 호출 시 북마크 여부 전달
+                .bookmarks(finalContents.stream()
+                        .map(job -> convertToDto(job, bookmarkedSet.contains(job.getId())))
+                        .toList())
                 .build();
-
     }
 
     private List<Long> callFastApiForRecommendation(Long reportId) {
@@ -116,8 +131,9 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         }
     }
 
-    private RecommendJobPostingResponseDto convertToDto(JobPosting job) {
+    private RecommendJobPostingResponseDto convertToDto(JobPosting job, boolean isBookmarked) {
         return RecommendJobPostingResponseDto.builder()
+                .jobPostingId(job.getId())
                 .companyName(job.getCompanyName())
                 .companyImage(job.getCompanyImage())
                 .recruitTitle(job.getRecruitTitle())
@@ -125,6 +141,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .employmentType(job.getEmploymentType())
                 .employmentStartDate(job.getEmploymentStartDate())
                 .employmentEndDate(job.getEmploymentEndDate())
+                .isBookmarked(isBookmarked)
                 .build();
     }
 
