@@ -1,0 +1,36 @@
+{
+  "path": "src/main/java/com/example/leica_refactoring/service/CategoryService.java",
+  "project_subject_signals": [
+    "카테고리 관리",
+    "유저 권한 검증",
+    "예외 처리"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "Optional"
+  ],
+  "core_features": [
+    {
+      "feature_name": "카테고리 업데이트",
+      "feature_description": "기존 카테고리의 이름을 업데이트하는 기능",
+      "implementation_method": "카테고리 ID로 카테고리를 조회하고, 이름을 변경한 후 저장",
+      "job_value": "데이터베이스와의 상호작용 및 예외 처리를 통해 안정적인 서비스 제공 능력"
+    },
+    {
+      "feature_name": "카테고리 존재 여부 검증",
+      "feature_description": "주어진 카테고리가 존재하는지 확인하는 기능",
+      "implementation_method": "카테고리 ID로 조회 후 존재하지 않을 경우 예외 발생",
+      "job_value": "유효성 검사를 통해 사용자 경험을 향상시키는 능력"
+    },
+    {
+      "feature_name": "중복 카테고리 검증",
+      "feature_description": "새로운 카테고리 이름이 이미 존재하는지 확인하는 기능",
+      "implementation_method": "카테고리 이름으로 조회 후 중복 시 예외 발생",
+      "job_value": "데이터 무결성을 유지하는 능력"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 별도의 메서드로 분리하여 코드 가독성을 높일 수 있음.",
+    "중복 카테고리 검증 로직을 더 효율적으로 개선할 수 있는 방법을 모색할 수 있음."
+  ]
+}

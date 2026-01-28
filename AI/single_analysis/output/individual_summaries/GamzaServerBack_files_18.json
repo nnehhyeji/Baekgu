@@ -1,0 +1,41 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/service/impl/PlatformServiceImpl.java",
+  "project_subject_signals": [
+    "플랫폼 관리",
+    "백엔드 서비스"
+  ],
+  "frameworks": [
+    "Jakarta EE",
+    "Lombok"
+  ],
+  "libraries": [
+    "gamza.project.gamzaweb.dto.platform.request.PlatformCreateRequestDto",
+    "gamza.project.gamzaweb.dto.platform.response.PlatformListResponseDto",
+    "gamza.project.gamzaweb.dto.platform.response.PlatformResponseDto",
+    "gamza.project.gamzaweb.Entity.PlatformEntity",
+    "gamza.project.gamzaweb.utils.error.ErrorCode",
+    "gamza.project.gamzaweb.utils.error.requestError.BadRequestException",
+    "gamza.project.gamzaweb.utils.error.requestError.DuplicateException",
+    "gamza.project.gamzaweb.repository.PlatformRepository",
+    "gamza.project.gamzaweb.service.Interface.PlatformService",
+    "gamza.project.gamzaweb.utils.validate.UserValidate"
+  ],
+  "core_features": [
+    {
+      "feature_name": "플랫폼 목록 조회",
+      "feature_description": "플랫폼 엔티티를 기반으로 플랫폼 목록을 반환함.",
+      "implementation_method": "플랫폼 엔티티 리스트를 스트림으로 변환하여 DTO로 매핑 후 반환.",
+      "job_value": "스트림 API와 DTO 변환을 활용한 데이터 처리 능력을 보여줌."
+    },
+    {
+      "feature_name": "플랫폼 삭제",
+      "feature_description": "주어진 ID에 해당하는 플랫폼을 삭제함.",
+      "implementation_method": "플랫폼 ID로 엔티티를 조회하고, 존재하지 않을 경우 예외를 발생시킨 후 삭제.",
+      "job_value": "예외 처리 및 데이터베이스 연동 능력을 보여줌."
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 메시지를 다국어 지원으로 개선하여 사용자 경험을 향상시킬 수 있음.",
+    "플랫폼 삭제 시, 삭제 여부를 사용자에게 확인하는 절차를 추가하여 실수로 인한 데이터 손실을 방지할 수 있음."
+  ]
+}

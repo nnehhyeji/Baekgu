@@ -1,0 +1,30 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/program/repository/ProgramJoinRepository.java",
+  "project_subject_signals": [
+    "회원 관리",
+    "프로그램 참여",
+    "사용자와 프로그램 간의 관계"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "프로그램 ID로 참여자 조회",
+      "feature_description": "특정 프로그램에 참여한 사용자 목록을 조회하는 기능",
+      "implementation_method": "@Query 어노테이션을 사용하여 JPQL 쿼리를 정의",
+      "job_value": "데이터베이스 쿼리 최적화 및 JPA 사용 능력"
+    },
+    {
+      "feature_name": "사용자 ID, 프로그램 ID, 참여 상태로 조회",
+      "feature_description": "특정 사용자와 프로그램의 참여 상태를 조회하는 기능",
+      "implementation_method": "Optional을 반환하여 존재 여부를 처리",
+      "job_value": "Optional 사용 및 비즈니스 로직 처리 능력"
+    }
+  ],
+  "improvement_suggestions": [
+    "쿼리 성능을 개선하기 위해 인덱스를 추가할 수 있음",
+    "예외 처리를 추가하여 안정성을 높일 수 있음"
+  ]
+}

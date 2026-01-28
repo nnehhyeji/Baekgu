@@ -1,0 +1,32 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/service/jwt/JwtAuthorizationTokenFilter.java",
+  "project_subject_signals": [
+    "JWT 인증 처리",
+    "보안 관련 기능"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "jjwt",
+    "json-simple"
+  ],
+  "core_features": [
+    {
+      "feature_name": "JWT 인증 필터",
+      "feature_description": "HTTP 요청에서 JWT 토큰을 검증하여 인증을 처리하는 기능",
+      "implementation_method": "OncePerRequestFilter를 상속받아 doFilterInternal 메서드를 오버라이드하여 구현",
+      "job_value": "JWT 인증 및 보안 처리에 대한 이해와 경험을 보여줌"
+    },
+    {
+      "feature_name": "오류 응답 처리",
+      "feature_description": "인증 실패 시 적절한 오류 코드와 메시지를 JSON 형식으로 응답하는 기능",
+      "implementation_method": "setResponse 메서드를 통해 HttpServletResponse에 JSON 응답을 설정",
+      "job_value": "API 응답 처리 및 오류 관리 능력을 나타냄"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 더 세분화하여 다양한 예외 상황에 대한 명확한 응답을 제공할 수 있음",
+    "JWT 토큰의 유효성을 검사하는 로직을 별도의 메서드로 분리하여 코드 가독성을 높일 수 있음"
+  ]
+}

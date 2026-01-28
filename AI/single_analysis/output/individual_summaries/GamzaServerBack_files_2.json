@@ -1,0 +1,32 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/controller/DeploymentSseController.java",
+  "project_subject_signals": [
+    "배포 프로세스 관리",
+    "실시간 데이터 전송",
+    "프로젝트 상태 모니터링"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Jackson"
+  ],
+  "core_features": [
+    {
+      "feature_name": "SSE (Server-Sent Events) 구현",
+      "feature_description": "클라이언트에게 실시간으로 배포 단계 정보를 전송하는 기능",
+      "implementation_method": "SseEmitter를 사용하여 클라이언트에 JSON 형식으로 데이터를 전송",
+      "job_value": "실시간 데이터 처리 및 클라이언트와의 비동기 통신 능력을 보여줌"
+    },
+    {
+      "feature_name": "예외 처리",
+      "feature_description": "JSON 변환 중 발생할 수 있는 오류를 처리하는 기능",
+      "implementation_method": "IOException을 캐치하여 오류 메시지를 출력하고, Emitter를 종료",
+      "job_value": "안정적인 코드 작성 및 오류 처리 능력을 강조"
+    }
+  ],
+  "improvement_suggestions": [
+    "JSON 변환 오류 발생 시, 사용자에게 더 나은 피드백을 제공할 수 있도록 로깅 시스템을 도입할 것",
+    "SseEmitter의 리소스 관리를 개선하여 메모리 누수를 방지할 수 있는 방법을 고려할 것"
+  ]
+}

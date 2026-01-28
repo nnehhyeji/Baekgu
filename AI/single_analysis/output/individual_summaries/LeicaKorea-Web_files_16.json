@@ -1,0 +1,39 @@
+{
+  "path": "src/main/java/com/example/leica_refactoring/service/jwt/RedisService.java",
+  "project_subject_signals": [
+    "로그인 관리",
+    "토큰 기반 인증",
+    "세션 관리"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Lombok",
+    "Spring Data Redis"
+  ],
+  "core_features": [
+    {
+      "feature_name": "setValues",
+      "feature_description": "주어진 토큰과 멤버 ID를 Redis에 저장하는 기능",
+      "implementation_method": "RedisTemplate을 사용하여 opsForValue 메서드로 값을 설정하고, 기존 값이 있을 경우 삭제 후 새로운 값을 저장",
+      "job_value": "Redis를 활용한 데이터 저장 및 관리 능력을 보여줌"
+    },
+    {
+      "feature_name": "getValues",
+      "feature_description": "주어진 토큰에 해당하는 멤버 ID를 Redis에서 조회하는 기능",
+      "implementation_method": "RedisTemplate을 사용하여 opsForValue 메서드로 값을 조회하고, NullPointerException 발생 시 BadRequestException을 던짐",
+      "job_value": "예외 처리 및 데이터 조회 능력을 보여줌"
+    },
+    {
+      "feature_name": "delValues",
+      "feature_description": "주어진 토큰에 해당하는 값을 Redis에서 삭제하는 기능",
+      "implementation_method": "RedisTemplate의 delete 메서드를 사용하여 값을 삭제",
+      "job_value": "데이터 삭제 및 관리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 시 더 구체적인 에러 메시지를 제공하여 디버깅을 용이하게 할 수 있음",
+    "RedisTemplate의 제네릭 타입을 명시하여 타입 안정성을 높일 수 있음"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/submission/repository/query/AlgorithmQueryRepository.java",
+  "project_subject_signals": [
+    "알고리즘 관련 기능",
+    "코드 제출 관리"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "java.util.List"
+  ],
+  "core_features": [
+    {
+      "feature_name": "findByKeyword",
+      "feature_description": "키워드를 기반으로 알고리즘을 검색하는 기능",
+      "implementation_method": "String 타입의 키워드를 입력받아 List<Algorithm>을 반환하는 메서드",
+      "job_value": "검색 기능 구현 능력을 보여줌"
+    },
+    {
+      "feature_name": "findAllAlgorithmsBySubmissionId",
+      "feature_description": "제출 ID에 따라 모든 알고리즘을 조회하는 기능",
+      "implementation_method": "Long 타입의 제출 ID를 입력받아 List<Algorithm>을 반환하는 메서드",
+      "job_value": "데이터베이스 조회 및 관리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 Javadoc 주석 추가로 코드 가독성을 높일 수 있음",
+    "예외 처리 로직을 추가하여 안정성을 강화할 수 있음"
+  ]
+}

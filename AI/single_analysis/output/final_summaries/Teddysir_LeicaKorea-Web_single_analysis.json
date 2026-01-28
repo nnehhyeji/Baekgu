@@ -1,0 +1,66 @@
+{
+  "project_subject": "사용자 인증 및 게시물 관리를 포함한 웹사이트 개발 프로젝트",
+  "frameworks": [
+    "Spring Framework",
+    "Spring Boot",
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "lombok",
+    "swagger",
+    "org.springframework.data.jpa.repository.JpaRepository",
+    "org.springframework.transaction.annotation.Transactional",
+    "org.springframework.data.domain",
+    "JwtTokenProvider",
+    "AWS SDK for Java",
+    "Spring Data Redis",
+    "Spring Mail"
+  ],
+  "core_features": [
+    {
+      "feature_name": "로그인 및 인증",
+      "feature_description": "서버 관리자가 지정한 계정으로 로그인을 진행하고, 사용자의 Access Token을 검증하여 권한을 관리한다.",
+      "implementation_method": "관리자만 미리 지정된 URL로 접속하여 로그인하며, JwtTokenProvider의 validateAccessToken 메서드를 통해 인증을 수행한다.",
+      "job_value": "사용자 인증 및 권한 관리 능력을 보여준다."
+    },
+    {
+      "feature_name": "게시물 조회 및 검색",
+      "feature_description": "메인 페이지에서 최신 게시물을 상위 5개 조회하고, 키워드를 포함하는 게시물을 검색하는 기능.",
+      "implementation_method": "findTop5ByOrderByCreatedAtDesc 및 findBySearchContentContainingOrPostTitleContaining 메서드를 통해 구현된다.",
+      "job_value": "데이터 조회 및 검색 기능 구현 능력을 보여준다."
+    },
+    {
+      "feature_name": "파일 업로드",
+      "feature_description": "사용자가 이미지를 서버에 업로드할 수 있도록 하는 기능.",
+      "implementation_method": "MultipartFile 배열을 사용하여 파일을 받아 S3에 업로드한다.",
+      "job_value": "파일 업로드 기능 구현 능력을 보여준다."
+    },
+    {
+      "feature_name": "이메일 전송",
+      "feature_description": "사용자가 요청한 이메일을 전송하는 기능.",
+      "implementation_method": "MailService를 통해 이메일을 전송하고, 성공 메시지를 반환한다.",
+      "job_value": "이메일 전송 기능 구현을 통해 백엔드 개발 역량을 보여준다."
+    },
+    {
+      "feature_name": "카테고리 관리",
+      "feature_description": "기존 카테고리의 이름을 업데이트하고, 존재 여부 및 중복을 검증하는 기능.",
+      "implementation_method": "카테고리 ID로 조회 후 이름 변경 및 중복 검증 로직을 통해 구현된다.",
+      "job_value": "데이터베이스와의 상호작용 및 유효성 검사를 통해 안정적인 서비스 제공 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "사용자 경험을 향상시키기 위해 로그인 UI를 개선할 수 있다.",
+    "게시물 조회 시 더 많은 필터링 옵션을 제공하여 사용자 편의성을 높일 수 있다.",
+    "예외 처리 로직을 추가하여 오류 발생 시 사용자에게 적절한 피드백을 제공할 수 있도록 개선할 수 있다.",
+    "파일 업로드 및 메일 전송 시 더 구체적인 오류 메시지를 제공하여 디버깅을 용이하게 할 수 있다.",
+    "환경 변수나 암호화된 값을 사용하여 민감한 정보를 안전하게 관리할 수 있는 방법을 고려할 것."
+  ],
+  "collaboration_style": {
+    "collaboration_type": "다인 협업",
+    "commit_message_quality": {
+      "readability": "커밋 메시지가 간결하고 명확하여 가독성이 높음.",
+      "convention_usage": "일부 커밋 메시지가 기능 추가를 나타내는 'Feat:'와 같은 커밋 규칙을 따르고 있으나, 일관성이 부족함."
+    }
+  },
+  "language": "Java"
+}

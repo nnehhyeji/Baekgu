@@ -1,0 +1,31 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/repository/CollaboratorRepository.java",
+  "project_subject_signals": [
+    "Collaborator management",
+    "Project management"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "Optional"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Find Collaborator by Project and User",
+      "feature_description": "특정 프로젝트와 사용자 ID로 협업자를 찾는 기능",
+      "implementation_method": "findByProjectIdAndUserId 메서드를 통해 구현됨",
+      "job_value": "데이터베이스 쿼리 및 JPA 사용 능력을 보여줌"
+    },
+    {
+      "feature_name": "Delete All Collaborators by Project",
+      "feature_description": "특정 프로젝트에 속한 모든 협업자를 삭제하는 기능",
+      "implementation_method": "deleteAllByProject 메서드를 통해 구현됨",
+      "job_value": "데이터베이스 조작 및 비즈니스 로직 이해도를 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 주석을 추가하여 코드 가독성을 높일 수 있음",
+    "예외 처리 로직을 추가하여 안정성을 강화할 수 있음"
+  ]
+}

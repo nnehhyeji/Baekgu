@@ -1,0 +1,32 @@
+{
+  "path": "README.md",
+  "project_subject_signals": [
+    "감자 동아리",
+    "신입 부원",
+    "코드 개발",
+    "배포",
+    "포트폴리오 관리"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "로그인 & 회원가입",
+      "feature_description": "프로젝트 내부 회원가입 및 로그인 로직",
+      "implementation_method": "Spring Security를 활용하여 구현",
+      "job_value": "사용자 인증 및 권한 관리에 대한 이해도를 보여줌"
+    },
+    {
+      "feature_name": "프로젝트 재등록",
+      "feature_description": "서버파일 재등록 및 프로젝트 정보 수정 기능",
+      "implementation_method": "ADMIN의 수정 승인을 통해 실행",
+      "job_value": "관리자 권한 및 데이터베이스 조작에 대한 역량을 나타냄"
+    }
+  ],
+  "improvement_suggestions": [
+    "로그인 및 회원가입 과정에서 사용자 경험을 개선하기 위한 UI/UX 디자인 개선 필요",
+    "서버파일 재등록 기능의 승인 프로세스를 자동화하여 효율성 증대 가능"
+  ]
+}

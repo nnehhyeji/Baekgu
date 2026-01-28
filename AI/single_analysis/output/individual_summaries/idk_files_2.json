@@ -1,0 +1,33 @@
+{
+  "path": "backend/idk/src/main/java/com/ssafy/idk/domain/account/service/AccountService.java",
+  "project_subject_signals": [
+    "돈포켓",
+    "목표저축",
+    "자동이체"
+  ],
+  "frameworks": [
+    "Spring",
+    "JPA"
+  ],
+  "libraries": [
+    "javax.transaction.Transactional"
+  ],
+  "core_features": [
+    {
+      "feature_name": "withdraw",
+      "feature_description": "계좌에서 금액을 출금하는 기능",
+      "implementation_method": "account.withdraw(amount) 메서드를 호출하여 출금 처리",
+      "job_value": "금융 시스템에서의 트랜잭션 관리 및 예외 처리 능력을 보여줌"
+    },
+    {
+      "feature_name": "deposit",
+      "feature_description": "계좌에 금액을 입금하는 기능",
+      "implementation_method": "account.deposit(amount) 메서드를 호출하여 입금 처리 후, accountRepository.save(account)로 저장",
+      "job_value": "데이터베이스와의 상호작용 및 비즈니스 로직 구현 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 통합하여 코드 중복을 줄이고 가독성을 높일 수 있음",
+    "입금 및 출금 기능에 대한 유효성 검사를 추가하여 안정성을 강화할 수 있음"
+  ]
+}

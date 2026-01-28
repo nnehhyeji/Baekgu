@@ -1,0 +1,25 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/service/impl/ProjectServiceImpl.java",
+  "project_subject_signals": [
+    "프로젝트 관리",
+    "사용자 인증 및 권한 관리",
+    "팀 협업"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "Spring",
+    "JPA"
+  ],
+  "core_features": [
+    {
+      "feature_name": "프로젝트 삭제",
+      "feature_description": "사용자가 자신의 프로젝트를 삭제할 수 있는 기능",
+      "implementation_method": "JWT 토큰을 통해 사용자 인증 후, 프로젝트 리더인지 확인하여 삭제",
+      "job_value": "사용자 인증 및 권한 관리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 개선하여 사용자에게 더 구체적인 오류 메시지를 제공할 수 있음",
+    "프로젝트 삭제 시, 삭제 확인 절차를 추가하여 실수로 인한 데이터 손실을 방지할 수 있음"
+  ]
+}

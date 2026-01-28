@@ -1,0 +1,38 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/auth/service/impl/AuthServiceImpl.java",
+  "project_subject_signals": [
+    "회원 인증",
+    "회원 정보 조회",
+    "토큰 기반 인증"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "jakarta.servlet"
+  ],
+  "core_features": [
+    {
+      "feature_name": "로그인 기능",
+      "feature_description": "사용자가 로그인할 수 있도록 처리하는 기능",
+      "implementation_method": "LocalLoginRequestDto를 통해 요청을 받고, 사용자 정보를 조회하여 AuthResultDto를 반환",
+      "job_value": "사용자 인증 및 세션 관리에 대한 이해도를 보여줌"
+    },
+    {
+      "feature_name": "로그아웃 기능",
+      "feature_description": "사용자가 로그아웃할 수 있도록 처리하는 기능",
+      "implementation_method": "redisJwtService를 통해 사용자 세션 정보를 삭제",
+      "job_value": "세션 관리 및 보안에 대한 이해도를 보여줌"
+    },
+    {
+      "feature_name": "내 정보 조회 기능",
+      "feature_description": "사용자가 자신의 정보를 조회할 수 있도록 처리하는 기능",
+      "implementation_method": "userId를 통해 사용자 정보를 조회하고 MeResponseDto로 반환",
+      "job_value": "데이터베이스 조회 및 DTO 변환에 대한 이해도를 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 개선하여 다양한 에러 상황에 대한 사용자 친화적인 메시지를 제공할 수 있음",
+    "로그인 및 로그아웃 시의 보안 강화 방안을 고려할 수 있음"
+  ]
+}

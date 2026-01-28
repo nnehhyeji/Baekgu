@@ -1,0 +1,67 @@
+{
+  "project_subject": "회원의 재무 관리 및 목표 저축을 지원하는 서비스",
+  "frameworks": [
+    "Spring",
+    "Spring Boot",
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "Lombok",
+    "javax.transaction.Transactional",
+    "jakarta.transaction",
+    "Swagger"
+  ],
+  "core_features": [
+    {
+      "feature_name": "월별 지출 조회",
+      "feature_description": "특정 연도와 월에 대한 회원의 지출 정보를 조회한다.",
+      "implementation_method": "회원 인증 후, 데이터베이스에서 해당 월의 지출 정보를 검색한다.",
+      "job_value": "데이터베이스 쿼리 및 예외 처리 능력을 보여준다."
+    },
+    {
+      "feature_name": "결제 정보 조회",
+      "feature_description": "회원의 결제 정보를 조회하는 기능",
+      "implementation_method": "GET 요청을 통해 connectionInformation과 orgCode를 파라미터로 받아 billService를 호출하여 결제 정보를 반환",
+      "job_value": "RESTful API 설계 및 구현 능력을 보여줍니다."
+    },
+    {
+      "feature_name": "목표저축 가입",
+      "feature_description": "사용자가 목표저축에 가입할 수 있는 기능",
+      "implementation_method": "@PostMapping을 사용하여 HTTP POST 요청을 처리",
+      "job_value": "RESTful API 설계 및 구현 능력을 보여줍니다."
+    },
+    {
+      "feature_name": "계좌 기반 목표 저축 조회",
+      "feature_description": "특정 계좌에 연결된 목표 저축 정보를 조회하는 기능입니다.",
+      "implementation_method": "findByAccount 메서드를 통해 Optional<TargetSaving>을 반환합니다.",
+      "job_value": "데이터베이스와의 상호작용을 통해 비즈니스 로직을 구현하는 능력을 보여줍니다."
+    },
+    {
+      "feature_name": "자동이체 알림 설정 변경",
+      "feature_description": "회원의 자동이체 알림 설정을 변경하는 기능입니다.",
+      "implementation_method": "@Transactional 어노테이션을 사용하여 트랜잭션을 관리하며, 인증된 회원 정보를 기반으로 설정을 업데이트합니다.",
+      "job_value": "트랜잭션 관리 및 인증 처리 능력을 보여줍니다."
+    },
+    {
+      "feature_name": "시스템 시간 조회",
+      "feature_description": "시스템의 현재 시간을 조회하는 기능",
+      "implementation_method": "TimeUtil 클래스를 사용하여 시스템 시간을 가져오고, 이를 SystemDateResponseDto로 변환하여 응답합니다.",
+      "job_value": "API 설계 및 구현 능력을 보여줍니다."
+    }
+  ],
+  "improvement_suggestions": [
+    "입력 유효성 검사 로직을 별도의 유틸리티 클래스로 분리하여 재사용성을 높일 수 있음",
+    "예외 처리 로직을 통합하여 코드 중복을 줄이고 가독성을 향상시킬 수 있음",
+    "API 문서화를 통해 사용자 친화성을 개선할 수 있음",
+    "Swagger 주석을 더 추가하여 API 문서화를 강화할 수 있음",
+    "예외 처리를 통해 안정성을 높일 수 있음"
+  ],
+  "collaboration_style": {
+    "collaboration_type": "다인 협업",
+    "commit_message_quality": {
+      "readability": "커밋 메시지가 명확하고 이해하기 쉬움",
+      "convention_usage": "일부 커밋 메시지가 규칙을 따르지만, 일관성이 부족함"
+    }
+  },
+  "language": "Java"
+}
