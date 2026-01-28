@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import InputGroup from '../../common/InputGroup';
+import StackedInputGroup from '../../common/StackedInputGroup';
 import Button from '../../common/Button';
 import { useNavigate } from 'react-router-dom';
 
@@ -80,16 +81,16 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
             {/* Form Fields */}
             <div className="w-full space-y-8">
                 {/* 사용자 정보 섹션 */}
+                {/* 사용자 정보 섹션 */}
                 <div>
                     <h4 className="text-sm font-bold text-gray-800 mb-2">사용자 정보 <span className="text-blue-500">•</span></h4>
 
-                    <div className="flex flex-col">
+                    <StackedInputGroup>
                         <InputGroup
                             placeholder="team@naver.com"
                             readOnly
                             value="team@naver.com"
                             inlineLabel="이메일"
-                            className="rounded-b-none focus:z-10 relative"
                         />
                         <InputGroup
                             placeholder=""
@@ -100,7 +101,7 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                             buttonClassName={nicknameStatus === 'available' ? "bg-transparent text-[#C2BAB5]" : ""}
                             onButtonClick={handleNicknameCheck}
                             inlineLabel="닉네임"
-                            className={`rounded-t-none -mt-px focus:z-10 relative ${nicknameStatus === 'invalid' || nicknameStatus === 'duplicate' ? 'z-10' : ''}`}
+                            className={`${nicknameStatus === 'invalid' || nicknameStatus === 'duplicate' ? 'z-10' : ''}`}
                             errorMessage={
                                 nicknameStatus === 'invalid' ? "한글, 영문, 숫자만 가능 (특수문자 금지), 2~10자" :
                                     nicknameStatus === 'duplicate' ? "이미 존재하는 닉네임입니다." : ""
@@ -111,7 +112,7 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                                     : "한글, 영문, 숫자만 가능 (특수문자 금지), 2~10자"
                             }
                         />
-                    </div>
+                    </StackedInputGroup>
                 </div>
 
                 {/* 비밀번호 섹션 */}
@@ -123,7 +124,7 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                         </span>
                     </h4>
 
-                    <div className="flex flex-col">
+                    <StackedInputGroup>
                         <InputGroup
                             type="password"
                             placeholder="비밀번호"
@@ -131,7 +132,7 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                             value={formData.password}
                             onChange={handleChange}
                             inlineLabel="비밀번호"
-                            className={`rounded-b-none focus:z-10 relative ${errors.password ? 'z-10' : ''}`}
+                            className={`${errors.password ? 'z-10' : ''}`}
                             errorMessage={!!errors.password}
                         />
                         <InputGroup
@@ -141,11 +142,11 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                             value={formData.confirmPassword}
                             onChange={handleChange}
                             inlineLabel="비밀번호 확인"
-                            className={`rounded-t-none -mt-px focus:z-10 relative ${errors.confirmPassword ? 'z-10' : ''}`}
+                            className={`${errors.confirmPassword ? 'z-10' : ''}`}
                             errorMessage={errors.confirmPassword}
                             helperText={errors.confirmPassword && "비밀번호가 일치하지 않습니다."}
                         />
-                    </div>
+                    </StackedInputGroup>
                 </div>
             </div>
 
