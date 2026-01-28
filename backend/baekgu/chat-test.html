@@ -119,8 +119,24 @@
             <span id="status" class="status disconnected">Disconnected</span>
         </div>
 
+        </div>
+
+        
         <div class="box">
-            <h3>3. Send Message</h3>
+            <h3>3. Load History (REST API)</h3>
+            <div class="input-group">
+                <label>Job Posting ID:</label>
+                <input type="text" id="histJobId" placeholder="Job Posting ID">
+            </div>
+            <div class="input-group">
+                <label>Cursor:</label>
+                <input type="text" id="cursor" placeholder="Next Cursor">
+            </div>
+            <button onclick="loadHistory()">Load Previous Messages</button>
+        </div>
+
+        <div class="box">
+            <h3>4. Send Message</h3>
             <div class="input-group">
                 <label>Message:</label>
                 <input type="text" id="message" placeholder="Type a message...">
@@ -268,11 +284,77 @@
             }
         }
 
-        function logMessage(sender, msg, type = 'received') {
-            const messagesDiv = document.getElementById('messages');
+        function loadHistory() {
+            const token = document.getElementById('jwtToken').value.trim();
+            const jobId = document.getElementById('histJobId').value.trim();
+            const cursor = document.getElementById('cursor').value.trim();
+            
+            if (!token || !jobId) {
+                alert('Token and Job Posting ID are required.');
+                return;
+            }
+            
+            let url = `http://localhost:8080/api/v1/chat-rooms/${jobId}/messages`;
+            if (cursor) {
+                url += `?cursor=${cursor}`;
+            }
+            
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(async response => {
+                if (response.ok) {
+                    const res = await response.json();
+                    const data = res.data;
+                    console.log('History:', data);
+                    
+                    // Update cursor input for next call
+                    document.getElementById('cursor').value = data.nextCursor || '';
+                    
+                    // Display messages (prepend)
+                    if (data.chatMessageResponseDtos && data.chatMessageResponseDtos.length > 0) {
+                         // Reverse the array to iterate oldest to newest
+                         const reversed = [...data.chatMessageResponseDtos].reverse();
+                         
+                         const messagesDiv = document.getElementById('messages');
+                         const fragment = document.createDocumentFragment();
+                         
+                         reversed.forEach(msg => {
+                             const el = createMessageElement(`User ${msg.senderNickname || 'Unknown'}`, msg.content, 'received', msg.chatMessageId);
+                             fragment.appendChild(el);
+                         });
+                         
+                         // Insert before the first child
+                         messagesDiv.insertBefore(fragment, messagesDiv.firstChild);
+                         
+                         // If it's the first load (empty chat), scroll to bottom?
+                         // User might want to see history.
+                         // Let's just log "Loaded X messages".
+                         logMessage('System', `Loaded ${data.chatMessageResponseDtos.length} messages (Next Cursor: ${data.nextCursor})`, 'received');
+                    } else {
+                        logMessage('System', 'No more messages.', 'received');
+                    }
+                } else {
+                    const text = await response.text();
+                    alert('Failed to load history: ' + text);
+                }
+            })
+            .catch(err => console.error(err));
+        }
+
+        function createMessageElement(sender, msg, type, id) {
             const msgElement = document.createElement('div');
             msgElement.className = `msg ${type}`;
-            msgElement.innerHTML = `<strong>${sender}:</strong> ${msg}`;
+            msgElement.innerHTML = `<strong>${id ? id + '. ':''}${sender}:</strong> ${msg}`;
+            return msgElement;
+        }
+
+        function logMessage(sender, msg, type = 'received') {
+            const messagesDiv = document.getElementById('messages');
+            const msgElement = createMessageElement(sender, msg, type);
             messagesDiv.appendChild(msgElement);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }
