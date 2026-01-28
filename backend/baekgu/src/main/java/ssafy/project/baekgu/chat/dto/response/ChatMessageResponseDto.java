@@ -6,7 +6,7 @@ import ssafy.project.baekgu.chat.entity.ChatMessage;
 import java.time.LocalDateTime;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record ChatMessageSendResponseDto(
+public record ChatMessageResponseDto(
         Long chatMessageId,
         Long chatRoomId,
         String content,
@@ -14,8 +14,8 @@ public record ChatMessageSendResponseDto(
         String profileImage,
         LocalDateTime createdAt
 ) {
-    public static ChatMessageSendResponseDto from(ChatMessage message, Long chatRoomId) {
-        return new ChatMessageSendResponseDto(
+    public static ChatMessageResponseDto from(ChatMessage message, Long chatRoomId) {
+        return new ChatMessageResponseDto(
                 message.getId(),
                 chatRoomId,
                 message.getContent(),

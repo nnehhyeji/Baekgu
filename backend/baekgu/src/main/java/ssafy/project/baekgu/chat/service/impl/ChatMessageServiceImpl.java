@@ -1,11 +1,14 @@
 package ssafy.project.baekgu.chat.service.impl;
 
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.chat.dto.request.ChatMessageSendRequestDto;
-import ssafy.project.baekgu.chat.dto.response.ChatMessageSendResponseDto;
+import ssafy.project.baekgu.chat.dto.response.ChatMessageListReaponseDto;
+import ssafy.project.baekgu.chat.dto.response.ChatMessageResponseDto;
 import ssafy.project.baekgu.chat.entity.ChatMember;
 import ssafy.project.baekgu.chat.entity.ChatMessage;
 import ssafy.project.baekgu.chat.entity.ChatRoom;
@@ -32,7 +35,7 @@ public class ChatMessageServiceImpl implements ChatMessageService  {
     private final ChatMessageRepository chatMessageRepository;
 
     @Override
-    public ChatMessageSendResponseDto sendMessage(Long userId, ChatMessageSendRequestDto req) {
+    public ChatMessageResponseDto sendMessage(Long userId, ChatMessageSendRequestDto req) {
 
         if (req.getChatRoomId() == null) {
             throw new CustomException("chatRoomId가 비어있습니다.", ErrorCode.CHAT_ROOM_NOT_FOUND);
@@ -62,6 +65,33 @@ public class ChatMessageServiceImpl implements ChatMessageService  {
                 .createdAt(LocalDateTime.now())
                 .build());
 
-        return ChatMessageSendResponseDto.from(saved, chatRoom.getId());
+        return ChatMessageResponseDto.from(saved, chatRoom.getId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ChatMessageListReaponseDto getChatMessages(Long cursor, Long jobPostingId) {
+
+        ChatRoom chatRoom = chatRoomRepository.findByJobPosting_Id(jobPostingId).orElse(null);
+
+        // 해당 공고에 채팅방이 없는 경우
+        if(chatRoom == null) return ChatMessageListReaponseDto.from(List.of(), null);
+
+        Long chatRoomId = chatRoom.getId();
+
+        List<ChatMessage> chatMessages = chatMessageRepository
+            .findMessagesByCursor(chatRoomId, cursor, 40);
+
+        List<ChatMessageResponseDto> chatMessageResponseDtos = new ArrayList<>();
+        for(ChatMessage chatMessage : chatMessages) {
+            chatMessageResponseDtos.add(ChatMessageResponseDto.from(chatMessage, chatRoomId));
+        }
+
+        Long nextCursor = null;
+        if (!chatMessages.isEmpty()) {
+            nextCursor = chatMessages.get(chatMessages.size() - 1).getId();
+        }
+
+        return ChatMessageListReaponseDto.from(chatMessageResponseDtos, nextCursor);
     }
 }
