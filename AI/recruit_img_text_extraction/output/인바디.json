@@ -1,0 +1,105 @@
+{
+  "company_name": "인바디",
+  "job_groups": [
+    {
+      "career_level": null,
+      "employment_type": null,
+      "category": "Engineer",
+      "job_title": "SW 개발",
+      "location": "서울/경기/판교",
+      "main_tasks": [
+        "차량용 소프트웨어 개발 및 검증",
+        "임베디드 SW 개발 및 테스트",
+        "차량 제어 알고리즘 개발"
+      ],
+      "required_skills": [
+        "C/C++ 프로그래밍 능력",
+        "임베디드 시스템 이해",
+        "소프트웨어 개발 및 검증 경험"
+      ],
+      "qualifications": [
+        "관련 전공 학사 이상",
+        "SW 개발 경력 우대"
+      ],
+      "preferred": [
+        "자동차 소프트웨어 개발 경험",
+        "ISO 26262 등 자동차 관련 안전 표준 이해"
+      ]
+    },
+    {
+      "career_level": null,
+      "employment_type": null,
+      "category": "IT",
+      "job_title": "데이터 분석",
+      "location": "서울/경기/판교",
+      "main_tasks": [
+        "데이터 수집 및 분석",
+        "통계 모델링 및 예측 분석",
+        "데이터 기반 인사이트 도출"
+      ],
+      "required_skills": [
+        "Python, R 등 데이터 분석 도구 활용 능력",
+        "통계 및 머신러닝 지식",
+        "SQL 활용 능력"
+      ],
+      "qualifications": [
+        "관련 전공 학사 이상",
+        "데이터 분석 경험"
+      ],
+      "preferred": [
+        "빅데이터 플랫폼 경험",
+        "AI 및 머신러닝 프로젝트 경험"
+      ]
+    },
+    {
+      "career_level": null,
+      "employment_type": null,
+      "category": "R&D",
+      "job_title": "전기전자 연구",
+      "location": "서울/경기/판교",
+      "main_tasks": [
+        "전기전자 부품 설계 및 개발",
+        "회로 설계 및 검증",
+        "신기술 연구 및 적용"
+      ],
+      "required_skills": [
+        "회로 설계 및 해석 능력",
+        "전기전자 관련 지식",
+        "실험 및 테스트 경험"
+      ],
+      "qualifications": [
+        "관련 전공 학사 이상",
+        "전기전자 연구 경력"
+      ],
+      "preferred": [
+        "자동차 전장 부품 개발 경험",
+        "신기술 트렌드 이해"
+      ]
+    },
+    {
+      "career_level": null,
+      "employment_type": null,
+      "category": "안전",
+      "job_title": "품질 안전 관리",
+      "location": "서울/경기/판교",
+      "main_tasks": [
+        "품질 및 안전 관리 체계 구축",
+        "제품 안전성 평가 및 개선",
+        "관련 법규 및 표준 준수 관리"
+      ],
+      "required_skills": [
+        "품질 관리 및 안전 관련 지식",
+        "문서 작성 및 관리 능력",
+        "문제 해결 능력"
+      ],
+      "qualifications": [
+        "관련 전공 학사 이상",
+        "품질 안전 업무 경험"
+      ],
+      "preferred": [
+        "자동차 산업 품질 안전 경험",
+        "국제 품질 인증 경험"
+      ]
+    }
+  ]
+}
