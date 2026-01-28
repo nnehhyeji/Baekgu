@@ -4,6 +4,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import FindPassword from './pages/FindPassword';
+import JobPostings from './pages/JobPostings';
 
 
 import { ToastContainer } from 'react-toastify';
@@ -30,6 +31,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/find-password" element={<FindPassword />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/job-postings" element={<JobPostings />} />
       </Routes>
     </BrowserRouter>
   );
