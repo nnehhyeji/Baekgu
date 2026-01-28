@@ -1,0 +1,30 @@
+{
+  "company_name": "다우기술",
+  "job_groups": [
+    {
+      "career_level": "신입",
+      "employment_type": "계약직",
+      "category": "연구원",
+      "job_title": "디지털혁신 AI연구원",
+      "location": "대구",
+      "main_tasks": [
+        "AI 및 디지털 혁신 관련 연구 및 개발",
+        "인공지능 기술을 활용한 프로젝트 수행",
+        "연구 결과 보고 및 논문 작성"
+      ],
+      "required_skills": [
+        "인공지능 및 머신러닝 관련 지식",
+        "데이터 분석 및 처리 능력",
+        "프로그래밍 언어 활용 능력 (Python 등)"
+      ],
+      "qualifications": [
+        "관련 분야 학사 이상 학위 소지자",
+        "신입 지원 가능"
+      ],
+      "preferred": [
+        "관련 연구 경험자 우대",
+        "논문 및 연구 실적 보유자 우대"
+      ]
+    }
+  ]
+}

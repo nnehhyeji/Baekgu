@@ -1,0 +1,32 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/review/repository/RequireReviewRepository.java",
+  "project_subject_signals": [
+    "리뷰 요청 관리",
+    "사용자 및 제출물 매칭"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "java.util.List",
+    "java.util.Optional"
+  ],
+  "core_features": [
+    {
+      "feature_name": "findBySubjectUserIdAndTargetSubmissionId",
+      "feature_description": "특정 사용자 ID와 제출물 ID에 따라 리뷰 요청을 찾는 기능",
+      "implementation_method": "Optional<RequireReview>를 반환하여 결과가 없을 경우를 처리",
+      "job_value": "데이터베이스에서 특정 조건에 맞는 데이터를 효율적으로 조회하는 능력을 보여줌"
+    },
+    {
+      "feature_name": "findAllByTargetSubmissionIdAndIsDone",
+      "feature_description": "제출물 ID와 완료 여부에 따라 모든 리뷰 요청을 찾는 기능",
+      "implementation_method": "List<RequireReview>를 반환하여 여러 결과를 처리",
+      "job_value": "조건에 따른 데이터 필터링 및 목록 반환 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드 이름을 보다 명확하게 하여 가독성을 높일 수 있음",
+    "예외 처리 로직을 추가하여 데이터 조회 시 발생할 수 있는 오류를 관리할 수 있음"
+  ]
+}

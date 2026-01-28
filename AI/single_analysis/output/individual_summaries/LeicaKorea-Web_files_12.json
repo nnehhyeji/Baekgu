@@ -1,0 +1,31 @@
+{
+  "path": "src/main/java/com/example/leica_refactoring/service/MemberService.java",
+  "project_subject_signals": [
+    "로그인",
+    "회원 관리",
+    "권한 검증"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "JwtTokenProvider",
+    "MemberRepository"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Access Token 검증",
+      "feature_description": "사용자의 Access Token이 유효한지 검증하는 기능",
+      "implementation_method": "JwtTokenProvider의 validateAccessToken 메서드를 사용하여 검증",
+      "job_value": "토큰 기반 인증 및 보안 관리 능력을 보여줌"
+    },
+    {
+      "feature_name": "사용자 권한 확인",
+      "feature_description": "사용자의 역할에 따라 접근 권한을 확인하는 기능",
+      "implementation_method": "토큰에서 역할을 추출하고, ADMIN 또는 USER 역할에 따라 분기 처리",
+      "job_value": "역할 기반 접근 제어를 구현하는 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "Access Token 검증 로직을 단순화하여 가독성을 높일 수 있음",
+    "예외 처리 로직을 개선하여 다양한 오류 상황에 대한 명확한 피드백을 제공할 수 있음"
+  ]
+}

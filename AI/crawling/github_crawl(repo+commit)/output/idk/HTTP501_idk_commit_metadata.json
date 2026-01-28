@@ -1,0 +1,2135 @@
+{
+  "repository": "HTTP501/idk",
+  "generated_at": "2026-01-25T06:29:13.380974",
+  "total_commits": 532,
+  "commits": [
+    {
+      "message": "Merge pull request #2 from HTTP501/BANK\n\nmerge : BANK branch commit 내역 합치기",
+      "author_name": "yebin113"
+    },
+    {
+      "message": "Merge pull request #3 from HTTP501/BE\n\nmerge : BE branch commit 내역 합치기",
+      "author_name": "yebin113"
+    },
+    {
+      "message": "Merge pull request #4 from HTTP501/CA\n\nmerge : CA branch commit 내역 합치기",
+      "author_name": "yebin113"
+    },
+    {
+      "message": "Merge pull request #5 from HTTP501/CARD\n\nmerge : CARD branch commit 내역 합치기",
+      "author_name": "yebin113"
+    },
+    {
+      "message": "Merge pull request #6 from HTTP501/FE\n\nmerge : FE branch commit 내역 합치기",
+      "author_name": "yebin113"
+    },
+    {
+      "message": "Merge pull request #7 from HTTP501/MYDATA\n\nmerge : BANK branch commit 내역 합치기",
+      "author_name": "yebin113"
+    },
+    {
+      "message": "Update README.md",
+      "author_name": "yebin113"
+    },
+    {
+      "message": "update readme",
+      "author_name": "yebin"
+    },
+    {
+      "message": "Delete private key and cerification",
+      "author_name": "ggobug"
+    },
+    {
+      "message": "Update README.md",
+      "author_name": "yebin113"
+    },
+    {
+      "message": "Merge branch 'gusrl123456-master-patch-04268' into 'master'\n\nUpdate README.md\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!196",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Update README.md",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'gusrl123456-master-patch-29832' into 'master'\n\nUpdate asset/마이데이터 인증 구조도.png\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!195",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Update asset/마이데이터 인증 구조도.png",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'ybyb99-master-patch-08738' into 'master'\n\n[#master] docs: README 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!194",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#master] docs: README 수정",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'ybyb99-master-patch-24872' into 'master'\n\n[#master] docs : README 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!193",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#master] docs : README 수정",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "포팅매뉴얼 및 README 업데이트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'release' into 'master'\n\nMerge 'release' to 'master'\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!192",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge 'release' to 'master'",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'CARD' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into CARD",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge 'release' to 'CARD'",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'CA' into 'release'\n\nMerge 'CA' to 'release'\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!188",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge 'CA' to 'release'",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge 'release' to 'CA'",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' into 'release'\n\nBe\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!187",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Be",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-FE] fix : 지문 버그 수정",
+      "author_name": "yebin"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 월급 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!186",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 월급 테스트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-661-fe-apk' into 'FE'\n\n[S10P22A501-661-fe-apk] style : 돈포켓 및 메인페이지 css 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!185",
+      "author_name": "김대원"
+    },
+    {
+      "message": "[S10P22A501-661-fe-apk] style : 돈포켓 및 메인페이지 css 수정",
+      "author_name": "김영준"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 이중출금 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!183",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 이중출금 테스트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 이중출금 테스트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[#S10P22A501-639] hotfix : 빌드 계정 변경",
+      "author_name": "Yebin"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 목표저축 돈 포켓 스케쥴러 등록\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!182",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 목표저축 돈 포켓 스케쥴러 등록",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 목표저축 돈 포켓 스케쥴러 등록",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-639-fe-api' into 'FE'\n\n[#639] fix : 마이데이터 로딩 연결 및 빌드 오류 해결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!181",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#639] fix : 마이데이터 로딩 연결 및 빌드 오류 해결",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 돈 포켓 자동 입금 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!180",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 돈 포켓 자동 입금 수정",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 돈 포켓 자동 입금 수정",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 목표저축 스케쥴러 수정 및 저금통 멤버 조회 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!179",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 목표저축 스케쥴러 수정 및 저금통 멤버 조회 수정",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 저금통 멤버 조회 수정",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 목표저축 스케쥴러 수정 및 저금통 멤버 조회 수정",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 목표저축 스케쥴러 등록\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!178",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 목표저축 스케쥴러 등록",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 목표저축 스케쥴러 등록",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[#S10P22A501-639] hotfix : 빌드 계정 변경",
+      "author_name": "Yebin"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-674' into 'BE'\n\n[#S10P22A501-674] fix : 계좌번호 암호화 임시제거\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!177",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[#S10P22A501-674] fix : 계좌번호 암호화 임시제거",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 목표저축 돈 포켓 입금 시, 목표일일 때 저축\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!176",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 목표저축 돈 포켓 입금 시, 목표일일 때 저축",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 목표저축 돈 포켓 입금 시, 목표일일 때 저축",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-639-fe-api' into 'FE'\n\n[#639] feat : 날짜 불러오기 기능\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!175",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#639] feat : 날짜 불러오기 기능",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 자동이체 시 돈 포켓 우선 출금 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!174",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 자동이체 시 돈 포켓 우선 출금 테스트",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 자동이체 시 돈 포켓 우선 출금 테스트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 자동이체 시 상대 아이디 찾을 때 nullPointError 해결",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-661-fe-apk' into 'FE'\n\n[S10P22A501-661-fe-apk] feat : sse 추가\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!173",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[S10P22A501-661-fe-apk] feat : sse 추가",
+      "author_name": "김영준"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] feat: 포켓 조회 시 memberId 조회\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!172",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 포켓 조회 시 memberId 조회",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 포켓 조회 시 memberId 조회",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] feat: 업데이트 트리거 SSE 메시지 전송\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!171",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 업데이트 트리거 SSE 메시지 전송",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 업데이트 트리거 SSE 메시지 전송",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 업데이트 트리거 SSE 메시지 전송",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-648-tmp' into 'FE'\n\n[#648] fix : 오류 해결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!170",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#648] fix : 오류 해결",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 시스템 시간 조회 설명 추가",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-658-fe-api' into 'FE'\n\n[#658] merge : 마이데이터 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!169",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#658] merge : 마이데이터 API 연결",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 시스템 시간 조회 API 구현 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!168",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 시스템 시간 조회 API 구현 수정",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 시스템 시간 조회 API 구현 수정",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] feat: 시스템 시간 조회 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!167",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 시스템 시간 조회 API 구현",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 시스템 시간 조회 API 구현",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] ing: 목표저축 돈 포켓 입금 시 목표저축으로 입금 ing",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 월급 등록 시 월급일 변경",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 월급 입금 후 돈 포켓 상태 변경\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!166",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 월급 입금 후 돈 포켓 상태 변경",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 월급 입금 후 돈 포켓 상태 변경",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-660-be-bank-api' into 'BANK'\n\nS10 p22 a501 660 be bank api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!165",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 660 be bank api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-728-be-idk-api' into 'BE'\n\n[#S10P22A501-728-be-idk-api] fix : 마이데이터 연결 조회 로직 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!164",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-728-be-idk-api] fix : 마이데이터 연결 조회 로직 수정",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: https SSE 연결 테스트 재재시도\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!163",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트 재재시도",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트 재재시도",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: https SSE 연결 테스트 재재시도\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!162",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트 재재시도",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트 재재시도",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: https SSE 연결 테스트 재재시도\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!161",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트 재재시도",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트 재재시도",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: https SSE 연결 테스트 재시도\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!160",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트 재시도",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트 재시도",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\nS10 p22 a501 605 be api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!159",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 605 be api",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트 재시도",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: https SSE 연결 테스트 재시도\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!158",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트 재시도",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트 재시도",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: https SSE 연결 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!157",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: https SSE 연결 테스트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] feat: 자동이체 등록 시 계좌 검증 로직 추가\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!156",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 자동이체 등록 시 계좌 검증 로직 추가",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 자동이체 등록 시 계좌 검증 로직 추가",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Update Organization.java",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: SSE 연결 테스트 재시도\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!155",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: SSE 연결 테스트 재시도",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: SSE 연결 테스트 재시도",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 오타 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!154",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 오타 수정",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 오타 수정",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 오타 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!153",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 오타 수정",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 오타 수정",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] fix: 자동이체 스케쥴러 동작 시 에러 해결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!152",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 자동이체 스케쥴러 동작 시 에러 해결",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 자동이체 시 에러 해결",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-663-be-card-api' into 'CARD'\n\n[#S1022A501-663-be-card-api] feat : 통합인증, 청구예정금액 조회 로직 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!146",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S1022A501-663-be-card-api] feat : 통합인증, 청구예정금액 조회 로직 구현",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-660-be-bank-api' into 'BANK'\n\nS10 p22 a501 660 be bank api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!147",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 660 be bank api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-728-be-idk-api' into 'BE'\n\nS10 p22 a501 728 be idk api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!148",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 728 be idk api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: 스케쥴러 SSE 에러 해결 및 재 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!151",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-724] test: 스케쥴러 SSE 에러 해결 및 재 테스트",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 월급 입금 시 저금통이 있을 때 자동 입금",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] fix: SseController subscribe 파라미터 삭제",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-679' into 'BE'\n\n[#S10P22A501-679] feat : 이체 준비 마이데이터 추가\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!150",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-679] feat : 이체 준비 마이데이터 추가",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-605] fix: 돈 포켓 생성 시 돈 포켓 자동 활성화\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!149",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-605] fix: 돈 포켓 생성 시 돈 포켓 자동 활성화",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-605] fix: 돈 포켓 생성 시 돈 포켓 자동 활성화",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: 스케쥴러 SSE update 트리거 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!145",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-724] test: 스케쥴러 SSE update 트리거 테스트",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: 스케쥴러 SSE update 트리거 테스트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: SSE 서버 테스트 통과, 스케쥴러 SSE 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!144",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-724] test: SSE 서버 테스트 통과, 스케쥴러 SSE 테스트",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: SSE 서버 테스트 통과, 스케쥴러 SSE 테스트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] test: SSE 서버 테스트 통과, 스케쥴러 SSE 테스트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-660-be-bank-api' into 'BANK'\n\nS10 p22 a501 660 be bank api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!143",
+      "author_name": "최현기"
+    },
+    {
+      "message": "S10 p22 a501 660 be bank api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: SSE 서버 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!142",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: SSE 서버 테스트",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] test: SSE 서버 테스트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-728-be-idk-api' into 'BE'\n\nS10 p22 a501 728 be idk api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!141",
+      "author_name": "최현기"
+    },
+    {
+      "message": "S10 p22 a501 728 be idk api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-728-be-idk-api' into 'BE'\n\nS10 p22 a501 728 be idk api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!140",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 728 be idk api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-660-be-bank-api' into 'BANK'\n\nS10 p22 a501 660 be bank api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!139",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 660 be bank api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[S10P22A501-724] fix: 목표저축 삭제 API 에러 해결",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[#S10P22A501-679] remove : FCM 관련 파일 모두 제거",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-728-be-idk-api' into 'BE'\n\nS10 p22 a501 728 be idk api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!138",
+      "author_name": "최현기"
+    },
+    {
+      "message": "S10 p22 a501 728 be idk api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "fix : 전자인증서 파일 로드 코드수정",
+      "author_name": "최현기"
+    },
+    {
+      "message": "디버깅을 위한 커밋",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-660-be-bank-api' into 'BANK'\n\nS10 p22 a501 660 be bank api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!137",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 660 be bank api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Update DigitalSignature.java",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Update DigitalSignature.java",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-648-fe-api' into 'FE'\n\n[#648] feat : 돈포켓 목록 조회 수정, 월급 관련 api 수정, 자동이체 비번 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!136",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#648] feat : 돈포켓 목록 조회 수정, 월급 관련 api 수정, 자동이체 비번 연결",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Update ca/src/main/java/com/ssafy/ca/util/DigitalSignature.java",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-661-fe-apk' into 'FE'\n\n[S10P22A501-661-fe-apk] style : CSS 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!135",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[S10P22A501-661-fe-apk] style : CSS 수정",
+      "author_name": "김영준"
+    },
+    {
+      "message": "Update DigitalSignature.java",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Update DigitalSignature.java",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-584-fe-api' into 'FE'\n\n[#584] feat: 마이데이터 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!134",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#584] feat: 마이데이터 API 연결",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Update DigitalSignature.java",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Update DigitalSignature.java",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: 서버 SSE 테스트 취소\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!133",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] test: 서버 SSE 테스트 취소",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[#S10P22A501-679] feat : 경로 수정",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-633-be-ca' into 'CA'\n\nS10 p22 a501 633 be ca\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!126",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "S10 p22 a501 633 be ca",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: 서버 SSE 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!132",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'revert-36bc0860' into 'master'\n\nRevert \"Merge branch 'S10P22A501-605-be-api' into 'master'\"\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!130",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Revert \"Merge branch 'S10P22A501-605-be-api' into 'master'\"\n\nThis reverts merge request !129",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'master'\n\n[S10P22A501-724] test: 서버 SSE 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!129",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: 서버 SSE 테스트",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: 서버 SSE 테스트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: 서버 SSE 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!128",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] test: 서버 SSE 테스트",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] test: 서버 SSE 테스트",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-724] test: SSE 서버 연결 테스트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!127",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-724] test: SSE 서버 연결 테스트",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge 'BE' to 'S10P22A501-605'",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] ing: SSE 연결 테스트 진행 중",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-728-be-idk-api' into 'BE'\n\nS10 p22 a501 728 be idk api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!125",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 728 be idk api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-728-be-idk-api' into 'BE'\n\nS10 p22 a501 728 be idk api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!124",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 728 be idk api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[#S10P22A501-679] remove : FCM 코드 제거",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-728-be-idk-api' into 'BE'\n\n[#S10P22A501-728-be-idk-api] rename : 마이데이터 조회 응답 변수명 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!123",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-728-be-idk-api] rename : 마이데이터 조회 응답 변수명 수정",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-660-be-bank-api' into 'BANK'\n\n[#S10P22A501-660-be-bank-api] feat : [BANK] 계좌 명의 조회 API 추가\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!122",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-660-be-bank-api] feat : [BANK] 계좌 명의 조회 API 추가",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Revert \"[#S10P22A501-679] fix : 이체할 사용자 조회 API 수정\"\n\nThis reverts commit 41d3e65b3358bf636ca814a3046298682f065052.",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-728-be-idk-api' into 'BE'\n\n[#S10P22A501-728-be-idk-api] feat : 회원가입 시 타 서버 회원 가입 및 더미 데이터 생성\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!121",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-728-be-idk-api] feat : 회원가입 시 타 서버 회원 가입 및 더미 데이터 생성",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[S10P22A501-724] feat: 자동이체 등 스케쥴러 적용 완료 및 월급 수정 API 구현",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-608] feat: 돈 포켓 연관관계 매핑 방법 및 순서 변경 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!114",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[S10P22A501-608] feat: 돈 포켓 연관관계 매핑 방법 및 순서 변경 API 구현",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-724] ing: 돈 포켓 초기화 스케쥴러 구현중",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] ing: 돈 포켓 초기화 스케쥴러 구현중",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] merge: merge 'BE' to 'S10P22A501-724'",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-724] ing: 돈 포켓 스케쥴러 등록 중",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-660-be-bank-api' into 'BANK'\n\nS10 p22 a501 660 be bank api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!119",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 660 be bank api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-574-be-idk-api' into 'BE'\n\nS10 p22 a501 574 be idk api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!118",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 574 be idk api",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-633-be-ca' into 'CA'\n\nS10 p22 a501 633 be ca\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!117",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 633 be ca",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-573-be-mydata-db' into 'MYDATA'\n\nS10 p22 a501 573 be mydata db\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!116",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "S10 p22 a501 573 be mydata db",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-639-fe' into 'FE'\n\n[#639] style: CSS 전반 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!115",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#639] style: CSS 전반 수정",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[S10P22A501-608] feat: 돈 포켓 순서 변경 API 구현",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-608] feat: 돈 포켓 연관관계 매핑 변경 (Account -> Member)",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-608] fix: 내 통장 표시를 이름으로 등록",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[#S10P22A501-679] fix : 이체할 사용자 조회 API 수정",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\nS10P22A501-280] feat: 계좌 조회 시 사용자 이름 정보 추가\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!113",
+      "author_name": "최현기"
+    },
+    {
+      "message": "S10P22A501-280] feat: 계좌 조회 시 사용자 이름 정보 추가",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-280] feat: 계좌 조회 시 사용자 이름 정보 추가",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge 'BE' to 'S10P22A501-605-be-api'",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-568-be-card-db' into 'CARD'\n\n[S10P22A501-568] feat: 마이데이터 신용카드 정보 조회 API 구현 완료(member 조회 제외)\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!112",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[S10P22A501-568] feat: 마이데이터 신용카드 정보 조회 API 구현 완료(member 조회 제외)",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-604-fe' into 'FE'\n\n[#604] style : 결제, 홈쇼핑 페이지 CSS 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!111",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#604] style : 결제, 홈쇼핑 페이지 CSS 수정",
+      "author_name": "김영준"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-645-fe' into 'FE'\n\n[#645] feat: ATM 비밀번호 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!110",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#645] feat: ATM 비밀번호 연결",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-609-be-api' into 'BE'\n\nS10 p22 a501 609 be api\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!109",
+      "author_name": "최현기"
+    },
+    {
+      "message": "S10 p22 a501 609 be api",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-602-fe' into 'FE'\n\n[#602] feat : 로딩페이지 개발 및 CSS 수정, 자동이체 비밀번호 검증 로직 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!108",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#602] feat : 로딩페이지 개발 및 CSS 수정, 자동이체 비밀번호 검증 로직 구현",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-594-fe-api' into 'FE'\n\n[S10P22A501-594-fe-api] feat : 결제 페이지 API 연결 완료\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!107",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[S10P22A501-594-fe-api] feat : 결제 페이지 API 연결 완료",
+      "author_name": "김영준"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-568-be-card-db' into 'CARD'\n\n[S10P22A501-568] feat: 신용카드 DB 및 회원/카드 생성 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!106",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-634' into 'BE'\n\n[#S10P22A501-634] feat : 입출금 알림 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!105",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-634] remove : 출력문 제거",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "[S10P22A501-568] feat: 신용카드 가입 API 구현",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[#S10P22A501-634] feat : 순환참조 에러 수정으로 인한 atm 입출금 url 변경",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "[#S10P22A501-634] feat : 입출금 알림 구현",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-630-fe-api' into 'FE'\n\n[#630] feat : 돈포켓 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!104",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#630] feat : 돈포켓 API 연결",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-579-fe-api' into 'FE'\n\n[#583] feat : 계좌 이체 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!103",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#583] feat : 계좌 이체 API 연결",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-634] feat : Firebase Cloud Messaging 기본 세팅",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "[S10P22A501-568] rename: CARD 서버 MEMBER 에러코드 수정",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-634' into 'BE'\n\n[#S10P22A501-634] feat : 이체 받는사람 transaction 추가\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!102",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-634] feat : 이체 받는사람 transaction 추가",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "[S10P22A501-568] feat: CARD 서버 MEMBER 회원가입 API 구현",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-634' into 'BE'\n\n[#S10P22A501-634] feat : 계좌해지시 RSAkey 삭제 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!101",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-634] feat : 계좌해지시 RSAkey 삭제 구현",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "[#S10P22A501-576] fix : Optional 빌드 에러 수정",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[#S10P22A501-576] fix : Optional 빌드 에러 수정",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[#S10P22A501-576] fix : readyTransfer Null 버그 수정",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-568] feat: CARD 서버 데이터베이스 테이블 구축",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-583-fe-api' into 'FE'\n\n[#583] feat : 계좌 비밀번호 검증 로직 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!100",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#583] feat : 계좌 비밀번호 검증 로직 구현",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-576] fix : readyTransfer 버그 수정",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-606] fix: 저금통이 있을 때 계좌 해지 시 실패 문제 해결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!99",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-606] fix: 저금통이 있을 때 계좌 해지 시 실패 문제 해결",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-606] fix: 저금통이 있을 때 계좌 해지 시 실패 문제 해결",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-605] feat: 돈 포켓 목록 조회 / 입출금 API 구현 완료\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!97",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-632-be-ca' into 'CA'\n\n[#S10P22A501-632-be-ca] fix : 빌드 오류 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!98",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-632-be-ca] fix : 빌드 오류 수정",
+      "author_name": "gusrl123456"
+    },
+    {
+      "message": "[S10P22A501-605] feat: 돈 포켓 목록 조회 API 구현 완료",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-632-be-ca' into 'CA'\n\n[#S10P22A501-632-be-ca] fix : 빌드 오류 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!95",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Revert \"Merge branch 'S10P22A501-612-study-spring-jpa' into 'master'\"\n\nThis reverts merge request !71",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-589-fe' into 'FE'\n\n[S10P22A501-589-fe] feat : 통계 페이지 완성 + add : 누락된 사진 추가\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!96",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[S10P22A501-589-fe] feat : 통계 페이지 완성 + add : 누락된 사진 추가",
+      "author_name": "김영준"
+    },
+    {
+      "message": "[#S10P22A501-632-be-ca] fix : 빌드 오류 수정",
+      "author_name": "gusrl123456"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-605] feat: 돈 포켓 목록 조회 API 구현 중",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-574-be-idk-api' into 'BE'\n\n[#S10P22A501-574-be-idk-api] fix : 빌드 오류 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!93",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-574-be-idk-api] fix : 빌드 오류 수정",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-574-be-idk-api' into 'BE'\n\n[#S10P22A501-574-be-idk-api] fix : 빌드 오류 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!92",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-574-be-idk-api] fix : 빌드 오류 수정",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-576' into 'BE'\n\n[#S10P22A501-576] feat : 이체 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!91",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' into 'S10P22A501-576'\n\n# Conflicts:\n#   backend/idk/src/main/java/com/ssafy/idk/global/error/ErrorCode.java\n#   backend/idk/src/main/java/com/ssafy/idk/global/error/GlobalExceptionHandler.java",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[#S10P22A501-576] fix : 이체 API 오류 수정",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge BE to 'S10P22A501-605-be-api'",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-605] feat: 돈 포켓 출금 API 구현",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-631-be-ca' into 'CA'\n\n[#S10P22A501-631-be-ca] fix : 빌드 오류 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!90",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-631-be-ca] fix : 빌드 오류 수정",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-574-be-idk-api' into 'BE'\n\n[#S10P22A501-574-be-idk-api] fix : 빌드 오류 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!89",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-574-be-idk-api] fix : 빌드 오류 수정",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[S10P22A501-605] feat: 돈 포켓 입금 API 구현",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-631-be-ca' into 'CA'\n\n[#S10P22A501-631-be-ca] fix : 전자서명 요청 로직 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!88",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-631-be-ca] fix : 전자서명 요청 로직 수정",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-574-be-idk-api' into 'BE'\n\n[#S10P22A501-574-be-idk-api] feat : 마이데이터 동의, 마이데이터 자산 연결, 전자서명 요청 일부 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!87",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-574-be-idk-api] feat : 마이데이터 동의, 마이데이터 자산 연결, 전자서명 요청 일부 구현",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[#S10P22A501-576] fix : 계좌 조회 responseDto 사용가능금액 삭제",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "[#S10P22A501-576] feat : 이체할 사용자 조회 일부 구현",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-605] feat: 돈 포켓 이름/활성화 여부 수정 API 구현 및 기타 업데이트\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!86",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-605] feat: 돈 포켓 이름/활성화 여부 수정 API 구현 및 기타 업데이트",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-605] feat: 돈 포켓 활성화 여부 수정 API 구현",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-605] feat: 돈 포켓 이름 수정 API 구현",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-607] feat: 자동이체 조회 시 돈 포켓 아이디 정보 추가",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-624-fe-api' into 'FE'\n\n[#624] feat : 자동이체 등록 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!85",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#624] feat : 자동이체 등록 API 연결",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[#S10P22A501-576] fix : atmWithdraw category 오타 수정",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-605-be-api' into 'BE'\n\n[S10P22A501-605] feat: 돈 포켓 상세조회 / 자동이체 해지 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!84",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-605] feat: 돈 포켓 상세조회 / 자동이체 해지 API 구현",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-605-be-api",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-605] feat: 돈 포켓 자동이체 해지 API 구현",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-605] feat: 돈 포켓 상세 조회 및 해지 API 구현",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-571' into 'BE'\n\n[#S10P22A501-571] feat : 이체 API 추가 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!82",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-629-fe-api' into 'FE'\n\n[#629] feat: 목표저축 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!83",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#629] feat: 목표저축 API 연결",
+      "author_name": "김대원"
+    },
+    {
+      "message": "[S10P22A501-607] feat: 목표저축 ResponseDto createdAt 추가",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[#S10P22A501-571] fix : RSAUtil decode 함수 publicKey -> privatekey 변경",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "[#S10P22A501-571] feat : 이체 API 받는사람 deposit 추가",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-599-fe-api' into 'FE'\n\n[#599] feat : 계좌 입출금 내역 API 연결, 이체 컴포넌트 변수 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!81",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#599] feat : 계좌 입출금 내역 API 연결, 이체 컴포넌트 변수 수정",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-571] feat : 결제요청 API 결제수단 로직 변경",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "[S10P22A501-608] feat: 자동이체 이름 필드 추가",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-608] feat: 자동이체 이름 필드 추가",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[#S10P22A501-571] feat : 계좌 번호 랜덤 생성 추가",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-581-fe-api' into 'FE'\n\n[#581] feat: 입출금 API 연결, 알림 화면 개발\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!80",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#581] feat: 입출금 API 연결, 알림 화면 개발",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-571] feat : 계좌 입출금 내역 최신순 정렬",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "[#S10P22A501-571] fix : 결제수단 수정",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-427-fe' into 'FE'\n\n[S10P22A501-427-fe] feat : 바 차트 완성\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!79",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[S10P22A501-427-fe] feat : 바 차트 완성",
+      "author_name": "김영준"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-608-be-api' into 'BE'\n\n[S10P22A501-608] feat: 자동이체 API 구현 완료\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!78",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-608] feat: 자동이체 API 구현 완료",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-612-study-spring-jpa' into 'BE'\n\n[S10P22A501-607] feat: 목표저축 api 구현 완료\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!77",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-607] feat: 목표저축 api 구현 완료",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-612-study-spring-jpa' into 'BE'\n\n[S10P22A501-607] feat: 목표저축 생성(돈 포켓 자동 생성) API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!76",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-607] feat: 목표저축 생성(돈 포켓 자동 생성) API 구현",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-618-fe-api' into 'FE'\n\n[#618] feat: 목표저축 등록 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!75",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#618] feat: 목표저축 등록 API 연결",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-567' into 'BE'\n\n[#S10P22A501-567] feat : ATM 입출금 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!74",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "Merge branch 'BE' into 'S10P22A501-567'\n\n# Conflicts:\n#   backend/idk/src/main/java/com/ssafy/idk/domain/pocket/entity/Pocket.java",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[#S10P22A501-567] feat : ResultCode, Error처리 추가",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-572-fe' into 'FE'\n\n[#572] style : ATM 화면개발, 이체내역 아이콘 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!73",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#572] style : ATM 화면개발, 이체내역 아이콘 수정",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-567] feat : ATM 입출금 API 구현",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-612-study-spring-jpa' into 'BE'\n\n[S10P22A501-612] fix: 목표저축 생성 시 돈 포켓 생성 시도 중\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!72",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-612] fix: 목표저축 생성 시 돈 포켓 생성 시도 중",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-612-study-spring-jpa' into 'master'\n\n[S10P22A501-612] fix: build 에러 임시 조치\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!71",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-612] fix: build 에러 임시 조치",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-612-study-spring-jpa' into 'BE'\n\n[S10P22A501-612] fix: build 에러 임시 조치\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!70",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-612] fix: build 에러 임시 조치",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-612-study-spring-jpa' into 'BE'\n\n[S10P22A501-612] fix: ArrayList 경고 해결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!69",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-612] fix: ArrayList 경고 해결",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-612-study-spring-jpa' into 'BE'\n\nS10 p22 a501 612 study spring jpa\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!68",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "S10 p22 a501 612 study spring jpa",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-590] feat : Dockerfile 생성",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-567' into 'BE'\n\n[#S10P22A501-567] feat : 계좌 입출금 동시성 적용\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!67",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-567] feat : 계좌 입출금 동시성 적용",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-563-be-ca-db' into 'CA'\n\n[#S10P22A501-563-be-ca-db] fix : 전자서명 검증 응답 데이터 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!66",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-563-be-ca-db] fix : 전자서명 검증 응답 데이터 수정",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-612-study-spring-jpa' into 'BE'\n\n[S10P22A501-612] fix: PocketTransaction 컬럼명 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!65",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-612-study-spring-jpa",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-612] fix: PocketTransaction 컬럼명 수정",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-612-study-spring-jpa' into 'BE'\n\n[S10P22A501-612] feat: 테이블 정의 / fix: 오타 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!64",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-612] feat: 테이블 정의 / fix: 오타 수정",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-563-be-ca-db' into 'CA'\n\n[#S10P22A501-563-be-ca-db] feat : CA 예외 처리\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!63",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-563-be-ca-db] feat : CA 예외 처리",
+      "author_name": "최현기"
+    },
+    {
+      "message": "[S10P22A501-606] fix: 오타 수정 (createAt -> createdAt)",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'BE' of https://lab.ssafy.com/s10-fintech-finance-sub2/S10P22A501 into S10P22A501-612-study-spring-jpa",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-607-be-api' into 'BE'\n\n[S10P22A501-606] fix: 저금통 입출금내역 오타 수정 및 필드 값 변경\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!62",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-606] fix: 저금통 입출금내역 오타 수정 및 필드 값 변경",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[S10P22A501-612] feat: 자동이체, 자동결제, 돈 포켓, 돈 포켓 입출금내역 테이블 정의",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-606] fix: 저금통 엔터티 내 입출금내역 컬럼 애노테이션 삭제",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "[S10P22A501-606] fix: 목표 저축 오타 수정",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-588-fe-api' into 'FE'\n\n[#588] : feat: 저금통 등록, 상세 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!61",
+      "author_name": "김대원"
+    },
+    {
+      "message": "[#588] : feat: 저금통 등록, 상세 API 연결",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-607-be-api' into 'BE'\n\n[S10P22A501-615] rename: 패키지 이름 변경 (domain -> entity)\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!59",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-615] rename: 패키지 이름 변경 (domain -> entity)",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-613-fe' into 'FE'\n\n[#613] feat : 목표저축 상세레이아웃 개발, 설정 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!60",
+      "author_name": "김대원"
+    },
+    {
+      "message": "[#613] feat : 목표저축 상세레이아웃 개발, 설정 API 연결",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-420-be' into 'BE'\n\n[S10P22A501-420] feat: 저금통 API 구현 및 테스트 완료\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!58",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-420] feat: 저금통 API 구현 및 테스트 완료",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-563-be-ca-db' into 'CA'\n\n[#S10P22A501-563-be-ca-db] feat : ca api 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!57",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-563-be-ca-db] feat : ca api 구현",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-420-be' into 'BE'\n\n[S10P22A501-420] feat: 저금통 입금 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!56",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-420] feat: 저금통 입금 API 구현",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-467-fe' into 'FE'\n\n[#467] style : 돈포켓 상세 레이아웃 개발\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!55",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#467] style : 돈포켓 상세 레이아웃 개발",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-593-fe' into 'FE'\n\n[#593] style + fix : 레이아웃 변경 및 추가, 메인페이지 axios 해결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!54",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#593] style + fix : 레이아웃 변경 및 추가, 메인페이지 axios 해결",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-420-be' into 'BE'\n\n[S10P22A501-420] feat: 저금통 가입/조회/해지/상세조회 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!53",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "[S10P22A501-420] feat: 저금통 가입/조회/해지/상세조회 API 구현",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-614-error-analyst' into 'BE'\n\n[#S10P22A501-614-error-analyst] fix : memberRepository 오류 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!52",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-614-error-analyst] fix : memberRepository 오류 수정",
+      "author_name": "gusrl123456"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-614-error-analyst' into 'BE'\n\n[#S10P22A501-614-error-analyst] fix: analyst 중복 에러\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!51",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-614-error-analyst] fix: analyst 중복 에러",
+      "author_name": "gusrl123456"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-446-be-api' into 'BE'\n\n[#S10P22A501-446] feat : 통계 api 일부 구현, 회원정보 수정 api 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!50",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-446] feat : 통계 api 일부 구현, 회원정보 수정 api 구현",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-470-fe' into 'FE'\n\n[#470] feat : 계좌조회 axios 주석처리, 이체내역 map에 key설정, 돈포켓 생성 페이지 레이아웃\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!48",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#470] feat : 계좌조회 axios 주석처리, 이체내역 map에 key설정, 돈포켓 생성 페이지 레이아웃",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-455' into 'BE'\n\n[#S10P22A501-455] feat : Redis 비밀번호 설정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!47",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-455] feat : Redis 비밀번호 설정",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-410' into 'BE'\n\n[#S10P22A501-410] feat : 결제요청, 승인 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!46",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-465' into 'BE'\n\n[#S10P22A501-465] feat : 계좌 생성시 에러 추가\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!40",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-410] feat : 결제요청, 승인 API 구현",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-468-fe' into 'FE'\n\n[#468] feat : 자동이체 기간 토글 구현 및 변수, 네비게이터 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!45",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#468] feat : 자동이체 기간 토글 구현 및 변수, 네비게이터 연결",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-469-fe-tab' into 'FE'\n\n[#469] style: 탭 아이콘 추가\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!44",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#469] style: 탭 아이콘 추가",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-425-fe-api' into 'FE'\n\n[#425] feat : 돈포켓 필터 기능, 자동이체 변수 네비게이터\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!43",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#425] feat : 돈포켓 필터 기능, 자동이체 변수 네비게이터",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-435-fe-api' into 'FE'\n\n[#S10P22A501-435] feat : 설정 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!42",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-435] feat : 설정 API 연결",
+      "author_name": "daewon"
+    },
+    {
+      "message": "[#S10P22A501-465] feat : 계좌 생성시 에러 추가",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-425-fe-api' into 'FE'\n\n[#425] feat : 계좌 생성 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!39",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#425] feat : 계좌 생성 API 연결",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-446-be-api' into 'BE'\n\n[#S10P22A501-446] feat : 통계 api 일부 구현, fix : bio 로그인 관련 권한 부여 수정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!38",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-446] feat : 통계 api 일부 구현, fix : bio 로그인 관련 권한 부여 수정",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-464' into 'BE'\n\n[#S10P22A501-464] feat : memberId 대신 Authentication 적용\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!36",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-422-fe-api' into 'FE'\n\n[#422] feat : 회원 관련 API 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!37",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#422] feat : 회원 관련 API 연결",
+      "author_name": "김대원"
+    },
+    {
+      "message": "[#S10P22A501-464] add : GitLab MR Templates 추가",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-447-fe' into 'FE'\n\n[#447] feat: 저금통, 돈포켓 변수 연결 및 상세 페이지 네비게이터 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!35",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#447] feat: 저금통, 돈포켓 변수 연결 및 상세 페이지 네비게이터 연결",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-464] feat : memberId 대신 Authentication 적용",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-317-be-api' into 'BE'\n\n[#S10P22A501-411] 회원 푸시 설정 api 구현, 권한 부여, 회원 기능 예외 처리\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!34",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-411] 회원 푸시 설정 api 구현, 권한 부여, 회원 기능 예외 처리",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-412-fe' into 'FE'\n\n[#412] feat : 마이데이터 레이아웃 개발\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!33",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#412] feat : 마이데이터 레이아웃 개발",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-416-fe-ui-ux' into 'FE'\n\n[S10P22A501-416-fe-ui-ux] feat: 결제 관련 화면 개발 완료\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!32",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[S10P22A501-416-fe-ui-ux] feat: 결제 관련 화면 개발 완료",
+      "author_name": "김영준"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-445-fe' into 'FE'\n\n[#445] feat : 저금통 가입 변수 설정, 목표 저축 네비게이터 params 연결\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!31",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#445] feat : 저금통 가입 변수 설정, 목표 저축 네비게이터 params 연결",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-460] feat : card Dockerfile 생성",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-460' into 'CARD'\n\n[#S10P22A501-460] feat : card 서버 초기 세팅\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!30",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-460] feat : card 서버 초기 세팅",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "[#S10P22A501-456] feat : bank Dockerfile 생성",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-456' into 'BANK'\n\n[#S10P22A501-456] feat : BANK 서버 초기 설정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!29",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-456] feat : BANK 서버 초기 설정",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "[#S10P22A501-461] feat : mydata Dockerfile 생성",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-461' into 'MYDATA'\n\n[#S10P22A501-461] feat : MYDATA 서버 초기 설정\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!28",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-461] feat : MYDATA 서버 초기 설정",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-432-fe' into 'FE'\n\n[#S10P22A501-432] style : 저금통 등록 레이아웃\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!27",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-432] style : 저금통 등록 레이아웃",
+      "author_name": "yebin"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-421-fe' into 'FE'\n\n[#412] style : 구독 서비스 등록 레이아웃 설계\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!26",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#412] style : 구독 서비스 등록 레이아웃 설계",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-443' into 'BE'\n\n[#S10P22A501-443] feat : 결제 API 단순 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!22",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-276-fe' into 'FE'\n\n[#S10P22A501-276] feat: 결제 페이지 화면 개발\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!24",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-276] feat: 결제 페이지 화면 개발",
+      "author_name": "김영준"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-413-fe' into 'FE'\n\n[#413] style: 목표 저축 등록, 자동이체 등록 레이아웃\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!23",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#413] style: 목표 저축 등록, 자동이체 등록 레이아웃",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-443] feat : 결제 api 단순 구현",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-414-fe' into 'FE'\n\n[#S10P22A501-414] feat : 설정 레이아웃 개발\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!21",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-414] feat : 설정 레이아웃 개발",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-440' into 'BE'\n\n[#S10P22A501-440] feat : 계좌번호 RSA 알고리즘 적용\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!20",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-440] feat : swagger Authorization 추가",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-439-fe' into 'FE'\n\n[#439] style : 이체내역 조회 페이지 레이아웃 및 메인페이지 아이콘 추가\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!19",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#439] style : 이체내역 조회 페이지 레이아웃 및 메인페이지 아이콘 추가",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-440] feat : 계좌번호 RSA 알고리즘 적용",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-440' into 'BE'\n\n[#S10P22A501-440] remove : Member 일대일매핑 코드 삭제\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!18",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-440] remove : Member 일대일매핑 코드 삭제",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-316' into 'BE'\n\n[#S10P22A501-316] feat : SHA-256, RSA 암호 알고리즘 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!17",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-316] feat : SHA-256, RSA 암호 알고리즘 구현",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-267-fe-rest-api' into 'FE'\n\n[#267] feat : API 기능 초기 구현(해봐야 앎)\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!16",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#267] feat : API 기능 초기 구현(해봐야 앎)",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-308-fe' into 'FE'\n\n[#308] style : 이체 루틴 레이아웃 설계\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!15",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#308] style : 이체 루틴 레이아웃 설계",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-296-be' into 'BE'\n\n[#S10P22A501-296] feat : 회원 기능 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!13",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-296] feat : 회원 기능 API 구현",
+      "author_name": "최현기"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-311-api' into 'BE'\n\n[#S10P22A501-311] feat : 계좌 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!12",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "[#S10P22A501-311] feat : 계좌 API 구현",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-274-fe' into 'FE'\n\n[S10P22A501-274-fe] feat : 쇼핑몰 화면 작성 및 결제페이지 네비게이터 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!11",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[S10P22A501-274-fe] feat : 쇼핑몰 화면 작성 및 결제페이지 네비게이터 구현",
+      "author_name": "김영준"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-268-fe' into 'FE'\n\n[#268] feat : 회원가입, 간편 로그인, 계좌 로직 개발\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!10",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#268] feat : 회원가입, 간편 로그인, 계좌 로직 개발",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-269-fe' into 'FE'\n\n[#269] feat : 계좌, 로그인 페이지 레이아웃 개발\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!9",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#269] feat : 계좌, 로그인 페이지 레이아웃 개발",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-307-fe' into 'FE'\n\n[#307] feat : 회원가입 레이아웃 개발\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!8",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#307] feat : 회원가입 레이아웃 개발",
+      "author_name": "김대원"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-290-fe' into 'FE'\n\n[#S10P22A501-290] style: 메인화면 디자인 및 Axios 구조 설계\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!7",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#S10P22A501-290] style: 메인화면 디자인 및 Axios 구조 설계",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[S10P22A501-306] add: GitLab MR Templates 생성",
+      "author_name": "johyonghoon"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-266-fe' into 'FE'\n\n[#266] feat : 네비게이션을 통한 앱 전체 구조 설계\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!5",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#266] feat : 네비게이션을 통한 앱 전체 구조 설계",
+      "author_name": "김대원"
+    },
+    {
+      "message": "[#S10P22A501-282] feat : backend Dockerfile 추가",
+      "author_name": "윤선아"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-282-infra-be' into 'BE'\n\n[#S10P22A501-282] feat : 상품결제, 계좌 입출금 API 구현\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!4",
+      "author_name": "조용훈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-305-fe' into 'FE'\n\n[#305] add : 프로젝트 구조 작성\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!3",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#305] add : 프로젝트 구조 작성",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "Merge branch 'S10P22A501-304-fe' into 'FE'\n\n[#304] add: 프론트엔드 폴더 구조 세팅\n\nSee merge request s10-fintech-finance-sub2/S10P22A501!2",
+      "author_name": "윤예빈"
+    },
+    {
+      "message": "[#304] add: 프론트엔드 폴더 구조 세팅",
+      "author_name": "김대원"
+    },
+    {
+      "message": "[#S10P22A501-282] feat : 상품결제, 계좌 입출금 API 구현",
+      "author_name": "gw07167"
+    },
+    {
+      "message": "First commit",
+      "author_name": "johyonghoon"
+    }
+  ]
+}

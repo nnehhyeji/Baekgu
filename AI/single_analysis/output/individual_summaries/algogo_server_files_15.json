@@ -1,0 +1,29 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/problem/service/impl/ProgramProblemServiceImpl.java",
+  "project_subject_signals": [
+    "프로그램 문제 관리",
+    "문제 삭제 및 조회 기능"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "CustomException",
+    "ErrorCode"
+  ],
+  "core_features": [
+    {
+      "feature_name": "프로그램 문제 삭제",
+      "feature_description": "프로그램 문제를 삭제하는 기능",
+      "implementation_method": "프로그램 ID를 통해 프로그램 정보를 확인한 후, 요청된 문제 ID 목록을 사용하여 삭제 수행",
+      "job_value": "백엔드 개발에서 데이터베이스와의 상호작용 및 예외 처리를 통한 안정성 확보 능력을 보여줌"
+    },
+    {
+      "feature_name": "조회 수 증가",
+      "feature_description": "프로그램 문제의 조회 수를 증가시키는 기능",
+      "implementation_method": "프로그램 문제 ID를 통해 문제 정보를 확인한 후, 조회 수를 증가시키는 메서드 호출",
+      "job_value": "효율적인 데이터 처리 및 상태 관리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "삭제된 프로그램 문제와 관련된 데이터(예: 제출, 리뷰 등)의 처리 방안을 명확히 정의하여 데이터 무결성을 유지할 필요가 있음"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/alarm/repository/AlarmTypeRepository.java",
+  "project_subject_signals": [
+    "Alarm Management",
+    "Data Persistence",
+    "Repository Pattern"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "java.util.Optional"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Find Alarm Type by Name",
+      "feature_description": "이름으로 알람 타입을 조회하는 기능입니다.",
+      "implementation_method": "Optional<AlarmType> findByName(String name) 메서드를 통해 구현되었습니다.",
+      "job_value": "JPA를 활용한 데이터베이스 접근 및 쿼리 작성 능력을 보여줍니다."
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 Javadoc 주석 추가를 통해 코드 가독성을 높일 수 있습니다."
+  ]
+}

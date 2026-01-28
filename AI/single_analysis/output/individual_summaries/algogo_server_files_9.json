@@ -1,0 +1,39 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/auth/service/jwt/RedisJwtService.java",
+  "project_subject_signals": [
+    "회원 인증",
+    "토큰 기반 인증",
+    "IP 주소 관리"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "Lombok",
+    "Spring Data Redis"
+  ],
+  "core_features": [
+    {
+      "feature_name": "토큰 저장",
+      "feature_description": "사용자의 refresh token을 Redis에 저장한다.",
+      "implementation_method": "RedisTemplate을 사용하여 해시 형태로 저장한다.",
+      "job_value": "Redis를 활용한 데이터 저장 및 관리 능력을 보여준다."
+    },
+    {
+      "feature_name": "IP 주소 조회",
+      "feature_description": "사용자의 IP 주소를 Redis에서 조회한다.",
+      "implementation_method": "RedisTemplate을 사용하여 해시에서 IP 주소를 가져온다.",
+      "job_value": "데이터베이스에서 정보를 효율적으로 조회하는 능력을 보여준다."
+    },
+    {
+      "feature_name": "토큰 유효성 검증",
+      "feature_description": "저장된 토큰과 IP 주소를 검증하여 유효성을 확인한다.",
+      "implementation_method": "Optional을 사용하여 토큰과 IP 주소를 비교한다.",
+      "job_value": "안전한 인증 로직 구현 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리를 추가하여 Redis 접근 실패 시의 상황을 처리할 수 있다.",
+    "토큰 만료 시간을 설정하여 보안을 강화할 수 있다."
+  ]
+}

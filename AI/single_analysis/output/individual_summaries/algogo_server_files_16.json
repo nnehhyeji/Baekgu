@@ -1,0 +1,32 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/program/group/controller/GroupController.java",
+  "project_subject_signals": [
+    "그룹 초대 관리",
+    "그룹 참여 신청 관리"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Spring Web",
+    "Spring Security"
+  ],
+  "core_features": [
+    {
+      "feature_name": "받은 그룹 초대 조회",
+      "feature_description": "사용자가 받은 그룹 초대를 조회하는 기능",
+      "implementation_method": "@GetMapping 어노테이션을 사용하여 HTTP GET 요청을 처리",
+      "job_value": "RESTful API 설계 및 구현 능력을 보여줌"
+    },
+    {
+      "feature_name": "보낸 그룹 참여 신청 조회",
+      "feature_description": "사용자가 보낸 그룹 참여 신청을 조회하는 기능",
+      "implementation_method": "@GetMapping 어노테이션을 사용하여 HTTP GET 요청을 처리",
+      "job_value": "RESTful API 설계 및 구현 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 추가하여 오류 발생 시 사용자에게 적절한 피드백을 제공할 수 있도록 개선할 수 있음.",
+    "서비스 레이어와의 의존성을 줄이기 위해 DTO를 통한 데이터 전송 방식을 최적화할 수 있음."
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/program/repository/ProgramRepository.java",
+  "project_subject_signals": [
+    "프로그램 관리",
+    "데이터베이스 연동",
+    "회원 인증 및 인가"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "Check if Program Title Exists",
+      "feature_description": "프로그램 제목의 존재 여부를 확인하는 기능",
+      "implementation_method": "existsByTitle 메서드를 통해 제목이 데이터베이스에 존재하는지 확인",
+      "job_value": "데이터베이스 쿼리 최적화 및 유효성 검사 능력"
+    },
+    {
+      "feature_name": "Find Programs by Type",
+      "feature_description": "특정 프로그램 타입에 따라 프로그램 목록을 조회하는 기능",
+      "implementation_method": "findByProgramType 메서드를 사용하여 프로그램 타입에 따른 리스트 반환",
+      "job_value": "효율적인 데이터 검색 및 필터링 능력"
+    },
+    {
+      "feature_name": "Get Program Type by Program ID",
+      "feature_description": "프로그램 ID에 따라 프로그램 타입의 이름을 조회하는 기능",
+      "implementation_method": "@Query 어노테이션을 사용하여 JPQL 쿼리로 프로그램 타입 이름을 반환",
+      "job_value": "복잡한 쿼리 작성 및 데이터 관계 이해 능력"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 주석을 추가하여 코드 가독성을 높일 수 있음",
+    "예외 처리 로직을 추가하여 데이터베이스 접근 시 발생할 수 있는 오류를 관리할 수 있음"
+  ]
+}

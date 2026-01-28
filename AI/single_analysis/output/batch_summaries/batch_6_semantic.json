@@ -1,0 +1,46 @@
+{
+  "batch_id": 6,
+  "project_subject_candidates": [
+    "회원 관리 및 인증 시스템",
+    "비밀번호 관리 및 이메일 발송 기능"
+  ],
+  "frameworks": [
+    "Spring Data JPA",
+    "Spring Framework"
+  ],
+  "libraries": [
+    "jakarta.mail",
+    "lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "이메일 발송",
+      "feature_description": "사용자에게 임시 비밀번호를 이메일로 발송하는 기능",
+      "implementation_method": "JavaMailSender를 사용하여 MimeMessage를 생성하고, 이메일 내용을 설정한 후 전송",
+      "job_value": "이메일 발송 기능 구현을 통해 JavaMail API와 Spring Framework의 통합 사용 능력을 보여줌"
+    },
+    {
+      "feature_name": "임시 비밀번호 발급",
+      "feature_description": "사용자가 요청한 임시 비밀번호를 생성하고 이메일로 전송하는 기능",
+      "implementation_method": "임시 비밀번호를 생성한 후, sendPasswordEmail 메서드를 통해 이메일로 발송",
+      "job_value": "비밀번호 관리 기능을 통해 사용자 인증 및 보안 관련 역량을 강조"
+    },
+    {
+      "feature_name": "findByEmail",
+      "feature_description": "이메일로 사용자를 조회하는 기능",
+      "implementation_method": "Optional<User> findByEmail(String userEmail) 메서드를 통해 구현됨",
+      "job_value": "데이터베이스에서 특정 사용자를 효율적으로 조회하는 능력을 보여줌"
+    },
+    {
+      "feature_name": "existsByEmail",
+      "feature_description": "이메일 존재 여부를 확인하는 기능",
+      "implementation_method": "boolean existsByEmail(String email) 메서드를 통해 구현됨",
+      "job_value": "사용자 인증 및 중복 체크를 위한 데이터 검증 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 개선하여 다양한 오류 상황에 대한 세부적인 피드백을 제공할 수 있도록 한다.",
+    "이메일 발송 기능의 테스트 케이스를 추가하여 안정성을 높인다.",
+    "메서드 이름을 보다 명확하게 하여 가독성을 높일 수 있음"
+  ]
+}

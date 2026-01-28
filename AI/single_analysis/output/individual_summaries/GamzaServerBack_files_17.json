@@ -1,0 +1,25 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/service/impl/NginxServiceImpl.java",
+  "project_subject_signals": [
+    "Nginx configuration management",
+    "Backend service implementation"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Nginx Configuration Generation",
+      "feature_description": "Nginx 설정 파일을 생성하는 기능",
+      "implementation_method": "주어진 애플리케이션 이름과 포트를 기반으로 Nginx 설정 내용을 작성하고 파일로 저장함",
+      "job_value": "Nginx 설정 파일 생성 능력은 서버 관리 및 배포 자동화에 대한 이해도를 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 개선하여 더 구체적인 오류 메시지를 제공할 수 있음",
+    "파일 생성 시 기존 파일이 존재할 경우 덮어쓰기 여부를 선택할 수 있는 기능 추가"
+  ]
+}

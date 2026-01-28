@@ -1,0 +1,32 @@
+{
+  "path": "src/main/java/com/example/leica_refactoring/controller/PostController.java",
+  "project_subject_signals": [
+    "게시물 관리",
+    "유저 권한 기반 기능"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Lombok",
+    "Swagger"
+  ],
+  "core_features": [
+    {
+      "feature_name": "게시물 업데이트",
+      "feature_description": "게시물을 수정하는 기능",
+      "implementation_method": "@PutMapping을 사용하여 특정 ID의 게시물을 업데이트",
+      "job_value": "RESTful API 설계 및 유저 권한 관리 능력"
+    },
+    {
+      "feature_name": "게시물 삭제",
+      "feature_description": "게시물을 삭제하는 기능",
+      "implementation_method": "@DeleteMapping을 사용하여 특정 ID의 게시물을 삭제",
+      "job_value": "RESTful API 설계 및 유저 권한 관리 능력"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 추가하여 오류 발생 시 사용자에게 적절한 피드백을 제공할 수 있도록 개선할 수 있음.",
+    "서비스 레이어와의 의존성을 줄이기 위해 DTO 검증 로직을 추가하여 코드의 안정성을 높일 수 있음."
+  ]
+}

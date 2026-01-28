@@ -1,0 +1,27 @@
+{
+  "path": "card/src/main/java/com/ssafy/card/domain/bill/controller/BillController.java",
+  "project_subject_signals": [
+    "결제 정보 조회",
+    "마이데이터 서비스"
+  ],
+  "frameworks": [
+    "Spring",
+    "Spring Web"
+  ],
+  "libraries": [
+    "Lombok",
+    "Swagger"
+  ],
+  "core_features": [
+    {
+      "feature_name": "결제 정보 조회",
+      "feature_description": "회원의 결제 정보를 조회하는 기능",
+      "implementation_method": "GET 요청을 통해 connectionInformation과 orgCode를 파라미터로 받아 billService의 getPayment 메서드를 호출하여 결과를 반환",
+      "job_value": "API 설계 및 RESTful 서비스 구현 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "에러 처리 로직을 추가하여 예외 상황에 대한 대응을 강화할 수 있음",
+    "API 문서화를 위해 Swagger의 사용을 더욱 확장할 수 있음"
+  ]
+}

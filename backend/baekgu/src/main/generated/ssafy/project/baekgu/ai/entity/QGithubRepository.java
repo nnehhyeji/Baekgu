@@ -24,7 +24,15 @@ public class QGithubRepository extends EntityPathBase<GithubRepository> {
 
     public final NumberPath<Long> id = createNumber("id", Long.class);
 
+    public final StringPath repoFullName = createString("repoFullName");
+
+    public final StringPath repoName = createString("repoName");
+
+    public final StringPath repoUrl = createString("repoUrl");
+
     public final QSingleAnalysis singleAnalysis;
+
+    public final DateTimePath<java.time.LocalDateTime> updatedAt = createDateTime("updatedAt", java.time.LocalDateTime.class);
 
     public QGithubRepository(String variable) {
         this(GithubRepository.class, forVariable(variable), INITS);

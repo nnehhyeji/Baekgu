@@ -1,0 +1,39 @@
+{
+  "path": "mydata/src/main/java/com/ssafy/mydata/controller/MydataController.java",
+  "project_subject_signals": [
+    "마이데이터",
+    "정보주체 동의",
+    "회원가입 및 권한 검증"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "Swagger",
+    "Lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "회원가입",
+      "feature_description": "사용자가 회원가입을 할 수 있도록 처리하는 기능",
+      "implementation_method": "POST 요청을 통해 SignupRequestDto를 받아 mydataService.signup 메서드를 호출",
+      "job_value": "백엔드 개발에서 RESTful API 설계 및 구현 능력을 보여줌"
+    },
+    {
+      "feature_name": "마이데이터 동의",
+      "feature_description": "정보주체가 마이데이터 이용에 동의하는 기능",
+      "implementation_method": "POST 요청을 통해 AgreeRequestDto를 받아 mydataService.agree 메서드를 호출",
+      "job_value": "사용자 동의 관리 및 데이터 보호 관련 기능 구현 능력을 보여줌"
+    },
+    {
+      "feature_name": "권한 검증 요청",
+      "feature_description": "사용자의 권한을 검증하는 기능",
+      "implementation_method": "POST 요청을 통해 VerifyAuthRequestDto를 받아 mydataService.vertifyAuth 메서드를 호출",
+      "job_value": "보안 및 인증 관련 기능 구현 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "API 응답에 대한 에러 처리 로직을 추가하여 안정성을 높일 수 있음.",
+    "각 기능에 대한 입력 데이터 검증 로직을 강화하여 보안을 강화할 수 있음."
+  ]
+}

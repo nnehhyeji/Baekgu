@@ -1,0 +1,25 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/repository/querydslRepository/ProjectCustomRepository.java",
+  "project_subject_signals": [
+    "프로젝트 관련 데이터 관리",
+    "프로젝트 승인 상태 관리"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "QueryDSL"
+  ],
+  "core_features": [
+    {
+      "feature_name": "findProjectsWithImages",
+      "feature_description": "프로젝트와 관련된 이미지가 있는 프로젝트를 조회하는 기능",
+      "implementation_method": "List<ProjectEntity>를 반환하는 메서드로 정의됨",
+      "job_value": "데이터베이스에서 특정 조건에 맞는 데이터를 효율적으로 조회하는 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "주석 처리된 쿼리를 활성화하여 추가적인 필터링 기능을 제공할 수 있음",
+    "메서드에 대한 설명 주석을 추가하여 가독성을 높일 수 있음"
+  ]
+}

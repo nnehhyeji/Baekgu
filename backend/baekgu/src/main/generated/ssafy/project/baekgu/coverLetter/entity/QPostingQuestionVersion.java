@@ -22,7 +22,7 @@ public class QPostingQuestionVersion extends EntityPathBase<PostingQuestionVersi
 
     public static final QPostingQuestionVersion postingQuestionVersion = new QPostingQuestionVersion("postingQuestionVersion");
 
-    public final StringPath appealPoints = createString("appealPoints");
+    public final ListPath<String, StringPath> appealPoints = this.<String, StringPath>createList("appealPoints", String.class, StringPath.class, PathInits.DIRECT2);
 
     public final QCoverLetterQuestion coverLetterQuestion;
 

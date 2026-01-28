@@ -1,0 +1,36 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/user/repository/UserRepository.java",
+  "project_subject_signals": [
+    "회원 관리",
+    "사용자 인증",
+    "데이터베이스 접근"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "findByEmail",
+      "feature_description": "이메일로 사용자를 조회하는 기능",
+      "implementation_method": "Optional<User> findByEmail(String userEmail) 메서드를 통해 구현됨",
+      "job_value": "데이터베이스에서 특정 사용자를 효율적으로 조회하는 능력을 보여줌"
+    },
+    {
+      "feature_name": "existsByEmail",
+      "feature_description": "이메일 존재 여부를 확인하는 기능",
+      "implementation_method": "boolean existsByEmail(String email) 메서드를 통해 구현됨",
+      "job_value": "사용자 인증 및 중복 체크를 위한 데이터 검증 능력을 보여줌"
+    },
+    {
+      "feature_name": "findByEmailContainingIgnoreCase",
+      "feature_description": "이메일에 특정 문자열이 포함된 사용자 목록을 조회하는 기능",
+      "implementation_method": "List<User> findByEmailContainingIgnoreCase(String content) 메서드를 통해 구현됨",
+      "job_value": "사용자 검색 기능을 통해 사용자 경험을 개선하는 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드 이름을 보다 명확하게 하여 가독성을 높일 수 있음",
+    "예외 처리 로직을 추가하여 안정성을 강화할 수 있음"
+  ]
+}

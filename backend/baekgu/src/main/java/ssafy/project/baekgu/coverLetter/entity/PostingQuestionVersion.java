@@ -3,11 +3,14 @@ package ssafy.project.baekgu.coverLetter.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Getter
@@ -39,8 +42,9 @@ public class PostingQuestionVersion {
     private String questionContent;
 
     @NotNull
-    @Column(name = "appeal_points", columnDefinition = "JSON")
-    private String appealPoints; // JSON 타입은 데이터베이스 환경에 따라 String 또는 별도 컨버터 사용 권장
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "appeal_points", columnDefinition = "json")
+    private List<String> appealPoints;
 
     @NotNull
     @Column(name = "current_chars")

@@ -1,0 +1,33 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/program/repository/query/ProgramQueryRepositoryImpl.java",
+  "project_subject_signals": [
+    "프로그램 관리",
+    "문제 해결",
+    "데이터 페이징"
+  ],
+  "frameworks": [
+    "QueryDSL"
+  ],
+  "libraries": [
+    "org.springframework.data.domain.PageImpl",
+    "org.springframework.util.StringUtils"
+  ],
+  "core_features": [
+    {
+      "feature_name": "프로그램 목록 조회",
+      "feature_description": "프로그램 정보를 페이징 처리하여 조회하는 기능",
+      "implementation_method": "QueryDSL을 사용하여 조건에 맞는 프로그램 데이터를 쿼리하고, DTO로 변환하여 반환",
+      "job_value": "데이터베이스 쿼리 최적화 및 페이징 처리 능력을 보여줌"
+    },
+    {
+      "feature_name": "문제 세트 응답 DTO 생성",
+      "feature_description": "프로그램 정보를 기반으로 문제 세트 응답 DTO를 생성하는 기능",
+      "implementation_method": "스트림 API를 사용하여 프로그램 정보를 DTO로 매핑",
+      "job_value": "Java의 스트림 API 활용 능력과 객체 지향 설계 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "코드 가독성을 높이기 위해 메서드 분리를 고려할 수 있음.",
+    "예외 처리를 추가하여 안정성을 높일 수 있음."
+  ]
+}

@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import InputGroup from '../components/common/InputGroup';
+import StackedInputGroup from '../components/common/StackedInputGroup';
 import Button from '../components/common/Button';
-import { useAuth } from '../context/AuthContext';
+import useAuthStore from '../store/useAuthStore';
+import { toast } from 'react-toastify';
 
 const Login = () => {
     const navigate = useNavigate();
-    const { login, user } = useAuth();
+    const { login, user } = useAuthStore();
     const [formData, setFormData] = useState({
         email: '',
         password: ''
@@ -29,13 +31,13 @@ const Login = () => {
         // Mock Login Logic
         // In a real app, you would validate against backend here
         if (!formData.email || !formData.password) {
-            alert('이메일과 비밀번호를 입력해주세요.');
+            toast.error('이메일과 비밀번호를 입력해주세요.');
             return;
         }
 
         // Success: Set global user state and redirect
         // [임시] 닉네임이 입력되었다면 로그인 성공 처리 (백엔드 연동 전)
-        login('jiwoo');
+        login({ nickname: 'jiwoo' }, 'mock-access-token');
     };
 
     const isFormValid = formData.email && formData.password;
@@ -66,14 +68,13 @@ const Login = () => {
 
                 {/* 로그인 폼 */}
                 <div className="w-full space-y-4">
-                    <div className="flex flex-col">
+                    <StackedInputGroup>
                         <InputGroup
                             placeholder="이메일"
                             name="email"
                             value={formData.email}
                             onChange={handleChange}
                             autoComplete="off"
-                            className="rounded-b-none focus:z-10 relative"
                         />
                         <InputGroup
                             type="password"
@@ -82,9 +83,8 @@ const Login = () => {
                             value={formData.password}
                             onChange={handleChange}
                             showPasswordToggle={false}
-                            className="rounded-t-none -mt-px focus:z-10 relative"
                         />
-                    </div>
+                    </StackedInputGroup>
 
                     {/* 이메일 기억하기 체크박스 */}
                     <div className="flex items-center gap-2">

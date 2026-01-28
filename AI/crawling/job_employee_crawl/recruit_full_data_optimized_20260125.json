@@ -1,0 +1,2541 @@
+{
+  "102196": {
+    "company_name": "현대케피코",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/000/067/webp/og-image.webp?1698993553",
+    "job_title": "선행품질(전력변환제품)",
+    "recruit_title": "2026년 상반기 신입채용(채용연계형 인턴)",
+    "company_type": "대기업",
+    "career_type": [
+      "인턴"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102196",
+    "career_site_url": "https://hyundai-kefico.recruiter.co.kr/career/jobs/97207",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/327/webp/open-uri20260123-406215-1tfptm2.webp?1769142911",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-23T15:00:00",
+    "employment_end_date": "2026-02-01T14:59:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "생산기술(생산시스템개발)",
+        "question_text": [
+          {
+            "question_content": "1-1. 당사의 지원 직무를 선택하게 된 계기에 대해 간단히 서술해주세요. (최소 100자, 최대 150자 입력가능)",
+            "question_number": 1,
+            "max_chars": 150
+          },
+          {
+            "question_content": "1-2. 지원 직무를 수행함에 있어 가장 필요한 역량을 정의한 후, 지원자가 해당 역량을 활용해 성공적인 결과를 얻은 경험을 서술해주세요. (자신의 전공, 경험 등을 기반으로 구체적으로 기술) (최소 500자, 최대 1,000자 입력가능)",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "2-1. 대학 입학 후(또는 성인 이후) 가장 애착을 가지고 활동한 조직과, 그 이유를 간단히 서술해주세요. (최소 100자, 최대 200자 입력가능)",
+            "question_number": 3,
+            "max_chars": 200
+          },
+          {
+            "question_content": "2-2. 앞서 기술한 조직 내에서 갈등을 극복하고 협업을 통해 목표를 달성한 경험을 설명해주세요. (최소 200자, 최대 700자 입력가능)",
+            "question_number": 4,
+            "max_chars": 700
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "SCM(생산관리)",
+        "question_text": [
+          {
+            "question_content": "1-1. 당사의 지원 직무를 선택하게 된 계기에 대해 간단히 서술해주세요. (최소 100자, 최대 150자 입력가능)",
+            "question_number": 1,
+            "max_chars": 150
+          },
+          {
+            "question_content": "1-2. 지원 직무를 수행함에 있어 가장 필요한 역량을 정의한 후, 지원자가 해당 역량을 활용해 성공적인 결과를 얻은 경험을 서술해주세요. (자신의 전공, 경험 등을 기반으로 구체적으로 기술) (최소 500자, 최대 1,000자 입력가능)",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "2-1. 대학 입학 후(또는 성인 이후) 가장 애착을 가지고 활동한 조직과, 그 이유를 간단히 서술해주세요. (최소 100자, 최대 200자 입력가능)",
+            "question_number": 3,
+            "max_chars": 200
+          },
+          {
+            "question_content": "2-2. 앞서 기술한 조직 내에서 갈등을 극복하고 협업을 통해 목표를 달성한 경험을 설명해주세요. (최소 200자, 최대 700자 입력가능)",
+            "question_number": 4,
+            "max_chars": 700
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "선행품질(전력변환제품)",
+        "question_text": [
+          {
+            "question_content": "1-1. 당사의 지원 직무를 선택하게 된 계기에 대해 간단히 서술해주세요. (최소 100자, 최대 150자 입력가능)",
+            "question_number": 1,
+            "max_chars": 150
+          },
+          {
+            "question_content": "1-2. 지원 직무를 수행함에 있어 가장 필요한 역량을 정의한 후, 지원자가 해당 역량을 활용해 성공적인 결과를 얻은 경험을 서술해주세요. (자신의 전공, 경험 등을 기반으로 구체적으로 기술) (최소 500자, 최대 1,000자 입력가능)",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "2-1. 대학 입학 후(또는 성인 이후) 가장 애착을 가지고 활동한 조직과, 그 이유를 간단히 서술해주세요. (최소 100자, 최대 200자 입력가능)",
+            "question_number": 3,
+            "max_chars": 200
+          },
+          {
+            "question_content": "2-2. 앞서 기술한 조직 내에서 갈등을 극복하고 협업을 통해 목표를 달성한 경험을 설명해주세요. (최소 200자, 최대 700자 입력가능)",
+            "question_number": 4,
+            "max_chars": 700
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "영업(기술영업)",
+        "question_text": [
+          {
+            "question_content": "1-1. 당사의 지원 직무를 선택하게 된 계기에 대해 간단히 서술해주세요. (최소 100자, 최대 150자 입력가능)",
+            "question_number": 1,
+            "max_chars": 150
+          },
+          {
+            "question_content": "1-2. 지원 직무를 수행함에 있어 가장 필요한 역량을 정의한 후, 지원자가 해당 역량을 활용해 성공적인 결과를 얻은 경험을 서술해주세요. (자신의 전공, 경험 등을 기반으로 구체적으로 기술) (최소 500자, 최대 1,000자 입력가능)",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "2-1. 대학 입학 후(또는 성인 이후) 가장 애착을 가지고 활동한 조직과, 그 이유를 간단히 서술해주세요. (최소 100자, 최대 200자 입력가능)",
+            "question_number": 3,
+            "max_chars": 200
+          },
+          {
+            "question_content": "2-2. 앞서 기술한 조직 내에서 갈등을 극복하고 협업을 통해 목표를 달성한 경험을 설명해주세요. (최소 200자, 최대 700자 입력가능)",
+            "question_number": 4,
+            "max_chars": 700
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "구매(반도체구매)",
+        "question_text": [
+          {
+            "question_content": "1-1. 당사의 지원 직무를 선택하게 된 계기에 대해 간단히 서술해주세요. (최소 100자, 최대 150자 입력가능)",
+            "question_number": 1,
+            "max_chars": 150
+          },
+          {
+            "question_content": "1-2. 지원 직무를 수행함에 있어 가장 필요한 역량을 정의한 후, 지원자가 해당 역량을 활용해 성공적인 결과를 얻은 경험을 서술해주세요. (자신의 전공, 경험 등을 기반으로 구체적으로 기술) (최소 500자, 최대 1,000자 입력가능)",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "2-1. 대학 입학 후(또는 성인 이후) 가장 애착을 가지고 활동한 조직과, 그 이유를 간단히 서술해주세요. (최소 100자, 최대 200자 입력가능)",
+            "question_number": 3,
+            "max_chars": 200
+          },
+          {
+            "question_content": "2-2. 앞서 기술한 조직 내에서 갈등을 극복하고 협업을 통해 목표를 달성한 경험을 설명해주세요. (최소 200자, 최대 700자 입력가능)",
+            "question_number": 4,
+            "max_chars": 700
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "재경(제품원가)",
+        "question_text": [
+          {
+            "question_content": "1-1. 당사의 지원 직무를 선택하게 된 계기에 대해 간단히 서술해주세요. (최소 100자, 최대 150자 입력가능)",
+            "question_number": 1,
+            "max_chars": 150
+          },
+          {
+            "question_content": "1-2. 지원 직무를 수행함에 있어 가장 필요한 역량을 정의한 후, 지원자가 해당 역량을 활용해 성공적인 결과를 얻은 경험을 서술해주세요. (자신의 전공, 경험 등을 기반으로 구체적으로 기술) (최소 500자, 최대 1,000자 입력가능)",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "2-1. 대학 입학 후(또는 성인 이후) 가장 애착을 가지고 활동한 조직과, 그 이유를 간단히 서술해주세요. (최소 100자, 최대 200자 입력가능)",
+            "question_number": 3,
+            "max_chars": 200
+          },
+          {
+            "question_content": "2-2. 앞서 기술한 조직 내에서 갈등을 극복하고 협업을 통해 목표를 달성한 경험을 설명해주세요. (최소 200자, 최대 700자 입력가능)",
+            "question_number": 4,
+            "max_chars": 700
+          }
+        ]
+      }
+    ]
+  },
+  "102194": {
+    "company_name": "과천도시공사",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/012/343/webp/%EA%B3%BC%EC%B2%9C%EB%8F%84%EC%8B%9C%EA%B3%B5%EC%82%AC_%EB%A1%9C%EA%B3%A0.webp?1684488281",
+    "job_title": "전산(기술7급-정보화)",
+    "recruit_title": "2026년 상반기 과천도시공사 일반직 직원 채용 공고",
+    "company_type": "공공기관",
+    "career_type": [
+      "경력"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102194",
+    "career_site_url": "https://dware.intojob.co.kr/main/gcuc.jsp",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/290/webp/%EB%8C%80%EC%A7%80_1-100.webp?1769130226",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-23T01:03:00",
+    "employment_end_date": "2026-02-02T14:59:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "일반행정(행정7급)",
+        "question_text": [
+          {
+            "question_content": "지원분야와 관련된 본인의 보유 역량을 기술하시오.",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "직무수행을 통하여 문제해결능력을 발휘한 경험 또는 최근 5년 내에 직면했던 삶의 어려움이 무엇이었으며, 그것을 어떻게 극복 하였는지 기술하시오.",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "공기업 직원으로서 직업윤리가 왜 중요한지 본인의 가치관을 중심으로 설명하시오.",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "전산(기술7급-정보화)",
+        "question_text": [
+          {
+            "question_content": "지원분야와 관련된 본인의 보유 역량을 기술하시오.",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "직무수행을 통하여 문제해결능력을 발휘한 경험 또는 최근 5년 내에 직면했던 삶의 어려움이 무엇이었으며, 그것을 어떻게 극복 하였는지 기술하시오.",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "공기업 직원으로서 직업윤리가 왜 중요한지 본인의 가치관을 중심으로 설명하시오.",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "전산(기술7급-주차)",
+        "question_text": [
+          {
+            "question_content": "지원분야와 관련된 본인의 보유 역량을 기술하시오.",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "직무수행을 통하여 문제해결능력을 발휘한 경험 또는 최근 5년 내에 직면했던 삶의 어려움이 무엇이었으며, 그것을 어떻게 극복 하였는지 기술하시오.",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "공기업 직원으로서 직업윤리가 왜 중요한지 본인의 가치관을 중심으로 설명하시오.",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "볼링(체육7급)",
+        "question_text": [
+          {
+            "question_content": "지원분야와 관련된 본인의 보유 역량을 기술하시오.",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "직무수행을 통하여 문제해결능력을 발휘한 경험 또는 최근 5년 내에 직면했던 삶의 어려움이 무엇이었으며, 그것을 어떻게 극복 하였는지 기술하시오.",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "공기업 직원으로서 직업윤리가 왜 중요한지 본인의 가치관을 중심으로 설명하시오.",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      }
+    ]
+  },
+  "102193": {
+    "company_name": "한국평가데이터",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/003/374/webp/220210_KODATA_%EA%B5%AD%EB%AC%B8%EC%A1%B0%ED%95%A9.webp?1684486232",
+    "job_title": "기업 신용 위험관리 컨설팅, 기업 신용 위험관리 컨설팅",
+    "recruit_title": "2026년 정규직 채용(재무/회계 데이터 관리, 기업 신용 위험관리 컨설팅)",
+    "company_type": "기타기업",
+    "career_type": [
+      "신입",
+      "경력",
+      "인턴"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102193",
+    "career_site_url": "https://kodata.career.greetinghr.com/",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/287/webp/%ED%95%9C%EA%B5%AD%ED%8F%89%EA%B0%80%EB%8D%B0%EC%9D%B4%ED%84%B0_2026%EB%85%84_1%EC%9B%94_%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0.webp?1769129171",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-23T00:34:00",
+    "employment_end_date": "2026-02-01T14:00:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "재무/회계 데이터 관리",
+        "question_text": [
+          {
+            "question_content": "1. 우리 회사에 지원한 동기를 기술하여 주십시오.",
+            "question_number": 1,
+            "max_chars": 700
+          },
+          {
+            "question_content": "2. 본인 성격의 장점 및 단점과 그것이 본인이 지원한 분야의 업무를 수행하는 것에 어떠한 영향을 줄 수 있는지를 기술하여 주십시오.",
+            "question_number": 2,
+            "max_chars": 700
+          },
+          {
+            "question_content": "3. 활용 가능한 데이터 분석 툴과 숙련도를 설명하고, 문제 해결 등에 실제로 활용한 사례를 기술하여 주십시오.",
+            "question_number": 3,
+            "max_chars": 700
+          },
+          {
+            "question_content": "4. 인간관계에 있어 갈등상황을 극복하는 자신만의 전략 및 노하우와 그를 통하여 성과를 달성한 사례를 기술하여 주십시오.",
+            "question_number": 4,
+            "max_chars": 700
+          },
+          {
+            "question_content": "5. 자신만의 창의적인 대안, 지식, 노하우 등을 활용하여 문제를 해결한 사례를 기술하여 주십시오.",
+            "question_number": 5,
+            "max_chars": 700
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "재무/회계 데이터 관리",
+        "question_text": [
+          {
+            "question_content": "1. 우리 회사에 지원한 동기를 기술하여 주십시오.",
+            "question_number": 1,
+            "max_chars": 700
+          },
+          {
+            "question_content": "2. 본인 성격의 장점 및 단점과 그것이 본인이 지원한 분야의 업무를 수행하는 것에 어떠한 영향을 줄 수 있는지를 기술하여 주십시오.",
+            "question_number": 2,
+            "max_chars": 700
+          },
+          {
+            "question_content": "3. 활용 가능한 데이터 분석 툴과 숙련도를 설명하고, 문제 해결 등에 실제로 활용한 사례를 기술하여 주십시오.",
+            "question_number": 3,
+            "max_chars": 700
+          },
+          {
+            "question_content": "4. 인간관계에 있어 갈등상황을 극복하는 자신만의 전략 및 노하우와 그를 통하여 성과를 달성한 사례를 기술하여 주십시오.",
+            "question_number": 4,
+            "max_chars": 700
+          },
+          {
+            "question_content": "5. 자신만의 창의적인 대안, 지식, 노하우 등을 활용하여 문제를 해결한 사례를 기술하여 주십시오.",
+            "question_number": 5,
+            "max_chars": 700
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "기업 신용 위험관리 컨설팅",
+        "question_text": [
+          {
+            "question_content": "1. 우리 회사에 지원한 동기를 기술하여 주십시오.",
+            "question_number": 1,
+            "max_chars": 700
+          },
+          {
+            "question_content": "2. 본인 성격의 장점 및 단점과 그것이 본인이 지원한 분야의 업무를 수행하는 것에 어떠한 영향을 줄 수 있는지를 기술하여 주십시오.",
+            "question_number": 2,
+            "max_chars": 700
+          },
+          {
+            "question_content": "3. 활용 가능한 데이터 분석 툴과 숙련도를 설명하고, 문제 해결 등에 실제로 활용한 사례를 기술하여 주십시오.",
+            "question_number": 3,
+            "max_chars": 700
+          },
+          {
+            "question_content": "4. 인간관계에 있어 갈등상황을 극복하는 자신만의 전략 및 노하우와 그를 통하여 성과를 달성한 사례를 기술하여 주십시오.",
+            "question_number": 4,
+            "max_chars": 700
+          },
+          {
+            "question_content": "5. 자신만의 창의적인 대안, 지식, 노하우 등을 활용하여 문제를 해결한 사례를 기술하여 주십시오.",
+            "question_number": 5,
+            "max_chars": 700
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "기업 신용 위험관리 컨설팅",
+        "question_text": []
+      }
+    ]
+  },
+  "102192": {
+    "company_name": "하나증권",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/013/891/webp/%ED%95%98%EB%82%98%EC%A6%9D%EA%B6%8C_CI.webp?1686894415",
+    "job_title": "정보보호실-개인정보보호",
+    "recruit_title": "정보보호실(개인정보보호) 경력직 채용",
+    "company_type": "대기업",
+    "career_type": [
+      "계약직"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102192",
+    "career_site_url": "https://hanaw-hr.recruiter.co.kr/career/jobs/97266",
+    "recruit_image": "https://hanaw-hr.recruiter.co.kr/upload/427615/image/202601/74bb957c-2eba-436f-8f57-eeaa7df51179.png",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-21T15:00:00",
+    "employment_end_date": "2026-02-09T14:59:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "계약직"
+        ],
+        "job_role": "정보보호실-개인정보보호",
+        "question_text": [
+          {
+            "question_content": "1. 본인의 강점과 단점 소개 (※ 성격측면 / 동아리 및 기타 대외활동 등의 주요경험 / 주요 자격사항 및 Skill 등을 포함하여 기술)",
+            "question_number": 1,
+            "max_chars": 5000
+          },
+          {
+            "question_content": "2. 경력사항 소개 (※ 前 근무지 주요 경력 / Performance 및 향후 영업계획 등을 기술)",
+            "question_number": 2,
+            "max_chars": 10000
+          },
+          {
+            "question_content": "3. 지원동기 및 입사 후 계획 / 포부",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "4. 기타사항 상기 항목에서 기재하지 못한 내용 및 기타 특이사항을 자유롭게 기술",
+            "question_number": 4,
+            "max_chars": 1000
+          }
+        ]
+      }
+    ]
+  },
+  "102183": {
+    "company_name": "다우데이타",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/002/153/webp/%EB%A1%9C%EA%B3%A0%EB%B3%80%EA%B2%BD_%EB%8B%A4%EC%9A%B0%EB%8D%B0%EC%9D%B4%ED%83%80_%EA%B5%AD%EB%AC%B8.webp?1684485752",
+    "job_title": "SW 기술 영업, Apple 기술지원 엔지니어, Ansys 전자기장 해석 엔지니어, PG WEB 개발",
+    "recruit_title": "2026년 1분기 채용",
+    "company_type": "중견기업",
+    "career_type": [
+      "신입",
+      "경력"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102183",
+    "career_site_url": "https://daoudata.career.greetinghr.com/ko/home",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/235/webp/260122_2026%EB%85%84_1%EB%B6%84%EA%B8%B0_%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0_FP.webp?1769069675",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-23T00:00:00",
+    "employment_end_date": "2026-02-08T14:59:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "SW 기술 영업",
+        "question_text": []
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "Apple 기술지원 엔지니어",
+        "question_text": [
+          {
+            "question_content": "[자기소개서] 본인이 회사를 선택할 때의 기준이 무엇이며, 왜 다우데이타에 지원하는지 서술해주세요.",
+            "question_number": 1,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인이 지원한 직무 관련 경험에 대하여 서술해주세요.",
+            "question_number": 2,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인의 강점과 약점에 대하여 서술해주세요.",
+            "question_number": 3,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인의 커리어에 어떤 비전과 목표를 가지고 있고 이를 다우데이타에서 어떻게 실현할 것인지 서술해주세요.",
+            "question_number": 4,
+            "max_chars": 600
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "Ansys 전자기장 해석 엔지니어",
+        "question_text": [
+          {
+            "question_content": "[자기소개서] 본인이 회사를 선택할 때의 기준이 무엇이며, 왜 다우데이타에 지원하는지 서술해주세요.",
+            "question_number": 1,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인이 지원한 직무 관련 경험에 대하여 서술해주세요.",
+            "question_number": 2,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인의 강점과 약점에 대하여 서술해주세요.",
+            "question_number": 3,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인의 커리어에 어떤 비전과 목표를 가지고 있고 이를 다우데이타에서 어떻게 실현할 것인지 서술해주세요.",
+            "question_number": 4,
+            "max_chars": 600
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "VAN 법인영업",
+        "question_text": [
+          {
+            "question_content": "[자기소개서] 본인이 회사를 선택할 때의 기준이 무엇이며, 왜 다우데이타에 지원하는지 서술해주세요.",
+            "question_number": 1,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인이 지원한 직무 관련 경험에 대하여 서술해주세요.",
+            "question_number": 2,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인의 강점과 약점에 대하여 서술해주세요.",
+            "question_number": 3,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인의 커리어에 어떤 비전과 목표를 가지고 있고 이를 다우데이타에서 어떻게 실현할 것인지 서술해주세요.",
+            "question_number": 4,
+            "max_chars": 600
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "PG WEB 개발",
+        "question_text": [
+          {
+            "question_content": "[자기소개서] 다우데이타에 지원하신 이유를 서술해주세요.",
+            "question_number": 1,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 업무 또는 학습 과정에서 생성형 AI를 활용해 문제를 해결한 경험을 구체적으로 서술해주세요.",
+            "question_number": 2,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인이 가진 핵심역량을 서술해주세요.",
+            "question_number": 3,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 입사 후 본인이 회사에 기여할 수 있는 부분을 서술해주세요.",
+            "question_number": 4,
+            "max_chars": 600
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "리스크관리 팀장",
+        "question_text": [
+          {
+            "question_content": "[자기소개서] 본인이 회사를 선택할 때의 기준이 무엇이며, 왜 다우데이타에 지원하는지 서술해주세요.",
+            "question_number": 1,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인이 지원한 직무 관련 경험에 대하여 서술해주세요.",
+            "question_number": 2,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인의 강점과 약점에 대하여 서술해주세요.",
+            "question_number": 3,
+            "max_chars": 600
+          },
+          {
+            "question_content": "[자기소개서] 본인의 커리어에 어떤 비전과 목표를 가지고 있고 이를 다우데이타에서 어떻게 실현할 것인지 서술해주세요.",
+            "question_number": 4,
+            "max_chars": 600
+          }
+        ]
+      }
+    ]
+  },
+  "102186": {
+    "company_name": "디와이",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/002/990/webp/DY_Basic_HA.webp?1684486078",
+    "job_title": "[DY INNOVATE]EV 자율주행 설계, [DY INNOVATE]세차기 제어 설계",
+    "recruit_title": "수시채용 신입·경력 사원 모집",
+    "company_type": "대기업",
+    "career_type": [
+      "신입"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102186",
+    "career_site_url": "https://dy.recruiter.co.kr/career/home",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/254/webp/image.webp?1769073716",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-22T15:00:00",
+    "employment_end_date": "2026-02-02T14:59:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "[DY]공시",
+        "question_text": [
+          {
+            "question_content": "1. 지원 직무에서 본인이 발휘할 수 있는 역량은 무엇이며, 해당 역량을 갖추기 위해 노력한 사항을 사례 및 경험을 바탕으로 서술하시오.",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "2. 본인이 회사를 선택할 때 가장 중요하게 고려하는 기준과 그 이유를 서술하시오.",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "3. 타인의 성공을 위해 본인이 기여한 경험과 본인이 목표를 달성하는 과정에서 타인에게 도움을 받은 경험을 각각 서술하시오.",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "4. 최근 가장 관심을 가진 사회 이슈는 무엇이며, 해당 이슈에 대한 본인의 견해를 서술하시오.",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "5. 위 문항 이외에 추가 기재하고자 하는 내용에 대해 자유롭게 서술하시오.",
+            "question_number": 5,
+            "max_chars": 2000
+          },
+          {
+            "question_content": "경력사항과 보유기술에 대해 구체적으로 작성하시오.",
+            "question_number": 6,
+            "max_chars": 2000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "[DY]IR 및 지배구조",
+        "question_text": [
+          {
+            "question_content": "1. 지원 직무에서 본인이 발휘할 수 있는 역량은 무엇이며, 해당 역량을 갖추기 위해 노력한 사항을 사례 및 경험을 바탕으로 서술하시오.",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "2. 본인이 회사를 선택할 때 가장 중요하게 고려하는 기준과 그 이유를 서술하시오.",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "3. 타인의 성공을 위해 본인이 기여한 경험과 본인이 목표를 달성하는 과정에서 타인에게 도움을 받은 경험을 각각 서술하시오.",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "4. 최근 가장 관심을 가진 사회 이슈는 무엇이며, 해당 이슈에 대한 본인의 견해를 서술하시오.",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "5. 위 문항 이외에 추가 기재하고자 하는 내용에 대해 자유롭게 서술하시오.",
+            "question_number": 5,
+            "max_chars": 2000
+          },
+          {
+            "question_content": "경력사항과 보유기술에 대해 구체적으로 작성하시오.",
+            "question_number": 6,
+            "max_chars": 2000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "[DY INNOVATE]특장 해외 CS",
+        "question_text": [
+          {
+            "question_content": "1. 지원 직무에서 본인이 발휘할 수 있는 역량은 무엇이며, 해당 역량을 갖추기 위해 노력한 사항을 사례 및 경험을 바탕으로 서술하시오.",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "2. 본인이 회사를 선택할 때 가장 중요하게 고려하는 기준과 그 이유를 서술하시오.",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "3. 타인의 성공을 위해 본인이 기여한 경험과 본인이 목표를 달성하는 과정에서 타인에게 도움을 받은 경험을 각각 서술하시오.",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "4. 최근 가장 관심을 가진 사회 이슈는 무엇이며, 해당 이슈에 대한 본인의 견해를 서술하시오.",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "5. 위 문항 이외에 추가 기재하고자 하는 내용에 대해 자유롭게 서술하시오.",
+            "question_number": 5,
+            "max_chars": 2000
+          },
+          {
+            "question_content": "경력사항과 보유기술에 대해 구체적으로 작성하시오.",
+            "question_number": 6,
+            "max_chars": 2000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "[DY INNOVATE]EV 해외 (일본) CS",
+        "question_text": [
+          {
+            "question_content": "1. 지원 직무에서 본인이 발휘할 수 있는 역량은 무엇이며, 해당 역량을 갖추기 위해 노력한 사항을 사례 및 경험을 바탕으로 서술하시오.",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "2. 본인이 회사를 선택할 때 가장 중요하게 고려하는 기준과 그 이유를 서술하시오.",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "3. 타인의 성공을 위해 본인이 기여한 경험과 본인이 목표를 달성하는 과정에서 타인에게 도움을 받은 경험을 각각 서술하시오.",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "4. 최근 가장 관심을 가진 사회 이슈는 무엇이며, 해당 이슈에 대한 본인의 견해를 서술하시오.",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "5. 위 문항 이외에 추가 기재하고자 하는 내용에 대해 자유롭게 서술하시오.",
+            "question_number": 5,
+            "max_chars": 2000
+          },
+          {
+            "question_content": "경력사항과 보유기술에 대해 구체적으로 작성하시오.",
+            "question_number": 6,
+            "max_chars": 2000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "[DY INNOVATE]EV 자율주행 설계",
+        "question_text": [
+          {
+            "question_content": "1. 지원 직무에서 본인이 발휘할 수 있는 역량은 무엇이며, 해당 역량을 갖추기 위해 노력한 사항을 사례 및 경험을 바탕으로 서술하시오.",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "2. 본인이 회사를 선택할 때 가장 중요하게 고려하는 기준과 그 이유를 서술하시오.",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "3. 타인의 성공을 위해 본인이 기여한 경험과 본인이 목표를 달성하는 과정에서 타인에게 도움을 받은 경험을 각각 서술하시오.",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "4. 최근 가장 관심을 가진 사회 이슈는 무엇이며, 해당 이슈에 대한 본인의 견해를 서술하시오.",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "5. 위 문항 이외에 추가 기재하고자 하는 내용에 대해 자유롭게 서술하시오.",
+            "question_number": 5,
+            "max_chars": 2000
+          },
+          {
+            "question_content": "경력사항과 보유기술에 대해 구체적으로 작성하시오.",
+            "question_number": 6,
+            "max_chars": 2000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "[DY INNOVATE]세차기 제어 설계",
+        "question_text": []
+      }
+    ]
+  },
+  "102181": {
+    "company_name": "아이디스",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/001/350/webp/IDIS_CI_%EA%B5%AD%EB%82%B4_%EA%B8%B0%EB%B3%B8%ED%98%95.webp?1684485432",
+    "job_title": "SW개발, SW개발, HW개발, HW개발, 선행개발, 홀딩스IT-Web개발(Back-end), 홀딩스IT-Web개발(Front-end), 홀딩스IT-SAP개발, 홀딩스IT-SAP개발",
+    "recruit_title": "2026년 1분기 집중 채용 (신입/경력)",
+    "company_type": "중견기업",
+    "career_type": [
+      "신입",
+      "경력"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102181",
+    "career_site_url": "http://recruit.idis.co.kr",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/215/webp/%E3%88%9C%EC%95%84%EC%9D%B4%EB%94%94%EC%8A%A4_260122_750_image.webp?1769064125",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-23T00:00:00",
+    "employment_end_date": "2026-02-02T14:59:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "SW개발",
+        "question_text": [
+          {
+            "question_content": "성장과정에서 형성된 성격의 장.단점과, 지원직무에 도움이 되는 본인만의 강점 또는 보유 능력을 설명해 주세요.",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원직무 수행역량을 키우기 위해. 학창시절(교내 및 교외)이나 조직생활에서 남다른 열정과 성과를 발휘한 활동, 경험을 본인의 역할 중심으로 설명해주세요.",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "아이디스에서 어떤 인재 또는 분야로 성장하고 싶으며, 그를 위한 본인의 역량개발 계획(입사~향후 10년)은 무엇인지 설명해 주세요.",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 4,
+            "max_chars": 5000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "SW개발",
+        "question_text": [
+          {
+            "question_content": "성장과정에서 형성된 성격의 장.단점과, 지원직무에 도움이 되는 본인만의 강점 또는 보유 능력을 설명해 주세요.",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원직무 수행역량을 키우기 위해. 학창시절(교내 및 교외)이나 조직생활에서 남다른 열정과 성과를 발휘한 활동, 경험을 본인의 역할 중심으로 설명해주세요.",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "아이디스에서 어떤 인재 또는 분야로 성장하고 싶으며, 그를 위한 본인의 역량개발 계획(입사~향후 10년)은 무엇인지 설명해 주세요.",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 4,
+            "max_chars": 5000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "HW개발",
+        "question_text": [
+          {
+            "question_content": "성장과정에서 형성된 성격의 장.단점과, 지원직무에 도움이 되는 본인만의 강점 또는 보유 능력을 설명해 주세요.",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원직무 수행역량을 키우기 위해. 학창시절(교내 및 교외)이나 조직생활에서 남다른 열정과 성과를 발휘한 활동, 경험을 본인의 역할 중심으로 설명해주세요.",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "아이디스에서 어떤 인재 또는 분야로 성장하고 싶으며, 그를 위한 본인의 역량개발 계획(입사~향후 10년)은 무엇인지 설명해 주세요.",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 4,
+            "max_chars": 5000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "HW개발",
+        "question_text": [
+          {
+            "question_content": "성장과정에서 형성된 성격의 장.단점과, 지원직무에 도움이 되는 본인만의 강점 또는 보유 능력을 설명해 주세요.",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원직무 수행역량을 키우기 위해. 학창시절(교내 및 교외)이나 조직생활에서 남다른 열정과 성과를 발휘한 활동, 경험을 본인의 역할 중심으로 설명해주세요.",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "아이디스에서 어떤 인재 또는 분야로 성장하고 싶으며, 그를 위한 본인의 역량개발 계획(입사~향후 10년)은 무엇인지 설명해 주세요.",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 4,
+            "max_chars": 5000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "선행개발",
+        "question_text": [
+          {
+            "question_content": "성장과정에서 형성된 성격의 장.단점과, 지원직무에 도움이 되는 본인만의 강점 또는 보유 능력을 설명해 주세요.",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원직무 수행역량을 키우기 위해. 학창시절(교내 및 교외)이나 조직생활에서 남다른 열정과 성과를 발휘한 활동, 경험을 본인의 역할 중심으로 설명해주세요.",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "아이디스에서 어떤 인재 또는 분야로 성장하고 싶으며, 그를 위한 본인의 역량개발 계획(입사~향후 10년)은 무엇인지 설명해 주세요.",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 4,
+            "max_chars": 5000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "기구개발",
+        "question_text": []
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "홀딩스IT-Web개발(Back-end)",
+        "question_text": [
+          {
+            "question_content": "성장과정 및 학창생활",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "성격의 장,단점 및 생활신조",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "관심분야 및 희망분야",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원동기 및 장래포부",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "기타 능력 소개",
+            "question_number": 5,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 6,
+            "max_chars": 5000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "홀딩스IT-Web개발(Front-end)",
+        "question_text": [
+          {
+            "question_content": "성장과정 및 학창생활",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "성격의 장,단점 및 생활신조",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "관심분야 및 희망분야",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원동기 및 장래포부",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "기타 능력 소개",
+            "question_number": 5,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 6,
+            "max_chars": 5000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "홀딩스IT-SAP개발",
+        "question_text": [
+          {
+            "question_content": "성장과정 및 학창생활",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "성격의 장,단점 및 생활신조",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "관심분야 및 희망분야",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원동기 및 장래포부",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "기타 능력 소개",
+            "question_number": 5,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 6,
+            "max_chars": 5000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "홀딩스IT-SAP개발",
+        "question_text": [
+          {
+            "question_content": "성장과정 및 학창생활",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "성격의 장,단점 및 생활신조",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "관심분야 및 희망분야",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원동기 및 장래포부",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "기타 능력 소개",
+            "question_number": 5,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 6,
+            "max_chars": 5000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "국내사업-기술지원",
+        "question_text": [
+          {
+            "question_content": "성장과정 및 학창생활",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "성격의 장,단점 및 생활신조",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "관심분야 및 희망분야",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원동기 및 장래포부",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "기타 능력 소개",
+            "question_number": 5,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 6,
+            "max_chars": 5000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "해외사업-해외기술지원",
+        "question_text": [
+          {
+            "question_content": "성장과정 및 학창생활",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "성격의 장,단점 및 생활신조",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "관심분야 및 희망분야",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원동기 및 장래포부",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "기타 능력 소개",
+            "question_number": 5,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 6,
+            "max_chars": 5000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "생산-자재관리",
+        "question_text": [
+          {
+            "question_content": "성장과정 및 학창생활",
+            "question_number": 1,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "성격의 장,단점 및 생활신조",
+            "question_number": 2,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "관심분야 및 희망분야",
+            "question_number": 3,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "지원동기 및 장래포부",
+            "question_number": 4,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "기타 능력 소개",
+            "question_number": 5,
+            "max_chars": 1000
+          },
+          {
+            "question_content": "경력사항, 프로젝트 경력 등 (경력사항에 작성한 내용이 있는 경우 작성 필수)",
+            "question_number": 6,
+            "max_chars": 5000
+          }
+        ]
+      }
+    ]
+  },
+  "102176": {
+    "company_name": "다우기술",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/000/730/webp/CI_Manual_01.webp?1684485251",
+    "job_title": "금융/증권 IT 개발",
+    "recruit_title": "신입사원 대규모 인재영입",
+    "company_type": "대기업",
+    "career_type": [
+      "신입"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102176",
+    "career_site_url": "https://recruit.daou.co.kr/",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/196/webp/image.webp?1769056457",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-22T15:00:00",
+    "employment_end_date": "2026-02-02T09:00:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "금융/증권 IT 개발",
+        "question_text": [
+          {
+            "question_content": "본인 성격의 강/약점에 대해서 실제 사례를 포함하여 작성해주세요.",
+            "question_number": 1,
+            "max_chars": 700
+          },
+          {
+            "question_content": "본인이 회사를 선택하는 기준을 바탕으로 우리 회사를 선택한 이유를 작성해주세요",
+            "question_number": 2,
+            "max_chars": 700
+          },
+          {
+            "question_content": "해당 직무에 지원하신 이유, 본인이 적합하다고 판단하는 근거, 관련 산출물 등을 작성해주세요. (프로젝트, 포트폴리오, github/블로그 URL 등이 있다면 간단한 설명과 함께 작성)",
+            "question_number": 3,
+            "max_chars": 900
+          },
+          {
+            "question_content": "본인이 지원한 직무에서 입사 후 어떠한 업무를 하고 싶은지 작성해주세요.",
+            "question_number": 4,
+            "max_chars": 700
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "모바일쿠폰 영업",
+        "question_text": [
+          {
+            "question_content": "본인 성격의 강/약점에 대해서 실제 사례를 포함하여 작성해주세요.",
+            "question_number": 1,
+            "max_chars": 700
+          },
+          {
+            "question_content": "본인이 회사를 선택하는 기준을 바탕으로 우리 회사를 선택한 이유를 작성해주세요",
+            "question_number": 2,
+            "max_chars": 700
+          },
+          {
+            "question_content": "해당 직무에 지원하신 이유, 본인이 적합하다고 판단하는 근거, 관련 산출물 등을 작성해주세요. (프로젝트, 포트폴리오, github/블로그 URL 등이 있다면 간단한 설명과 함께 작성)",
+            "question_number": 3,
+            "max_chars": 900
+          },
+          {
+            "question_content": "본인이 지원한 직무에서 입사 후 어떠한 업무를 하고 싶은지 작성해주세요.",
+            "question_number": 4,
+            "max_chars": 700
+          }
+        ]
+      }
+    ]
+  },
+  "102175": {
+    "company_name": "코레일유통",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/002/045/webp/download.webp?1684485708",
+    "job_title": "정규직 일반직_IT개발",
+    "recruit_title": "2026년 신입 및 경력사원 채용공고",
+    "company_type": "공공기관",
+    "career_type": [
+      "경력"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102175",
+    "career_site_url": "https://korailretail.career.co.kr/",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/180/webp/%EC%BD%94%EB%A0%88%EC%9D%BC%EC%9C%A0%ED%86%B5_%EA%B3%B5%EA%B3%A0%EC%9D%B4%EB%AF%B8%EC%A7%80_2.webp?1769050690",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-28T15:00:00",
+    "employment_end_date": "2026-02-05T08:00:00",
+    "employment_questions": []
+  },
+  "102167": {
+    "company_name": "AIA생명",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/004/267/webp/HLBL_Logo_red.webp?1740534083",
+    "job_title": "DX (데이터 분석·AI·리서치), 계리, 보험 서비스 운영 지원, 영업 지원",
+    "recruit_title": "2026년 인턴 채용",
+    "company_type": "기타기업",
+    "career_type": [
+      "인턴"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102167",
+    "career_site_url": "https://aia.wd3.myworkdayjobs.com/ko-KR/External?q=%EC%9D%B8%ED%84%B4&locationCountry=7a5a2aadf9d34086a2bfbfd408bc28da",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/164/webp/image.webp?1769041080",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-21T15:00:00",
+    "employment_end_date": "2026-02-01T14:59:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "DX (데이터 분석·AI·리서치)",
+        "question_text": [
+          {
+            "question_content": "자유양식 입니다.",
+            "question_number": 1,
+            "max_chars": 0
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "계리",
+        "question_text": [
+          {
+            "question_content": "자유양식 입니다.",
+            "question_number": 1,
+            "max_chars": 0
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "구매",
+        "question_text": [
+          {
+            "question_content": "자유양식 입니다.",
+            "question_number": 1,
+            "max_chars": 0
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "마케팅/커뮤니케이션",
+        "question_text": [
+          {
+            "question_content": "자유양식 입니다.",
+            "question_number": 1,
+            "max_chars": 0
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "보험 서비스 운영 지원",
+        "question_text": [
+          {
+            "question_content": "자유양식 입니다.",
+            "question_number": 1,
+            "max_chars": 0
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "영업 지원",
+        "question_text": [
+          {
+            "question_content": "자유양식 입니다.",
+            "question_number": 1,
+            "max_chars": 0
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "인사",
+        "question_text": [
+          {
+            "question_content": "자유양식 입니다.",
+            "question_number": 1,
+            "max_chars": 0
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "인턴"
+        ],
+        "job_role": "재무",
+        "question_text": [
+          {
+            "question_content": "자유양식 입니다.",
+            "question_number": 1,
+            "max_chars": 0
+          }
+        ]
+      }
+    ]
+  },
+  "102166": {
+    "company_name": "에이치시티",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/004/202/webp/data.webp?1684486564",
+    "job_title": "하드웨어 설계 및 제작, 전산시스템 운영 및 네트워크 관리",
+    "recruit_title": "26년 1월 분야별 수시채용",
+    "company_type": "기타기업",
+    "career_type": [
+      "신입",
+      "경력"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102166",
+    "career_site_url": "https://hct.recruiter.co.kr/career/home",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/140/webp/1.webp?1768986705",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-21T09:06:00",
+    "employment_end_date": "2026-01-28T14:59:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "시험인증 엔지니어",
+        "question_text": [
+          {
+            "question_content": "성장과정",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "성격의 장단점 및 특기",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "지원동기",
+            "question_number": 3,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부",
+            "question_number": 4,
+            "max_chars": 500
+          },
+          {
+            "question_content": "특기사항",
+            "question_number": 5,
+            "max_chars": 20000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "계측기 교정 엔지니어",
+        "question_text": [
+          {
+            "question_content": "성장과정",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "성격의 장단점 및 특기",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "지원동기",
+            "question_number": 3,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부",
+            "question_number": 4,
+            "max_chars": 500
+          },
+          {
+            "question_content": "특기사항",
+            "question_number": 5,
+            "max_chars": 20000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "영업 및 영업관리",
+        "question_text": [
+          {
+            "question_content": "성장과정",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "성격의 장단점 및 특기",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "지원동기",
+            "question_number": 3,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부",
+            "question_number": 4,
+            "max_chars": 500
+          },
+          {
+            "question_content": "특기사항",
+            "question_number": 5,
+            "max_chars": 20000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "재무회계",
+        "question_text": [
+          {
+            "question_content": "성장과정",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "성격의 장단점 및 특기",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "지원동기",
+            "question_number": 3,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부",
+            "question_number": 4,
+            "max_chars": 500
+          },
+          {
+            "question_content": "특기사항",
+            "question_number": 5,
+            "max_chars": 20000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "구매총무",
+        "question_text": [
+          {
+            "question_content": "성장과정",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "성격의 장단점 및 특기",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "지원동기",
+            "question_number": 3,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부",
+            "question_number": 4,
+            "max_chars": 500
+          },
+          {
+            "question_content": "특기사항",
+            "question_number": 5,
+            "max_chars": 20000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "품질시스템 관리",
+        "question_text": [
+          {
+            "question_content": "성장과정",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "성격의 장단점 및 특기",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "지원동기",
+            "question_number": 3,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부",
+            "question_number": 4,
+            "max_chars": 500
+          },
+          {
+            "question_content": "특기사항",
+            "question_number": 5,
+            "max_chars": 20000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "하드웨어 설계 및 제작",
+        "question_text": [
+          {
+            "question_content": "성장과정",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "성격의 장단점 및 특기",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "지원동기",
+            "question_number": 3,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부",
+            "question_number": 4,
+            "max_chars": 500
+          },
+          {
+            "question_content": "특기사항",
+            "question_number": 5,
+            "max_chars": 20000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "환경계측장비 공인교정",
+        "question_text": []
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "시험인증 엔지니어",
+        "question_text": [
+          {
+            "question_content": "성장과정",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "성격의 장단점 및 특기",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "지원동기",
+            "question_number": 3,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부",
+            "question_number": 4,
+            "max_chars": 500
+          },
+          {
+            "question_content": "특기사항",
+            "question_number": 5,
+            "max_chars": 20000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "계측기 교정 엔지니어",
+        "question_text": [
+          {
+            "question_content": "성장과정",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "성격의 장단점 및 특기",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "지원동기",
+            "question_number": 3,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부",
+            "question_number": 4,
+            "max_chars": 500
+          },
+          {
+            "question_content": "특기사항",
+            "question_number": 5,
+            "max_chars": 20000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "전산시스템 운영 및 네트워크 관리",
+        "question_text": [
+          {
+            "question_content": "성장과정",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "성격의 장단점 및 특기",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "지원동기",
+            "question_number": 3,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부",
+            "question_number": 4,
+            "max_chars": 500
+          },
+          {
+            "question_content": "특기사항",
+            "question_number": 5,
+            "max_chars": 20000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "글로벌 시험인증 실무",
+        "question_text": [
+          {
+            "question_content": "성장과정",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "성격의 장단점 및 특기",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "지원동기",
+            "question_number": 3,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부",
+            "question_number": 4,
+            "max_chars": 500
+          },
+          {
+            "question_content": "특기사항",
+            "question_number": 5,
+            "max_chars": 20000
+          }
+        ]
+      }
+    ]
+  },
+  "102162": {
+    "company_name": "현대리바트",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/000/307/webp/%E1%84%92%E1%85%A7%E1%86%AB%E1%84%83%E1%85%A2%E1%84%85%E1%85%B5%E1%84%87%E1%85%A1%E1%84%90%E1%85%B3.webp?1684484691",
+    "job_title": "MES운영, 퍼블리셔, AX(AI Transformation)",
+    "recruit_title": "2026년 상반기 신입/경력 공개채용",
+    "company_type": "대기업",
+    "career_type": [
+      "신입",
+      "경력",
+      "인턴"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102162",
+    "career_site_url": "https://recruit.ehyundai.com/company-introduction/view.nhd?coCd=HDLVT",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/186/webp/%ED%98%84%EB%8C%80%EB%A6%AC%EB%B0%94%ED%8A%B8_%EA%B3%B5%EA%B3%A0%EC%9D%B4%EB%AF%B8%EC%A7%80.webp?1769054920",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-21T15:00:00",
+    "employment_end_date": "2026-01-28T14:59:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "영업관리",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "제품개발(가구)",
+        "question_text": []
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "가구 생산관리(생산, 품질)",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "유니폼 생산관리",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "물류",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "MES운영",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "퍼블리셔",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "경력"
+        ],
+        "job_role": "CS기획",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "전략기획",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "구매",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "인사/교육",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입",
+          "인턴"
+        ],
+        "job_role": "재경",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "인테리어 설계(B2B)",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "CX디자인",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "생산기술(의자 엔지니어)",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "AX(AI Transformation)",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "계약직"
+        ],
+        "job_role": "아트기획(아트디렉터)",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "계약직"
+        ],
+        "job_role": "인테리어설계(B2B)",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "계약직"
+        ],
+        "job_role": "시공관리(B2B인테리어)",
+        "question_text": [
+          {
+            "question_content": "입사 동기",
+            "question_number": 1,
+            "max_chars": 500
+          },
+          {
+            "question_content": "업무를 수행하며 좋은 성과를 냈던 경험",
+            "question_number": 2,
+            "max_chars": 500
+          },
+          {
+            "question_content": "입사 후 포부 (구체적 서술)",
+            "question_number": 3,
+            "max_chars": 500
+          }
+        ]
+      }
+    ]
+  },
+  "102159": {
+    "company_name": "삼성전자로지텍",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/001/000/webp/%EC%8B%9C%EA%B7%B8%EB%8B%88%EC%B2%98_%EC%84%B8%EB%A1%9C%ED%98%95_01.webp?1684485304",
+    "job_title": "시스템 엔지니어, 물류자동화PM",
+    "recruit_title": "'26년 경력직 채용 공고",
+    "company_type": "대기업",
+    "career_type": [
+      "경력"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102159",
+    "career_site_url": "https://www.selc.co.kr/recruit/r_list.jsp",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/338/778/webp/%28%EC%8B%9C%EC%8A%A4%ED%85%9C_%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4_%EB%AC%BC%EB%A5%98%EC%9E%90%EB%8F%99%ED%99%94PM%29%EA%B2%BD%EB%A0%A5_%EC%B1%84%EC%9A%A9_%EA%B3%B5%EA%B3%A0%EB%AC%B8.webp?1768814540",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-19T09:19:00",
+    "employment_end_date": "2026-01-26T14:59:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "시스템 엔지니어",
+        "question_text": [
+          {
+            "question_content": "지원동기 및 포부",
+            "question_number": 1,
+            "max_chars": 0
+          },
+          {
+            "question_content": "주요 수행 프로젝트 및 성과 * 수행했던 주요 프로젝트의 내용 및 성과를 기재하고, 지원자분께서 맡았던 역할을 서술해 주세요.",
+            "question_number": 2,
+            "max_chars": 0
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "경력"
+        ],
+        "job_role": "물류자동화PM",
+        "question_text": [
+          {
+            "question_content": "지원동기 및 포부",
+            "question_number": 1,
+            "max_chars": 0
+          },
+          {
+            "question_content": "주요 수행 프로젝트 및 성과 * 수행했던 주요 프로젝트의 내용 및 성과를 기재하고, 지원자분께서 맡았던 역할을 서술해 주세요.",
+            "question_number": 2,
+            "max_chars": 0
+          }
+        ]
+      }
+    ]
+  },
+  "102132": {
+    "company_name": "인바디",
+    "company_image": "https://daoift3qrrnil.cloudfront.net/company_groups/images/000/002/070/webp/%EC%9D%B8%EB%B0%94%EB%94%94%EB%A1%9C%EA%B3%A0_2021.ver%28%EC%9B%B9%EC%9A%A9_%ED%88%AC%EB%AA%85%29.webp?1684485717",
+    "job_title": "[Expert Track]AI Agent Innovator",
+    "recruit_title": "2026 상반기 GBD CORE 채용",
+    "company_type": "기타기업",
+    "career_type": [
+      "신입"
+    ],
+    "detail_url": "https://jasoseol.com/recruit/102132",
+    "career_site_url": "https://www.inbodyrecruit.com/recruit/contents/view/2601001",
+    "recruit_image": "https://daoift3qrrnil.cloudfront.net/content_images/images/000/339/011/webp/_%EC%9D%B8%EB%B0%94%EB%94%94_2026-%EC%83%81%EB%B0%98%EA%B8%B0-%EC%B1%84%EC%9A%A9_%EC%83%81%EC%84%B8%ED%8E%98%EC%9D%B4%EC%A7%80_260119.webp?1768897372",
+    "employment_type": "DATE",
+    "employment_start_date": "2026-01-20T15:00:00",
+    "employment_end_date": "2026-02-01T14:59:00",
+    "employment_questions": [
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "[Leader Track]GBD(회계)",
+        "question_text": [
+          {
+            "question_content": "1. 본인이 바라본 ㈜인바디의 개선이 필요한 부분은 무엇이라고 생각하나요? 그 문제를 어떻게 파악하게 되었으며, 이를 해결하는 과정에서 본인이 어떤 역할을 할 것인지 작성해주세요. (※ 단순한 아이디어 제시보다는, 특정 제품·기능·프로세스에 본인의 직무 역량을 어떻게 적용할 수 있는지를 중심으로 작성해 주세요.)",
+            "question_number": 1,
+            "max_chars": 2000
+          },
+          {
+            "question_content": "2. 10년 전과 현재의 나를 비교했을 때, 가장 크게 변화한 점은 무엇인가요? 그리고 앞으로 10년 후, 어떤 모습으로 성장해 있을 것인가요? 변화 및 성장을 위한 과정과 그 방법에 대해 구체적으로 서술해 주세요.",
+            "question_number": 2,
+            "max_chars": 2000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "[Expert Track]AI Agent Innovator",
+        "question_text": []
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "[Expert Track]전자개발",
+        "question_text": [
+          {
+            "question_content": "1. 본인이 바라본 ㈜인바디의 개선이 필요한 부분은 무엇이라고 생각하나요? 그 문제를 어떻게 파악하게 되었으며, 이를 해결하는 과정에서 본인이 어떤 역할을 할 것인지 작성해주세요. (※ 단순한 아이디어 제시보다는, 특정 제품·기능·프로세스에 본인의 직무 역량을 어떻게 적용할 수 있는지를 중심으로 작성해 주세요.)",
+            "question_number": 1,
+            "max_chars": 2000
+          },
+          {
+            "question_content": "2. 10년 전과 현재의 나를 비교했을 때, 가장 크게 변화한 점은 무엇인가요? 그리고 앞으로 10년 후, 어떤 모습으로 성장해 있을 것인가요? 변화 및 성장을 위한 과정과 그 방법에 대해 구체적으로 서술해 주세요.",
+            "question_number": 2,
+            "max_chars": 2000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "[Expert Track]기계설계",
+        "question_text": [
+          {
+            "question_content": "1. 본인이 바라본 ㈜인바디의 개선이 필요한 부분은 무엇이라고 생각하나요? 그 문제를 어떻게 파악하게 되었으며, 이를 해결하는 과정에서 본인이 어떤 역할을 할 것인지 작성해주세요. (※ 단순한 아이디어 제시보다는, 특정 제품·기능·프로세스에 본인의 직무 역량을 어떻게 적용할 수 있는지를 중심으로 작성해 주세요.)",
+            "question_number": 1,
+            "max_chars": 2000
+          },
+          {
+            "question_content": "2. 10년 전과 현재의 나를 비교했을 때, 가장 크게 변화한 점은 무엇인가요? 그리고 앞으로 10년 후, 어떤 모습으로 성장해 있을 것인가요? 변화 및 성장을 위한 과정과 그 방법에 대해 구체적으로 서술해 주세요.",
+            "question_number": 2,
+            "max_chars": 2000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "[Expert Track]디지털프로그램 개발",
+        "question_text": [
+          {
+            "question_content": "1. 본인이 바라본 ㈜인바디의 개선이 필요한 부분은 무엇이라고 생각하나요? 그 문제를 어떻게 파악하게 되었으며, 이를 해결하는 과정에서 본인이 어떤 역할을 할 것인지 작성해주세요. (※ 단순한 아이디어 제시보다는, 특정 제품·기능·프로세스에 본인의 직무 역량을 어떻게 적용할 수 있는지를 중심으로 작성해 주세요.)",
+            "question_number": 1,
+            "max_chars": 2000
+          },
+          {
+            "question_content": "2. 10년 전과 현재의 나를 비교했을 때, 가장 크게 변화한 점은 무엇인가요? 그리고 앞으로 10년 후, 어떤 모습으로 성장해 있을 것인가요? 변화 및 성장을 위한 과정과 그 방법에 대해 구체적으로 서술해 주세요.",
+            "question_number": 2,
+            "max_chars": 2000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "[Expert Track]UI·UX",
+        "question_text": [
+          {
+            "question_content": "1. 본인이 바라본 ㈜인바디의 개선이 필요한 부분은 무엇이라고 생각하나요? 그 문제를 어떻게 파악하게 되었으며, 이를 해결하는 과정에서 본인이 어떤 역할을 할 것인지 작성해주세요. (※ 단순한 아이디어 제시보다는, 특정 제품·기능·프로세스에 본인의 직무 역량을 어떻게 적용할 수 있는지를 중심으로 작성해 주세요.)",
+            "question_number": 1,
+            "max_chars": 2000
+          },
+          {
+            "question_content": "2. 10년 전과 현재의 나를 비교했을 때, 가장 크게 변화한 점은 무엇인가요? 그리고 앞으로 10년 후, 어떤 모습으로 성장해 있을 것인가요? 변화 및 성장을 위한 과정과 그 방법에 대해 구체적으로 서술해 주세요.",
+            "question_number": 2,
+            "max_chars": 2000
+          }
+        ]
+      },
+      {
+        "question_career_type": [
+          "신입"
+        ],
+        "job_role": "[Expert Track]인증",
+        "question_text": [
+          {
+            "question_content": "1. 본인이 바라본 ㈜인바디의 개선이 필요한 부분은 무엇이라고 생각하나요? 그 문제를 어떻게 파악하게 되었으며, 이를 해결하는 과정에서 본인이 어떤 역할을 할 것인지 작성해주세요. (※ 단순한 아이디어 제시보다는, 특정 제품·기능·프로세스에 본인의 직무 역량을 어떻게 적용할 수 있는지를 중심으로 작성해 주세요.)",
+            "question_number": 1,
+            "max_chars": 2000
+          },
+          {
+            "question_content": "2. 10년 전과 현재의 나를 비교했을 때, 가장 크게 변화한 점은 무엇인가요? 그리고 앞으로 10년 후, 어떤 모습으로 성장해 있을 것인가요? 변화 및 성장을 위한 과정과 그 방법에 대해 구체적으로 서술해 주세요.",
+            "question_number": 2,
+            "max_chars": 2000
+          }
+        ]
+      }
+    ]
+  }
+}
