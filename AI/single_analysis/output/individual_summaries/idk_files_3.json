@@ -1,0 +1,32 @@
+{
+  "path": "backend/idk/src/main/java/com/ssafy/idk/domain/pocket/repository/PocketRepository.java",
+  "project_subject_signals": [
+    "돈포켓",
+    "목표저축",
+    "자동이체"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Spring Data JPA"
+  ],
+  "core_features": [
+    {
+      "feature_name": "자동이체에 따른 포켓 조회",
+      "feature_description": "자동이체 정보를 기반으로 포켓을 조회하는 기능",
+      "implementation_method": "Optional<Pocket> findByAutoTransfer(AutoTransfer autoTransfer) 메서드를 사용하여 구현",
+      "job_value": "데이터베이스와의 상호작용을 통해 비즈니스 로직을 구현하는 능력을 보여줌"
+    },
+    {
+      "feature_name": "회원별 포켓 정렬 조회",
+      "feature_description": "회원 정보를 기반으로 포켓을 정렬하여 조회하는 기능",
+      "implementation_method": "List<Pocket> findByMemberOrderByOrderNumber(Member member) 메서드를 사용하여 구현",
+      "job_value": "효율적인 데이터 조회 및 정렬 알고리즘을 이해하고 활용하는 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드의 이름을 보다 직관적으로 변경하여 가독성을 높일 수 있음",
+    "예외 처리를 추가하여 데이터 조회 실패 시의 안정성을 강화할 수 있음"
+  ]
+}

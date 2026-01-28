@@ -1,0 +1,32 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/auth/service/jwt/JwtTokenProvider.java",
+  "project_subject_signals": [
+    "회원 인증",
+    "토큰 기반 인증",
+    "보안"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "jjwt"
+  ],
+  "core_features": [
+    {
+      "feature_name": "IP 주소 추출",
+      "feature_description": "HTTP 요청에서 클라이언트의 IP 주소를 추출한다.",
+      "implementation_method": "여러 HTTP 헤더를 확인하여 IP 주소를 결정하는 로직을 구현하였다.",
+      "job_value": "네트워크 및 보안 관련 문제 해결 능력을 보여준다."
+    },
+    {
+      "feature_name": "토큰 유효 시간 관리",
+      "feature_description": "액세스 토큰과 리프레시 토큰의 유효 시간을 반환한다.",
+      "implementation_method": "각 토큰의 유효 시간을 설정하고 반환하는 메서드를 제공한다.",
+      "job_value": "토큰 관리 및 보안 인증 시스템에 대한 이해도를 나타낸다."
+    }
+  ],
+  "improvement_suggestions": [
+    "IP 주소 추출 로직을 별도의 유틸리티 클래스로 분리하여 재사용성을 높일 수 있다.",
+    "토큰 유효 시간 설정을 외부 설정 파일로 관리하여 유연성을 증가시킬 수 있다."
+  ]
+}

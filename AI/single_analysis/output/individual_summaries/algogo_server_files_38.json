@@ -1,0 +1,25 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/review/service/impl/ReviewServiceImpl.java",
+  "project_subject_signals": [
+    "코드 리뷰",
+    "사용자 리뷰 관리",
+    "페이지네이션 처리"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "javax.transaction.Transactional"
+  ],
+  "core_features": [
+    {
+      "feature_name": "getDoneReviews",
+      "feature_description": "사용자가 완료한 코드 리뷰를 조회하는 기능",
+      "implementation_method": "사용자의 ID와 페이지, 사이즈를 받아서 완료된 리뷰를 데이터베이스에서 조회하고, 페이지 정보를 포함한 응답을 반환함.",
+      "job_value": "데이터베이스 쿼리 및 페이지네이션 처리 능력을 보여줌."
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 추가하여 데이터 조회 시 발생할 수 있는 오류를 보다 세밀하게 관리할 수 있음."
+  ]
+}

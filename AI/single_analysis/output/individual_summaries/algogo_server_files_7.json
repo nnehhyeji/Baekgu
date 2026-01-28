@@ -1,0 +1,34 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/auth/service/jwt/JwtAuthenticationTokenFilter.java",
+  "project_subject_signals": [
+    "회원 인증",
+    "토큰 기반 인증",
+    "보안"
+  ],
+  "frameworks": [
+    "Spring Security"
+  ],
+  "libraries": [
+    "jjwt",
+    "jakarta.servlet",
+    "lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "토큰 재발급",
+      "feature_description": "사용자의 인증 정보를 기반으로 새로운 액세스 토큰과 리프레시 토큰을 발급함.",
+      "implementation_method": "JWT 토큰 생성 메서드를 호출하여 새로운 토큰을 생성하고, Redis에 저장 후 응답 헤더와 쿠키에 설정함.",
+      "job_value": "토큰 기반 인증 시스템을 구현하는 능력을 보여줌."
+    },
+    {
+      "feature_name": "인증 정보 설정",
+      "feature_description": "SecurityContext에 인증 정보를 설정하여 사용자의 인증 상태를 유지함.",
+      "implementation_method": "SecurityContextHolder를 사용하여 인증 정보를 설정함.",
+      "job_value": "Spring Security를 활용한 인증 관리 능력을 보여줌."
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 추가하여 토큰 발급 과정에서 발생할 수 있는 오류를 보다 세밀하게 관리할 수 있음.",
+    "로그 메시지를 보다 구체적으로 작성하여 디버깅 시 유용한 정보를 제공할 수 있음."
+  ]
+}

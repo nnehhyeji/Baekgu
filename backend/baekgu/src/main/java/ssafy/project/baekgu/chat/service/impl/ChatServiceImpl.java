@@ -1,13 +1,17 @@
 package ssafy.project.baekgu.chat.service.impl;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ssafy.project.baekgu.chat.dto.response.ChatMessageListReaponseDto;
+import ssafy.project.baekgu.chat.dto.response.ChatMessageResponseDto;
 import ssafy.project.baekgu.chat.entity.ChatMember;
 import ssafy.project.baekgu.chat.entity.ChatRoom;
 import ssafy.project.baekgu.chat.repository.ChatMemberRepository;
+import ssafy.project.baekgu.chat.repository.ChatMessageRepository;
 import ssafy.project.baekgu.chat.repository.ChatRoomRepository;
 import ssafy.project.baekgu.chat.service.ChatService;
 import ssafy.project.baekgu.common.advice.CustomException;

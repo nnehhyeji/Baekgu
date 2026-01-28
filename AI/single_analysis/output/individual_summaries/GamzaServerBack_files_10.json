@@ -1,0 +1,45 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/repository/ImageRepository.java",
+  "project_subject_signals": [
+    "이미지 관리",
+    "사용자 관련 기능",
+    "프로젝트 관련 기능"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [
+    "Optional",
+    "List"
+  ],
+  "core_features": [
+    {
+      "feature_name": "이미지 ID와 사용자로 이미지 찾기",
+      "feature_description": "특정 이미지 ID와 사용자 정보를 기반으로 이미지를 검색하는 기능",
+      "implementation_method": "findByImageIdAndUser 메서드를 통해 구현됨",
+      "job_value": "데이터베이스 쿼리 및 사용자 인증 관련 역량을 보여줌"
+    },
+    {
+      "feature_name": "이름과 사용자로 이미지 찾기",
+      "feature_description": "이미지 이름과 사용자 정보를 기반으로 이미지를 검색하는 기능",
+      "implementation_method": "findByNameAndUser 메서드를 통해 구현됨",
+      "job_value": "데이터베이스 쿼리 및 사용자 인증 관련 역량을 보여줌"
+    },
+    {
+      "feature_name": "프로젝트와 사용자로 이미지 찾기",
+      "feature_description": "특정 프로젝트와 사용자 정보를 기반으로 이미지를 검색하는 기능",
+      "implementation_method": "findByProjectAndUser 메서드를 통해 구현됨",
+      "job_value": "데이터베이스 쿼리 및 사용자 인증 관련 역량을 보여줌"
+    },
+    {
+      "feature_name": "프로젝트 ID로 이미지 목록 찾기",
+      "feature_description": "특정 프로젝트 ID에 속하는 이미지 목록을 검색하는 기능",
+      "implementation_method": "findImageEntitiesByProjectId 메서드를 통해 구현됨",
+      "job_value": "데이터베이스 쿼리 및 이미지 관리 관련 역량을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드 이름을 보다 직관적으로 변경하여 가독성을 높일 수 있음.",
+    "예외 처리 로직을 추가하여 사용자에게 보다 명확한 피드백을 제공할 수 있음."
+  ]
+}

@@ -7,11 +7,11 @@ COPY gradlew ./
 COPY gradle ./gradle
 COPY build.gradle* settings.gradle* gradle.properties* ./
 
-# gradlew 실행 권한
-RUN chmod +x gradlew
-
 # 소스 복사
 COPY . .
+
+# gradlew 실행 권한
+RUN chmod +x gradlew
 
 # BuildKit 캐시(매우 추천): CI에서도 캐시-from/cache-to로 크게 빨라짐
 # bootJar 생성 (+ 테스트는 CI 파이프라인에서 별도 수행하는 걸 추천)
@@ -29,7 +29,7 @@ RUN groupadd -g 10001 app \
  && mkdir -p /app/logs \
  && chown -R appuser:app /app
 
-COPY --from=builder --chown=appuser:app /app/build/libs/app.jar /app/app.jar
+COPY --from=builder --chown=appuser:app /app/build/libs/*.jar /app/app.jar
 
 USER appuser
 EXPOSE 8080

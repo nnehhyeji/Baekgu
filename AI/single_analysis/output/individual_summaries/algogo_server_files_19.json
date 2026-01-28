@@ -1,0 +1,36 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/program/group/service/GroupService.java",
+  "project_subject_signals": [
+    "그룹 관리",
+    "프로그램 참여",
+    "문제 관리"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "Spring Data Pageable"
+  ],
+  "core_features": [
+    {
+      "feature_name": "그룹 문제 추가",
+      "feature_description": "프로그램에 그룹 문제를 추가하는 기능",
+      "implementation_method": "addGroupProblem 메서드를 통해 ProgramProblemCreateRequestDto를 사용하여 문제를 추가",
+      "job_value": "문제 관리 및 데이터 처리 능력을 보여줌"
+    },
+    {
+      "feature_name": "그룹 문제 조회",
+      "feature_description": "특정 프로그램의 모든 그룹 문제를 조회하는 기능",
+      "implementation_method": "getAllGroupProblems 메서드를 통해 Pageable을 사용하여 문제 목록을 페이지로 반환",
+      "job_value": "효율적인 데이터 조회 및 페이지 처리 능력을 보여줌"
+    },
+    {
+      "feature_name": "그룹 방 삭제",
+      "feature_description": "프로그램에 해당하는 그룹 방을 삭제하는 기능",
+      "implementation_method": "deleteGroupRoom 메서드를 통해 특정 프로그램 ID에 해당하는 그룹 방을 삭제",
+      "job_value": "데이터 관리 및 삭제 처리 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 주석을 추가하여 코드 가독성을 높일 수 있음",
+    "예외 처리를 추가하여 안정성을 강화할 수 있음"
+  ]
+}

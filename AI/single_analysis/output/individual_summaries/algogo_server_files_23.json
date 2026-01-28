@@ -1,0 +1,23 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/program/repository/CategoryRepository.java",
+  "project_subject_signals": [
+    "Category management",
+    "Data repository",
+    "Spring Data JPA"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "Find Category by Name",
+      "feature_description": "이름으로 카테고리를 찾는 기능",
+      "implementation_method": "Optional<Category> findByName(String name) 메서드를 통해 구현됨",
+      "job_value": "데이터베이스와의 상호작용을 통해 특정 데이터를 조회하는 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "Optional 사용 시, null 처리에 대한 명확한 가이드라인을 추가하는 것이 좋음"
+  ]
+}
