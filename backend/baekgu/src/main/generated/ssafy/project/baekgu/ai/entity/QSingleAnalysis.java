@@ -28,15 +28,15 @@ public class QSingleAnalysis extends EntityPathBase<SingleAnalysis> {
 
     public final StringPath domain = createString("domain");
 
-    public final StringPath frameworks = createString("frameworks");
+    public final ListPath<String, StringPath> frameworks = this.<String, StringPath>createList("frameworks", String.class, StringPath.class, PathInits.DIRECT2);
 
     public final NumberPath<Long> id = createNumber("id", Long.class);
 
     public final StringPath improvementPlan = createString("improvementPlan");
 
-    public final StringPath languages = createString("languages");
+    public final ListPath<String, StringPath> languages = this.<String, StringPath>createList("languages", String.class, StringPath.class, PathInits.DIRECT2);
 
-    public final StringPath libraries = createString("libraries");
+    public final ListPath<String, StringPath> libraries = this.<String, StringPath>createList("libraries", String.class, StringPath.class, PathInits.DIRECT2);
 
     public final StringPath mainPointContent = createString("mainPointContent");
 
