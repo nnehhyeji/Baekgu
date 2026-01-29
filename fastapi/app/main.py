@@ -7,6 +7,7 @@ from app.routers.github import router as github_router
 from app.routers.jasoseol_crawl import router as jasoseol_crawl_router
 from app.routers.single_analysis import router as single_analysis_router
 from app.routers.recommandation import router as recommandation_analysis_router
+from app.routers.coverletter import router as coverletter_router
 from sqlalchemy import inspect
 from .database import engine
 
@@ -32,6 +33,7 @@ app.include_router(github_router)
 app.include_router(jasoseol_crawl_router)
 app.include_router(single_analysis_router)
 app.include_router(recommandation_analysis_router)
+app.include_router(coverletter_router)
 
 
 
