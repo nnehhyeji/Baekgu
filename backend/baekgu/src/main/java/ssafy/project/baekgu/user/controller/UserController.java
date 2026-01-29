@@ -96,8 +96,8 @@ public class UserController {
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @RequestBody MyPageUpdateRequestDto requestDto) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
-        MyPageResponseDto myPageResponseDto = userService.updateMyPage(userId, requestDto);
-        return SuccessResponse.success("마이페이지 수정에 성공했습니다.", myPageResponseDto);
+        UpdateMyPageResponseDto updateMyPage = userService.updateMyPage(userId, requestDto);
+        return SuccessResponse.success("마이페이지 수정에 성공했습니다.", updateMyPage);
     }
 
     @PutMapping("/profile-image")

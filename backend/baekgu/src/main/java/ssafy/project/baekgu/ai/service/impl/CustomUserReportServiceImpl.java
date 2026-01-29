@@ -9,9 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
-import ssafy.project.baekgu.ai.dto.response.ForUserJobPostingResponseDto;
-import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
-import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingResponseDto;
+import ssafy.project.baekgu.ai.dto.response.*;
 import ssafy.project.baekgu.ai.entity.CustomUserReport;
 import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
 import ssafy.project.baekgu.ai.service.CustomUserReportService;
@@ -106,7 +104,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
             bookmarkedIds = jobBookmarkRepository.findBookmarkedJobIds(userId, jobIds);
         }
 
-        // 검색 효율을 위해 Set으로 변환
         Set<Long> bookmarkedSet = new HashSet<>(bookmarkedIds);
 
         return RecommendJobPostingListResponseDto.builder()
@@ -120,9 +117,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     }
 
     @Override
-    @Transactional
     public void triggerAnalysis(Long userId, MultiAnalysisRequestDto requestDto) {
-
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
@@ -136,13 +131,37 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         log.info("access Token : {}", socialAccount.getGithubAccessToken());
 
         MultiAnalysisRequestDto finalDto = MultiAnalysisRequestDto.of(userId, socialAccount.getGithubAccessToken(), requestDto);
-
         fastApiWebClient.post()
-                .uri("/fastapi/v1/recommandation/") // FastAPI 서버의 엔드포인트
-                .bodyValue(finalDto) // AnalysisRequestDto의 필드명이 FastAPI와 같아야 함
+                .uri("/fastapi/v1/recommandation/")
+                .bodyValue(finalDto)
                 .retrieve()
-                .toBodilessEntity() // 결과값이 아닌 실행이 중요하므로 본문 없이 응답만 확인
-                .subscribe(); // 비동기 호출 (BackgroundTasks이므로 결과 대기 불필요)
+                .toBodilessEntity()
+                .subscribe();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CustomUserReportListResponseDto getCustomUserReportList(Long userId, Pageable pageable) {
+
+        Page<CustomUserReport> reportPage = customUserReportRepository.findAllByUserId(userId, pageable);
+
+        List<CustomUserReportSummaryResponseDto> summaryList = reportPage.getContent().stream()
+                .map(CustomUserReportSummaryResponseDto::of)
+                .toList();
+
+        return CustomUserReportListResponseDto.of(reportPage, summaryList);
+    }
+
+    @Override
+    public void deleteCustomUserReportById(Long userId, Long customUserReportId) {
+        CustomUserReport customUserReport = customUserReportRepository.findById(customUserReportId).
+                orElseThrow(() -> new CustomException("해당 레포트를 찾을 수 없습니다.", ErrorCode.BAD_REQUEST));
+
+        if (!userId.equals(customUserReport.getUser().getId())) {
+            throw new CustomException("본인의 레포트만 삭제할 수 있습니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        customUserReportRepository.delete(customUserReport);
     }
 
     private List<Long> callFastApiForRecommendation(Long reportId) {
@@ -168,7 +187,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .companyName(job.getCompanyName())
                 .companyImage(job.getCompanyImage())
                 .recruitTitle(job.getRecruitTitle())
-                .jobTitle(job.getJobTitle())
+                .jobTitle(job.getJobRole())
                 .employmentType(job.getEmploymentType())
                 .employmentStartDate(job.getEmploymentStartDate())
                 .employmentEndDate(job.getEmploymentEndDate())

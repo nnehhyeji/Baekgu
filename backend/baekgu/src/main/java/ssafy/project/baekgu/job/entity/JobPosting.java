@@ -35,8 +35,8 @@ public class JobPosting {
     private String recruitTitle;
 
     @NotNull
-    @Column(name = "job_title")
-    private String jobTitle;
+    @Column(name = "job_role")
+    private String jobRole;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -53,7 +53,7 @@ public class JobPosting {
     private String detailUrl;
 
     @NotNull
-    @Column(name = "career_site_url")
+    @Column(name = "career_site_url", columnDefinition = "TEXT")
     private String careerSiteUrl;
 
     @NotNull

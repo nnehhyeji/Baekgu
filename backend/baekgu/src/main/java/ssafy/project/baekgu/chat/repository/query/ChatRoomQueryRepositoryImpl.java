@@ -41,7 +41,7 @@ public class ChatRoomQueryRepositoryImpl implements ChatRoomQueryRepository {
                     jobPosting.id,
                     jobPosting.companyName,
                     jobPosting.companyImage,
-                    jobPosting.jobTitle
+                    jobPosting.jobRole
                 ),
                 Projections.constructor(
                     LastMessageDto.class,
@@ -84,7 +84,7 @@ public class ChatRoomQueryRepositoryImpl implements ChatRoomQueryRepository {
                 jobPosting.id,
                 jobPosting.companyName,
                 jobPosting.companyImage,
-                jobPosting.jobTitle,
+                jobPosting.jobRole,
                 lastMsg.id,
                 lastMsg.content,
                 lastMsg.createdAt

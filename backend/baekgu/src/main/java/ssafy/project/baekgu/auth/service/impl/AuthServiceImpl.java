@@ -25,6 +25,8 @@ import ssafy.project.baekgu.auth.service.jwt.JwtTokenProvider;
 import ssafy.project.baekgu.auth.service.jwt.RedisJwtService;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
+import ssafy.project.baekgu.job.repository.JobBookmarkFolderRepository;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
@@ -50,6 +52,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final RedisJwtService redisJwtService;
     private final SocialAccountRepository socialAccountRepository; // SocialAccount 조작용
+    private final JobBookmarkFolderRepository jobBookmarkFolderRepository;
     private final RestTemplate restTemplate; // GitHub API 호출용
 
     @Override
@@ -206,6 +209,14 @@ public class AuthServiceImpl implements AuthService {
                 .userRole(UserRole.GIT_USER) // GIT_USER 권한 부여
                 .profileImage(info.getAvatarUrl())
                 .build();
+
+        User savedUser = userRepository.save(newUser);
+
+        jobBookmarkFolderRepository.save(JobBookmarkFolder.builder()
+                .user(savedUser)
+                .folderName("기본")
+                .build());
+
         return userRepository.save(newUser);
     }
 
@@ -231,7 +242,6 @@ public class AuthServiceImpl implements AuthService {
         CustomUserDetails customUserDetails = new CustomUserDetails(user.getId(), user.getEmail(), "", authorities);
         return new UsernamePasswordAuthenticationToken(customUserDetails, null, authorities);
     }
-
 
 
 }

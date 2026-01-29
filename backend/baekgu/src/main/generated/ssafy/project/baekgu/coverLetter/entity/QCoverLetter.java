@@ -34,8 +34,6 @@ public class QCoverLetter extends EntityPathBase<CoverLetter> {
 
     public final DateTimePath<java.time.LocalDateTime> jobPostingModifiedAt = createDateTime("jobPostingModifiedAt", java.time.LocalDateTime.class);
 
-    public final StringPath jobRole = createString("jobRole");
-
     public final ssafy.project.baekgu.user.entity.QUser user;
 
     public QCoverLetter(String variable) {

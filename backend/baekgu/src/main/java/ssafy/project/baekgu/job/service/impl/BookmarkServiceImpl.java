@@ -97,7 +97,10 @@ public class BookmarkServiceImpl implements BookmarkService {
         if (!bookmarkFolder.getUser().getId().equals(userId)) {
             throw new CustomException("삭제 권한이 없습니다.", ErrorCode.ACCESS_DENIED);
         }
-
+        // DB에서 'delete from job_bookmarks where folder_id = ?' 쿼리가 한 번 실행됩니다.
+        // 아래 코드가 자식 데이터 북마크 벌크 삭제
+        jobBookmarkRepository.deleteByJobBookmarkFolderId(bookmarkFolderId);
+        // 그다음 부모 폴더 삭제
         jobBookmarkFolderRepository.delete(bookmarkFolder);
     }
 
@@ -169,7 +172,7 @@ public class BookmarkServiceImpl implements BookmarkService {
                         .companyName(b.getJobPosting().getCompanyName())
                         .companyImage(b.getJobPosting().getCompanyImage())
                         .recruitTitle(b.getJobPosting().getRecruitTitle())
-                        .jobTitle(b.getJobPosting().getJobTitle())
+                        .jobTitle(b.getJobPosting().getJobRole())
                         .employmentType(b.getJobPosting().getEmploymentType())
                         .employmentStartDate(b.getJobPosting().getEmploymentStartDate())
                         .employmentEndDate(b.getJobPosting().getEmploymentEndDate())
