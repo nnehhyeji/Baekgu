@@ -7,6 +7,7 @@ import FindPassword from './pages/FindPassword';
 import MyPage from './pages/MyPage';
 import EditProfilePage from './pages/EditProfilePage';
 import JobPostings from './pages/JobPostings';
+import CoverLetterWrite from './pages/CoverLetterWrite';
 
 
 import { ToastContainer } from 'react-toastify';
@@ -36,8 +37,9 @@ function App() {
         <Route path="/mypage" element={<MyPage />} />
         <Route path="/mypage/edit" element={<EditProfilePage />} />
         <Route path="/job-postings" element={<JobPostings />} />
-      </Routes >
-    </BrowserRouter >
+        <Route path="/cover-letter/write" element={<CoverLetterWrite />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
