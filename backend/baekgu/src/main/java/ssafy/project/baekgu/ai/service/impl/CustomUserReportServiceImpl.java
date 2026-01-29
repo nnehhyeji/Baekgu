@@ -1,6 +1,7 @@
 package ssafy.project.baekgu.ai.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +34,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+@Slf4j
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -124,11 +126,16 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
-        if(!user.getUserRole().equals(UserRole.GIT_USER)) {
+        if (!user.getUserRole().equals(UserRole.GIT_USER)) {
             throw new CustomException("GITHUB 연동 사용자만 이용할 수 있습니다.", ErrorCode.IS_NOT_GITHUB_USER);
         }
 
-        MultiAnalysisRequestDto finalDto = MultiAnalysisRequestDto.of(userId, requestDto);
+        SocialAccount socialAccount = socialAccountRepository.findByUserId(userId)
+                .orElseThrow(() -> new CustomException("깃허브 사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        log.info("access Token : {}", socialAccount.getGithubAccessToken());
+
+        MultiAnalysisRequestDto finalDto = MultiAnalysisRequestDto.of(userId, socialAccount.getGithubAccessToken(), requestDto);
 
         fastApiWebClient.post()
                 .uri("/fastapi/v1/recommandation/") // FastAPI 서버의 엔드포인트

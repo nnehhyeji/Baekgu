@@ -21,4 +21,5 @@ public interface JobBookmarkFolderRepository extends JpaRepository<JobBookmarkFo
             "GROUP BY f.id, f.folderName")
     List<BookmarkFolderResponseDto> findFolderListWithCountByUserId(@Param("userId") Long userId);
 
+    List<JobBookmarkFolder> findAllByUserId(Long userId);
 }

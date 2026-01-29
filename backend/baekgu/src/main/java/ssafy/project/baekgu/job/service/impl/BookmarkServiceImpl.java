@@ -11,10 +11,7 @@ import ssafy.project.baekgu.common.utils.PageInfo;
 import ssafy.project.baekgu.common.utils.SortInfo;
 import ssafy.project.baekgu.job.dto.request.CreateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.request.UpdateBookmarkFolderRequestDto;
-import ssafy.project.baekgu.job.dto.response.BookmarkDetailResponseDto;
-import ssafy.project.baekgu.job.dto.response.BookmarkFolderListResponseDto;
-import ssafy.project.baekgu.job.dto.response.BookmarkFolderResponseDto;
-import ssafy.project.baekgu.job.dto.response.BookmarkListPageResponseDto;
+import ssafy.project.baekgu.job.dto.response.*;
 import ssafy.project.baekgu.job.entity.JobBookmark;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
 import ssafy.project.baekgu.job.entity.JobPosting;
@@ -25,7 +22,9 @@ import ssafy.project.baekgu.job.service.BookmarkService;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.repository.UserRepository;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @Transactional
@@ -184,6 +183,26 @@ public class BookmarkServiceImpl implements BookmarkService {
                 .folderName(folder.getFolderName())
                 .bookmarks(bookmarkDetails)
                 .build();
+    }
+
+    @Override
+    public IsBookmarkedBookmarkFolderListResponseDto getFoldersWithBookmarkStatus(Long userId, Long jobPostingId) {
+        // 1. 해당 유저의 모든 북마크 폴더 조회
+        List<JobBookmarkFolder> allFolders = jobBookmarkFolderRepository.findAllByUserId(userId);
+
+        // 2. 해당 공고가 포함된 폴더 ID 리스트 조회
+        List<Long> bookmarkedFolderIds = jobBookmarkRepository.findFolderIdsByJobPostingId(userId, jobPostingId);
+        Set<Long> bookmarkedFolderSet = new HashSet<>(bookmarkedFolderIds);
+
+        // 3. 개별 DTO 생성 후 리스트 DTO로 래핑
+        List<IsBookmarkedBookmarkFolderResponseDto> dtoList = allFolders.stream()
+                .map(folder -> IsBookmarkedBookmarkFolderResponseDto.of(
+                        folder,
+                        bookmarkedFolderSet.contains(folder.getId())
+                ))
+                .toList();
+
+        return IsBookmarkedBookmarkFolderListResponseDto.from(dtoList);
     }
 
 
