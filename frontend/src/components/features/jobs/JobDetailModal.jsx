@@ -56,6 +56,7 @@ const JobDetailModal = ({ job, onClose }) => {
         return `${diffDays}일 남음`;
     };
 
+
     // 1. 초기 데이터 로딩 (폴더 목록)
     useEffect(() => {
         const fetchInitialData = async () => {
@@ -217,6 +218,7 @@ const JobDetailModal = ({ job, onClose }) => {
                             <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
                                 <span>{formatDateTime(job.startDate)} - {formatDateTime(job.endDate)}</span>
                                 <span className="text-red-500 font-bold">({calculateDDay(job.endDate)})</span>
+
                             </div>
 
                             <div
@@ -238,6 +240,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                     <span className="text-[#7F7F7F] text-[13px] leading-[20px] font-normal font-sans">
                                         북마크 {job.bookmarkCount || 0}회
                                     </span>
+
                                 </div>
                             </div>
                         </div>
@@ -335,6 +338,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                                 </p>
                                             </>
                                         )}
+
                                     </div>
                                 </div>
                             </div>
@@ -384,6 +388,7 @@ const JobDetailModal = ({ job, onClose }) => {
                         <div className="w-full bg-gray-100 flex items-center justify-center">
                             <img
                                 src={job.recruitImage || jobDetailImg}
+
                                 alt="Job Detail Description"
                                 className="w-full h-auto"
                             />
