@@ -42,6 +42,7 @@ client = OpenAI(
 class RepoRequest(BaseModel):
     owner: str
     repo: str
+    access_token: str
     base_dir: Optional[str] = None
 
 # ==========================
