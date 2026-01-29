@@ -25,12 +25,34 @@ def make_snippet_for_llm(text: str, head_len=800, tail_len=800) -> str:
 
 ### json 로드 시 불필요한 노이즈 제거
 def safe_json_loads(text: str) -> dict:
+    # 1. 마크다운 코드 블록 제거
     cleaned = re.sub(r"```(?:json)?", "", text).strip()
+    
+    # 2. JSON 객체 시작{ 과 끝} 찾기
     start = cleaned.find("{")
     end = cleaned.rfind("}")
     if start == -1 or end == -1:
-        raise ValueError("JSON 파싱 실패")
-    return json.loads(cleaned[start:end+1])
+        raise ValueError("JSON 파싱 실패: 중괄호를 찾을 수 없습니다.")
+    
+    json_str = cleaned[start:end+1]
+    
+    try:
+        # 정상적인 경우 바로 로드
+        return json.loads(json_str)
+    except json.JSONDecodeError:
+        # 3. 실패 시: 제어 문자(줄바꿈, 탭 등) 처리 및 이스케이프 보정 시도
+        try:
+            # 문자열 내부의 실제 줄바꿈을 \n 문자열로 치환
+            # (JSON 값 안에서 실제 엔터가 쳐져 있으면 파싱 에러가 납니다)
+            json_str_fixed = json_str.replace('\n', '\\n').replace('\r', '\\r')
+            
+            # 불필요한 제어 문자 제거 (ASCII 0~31번)
+            json_str_fixed = re.sub(r"[\x00-\x1F\x7F]", "", json_str_fixed)
+            
+            return json.loads(json_str_fixed)
+        except Exception as second_err:
+            print(f"DEBUG: 파싱 실패한 원문 일부 -> {json_str[:100]}...")
+            raise ValueError(f"JSON 최종 파싱 실패: {str(second_err)}")
 ########################################################################################
 
 # 프론트엔드 프레임워크 판별 함수

@@ -57,9 +57,14 @@ def encode_resized_image(path, max_size=1024, max_mb=2):
         return base64.b64encode(buffer.getvalue()).decode()
 
 def extract_json(text: str) -> dict:
+    # 1. 마크다운 코드 블록 표시 제거
+    text = re.sub(r"```json|```", "", text).strip()
+    
+    # 2. JSON 객체 추출
     match = re.search(r"\{.*\}", text, re.DOTALL)
     if not match:
-        raise ValueError("JSON 객체를 찾을 수 없습니다.")
+        raise ValueError(f"JSON 객체를 찾을 수 없습니다. 응답 내용: {text[:100]}...")
+    
     return json.loads(match.group())
 
 # --- 핵심 분석 함수 ---

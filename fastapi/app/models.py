@@ -15,7 +15,7 @@ class JobPosting(Base):
     company_name = Column(String(255), nullable=False)
     company_image = Column(String(255), nullable=False)
     recruit_title = Column(String(255), nullable=False)
-    job_title = Column(String(255), nullable=False)
+    job_role = Column(String(255), nullable=False)
     
     # Enum 타입들은 Java의 @Enumerated(EnumType.STRING)에 맞춰 String으로 유지
     company_type = Column(String(50), nullable=False) 

@@ -105,10 +105,10 @@ def crawl_employment_questions(page) -> List[dict]:
             divs = item.locator("div")
             career_type_raw = spans.nth(0).inner_text()
             career_type_list = [t.strip() for t in career_type_raw.split("/") if t.strip()]
-            job_title_raw = divs.nth(1).inner_text()
-            job_title = job_title_raw.split("\n")[1] if "\n" in job_title_raw else job_title_raw
+            job_role_raw = divs.nth(1).inner_text()
+            job_role = job_role_raw.split("\n")[1] if "\n" in job_role_raw else job_role_raw
         except:
-            career_type_list, job_title = [], ""
+            career_type_list, job_role = [], ""
 
         button = item.locator("button:text('자소서 문항 보기')")
         if button.count() == 0:
@@ -131,7 +131,7 @@ def crawl_employment_questions(page) -> List[dict]:
 
         questions.append({
             "career_type": career_type_list,
-            "job_title": job_title.strip(),
+            "job_role": job_role.strip(),
             "question_text": employment_question
         })
         time.sleep(0.2)
@@ -183,12 +183,12 @@ def save_to_db(recruit_list: list):
         for item in recruit_list:
             # 1. 중복 체크
             target_jasoseol_id = int(item["jasoseol_id"])
-            target_title = item.get("job_title", "기타 직무")
+            target_title = item.get("job_role", "기타 직무")
 
             existing_post = db.query(models.JobPosting).filter(
                 and_(
                     models.JobPosting.jasoseol_id == target_jasoseol_id,
-                    models.JobPosting.job_title == target_title
+                    models.JobPosting.job_role == target_title
                 )
             ).first()
 
@@ -208,7 +208,7 @@ def save_to_db(recruit_list: list):
                 company_name=item["company_name"],
                 company_image=item["company_image"] or "",
                 recruit_title=item["recruit_title"],
-                job_title=target_title,
+                job_role=target_title,
                 company_type=c_type,
                 career_type=career_val,
                 detail_url=item["detail_url"],
@@ -228,7 +228,7 @@ def save_to_db(recruit_list: list):
                 ocr = item["ocr_result"]
                 job_groups = ocr.get("job_groups", [])
                 
-                # 여러 직무 정보가 있더라도, 기획하신 대로 모든 직무(job_title)에 대해 
+                # 여러 직무 정보가 있더라도, 기획하신 대로 모든 직무에 대해 
                 # 해당 공고 이미지의 전체 분석 내용을 동일하게 매핑합니다.
                 # (보통 이미지 한 장에 모든 정보가 담겨 있으므로 전체 내용을 저장하는 것이 안전함)
                 main_group = job_groups[0] if job_groups else {}
@@ -455,7 +455,7 @@ def run_recruit_crawl() -> str:
                         "employment_type": employment_type,
                         "employment_start_date": to_iso(start_date),
                         "employment_end_date": to_iso(end_date),
-                        "job_title": q_set.get("job_title"),
+                        "job_role": q_set.get("job_role"),
                         "question_career_type": q_set.get("career_type"),
                         "question_text": q_set.get("question_text")
                     }

@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface CustomUserReportRepository extends JpaRepository<CustomUserReport, Long> {
 
     Optional<Long> findFirstByUserIdOrderByCreatedAtDesc(Long userId);
+
+    long countByUserId(Long userId);
 }
