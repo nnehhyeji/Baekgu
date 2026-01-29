@@ -19,9 +19,17 @@ public record MyPageResponseDto(
         LocalDateTime createdAt,
         String phoneNumber,
         String team,
-        UserRole userRole
+        UserRole userRole,
+        long bookmarkCount,
+        long reportCount,
+        double passRate
 ) {
-    public static MyPageResponseDto from(User user, SocialAccount socialAccount) {
+    public static MyPageResponseDto from(
+            User user,
+            SocialAccount socialAccount,
+            long bookmarkCount,
+            long reportCount,
+            double passRate) {
         return MyPageResponseDto.builder()
                 .userId(user.getId())
                 .email(user.getEmail())
@@ -34,6 +42,9 @@ public record MyPageResponseDto(
                 .phoneNumber(user.getPhoneNumber())
                 .team(user.getTeam())
                 .userRole(user.getUserRole())
+                .bookmarkCount(bookmarkCount)
+                .reportCount(reportCount)
+                .passRate(passRate)
                 .build();
     }
 }
