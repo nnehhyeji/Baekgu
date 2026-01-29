@@ -68,7 +68,7 @@ public class JobPostingQueryRepositoryImpl implements JobPostingQueryRepository 
                 jobPosting.id,
                 jobPosting.companyName,
                 jobPosting.companyImage,
-                jobPosting.jobTitle,
+                jobPosting.jobRole,
                 jobPosting.recruitTitle,
                 jobPosting.companyType,
                 jobPosting.careerType,
@@ -101,7 +101,7 @@ public class JobPostingQueryRepositoryImpl implements JobPostingQueryRepository 
 
         return jobPosting.companyName.containsIgnoreCase(keyword)
             .or(jobPosting.recruitTitle.containsIgnoreCase(keyword))
-            .or(jobPosting.jobTitle.containsIgnoreCase(keyword));
+            .or(jobPosting.jobRole.containsIgnoreCase(keyword));
     }
 
 

@@ -49,10 +49,6 @@ public class CoverLetter {
     private String coverLetterName;
 
     @NotNull
-    @Column(name = "job_role")
-    private String jobRole;
-
-    @NotNull
     @Column(name = "cover_letter_status")
     @Enumerated(EnumType.STRING)
     @Builder.Default

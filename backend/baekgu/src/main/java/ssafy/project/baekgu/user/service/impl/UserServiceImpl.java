@@ -13,6 +13,8 @@ import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.common.utils.S3Service;
+import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
+import ssafy.project.baekgu.job.repository.JobBookmarkFolderRepository;
 import ssafy.project.baekgu.user.dto.request.*;
 import ssafy.project.baekgu.user.dto.response.*;
 import ssafy.project.baekgu.user.entity.SocialAccount;
@@ -37,6 +39,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final SocialAccountRepository socialAccountRepository;
+    private final JobBookmarkFolderRepository jobBookmarkFolderRepository;
 
     private final StringRedisTemplate redisTemplate;
     private final JavaMailSender mailSender;
@@ -69,8 +72,14 @@ public class UserServiceImpl implements UserService {
                 .nickname(signupRequestDto.getNickname())
                 .userRole(UserRole.USER); // 기본 유저 권한  USER
 
+
         User user = userBuilder.build();
         userRepository.save(user);
+
+        jobBookmarkFolderRepository.save(JobBookmarkFolder.builder() // 기본 이름 북마크 폴더 생성
+                .user(user)
+                .folderName("기본")
+                .build());
 
         return SignupResponseDto.from(user);
 

@@ -168,7 +168,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .companyName(job.getCompanyName())
                 .companyImage(job.getCompanyImage())
                 .recruitTitle(job.getRecruitTitle())
-                .jobTitle(job.getJobTitle())
+                .jobTitle(job.getJobRole())
                 .employmentType(job.getEmploymentType())
                 .employmentStartDate(job.getEmploymentStartDate())
                 .employmentEndDate(job.getEmploymentEndDate())
