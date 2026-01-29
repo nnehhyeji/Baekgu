@@ -159,7 +159,8 @@
                 <label>Room ID:</label>
                 <input type="text" id="actionRoomId" placeholder="Room ID for actions">
             </div>
-            <button onclick="markAsRead()">Mark as Read</button>
+            <button onclick="markAsRead()">Mark as Read (API)</button>
+            <button onclick="markAsReadWs()">Mark as Read (WS)</button>
             <button onclick="leaveRoom()">Leave Room</button>
         </div>
 
@@ -405,8 +406,21 @@
                     alert('Fail: ' + t);
                 }
             });
+        }
 
+        function markAsReadWs() {
+            const roomId = document.getElementById('actionRoomId').value;
+            if(!roomId) return;
 
+            const payload = {
+                chatRoomId: parseInt(roomId)
+            };
+
+            stompClient.publish({
+                destination: '/app/chat/read',
+                body: JSON.stringify(payload)
+            });
+            logMessage('System', `Sent Mark as Read for Room ${roomId}`, 'sent');
         }
 
         function loadRoomList() {
