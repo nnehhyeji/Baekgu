@@ -9,9 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
-import ssafy.project.baekgu.ai.dto.response.ForUserJobPostingResponseDto;
-import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
-import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingResponseDto;
+import ssafy.project.baekgu.ai.dto.response.*;
 import ssafy.project.baekgu.ai.entity.CustomUserReport;
 import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
 import ssafy.project.baekgu.ai.service.CustomUserReportService;
@@ -106,7 +104,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
             bookmarkedIds = jobBookmarkRepository.findBookmarkedJobIds(userId, jobIds);
         }
 
-        // 검색 효율을 위해 Set으로 변환
         Set<Long> bookmarkedSet = new HashSet<>(bookmarkedIds);
 
         return RecommendJobPostingListResponseDto.builder()
@@ -120,7 +117,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     }
 
     @Override
-    @Transactional
     public void triggerAnalysis(Long userId, MultiAnalysisRequestDto requestDto) {
 
         User user = userRepository.findById(userId)
@@ -143,6 +139,19 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .retrieve()
                 .toBodilessEntity() // 결과값이 아닌 실행이 중요하므로 본문 없이 응답만 확인
                 .subscribe(); // 비동기 호출 (BackgroundTasks이므로 결과 대기 불필요)
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CustomUserReportListResponseDto getCustomUserReportList(Long userId, Pageable pageable) {
+
+        Page<CustomUserReport> reportPage = customUserReportRepository.findAllByUserId(userId, pageable);
+
+        List<CustomUserReportSummaryResponseDto> summaryList = reportPage.getContent().stream()
+                .map(CustomUserReportSummaryResponseDto::of)
+                .toList();
+
+        return CustomUserReportListResponseDto.of(reportPage, summaryList);
     }
 
     private List<Long> callFastApiForRecommendation(Long reportId) {

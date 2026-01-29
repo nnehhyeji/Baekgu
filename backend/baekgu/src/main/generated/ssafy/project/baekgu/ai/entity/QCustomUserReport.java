@@ -34,6 +34,8 @@ public class QCustomUserReport extends EntityPathBase<CustomUserReport> {
 
     public final DateTimePath<java.time.LocalDateTime> createdAt = createDateTime("createdAt", java.time.LocalDateTime.class);
 
+    public final StringPath customUserReportName = createString("customUserReportName");
+
     public final NumberPath<Long> id = createNumber("id", Long.class);
 
     public final StringPath projectExperienceSummary = createString("projectExperienceSummary");
