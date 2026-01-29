@@ -3,7 +3,7 @@ import json
 import traceback
 from fastapi import BackgroundTasks
 from app.database import SessionLocal 
-from app.models import SingleAnalysis, CoreFeature, MultiAnalysis 
+from app.models import SingleAnalysis, CoreFeature, CustomUserReport 
 from app.services.single_analysis.single_analysis import run_github_single_analysis
 from app.services.recommandation.user_identity import run_multi_repo_identity_analysis
 from app.services.recommandation.multi_analysis import multi_analysis
@@ -95,7 +95,7 @@ async def _analysis_pipeline_worker(user_id, owner_list, repo_list, user_input_l
         # 만약 DB 모델의 컬럼이 JSON 타입이 아니라 String/Text 타입이라면 json.dumps가 필요합니다.
         # 여기서는 일반적인 리스트 데이터를 안전하게 처리하는 방식으로 작성했습니다.
 
-        new_multi = MultiAnalysis(
+        new_multi = CustomUserReport(
             user_id=user_id, 
             target_roles=final_result.get('target_roles'),
             

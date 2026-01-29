@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import JobCard from '../components/features/jobs/JobCard';
 import JobFilter from '../components/features/jobs/JobFilter';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
@@ -82,6 +83,22 @@ const JobPostings = () => {
     const [filteredJobs, setFilteredJobs] = useState(MOCK_JOBS);
     // 선택된 공고 상태 (모달용)
     const [selectedJob, setSelectedJob] = useState(null);
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    // URL 파라미터가 변경될 때마다 모달 상태 업데이트
+    useEffect(() => {
+        const jobId = searchParams.get('jobId');
+        if (jobId) {
+            const job = MOCK_JOBS.find(j => j.id === parseInt(jobId));
+            if (job) {
+                setSelectedJob(job);
+            } else {
+                setSelectedJob(null);
+            }
+        } else {
+            setSelectedJob(null);
+        }
+    }, [searchParams]);
 
     // 검색 핸들러
     const handleSearch = (keyword) => {
@@ -100,12 +117,12 @@ const JobPostings = () => {
 
     // 공고 클릭 핸들러
     const handleJobClick = (job) => {
-        setSelectedJob(job);
+        setSearchParams({ jobId: job.id });
     };
 
     // 모달 닫기
     const handleCloseModal = () => {
-        setSelectedJob(null);
+        setSearchParams({});
     };
 
     return (

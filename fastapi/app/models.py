@@ -104,8 +104,8 @@ class CoreFeature(Base):
     analysis = relationship("SingleAnalysis", back_populates="features")
 
 
-class MultiAnalysis(Base):
-    __tablename__ = "multi_analysis"
+class CustomUserReport(Base):
+    __tablename__ = "custom_user_report"
 
     id = Column(BigInteger, primary_key=True, index=True, autoincrement=True)
     user_id = Column(BigInteger, nullable=False)
