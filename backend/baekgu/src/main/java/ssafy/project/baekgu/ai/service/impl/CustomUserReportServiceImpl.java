@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
+import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
 import ssafy.project.baekgu.ai.dto.response.ForUserJobPostingResponseDto;
 import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
 import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingResponseDto;
@@ -17,12 +18,13 @@ import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.common.utils.PageInfo;
 import ssafy.project.baekgu.common.utils.SortInfo;
-import ssafy.project.baekgu.job.dto.response.BookmarkListPageResponseDto;
 import ssafy.project.baekgu.job.entity.JobPosting;
 import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
 import ssafy.project.baekgu.job.repository.JobPostingRepository;
+import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
+import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 
 import java.time.Duration;
@@ -42,6 +44,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     private final CustomUserReportRepository customUserReportRepository;
     private final UserRepository userRepository;
     private final JobBookmarkRepository jobBookmarkRepository;
+    private final SocialAccountRepository socialAccountRepository;
 
     // 비 로그인 회원 - 단순 공고만 추출 -> 그냥DB에서 꺼내줌
     // 자사 로그인 회원 - 단순 공고만 추출 -> 그냥 DB에서 꺼내줌
@@ -112,6 +115,27 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                         .map(job -> convertToDto(job, bookmarkedSet.contains(job.getId())))
                         .toList())
                 .build();
+    }
+
+    @Override
+    @Transactional
+    public void triggerAnalysis(Long userId, MultiAnalysisRequestDto requestDto) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        if(!user.getUserRole().equals(UserRole.GIT_USER)) {
+            throw new CustomException("GITHUB 연동 사용자만 이용할 수 있습니다.", ErrorCode.IS_NOT_GITHUB_USER);
+        }
+
+        MultiAnalysisRequestDto finalDto = MultiAnalysisRequestDto.of(userId, requestDto);
+
+        fastApiWebClient.post()
+                .uri("/fastapi/v1/recommandation/") // FastAPI 서버의 엔드포인트
+                .bodyValue(finalDto) // AnalysisRequestDto의 필드명이 FastAPI와 같아야 함
+                .retrieve()
+                .toBodilessEntity() // 결과값이 아닌 실행이 중요하므로 본문 없이 응답만 확인
+                .subscribe(); // 비동기 호출 (BackgroundTasks이므로 결과 대기 불필요)
     }
 
     private List<Long> callFastApiForRecommendation(Long reportId) {
