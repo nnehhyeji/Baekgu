@@ -54,9 +54,4 @@ public class SingleAnalysis {
     @NotNull
     private String language;
 
-//    // CoreFeature와의 1:N 관계 설정
-//    @Builder.Default CaseCade는 DDL 설정
-//    @OneToMany(mappedBy = "singleAnalysis", cascade = CascadeType.ALL, orphanRemoval = true)
-//    private List<CoreFeature> coreFeatures = new ArrayList<>();
-
 }
