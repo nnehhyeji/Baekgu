@@ -55,7 +55,7 @@ const AiAnalysisList = () => {
                     <Button
                         variant="primary"
                         className="!w-auto px-8 shrink-0"
-                        onClick={() => console.log("분석 페이지로 이동")} // 추후 구현 필요
+                        onClick={() => navigate('/ai-reports/select-repo')}
                     >
                         분석하러 가기
                     </Button>
