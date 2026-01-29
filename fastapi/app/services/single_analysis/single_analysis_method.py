@@ -4,9 +4,6 @@ import re
 from pathlib import Path
 from typing import List, Dict
 from openai import OpenAI
-from dotenv import load_dotenv
-
-load_dotenv()
 
 client = OpenAI(
     api_key=os.getenv("GMS_API_KEY"),
@@ -36,6 +33,20 @@ def safe_json_loads(text: str) -> dict:
     return json.loads(cleaned[start:end+1])
 ########################################################################################
 
+# 프론트엔드 프레임워크 판별 함수
+def detect_react_language(repo_root: Path) -> str:
+    repo_root = Path(repo_root) 
+    for path in repo_root.rglob("*"):
+        if path.suffix in {".ts", ".tsx"}:
+            return "TypeScript"
+    return "JavaScript"
+
+def detect_vue_language(repo_root: Path) -> str:
+    repo_root = Path(repo_root) 
+    for path in repo_root.rglob("*"):
+        if path.suffix == ".ts":
+            return "TypeScript"
+    return "JavaScript"
 
 
 ### spring 핵심 디렉토리 + application.yml 선별 코드
@@ -193,9 +204,54 @@ def collect_fastapi_django_backend_files(repo_root: Path):
 
 
 ### frontend 파일 선별
-from pathlib import Path
-from typing import List, Dict
 
+def collect_frontend_react_files(repo_root: Path) -> List[Dict[str, str]]:
+    """React / Next.js '핵심 로직' 파일만 선별 (초강화)"""
+    repo_root = Path(repo_root)
+    selected_files: List[Dict[str, str]] = []
+    ALLOWED_EXTENSIONS = {".tsx", ".jsx"}
+    INCLUDE_DIRS = {"pages", "app", "hooks", "features", "services", "apis", "store", "stores", "contexts"}
+    EXCLUDE_DIRS = {"node_modules", ".git", "dist", "build", "out", ".next", ".vercel", ".turbo", "components", "layouts", "layout", "ui", "common", "shared", "styles", "assets", "public", "static", "__tests__", "tests", ".storybook", "stories"}
+    EXCLUDE_FILES = {"main.tsx", "index.tsx", "page.tsx", "layout.tsx", "error.tsx", "loading.tsx", "not-found.tsx", "App.tsx", "Header.tsx", "Footer.tsx", "Navbar.tsx", "Sidebar.tsx", "Layout.tsx", "next.config.js", "next.config.ts", "vite.config.ts", "vite.config.js", "tailwind.config.js", "postcss.config.js"}
+    LOGIC_KEYWORDS = ["useEffect", "useState", "useReducer", "useQuery", "useMutation", "fetch(", "axios", "if (", "for (", "while (", "try {", "catch (", "async ", "await ", "dispatch(", "createContext"]
+
+    for path in repo_root.rglob("*"):
+        if not path.is_file(): continue
+        if path.suffix not in ALLOWED_EXTENSIONS: continue
+        if path.name in EXCLUDE_FILES: continue
+        if any(part in EXCLUDE_DIRS for part in path.parts): continue
+        if not any(part in INCLUDE_DIRS for part in path.parts): continue
+
+        content = path.read_text(encoding="utf-8", errors="ignore")
+        if not any(keyword in content for keyword in LOGIC_KEYWORDS): continue
+
+        selected_files.append({
+            "path": str(path.relative_to(repo_root)).replace("\\", "/"),
+            "content": content
+        })
+    return selected_files
+
+def collect_frontend_vue_files(repo_root: Path) -> List[Dict[str, str]]:
+    """Vue 프론트엔드 '균형 버전' 핵심 파일 선별"""
+    repo_root = Path(repo_root)
+    selected_files: List[Dict[str, str]] = []
+    ALLOWED_EXTENSIONS = {".vue", ".ts", ".js"}
+    INCLUDE_DIRS = {"components", "views", "pages", "composables", "store", "stores", "services", "apis", "utils"}
+    EXCLUDE_DIRS = {"node_modules", ".git", "dist", "build", "public", "assets", "static", "styles", "__tests__", "tests", ".storybook", "stories"}
+    EXCLUDE_FILES = {"App.vue", "main.ts", "main.js", "vite.config.ts", "vite.config.js", "vue.config.js", "router.ts", "router.js"}
+
+    for path in repo_root.rglob("*"):
+        if not path.is_file(): continue
+        if path.suffix not in ALLOWED_EXTENSIONS: continue
+        if path.name in EXCLUDE_FILES: continue
+        if any(part in EXCLUDE_DIRS for part in path.parts): continue
+        if not any(part in INCLUDE_DIRS for part in path.parts): continue
+
+        selected_files.append({
+            "path": str(path.relative_to(repo_root)).replace("\\", "/"),
+            "content": path.read_text(encoding="utf-8", errors="ignore")
+        })
+    return selected_files
 
 def collect_frontend_files(repo_root: Path) -> List[Dict[str, str]]:
     """
@@ -281,7 +337,36 @@ def collect_frontend_files(repo_root: Path) -> List[Dict[str, str]]:
     return selected_files
 
 #################################################################
+# =================================================================
+# 4️⃣ AI/ML 파일 선별 (New)
+# =================================================================
 
+def collect_ai_files(repo_root: Path) -> List[Dict[str, str]]:
+    """AI 레포에서 'AI 핵심' 파일만 선별"""
+    repo_root = Path(repo_root)
+    selected_files: List[Dict[str, str]] = []
+    ALLOWED_EXTENSIONS = {".py", ".ipynb", ".sql", ".yaml", ".yml"}
+    INCLUDE_DIR_KEYWORDS = {"data", "dataset", "datasets", "preprocess", "etl", "feature", "model", "models", "train", "training", "inference", "predict", "experiment", "experiments", "pipeline", "pipelines", "airflow", "spark", "kafka", "notebook", "notebooks"}
+    EXCLUDE_DIRS = {"__pycache__", ".git", ".venv", "venv", "node_modules", "tests", "test", "logs", "log", "outputs", "results", "tmp", "temp"}
+    EXCLUDE_FILES = {"__init__.py", "setup.py", "requirements.txt", "pyproject.toml"}
+    FILENAME_KEYWORDS = ["train", "model", "embedding", "feature", "preprocess", "dataset", "pipeline", "inference", "predict", "experiment"]
+
+    for path in repo_root.rglob("*"):
+        if not path.is_file(): continue
+        if path.suffix not in ALLOWED_EXTENSIONS: continue
+        if path.name in EXCLUDE_FILES: continue
+        if any(part in EXCLUDE_DIRS for part in path.parts): continue
+
+        dir_hit = any(keyword in part.lower() for part in path.parts for keyword in INCLUDE_DIR_KEYWORDS)
+        name_hit = any(keyword in path.name.lower() for keyword in FILENAME_KEYWORDS)
+
+        if not (dir_hit or name_hit): continue
+
+        selected_files.append({
+            "path": str(path.relative_to(repo_root)).replace("\\", "/"),
+            "content": path.read_text(encoding="utf-8", errors="ignore")
+        })
+    return selected_files
 
 ### 개별 파일 단위 요약 및 분석
 import os

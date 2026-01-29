@@ -15,7 +15,9 @@ load_dotenv()
 class RepoRequest(BaseModel):
     owner: str
     repo: str
-    base_dir: Optional[str] = None  
+    access_token: Optional[str] = None
+    base_dir: Optional[str] = None
+      
 
 # ==============================
 # JSON 안전 저장
@@ -31,13 +33,16 @@ def safe_json_dump(data: dict, file_path: str):
 def collect_github_commits(request: RepoRequest) -> str:
     owner = request.owner
     repo = request.repo
-    BASE_DIR = request.base_dir or os.getenv("BASE_DIR")
+    access_token = request.access_token
+    BASE_DIR = request.base_dir or os.getenv("GITHUB_REPO_BASE_DIR")
 
-    owner_path = os.path.join(BASE_DIR, "github", owner)
+    owner_path = os.path.join(BASE_DIR, owner)
     repo_path = os.path.join(owner_path, repo)
     os.makedirs(owner_path, exist_ok=True)
-
-    repo_url = f"https://github.com/{owner}/{repo}.git"
+    if access_token:
+        repo_url= f"{access_token}https://github.com/{owner}/{repo}.git"
+    else:
+        repo_url = f"https://github.com/{owner}/{repo}.git"
 
     # 1️⃣ 레포 클론 또는 업데이트
     if not os.path.exists(repo_path):
