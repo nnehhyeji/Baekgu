@@ -9,6 +9,7 @@ import EditProfilePage from './pages/EditProfilePage';
 import JobPostings from './pages/JobPostings';
 import CoverLetterWrite from './pages/CoverLetterWrite';
 import CoverLetterList from './pages/CoverLetterList';
+import AiAnalysisList from './pages/AiAnalysisList';
 
 
 import { ToastContainer } from 'react-toastify';
@@ -38,6 +39,7 @@ function App() {
         <Route path="/mypage" element={<MyPage />} />
         <Route path="/mypage/edit" element={<EditProfilePage />} />
         <Route path="/job-postings" element={<JobPostings />} />
+        <Route path="/ai-reports" element={<AiAnalysisList />} />
         <Route path="/cover-letters" element={<CoverLetterList />} />
         <Route path="/cover-letter/write" element={<CoverLetterWrite />} />
       </Routes>
