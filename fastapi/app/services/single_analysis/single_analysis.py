@@ -3,7 +3,9 @@ import json
 from dotenv import load_dotenv
 from openai import OpenAI
 import traceback
-from app.services.single_analysis.detect import detect_language_and_framework
+from pydantic import BaseModel
+from typing import Optional
+from app.services.github.github_clone import collect_github_commits
 from app.services.single_analysis.single_analysis_method import (
     collect_spring_backend_files,
     collect_fastapi_django_backend_files,
@@ -13,6 +15,11 @@ from app.services.single_analysis.single_analysis_method import (
     summarize_batch_semantic,
     analyze_project_from_batches,
     analyze_commit_style,
+    detect_react_language,
+    detect_vue_language,
+    collect_ai_files,
+    collect_frontend_react_files,
+    collect_frontend_vue_files,
 )
 from app.database import SessionLocal
 from app.models import SingleAnalysis, CoreFeature
@@ -20,7 +27,6 @@ from app.models import SingleAnalysis, CoreFeature
 # ==========================
 # 환경 변수 로딩
 # ==========================
-load_dotenv()
 
 BASE_REPO_DIR = os.getenv("GITHUB_REPO_BASE_DIR")
 BASE_OUTPUT_DIR = os.getenv("ANALYSIS_OUTPUT_DIR")
@@ -33,10 +39,15 @@ client = OpenAI(
     base_url=os.getenv("GMS_GPT_BASE_URL")
 )
 
+class RepoRequest(BaseModel):
+    owner: str
+    repo: str
+    base_dir: Optional[str] = None
+
 # ==========================
 # Service Entry Point
 # ==========================
-def run_github_single_analysis(owner, repo, user_input, user_id) -> int:
+def run_github_single_analysis(owner, repo, user_input, user_id, position, access_token, framework=None) -> int:
     """
     GitHub 단일 레포 분석 서비스 - 분석 완료 후 DB 자동 저장
     """
@@ -44,24 +55,63 @@ def run_github_single_analysis(owner, repo, user_input, user_id) -> int:
     try:
         repo_root = os.path.join(BASE_REPO_DIR, owner, repo)
 
-        if not os.path.isdir(repo_root):
-            raise FileNotFoundError(f"레포 경로가 존재하지 않습니다: {repo_root}")
-
-        # 0️⃣ 언어 / 포지션 감지
-        position, framework, language = detect_language_and_framework(repo_root)
-        print(f"📡 [1/5] 언어 감지 성공: {language} / {framework}")
+        if not os.path.exists(repo_root) or not os.path.exists(os.path.join(repo_root, ".git")):
+            print(f"📦 [0/5] 레포지토리를 찾을 수 없음. 수집 시작: {owner}/{repo}")
+            # RepoRequest 객체 생성 (제공해주신 pydantic 모델 활용)
+            req = RepoRequest(owner=owner, repo=repo, access_token=access_token, base_dir=BASE_REPO_DIR)
+            # 클론 및 커밋 수집 실행
+            repo_root = collect_github_commits(req)
+        else:
+            print(f"✅ [0/5] 로컬 레포지토리 확인됨: {repo_root}")        
+       
 
         # 1️⃣ 파일 수집
-        if position == "backend":
-            if framework == "spring":
-                selected_files = collect_spring_backend_files(repo_root)
+        db = SessionLocal()
+
+        # 1️⃣ 포지션/프레임워크별 파일 수집 (null 대응 로직)
+        language = "Unknown"
+        selected_files = []
+
+        # --- [BACKEND] ---
+        if position == 'backend':
+            if framework == 'spring':
+                language = "Java"
+                selected_files = collect_spring_backend_files(repo_root=repo_root)
+            elif framework in ['fastapi', 'django']:
+                language = 'Python'
+                selected_files = collect_fastapi_django_backend_files(repo_root=repo_root)
             else:
-                selected_files = collect_fastapi_django_backend_files(repo_root)
+                # 💡 framework가 null이거나 알 수 없는 경우: 포괄적 백엔드 수집
+                language = "Backend Mixed"
+                # FastAPI/Django 수집기가 .py 위주이므로 이를 기본으로 사용하거나 
+                # 별도의 일반 백엔드 수집 로직을 호출합니다.
+                selected_files = collect_fastapi_django_backend_files(repo_root=repo_root)
+
+        # --- [FRONTEND] ---
+        elif position == 'frontend':
+            if framework == 'react':
+                language = detect_react_language(repo_root=repo_root)
+                selected_files = collect_frontend_react_files(repo_root=repo_root)
+            elif framework == 'vue':
+                language = detect_vue_language(repo_root=repo_root)
+                selected_files = collect_frontend_vue_files(repo_root=repo_root)
+            else:
+                # 💡 framework가 null일 때: 가장 범용적인 프론트엔드 수집기 사용
+                language = "Frontend Mixed"
+                selected_files = collect_frontend_files(repo_root=repo_root)
+
+        # --- [AI] ---
+        elif position == 'ai':
+            language = 'Python'
+            selected_files = collect_ai_files(repo_root=repo_root)
+
+        # --- [기타/미정] ---
         else:
-            selected_files = collect_frontend_files(repo_root)
+            # 포지션조차 모를 경우 README 등 최소한의 파일만이라도 수집
+            selected_files = collect_frontend_files(repo_root=repo_root)
 
         if not selected_files:
-            raise ValueError("분석할 파일이 없습니다.")
+            raise ValueError(f"분석할 파일을 수집하지 못했습니다. (Position: {position}, Framework: {framework})")
         print(f"📂 [2/5] 파일 수집 완료 ({len(selected_files)}개)")
 
         # 2️⃣ 개별 파일 요약

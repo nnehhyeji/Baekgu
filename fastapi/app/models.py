@@ -1,4 +1,4 @@
-from sqlalchemy import Column, BigInteger, String, Text, DateTime, ForeignKey, JSON
+from sqlalchemy import Column, BigInteger, String, Text, DateTime, ForeignKey, JSON, func
 from sqlalchemy.orm import relationship
 import enum
 from .database import Base
@@ -27,13 +27,14 @@ class JobPosting(Base):
     recruit_image = Column(String(255), nullable=False)
     
     employment_start_date = Column(DateTime, nullable=False)
-    employment_end_date = Column(DateTime, nullable=False)
+    employment_end_date = Column(DateTime, nullable=False)    
     
-    company_analysis = Column(Text, nullable=False) # columnDefinition = "TEXT"
+    company_analysis = Column(Text, nullable=True)
+    recent_trend = Column(Text, nullable=True) 
     view_count = Column(BigInteger, default=0, nullable=False)
 
     # 관계 설정 (1:N)
-    questions = relationship("PostingQuestion", back_populates="job_posting", cascade="all, delete-orphan")
+    questions = relationship("PostingQuestion", back_populates="job_posting", cascade="all, delete-orphan")    
 
 # ==============================
 # JobPostingOCR 모델 (신규 추가)
@@ -94,7 +95,7 @@ class CoreFeature(Base):
     __tablename__ = "core_features"
 
     id = Column(BigInteger, primary_key=True, index=True, autoincrement=True)
-    analysis_id = Column(BigInteger, ForeignKey("single_analysis_temp.id"), nullable=False)
+    analysis_id = Column(BigInteger, ForeignKey("single_analysis.id"), nullable=False)
     feature_name = Column(String(255), nullable=True)
     feature_description = Column(Text, nullable=True)
     implementation_method = Column(Text, nullable=True)
@@ -103,9 +104,8 @@ class CoreFeature(Base):
     # 역참조 설정
     analysis = relationship("SingleAnalysis", back_populates="features")
 
-
 class CustomUserReport(Base):
-    __tablename__ = "custom_user_report"
+    __tablename__ = "custom_user_reports"
 
     id = Column(BigInteger, primary_key=True, index=True, autoincrement=True)
     user_id = Column(BigInteger, nullable=False)
@@ -115,8 +115,20 @@ class CustomUserReport(Base):
     strength_keywords = Column(JSON, nullable=True)
     collaboration_skills = Column(JSON, nullable=True)
     user_identity = Column(Text, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=func.now(), server_default=func.now())
     
     # 단일 분석 ID 참조 필드
     analysis_id_1 = Column(BigInteger, nullable=False)
     analysis_id_2 = Column(BigInteger, nullable=True)
     analysis_id_3 = Column(BigInteger, nullable=True)
+
+# class CompanyAnalysis(Base):
+#     __tablename__ = "company_analysis"
+
+#     id = Column(BigInteger, primary_key=True, index=True, autoincrement=True)
+#     job_posting_id = Column(BigInteger, ForeignKey("job_postings.id", ondelete="CASCADE"), nullable=False)
+#     company_summary = Column(Text, nullable=False)
+#     recent_trend = Column(Text, nullable=False)
+
+#     # 공고 테이블과의 관계 설정 (필요시)
+#     job_posting = relationship("JobPosting", back_populates="analysis")

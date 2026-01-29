@@ -18,6 +18,8 @@ public class QJobPostingOCR extends EntityPathBase<JobPostingOCR> {
 
     private static final long serialVersionUID = 844416331L;
 
+    private static final PathInits INITS = PathInits.DIRECT2;
+
     public static final QJobPostingOCR jobPostingOCR = new QJobPostingOCR("jobPostingOCR");
 
     public final StringPath careerLevel = createString("careerLevel");
@@ -30,7 +32,7 @@ public class QJobPostingOCR extends EntityPathBase<JobPostingOCR> {
 
     public final NumberPath<Long> id = createNumber("id", Long.class);
 
-    public final NumberPath<Long> jobPostingId = createNumber("jobPostingId", Long.class);
+    public final QJobPosting jobPosting;
 
     public final StringPath jobTitle = createString("jobTitle");
 
@@ -45,15 +47,24 @@ public class QJobPostingOCR extends EntityPathBase<JobPostingOCR> {
     public final ListPath<String, StringPath> requiredSkills = this.<String, StringPath>createList("requiredSkills", String.class, StringPath.class, PathInits.DIRECT2);
 
     public QJobPostingOCR(String variable) {
-        super(JobPostingOCR.class, forVariable(variable));
+        this(JobPostingOCR.class, forVariable(variable), INITS);
     }
 
     public QJobPostingOCR(Path<? extends JobPostingOCR> path) {
-        super(path.getType(), path.getMetadata());
+        this(path.getType(), path.getMetadata(), PathInits.getFor(path.getMetadata(), INITS));
     }
 
     public QJobPostingOCR(PathMetadata metadata) {
-        super(JobPostingOCR.class, metadata);
+        this(metadata, PathInits.getFor(metadata, INITS));
+    }
+
+    public QJobPostingOCR(PathMetadata metadata, PathInits inits) {
+        this(JobPostingOCR.class, metadata, inits);
+    }
+
+    public QJobPostingOCR(Class<? extends JobPostingOCR> type, PathMetadata metadata, PathInits inits) {
+        super(type, metadata, inits);
+        this.jobPosting = inits.isInitialized("jobPosting") ? new QJobPosting(forProperty("jobPosting")) : null;
     }
 
 }

@@ -5,7 +5,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import ssafy.project.baekgu.user.entity.User;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -21,40 +23,40 @@ public class SingleAnalysis {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "custom_user_report_id")
-    private CustomUserReport customUserReport;
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @NotNull
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "languages", columnDefinition = "json")
-    private List<String> languages;
-
-    @NotNull
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "libraries", columnDefinition = "json")
-    private List<String> libraries;
+    @Column(name = "project_subject")
+    private String projectSubject;
 
     @NotNull
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "frameworks", columnDefinition = "json")
-    private List<String> frameworks;
+    private String frameworks;
 
     @NotNull
-    private String domain;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "improvement_suggestions", columnDefinition = "json")
+    private String improvementSuggestions;
 
     @NotNull
-    @Column(name = "improvement_plan", columnDefinition = "TEXT")
-    private String improvementPlan;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "collaboration_style", columnDefinition = "json")
+    private String collaborationStyle;
 
     @NotNull
-    @Column(name = "main_point_content", columnDefinition = "TEXT")
-    private String mainPointContent;
+    private String owner;
 
     @NotNull
-    @Column(name = "cooperation_point_content", columnDefinition = "TEXT")
-    private String cooperationPointContent;
+    private String repo;
 
     @NotNull
-    @Column(name = "project_summary")
-    private String projectSummary;
+    private String language;
+
+//    // CoreFeature와의 1:N 관계 설정
+//    @Builder.Default CaseCade는 DDL 설정
+//    @OneToMany(mappedBy = "singleAnalysis", cascade = CascadeType.ALL, orphanRemoval = true)
+//    private List<CoreFeature> coreFeatures = new ArrayList<>();
+
 }

@@ -1,4 +1,4 @@
-from single_analysis_method import collect_spring_backend_files, collect_fastapi_django_backend_files, collect_frontend_files,summarize_file_with_llm, split_into_batches,summarize_batch_semantic, analyze_project_from_batches, analyze_commit_style
+from single_analysis_method import detect_vue_language ,detect_react_language,collect_ai_files, collect_frontend_vue_files, collect_frontend_react_files, collect_spring_backend_files, collect_fastapi_django_backend_files,summarize_file_with_llm, split_into_batches,summarize_batch_semantic, analyze_project_from_batches, analyze_commit_style
 import os
 import json
 from dotenv import load_dotenv
@@ -11,14 +11,15 @@ client = OpenAI(
     base_url=os.getenv("GMS_GPT_BASE_URL")
 )
 
-OWNER = 'Teddysir'
-REPO = 'LeicaKorea-Web'
 
-user_input = "나는 해당 프로젝트에서 로그인과 게시물 조회, 서버 배포 및 CI/CD를 구현했어."
+OWNER = 'mkj0331'
+REPO = 'New_Song_Recommend_PJT'
 
-repo_root = rf"C:\Users\SSAFY\Desktop\S14P11B111\AI\github_crawl(repo+commit)\{REPO}"
+user_input = "나는 해당 프로젝트에서 AI를 맡아서, 데이터 파이프라인 전반을 맡았어."
 
-position = 'backend' # backend / frontend
+repo_root = r"C:\Users\SSAFY\Desktop\S14P11B111\AI\crawling\github_crawl(repo+commit)\output\New_Song_Recommend_PJT"
+
+position = 'ai' # backend / frontend
 
 if (position == 'backend'):
     framework = 'spring' # spring / fastapi / django
@@ -29,7 +30,19 @@ if (position == 'backend'):
         language='Python'
         selected_files = collect_fastapi_django_backend_files(repo_root=repo_root)
 elif position == 'frontend':
-    selected_files = collect_frontend_files(repo_root=repo_root)
+    framework = 'vue' # react / vue
+    if framework == 'react':
+        language = detect_react_language(repo_root=repo_root)
+        selected_files = collect_frontend_react_files(repo_root=repo_root)
+    elif framework == 'vue':
+        language = detect_vue_language(repo_root=repo_root)
+        selected_files = collect_frontend_vue_files(repo_root=repo_root)
+elif position == 'ai':
+    language = 'Python'
+    selected_files = collect_ai_files(repo_root=repo_root)
+
+
+
 print("선별된 파일 개수:", len(selected_files))
 
 # import random
@@ -128,7 +141,7 @@ final_result['language'] = language # 언어 우선 Java 기반으로 분석
 # =============================
 
 with open(
-    rf"C:\Users\SSAFY\Desktop\S14P11B111\AI\github_crawl(repo+commit)\{REPO}\{OWNER}_{REPO}_commit_metadata.json",
+    rf"C:\Users\SSAFY\Desktop\S14P11B111\AI\crawling\github_crawl(repo+commit)\output\New_Song_Recommend_PJT\mkj0331_New_Song_Recommend_PJT_commit_metadata.json",
     encoding="utf-8"
 ) as f:
     commit_metadata = json.load(f)

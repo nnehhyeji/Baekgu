@@ -73,9 +73,11 @@ public class JobPosting {
     @Column(name = "employment_end_date")
     private LocalDateTime employmentEndDate;
 
-    @NotNull
     @Column(name = "company_analysis", columnDefinition = "TEXT")
     private String companyAnalysis; // 기업 분석
+
+    @Column(name = "recent_trend", columnDefinition = "TEXT")
+    private String recentTrend;
 
     @NotNull
     @Builder.Default

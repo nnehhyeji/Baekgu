@@ -216,8 +216,7 @@ def save_to_db(recruit_list: list):
                 recruit_image=item["recruit_image"] or "",
                 employment_type=item["employment_type"], 
                 employment_start_date=start_dt,
-                employment_end_date=end_dt,
-                company_analysis="", 
+                employment_end_date=end_dt,                
                 view_count=0
             )
 

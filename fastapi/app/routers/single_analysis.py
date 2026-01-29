@@ -7,6 +7,8 @@ class AnalysisRequest(BaseModel):
     owner: str
     repo: str
     user_input: str
+    access_token: str
+    
 
 router = APIRouter(
     prefix="/fastapi/v1/singleanalysis",
@@ -22,7 +24,8 @@ def analyze_single(
         run_github_single_analysis,
         request.owner,
         request.repo,
-        request.user_input
+        request.user_input,
+        request.access_token
     )
 
     return {

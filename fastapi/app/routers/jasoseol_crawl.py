@@ -2,10 +2,6 @@ from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel
 from typing import Optional
 from app.services.jasoseol_crawl.jasosel_crawl import run_recruit_crawl
-from dotenv import load_dotenv
-import os
-
-load_dotenv()
 
 router = APIRouter(
     prefix="/fastapi/v1/recruit",
