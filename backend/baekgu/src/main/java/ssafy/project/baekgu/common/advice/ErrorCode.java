@@ -241,6 +241,12 @@ public enum ErrorCode {
      */
     GITHUB_REPO_NOT_FOUND(HttpStatus.NOT_FOUND, "GITHUB_REPO_NOT_FOUND"),
 
+    /**
+     * 연동된 깃허브 레포지토리를 찾을 수 없을 때
+     */
+    IS_NOT_GITHUB_USER(HttpStatus.NOT_FOUND, "IS_NOT_GITHUB_USER"),
+
+
 
     /* ============================================================
      * CHAT (채팅)

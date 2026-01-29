@@ -1,11 +1,13 @@
 package ssafy.project.baekgu.ai.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
 import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
 import ssafy.project.baekgu.ai.service.CustomUserReportService;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
@@ -34,6 +36,16 @@ public class CustomUserReportController {
     }
 
 
+    @PostMapping("/reports/analysis")
+    @ResponseStatus(HttpStatus.ACCEPTED) // 분석 시작이므로 202 Accepted 권장
+    public SuccessResponse startAnalysis(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @RequestBody @Valid MultiAnalysisRequestDto requestDto
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        customUserReportService.triggerAnalysis(userId, requestDto);
+        return SuccessResponse.success("분석 요청이 성공적으로 접수되었습니다.", null);
+    }
 
 
 }

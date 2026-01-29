@@ -15,7 +15,7 @@ load_dotenv()
 class RepoRequest(BaseModel):
     owner: str
     repo: str
-    access_token: Optional[str] = None
+    access_token: str
     base_dir: Optional[str] = None
       
 
@@ -40,7 +40,7 @@ def collect_github_commits(request: RepoRequest) -> str:
     repo_path = os.path.join(owner_path, repo)
     os.makedirs(owner_path, exist_ok=True)
     if access_token:
-        repo_url= f"{access_token}https://github.com/{owner}/{repo}.git"
+        repo_url= f"https://{access_token}@github.com/{owner}/{repo}.git"
     else:
         repo_url = f"https://github.com/{owner}/{repo}.git"
 
@@ -55,7 +55,12 @@ def collect_github_commits(request: RepoRequest) -> str:
     # 2️⃣ 커밋 수집
     all_commits: List[Dict] = []
     page = 1
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "repo-analysis-bot"}
+    
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "repo-analysis-bot",
+        "Authorization": f"Bearer {access_token}" # 또는 f"token {access_token}"
+    }
 
     while True:
         url = f"https://api.github.com/repos/{owner}/{repo}/commits"

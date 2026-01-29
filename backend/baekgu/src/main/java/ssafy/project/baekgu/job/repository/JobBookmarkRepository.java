@@ -30,4 +30,9 @@ public interface JobBookmarkRepository extends JpaRepository<JobBookmark, Long> 
     @Query("SELECT jb.jobPosting.id FROM JobBookmark jb WHERE jb.jobBookmarkFolder.user.id = :userId AND jb.jobPosting.id IN :jobIds")
     List<Long> findBookmarkedJobIds(@Param("userId") Long userId, @Param("jobIds") List<Long> jobIds);
 
+    // 특정 공고가 해당 유저의 어떤 폴더들에 저장되어 있는지 폴더 ID 리스트 반환
+    @Query("SELECT jb.jobBookmarkFolder.id FROM JobBookmark jb " +
+            "WHERE jb.jobBookmarkFolder.user.id = :userId " +
+            "AND jb.jobPosting.id = :jobPostingId")
+    List<Long> findFolderIdsByJobPostingId(@Param("userId") Long userId, @Param("jobPostingId") Long jobPostingId);
 }
