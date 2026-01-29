@@ -1,0 +1,32 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/submission/service/impl/OpenAiEvaluationServiceImpl.java",
+  "project_subject_signals": [
+    "AI 평가 서비스",
+    "JSON 파싱",
+    "에러 처리"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Jackson"
+  ],
+  "core_features": [
+    {
+      "feature_name": "JSON 파싱",
+      "feature_description": "응답 텍스트에서 JSON 형식을 파싱하여 필요한 정보를 추출함.",
+      "implementation_method": "ObjectMapper를 사용하여 JSON 문자열을 JsonNode로 변환하고, 특정 노드를 접근함.",
+      "job_value": "JSON 데이터 처리 및 API 응답 관리 능력을 보여줌."
+    },
+    {
+      "feature_name": "에러 처리",
+      "feature_description": "JSON 파싱 중 발생할 수 있는 예외를 처리하여 사용자에게 적절한 에러 메시지를 전달함.",
+      "implementation_method": "CustomException을 사용하여 에러를 정의하고, 로그를 기록함.",
+      "job_value": "예외 처리 및 안정적인 코드 작성 능력을 보여줌."
+    }
+  ],
+  "improvement_suggestions": [
+    "JSON 파싱 로직을 별도의 메서드로 분리하여 코드의 가독성을 높일 수 있음.",
+    "에러 메시지를 좀 더 구체적으로 작성하여 디버깅 시 유용성을 높일 수 있음."
+  ]
+}

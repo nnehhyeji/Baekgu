@@ -1,0 +1,33 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/review/repository/query/ReviewQueryRepositoryImpl.java",
+  "project_subject_signals": [
+    "회원 인증",
+    "코드 제출",
+    "리뷰 시스템"
+  ],
+  "frameworks": [
+    "QueryDSL"
+  ],
+  "libraries": [
+    "JPA",
+    "Spring Data"
+  ],
+  "core_features": [
+    {
+      "feature_name": "리뷰 조회",
+      "feature_description": "특정 사용자의 리뷰를 조회하는 기능",
+      "implementation_method": "JPAQueryFactory를 사용하여 조건에 맞는 리뷰를 쿼리하고 페이징 처리하여 반환",
+      "job_value": "JPA 및 QueryDSL을 활용한 데이터베이스 쿼리 최적화 능력"
+    },
+    {
+      "feature_name": "리뷰 카운트 조회",
+      "feature_description": "특정 사용자의 리뷰 수를 카운트하는 기능",
+      "implementation_method": "리뷰 테이블에서 조건에 맞는 리뷰의 수를 집계하여 반환",
+      "job_value": "데이터 집계 및 성능 최적화에 대한 이해"
+    }
+  ],
+  "improvement_suggestions": [
+    "쿼리 성능을 개선하기 위해 인덱스를 추가할 수 있는지 검토",
+    "코드 가독성을 높이기 위해 쿼리 메서드를 분리할 수 있는지 고려"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "path": "src/main/java/com/example/leica_refactoring/controller/MemberController.java",
+  "project_subject_signals": [
+    "회원 관리",
+    "인증 및 권한 부여",
+    "토큰 기반 인증"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Spring Web",
+    "Swagger"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Token Reissue",
+      "feature_description": "사용자의 토큰을 재발급하는 기능",
+      "implementation_method": "memberService.reissueToken 메서드를 호출하여 토큰을 재발급함",
+      "job_value": "인증 시스템 구현 능력을 보여줌"
+    },
+    {
+      "feature_name": "User Role Information Retrieval",
+      "feature_description": "사용자의 역할 정보를 반환하는 기능",
+      "implementation_method": "memberService.returnRoleService 메서드를 호출하여 역할 정보를 반환함",
+      "job_value": "사용자 정보 관리 및 권한 부여 능력을 보여줌"
+    },
+    {
+      "feature_name": "Access Token Expiration Check",
+      "feature_description": "AccessToken의 만료 여부를 확인하는 기능",
+      "implementation_method": "memberService.checkAccessTokenExpired 메서드를 호출하여 만료 여부를 확인함",
+      "job_value": "보안 관련 기능 구현 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 추가하여 오류 발생 시 사용자에게 적절한 피드백을 제공할 수 있도록 개선할 수 있음.",
+    "API 응답에 대한 일관된 형식을 정의하여 클라이언트와의 통신을 더 명확하게 할 수 있음."
+  ]
+}

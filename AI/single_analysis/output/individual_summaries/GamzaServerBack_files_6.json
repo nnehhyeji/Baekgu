@@ -1,0 +1,45 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/controller/UserController.java",
+  "project_subject_signals": [
+    "유저 관리",
+    "로그인 및 로그아웃 기능",
+    "토큰 기반 인증"
+  ],
+  "frameworks": [
+    "Spring Boot"
+  ],
+  "libraries": [
+    "Lombok",
+    "Swagger"
+  ],
+  "core_features": [
+    {
+      "feature_name": "로그인",
+      "feature_description": "사용자가 로그인할 수 있는 기능",
+      "implementation_method": "userService.login(dto, response) 메서드를 호출하여 로그인 처리",
+      "job_value": "사용자 인증 및 세션 관리에 대한 이해를 보여줌"
+    },
+    {
+      "feature_name": "로그아웃",
+      "feature_description": "사용자가 로그아웃할 수 있는 기능",
+      "implementation_method": "userService.logout(request) 메서드를 호출하여 로그아웃 처리",
+      "job_value": "세션 종료 및 보안 관리에 대한 이해를 보여줌"
+    },
+    {
+      "feature_name": "토큰 재발급",
+      "feature_description": "사용자가 인증 토큰을 재발급 받을 수 있는 기능",
+      "implementation_method": "userService.reissueToken(request, response) 메서드를 호출하여 토큰 재발급 처리",
+      "job_value": "토큰 기반 인증 시스템에 대한 이해를 보여줌"
+    },
+    {
+      "feature_name": "유저 리스트 출력",
+      "feature_description": "모든 유저의 리스트를 출력하는 기능",
+      "implementation_method": "userService.userList() 메서드를 호출하여 유저 리스트 반환",
+      "job_value": "데이터 조회 및 API 설계에 대한 이해를 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리를 추가하여 사용자 경험을 개선할 수 있음.",
+    "API 문서화를 통해 사용자가 쉽게 이해할 수 있도록 할 수 있음."
+  ]
+}

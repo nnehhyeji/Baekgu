@@ -1,0 +1,25 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/review/repository/query/RequireReviewQueryRepositoryImpl.java",
+  "project_subject_signals": [
+    "회원 인증",
+    "코드 제출",
+    "리뷰 관리"
+  ],
+  "frameworks": [
+    "Spring",
+    "QueryDSL"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "Required Reviews Deletion",
+      "feature_description": "특정 사용자와 프로그램에 대한 필수 리뷰를 삭제하는 기능",
+      "implementation_method": "JPA를 사용하여 조건에 맞는 리뷰를 삭제하는 쿼리를 실행",
+      "job_value": "JPA와 데이터베이스 쿼리 작성 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "코드 가독성을 높이기 위해 쿼리 메서드를 별도의 서비스 클래스로 분리할 수 있음",
+    "예외 처리를 추가하여 삭제 과정에서 발생할 수 있는 오류를 관리할 수 있음"
+  ]
+}

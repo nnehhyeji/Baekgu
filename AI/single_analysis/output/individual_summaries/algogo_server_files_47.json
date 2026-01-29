@@ -1,0 +1,30 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/submission/service/impl/SubmissionAiEvaluationServiceImpl.java",
+  "project_subject_signals": [
+    "AI 평가 시스템",
+    "제출 관리",
+    "문제 해결"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "Spring Framework"
+  ],
+  "core_features": [
+    {
+      "feature_name": "AI 평가 이유 생성",
+      "feature_description": "AI를 통해 제출물에 대한 평가 이유를 생성한다.",
+      "implementation_method": "AiEvaluationService.generateEvaluationReason(reasonPrompt) 메서드를 호출하여 평가 이유를 생성하고, 결과가 비어있을 경우 예외를 발생시킨다.",
+      "job_value": "AI 기반 평가 시스템 구현 능력을 보여준다."
+    },
+    {
+      "feature_name": "평가 결과 저장",
+      "feature_description": "제출물의 평가 결과를 데이터베이스에 저장한다.",
+      "implementation_method": "제출 ID를 통해 제출 정보를 조회하고, 평가 점수와 이유를 업데이트한 후 저장한다.",
+      "job_value": "데이터베이스와의 상호작용 및 예외 처리 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 개선하여 다양한 오류 상황에 대한 세부적인 피드백을 제공할 수 있다.",
+    "AI 평가 결과의 정확성을 높이기 위해 평가 알고리즘을 지속적으로 개선할 필요가 있다."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/problem/service/impl/ProblemServiceImpl.java",
+  "project_subject_signals": [
+    "문제 검색 기능",
+    "문제 관리 서비스"
+  ],
+  "frameworks": [],
+  "libraries": [
+    "lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "문제 검색",
+      "feature_description": "주어진 키워드를 기반으로 문제를 검색하는 기능",
+      "implementation_method": "keyword를 escape하여 데이터베이스에서 검색 쿼리를 실행하고, 결과를 DTO로 변환하여 반환",
+      "job_value": "데이터베이스 쿼리 최적화 및 DTO 변환 기술을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "입력된 키워드가 null 또는 빈 문자열일 경우, 예외 처리를 추가하여 사용자에게 명확한 피드백 제공"
+  ]
+}

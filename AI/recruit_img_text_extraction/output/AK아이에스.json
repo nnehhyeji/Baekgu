@@ -1,0 +1,34 @@
+{
+  "company_name": "AK아이에스",
+  "job_groups": [
+    {
+      "career_level": null,
+      "employment_type": null,
+      "category": "IT",
+      "job_title": "IT서비스 시스템 운영 및 개발",
+      "location": "본사(광주/김포공항/분당 등)",
+      "main_tasks": [
+        "웹앱 개발 및 운영",
+        "ERP 개발 및 운영",
+        "인프라시스템 구축 및 운영",
+        "IT 전략 기획 및 운영"
+      ],
+      "required_skills": [
+        "Java, RDB(Oracle, Postgre-SQL, MS-SQL), Javascript 등 개발 역량",
+        "Kotlin, Swift 언어 및 모바일 애플리케이션 개발 역량",
+        "Public Cloud(AWS, Azure, GCP) 클라우드 수요",
+        "MSA(Microservice Architecture), 클라우드 또는 아키텍처에 대한 기본 이해 또는 경험",
+        "REST API 기반 서비스 구축에 대한 이해 또는 서비스 운영 경험",
+        "SAP 관련 자격증 보유"
+      ],
+      "qualifications": [
+        "장애인 및 보훈대상자는 관련 법령에 의거 우대",
+        "학사 학위 이상 또는 2026년 2월 졸업 예정자",
+        "모집 부문 관련 전공자 우대",
+        "해외여행 및 공항 내부 출입에 결격 사유가 없는 자",
+        "입사 후 정상근무 가능한 자"
+      ],
+      "preferred": []
+    }
+  ]
+}
