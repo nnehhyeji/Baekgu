@@ -1,5 +1,7 @@
 package ssafy.project.baekgu.ai.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import ssafy.project.baekgu.ai.entity.CustomUserReport;
 
@@ -10,4 +12,7 @@ public interface CustomUserReportRepository extends JpaRepository<CustomUserRepo
     Optional<Long> findFirstByUserIdOrderByCreatedAtDesc(Long userId);
 
     long countByUserId(Long userId);
+
+    Page<CustomUserReport> findAllByUserId(Long userId, Pageable pageable);
+
 }
