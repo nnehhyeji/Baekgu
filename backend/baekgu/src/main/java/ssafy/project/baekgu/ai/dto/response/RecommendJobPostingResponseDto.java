@@ -7,13 +7,14 @@ import java.time.LocalDateTime;
 
 @Builder
 public record RecommendJobPostingResponseDto(
-        Long bookmarkId,
+        Long jobPostingId,
         String companyName,
         String companyImage,
         String recruitTitle,
         String jobTitle,
         EmploymentType employmentType,
         LocalDateTime employmentStartDate,
-        LocalDateTime employmentEndDate
+        LocalDateTime employmentEndDate,
+        Boolean isBookmarked
 ) {
 }

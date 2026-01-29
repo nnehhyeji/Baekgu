@@ -1,1 +1,41 @@
 @import "tailwindcss";
+
+@theme {
+    /* Brand Colors */
+    --color-primary: #9FAA7C;
+    /* Green (Main) */
+    --color-point: #953737;
+    /* Wine Red (Point) */
+    --color-accent-blue: #8393A7;
+    --color-accent-yellow: #CCD08F;
+
+    /* Neutrals */
+    --color-gray-dark: #7A7777;
+    --color-gray-warm: #C2BAB5;
+    --color-gray-medium: #C7C7C7;
+    --color-gray-light: #F3F3F3;
+    --color-bg-base: #FBFAF6;
+    /* Cream White */
+
+    /* Utilities */
+    --color-primary-hover: #8F996F;
+    --color-point-hover: #7a2b2b;
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #e5e5e5;
+    border-radius: 20px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: #d1d1d1;
+}

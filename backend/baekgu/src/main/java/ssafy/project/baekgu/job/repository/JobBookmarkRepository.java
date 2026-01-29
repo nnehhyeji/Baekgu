@@ -9,6 +9,7 @@ import ssafy.project.baekgu.coverLetter.entity.CoverLetterQuestion;
 import ssafy.project.baekgu.job.entity.JobBookmark;
 import ssafy.project.baekgu.job.entity.JobPosting;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface JobBookmarkRepository extends JpaRepository<JobBookmark, Long> {
@@ -25,4 +26,8 @@ public interface JobBookmarkRepository extends JpaRepository<JobBookmark, Long> 
 
     @Query("SELECT b FROM JobBookmark b JOIN FETCH b.jobPosting WHERE b.jobBookmarkFolder.id = :folderId")
     Page<JobBookmark> findAllByJobBookmarkFolderId(@Param("folderId") Long folderId, Pageable pageable);
+
+    @Query("SELECT jb.jobPosting.id FROM JobBookmark jb WHERE jb.jobBookmarkFolder.user.id = :userId AND jb.jobPosting.id IN :jobIds")
+    List<Long> findBookmarkedJobIds(@Param("userId") Long userId, @Param("jobIds") List<Long> jobIds);
+
 }
