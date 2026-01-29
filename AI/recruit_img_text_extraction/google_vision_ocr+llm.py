@@ -24,7 +24,7 @@ if not cred_path or not os.path.exists(cred_path):
 # =========================
 # 1. 경로 설정
 # =========================
-company = "코레일유통"
+company = "다우데이타"
 
 IMAGE_PATH = rf"C:\Users\SSAFY\Desktop\S14P11B111\AI\recruit_img_text_extraction\recruit_img\{company}.png"
 
@@ -87,7 +87,7 @@ def build_prompt(ocr_text: str) -> str:
 
 ❗매우 중요한 정의:
 - job_role 이란:
-  - "상품기획", "CX기획", "설계", "생산관리", "구매", "인사", "재무" 처럼
+  - "상품기획", "CX기획", "설계", "생산관리", "구매", "인사", "재무", "WEB 개발" 처럼
   - 실제 수행하는 **업무/직무 명칭**이다.
 - 다음은 job_role 이 아니다 (절대 포함 금지):
   - 신입, 경력, 계약직, 인턴
@@ -98,8 +98,10 @@ def build_prompt(ocr_text: str) -> str:
 - 회사는 1개
 - job_role은 반드시 **업무 명칭 기준으로 추출**
 - 각 job_role마다 job_info 배열 생성
-- job_info에는 해당 직무에 대한 모든 설명 문장을 포함
-- 주요업무/자격요건/우대사항 구분하지 않음
+- 다음 내용은 모두 job_info에 포함:
+  - 담당업무, 주요업무
+  - 자격요건, 지원자격, 기본사항
+  - 우대사항
 - OCR 텍스트에 명시된 정보만 사용 (추측 금지)
 - 정보가 없으면 빈 배열 []
 - 반드시 JSON만 출력
