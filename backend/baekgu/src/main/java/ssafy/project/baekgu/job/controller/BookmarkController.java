@@ -103,4 +103,15 @@ public class BookmarkController {
         return SuccessResponse.success("북마크 목록 조회 성공", response);
     }
 
+    @GetMapping("/{jobPostingId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse getIsBookmarkJobPostingBookmarkFolder(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long jobPostingId
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+
+        return SuccessResponse.success("북마크가 된 폴더 리스트 출력 성공", null);
+    }
+
 }
