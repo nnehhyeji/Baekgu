@@ -96,7 +96,7 @@ async def _analysis_pipeline_worker(user_id, owner_list, repo_list, user_input_l
         # 여기서는 일반적인 리스트 데이터를 안전하게 처리하는 방식으로 작성했습니다.
 
         new_multi = CustomUserReport(
-            user_id=user_id, 
+            user_id=user_id,  # user_id 저장 누락 주의!
             target_roles=final_result.get('target_roles'),
             
             # ⚠️ 리스트 데이터 처리: 모델이 JSON 타입이면 그대로, 
