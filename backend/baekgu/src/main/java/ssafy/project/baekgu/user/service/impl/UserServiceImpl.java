@@ -10,11 +10,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.common.utils.S3Service;
+import ssafy.project.baekgu.coverLetter.entity.CoverLetterStatus;
+import ssafy.project.baekgu.coverLetter.repository.CoverLetterRepository;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
 import ssafy.project.baekgu.job.repository.JobBookmarkFolderRepository;
+import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
 import ssafy.project.baekgu.user.dto.request.*;
 import ssafy.project.baekgu.user.dto.response.*;
 import ssafy.project.baekgu.user.entity.SocialAccount;
@@ -40,6 +44,9 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final SocialAccountRepository socialAccountRepository;
     private final JobBookmarkFolderRepository jobBookmarkFolderRepository;
+    private final JobBookmarkRepository jobBookmarkRepository;
+    private final CoverLetterRepository coverLetterRepository;
+    private final CustomUserReportRepository customUserReportRepository;
 
     private final StringRedisTemplate redisTemplate;
     private final JavaMailSender mailSender;
@@ -179,11 +186,29 @@ public class UserServiceImpl implements UserService {
         SocialAccount socialAccount = socialAccountRepository.findByUserId(user.getId())
                 .orElse(null);
 
-        return MyPageResponseDto.from(user, socialAccount);
+        // 1. 북마크한 공고 수 (유저가 소유한 폴더 내의 모든 북마크 카운트)
+        // jobBookmarkRepository.countByUserId(userId) 형태의 메서드가 있다고 가정합니다.
+        long bookmarkCount = jobBookmarkRepository.countByJobBookmarkFolder_User_Id(userId);
+
+        // 2. CustomUserReport 개수
+        long reportCount = customUserReportRepository.countByUserId(userId);
+
+        // 3. 합격률 계산
+        long passedCount = coverLetterRepository.countByUserIdAndCoverLetterStatus(userId, CoverLetterStatus.PASSED);
+        long failedCount = coverLetterRepository.countByUserIdAndCoverLetterStatus(userId, CoverLetterStatus.FAILED);
+
+        double passRate = 0.0;
+        long totalFinished = passedCount + failedCount;
+
+        if (totalFinished > 0) {
+            passRate = ((double) passedCount / totalFinished) * 100;
+        }
+
+        return MyPageResponseDto.from(user, socialAccount, bookmarkCount, reportCount, passRate);
     }
 
     @Override
-    public MyPageResponseDto updateMyPage(Long userId, MyPageUpdateRequestDto requestDto) {
+    public UpdateMyPageResponseDto updateMyPage(Long userId, MyPageUpdateRequestDto requestDto) {
         // 1. 유저 조회
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("존재하지 않는 유저입니다.", ErrorCode.ACCESS_DENIED));
@@ -203,7 +228,7 @@ public class UserServiceImpl implements UserService {
                 requestDto.phoneNumber()
         );
         SocialAccount socialAccount = socialAccountRepository.findByUserId(user.getId()).orElse(null);
-        return MyPageResponseDto.from(user, socialAccount);
+        return UpdateMyPageResponseDto.from(user, socialAccount);
     }
 
     @Override

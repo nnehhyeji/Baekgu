@@ -35,4 +35,6 @@ public interface JobBookmarkRepository extends JpaRepository<JobBookmark, Long> 
             "WHERE jb.jobBookmarkFolder.user.id = :userId " +
             "AND jb.jobPosting.id = :jobPostingId")
     List<Long> findFolderIdsByJobPostingId(@Param("userId") Long userId, @Param("jobPostingId") Long jobPostingId);
+
+    long countByJobBookmarkFolder_User_Id(Long userId);
 }
