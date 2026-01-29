@@ -74,7 +74,7 @@ class PostingQuestion(Base):
     job_posting = relationship("JobPosting", back_populates="questions")
 
 class SingleAnalysis(Base):
-    __tablename__ = "single_analysis_temp"
+    __tablename__ = "single_analysis"
 
     id = Column(BigInteger, primary_key=True, index=True, autoincrement=True)
     user_id = Column(BigInteger, nullable=False)
@@ -91,7 +91,7 @@ class SingleAnalysis(Base):
 
 
 class CoreFeature(Base):
-    __tablename__ = "core_features_temp"
+    __tablename__ = "core_features"
 
     id = Column(BigInteger, primary_key=True, index=True, autoincrement=True)
     analysis_id = Column(BigInteger, ForeignKey("single_analysis_temp.id"), nullable=False)
@@ -105,7 +105,7 @@ class CoreFeature(Base):
 
 
 class MultiAnalysis(Base):
-    __tablename__ = "multi_analysis_temp"
+    __tablename__ = "multi_analysis"
 
     id = Column(BigInteger, primary_key=True, index=True, autoincrement=True)
     user_id = Column(BigInteger, nullable=False)
