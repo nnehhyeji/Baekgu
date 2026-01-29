@@ -22,25 +22,23 @@ public class QSingleAnalysis extends EntityPathBase<SingleAnalysis> {
 
     public static final QSingleAnalysis singleAnalysis = new QSingleAnalysis("singleAnalysis");
 
-    public final StringPath cooperationPointContent = createString("cooperationPointContent");
+    public final StringPath collaborationStyle = createString("collaborationStyle");
 
-    public final QCustomUserReport customUserReport;
-
-    public final StringPath domain = createString("domain");
-
-    public final ListPath<String, StringPath> frameworks = this.<String, StringPath>createList("frameworks", String.class, StringPath.class, PathInits.DIRECT2);
+    public final StringPath frameworks = createString("frameworks");
 
     public final NumberPath<Long> id = createNumber("id", Long.class);
 
-    public final StringPath improvementPlan = createString("improvementPlan");
+    public final StringPath improvementSuggestions = createString("improvementSuggestions");
 
-    public final ListPath<String, StringPath> languages = this.<String, StringPath>createList("languages", String.class, StringPath.class, PathInits.DIRECT2);
+    public final StringPath language = createString("language");
 
-    public final ListPath<String, StringPath> libraries = this.<String, StringPath>createList("libraries", String.class, StringPath.class, PathInits.DIRECT2);
+    public final StringPath owner = createString("owner");
 
-    public final StringPath mainPointContent = createString("mainPointContent");
+    public final StringPath projectSubject = createString("projectSubject");
 
-    public final StringPath projectSummary = createString("projectSummary");
+    public final StringPath repo = createString("repo");
+
+    public final ssafy.project.baekgu.user.entity.QUser user;
 
     public QSingleAnalysis(String variable) {
         this(SingleAnalysis.class, forVariable(variable), INITS);
@@ -60,7 +58,7 @@ public class QSingleAnalysis extends EntityPathBase<SingleAnalysis> {
 
     public QSingleAnalysis(Class<? extends SingleAnalysis> type, PathMetadata metadata, PathInits inits) {
         super(type, metadata, inits);
-        this.customUserReport = inits.isInitialized("customUserReport") ? new QCustomUserReport(forProperty("customUserReport"), inits.get("customUserReport")) : null;
+        this.user = inits.isInitialized("user") ? new ssafy.project.baekgu.user.entity.QUser(forProperty("user")) : null;
     }
 
 }

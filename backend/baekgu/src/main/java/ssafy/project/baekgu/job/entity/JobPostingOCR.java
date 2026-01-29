@@ -20,8 +20,9 @@ public class JobPostingOCR {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "job_posting_id", nullable = false)
-    private Long jobPostingId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "job_posting_id", nullable = false)
+    private JobPosting jobPosting;
 
     @Column(name = "company_name")
     private String companyName;
