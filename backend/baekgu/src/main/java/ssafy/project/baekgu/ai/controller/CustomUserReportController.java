@@ -69,4 +69,14 @@ public class CustomUserReportController {
         return SuccessResponse.success("맞춤 공고 리포트 상세 조회 성공", null);
     }
 
+    @DeleteMapping("/reports/{customUserReportId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse deleteCustomUserReport(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long customUserReportId
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        customUserReportService.deleteCustomUserReportById(userId, customUserReportId);
+        return SuccessResponse.success("맞춤 공고 리포트 삭제 성공", null);
+    }
 }
