@@ -4,6 +4,7 @@ import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetterQuestion;
 import ssafy.project.baekgu.job.entity.JobBookmark;
@@ -37,4 +38,9 @@ public interface JobBookmarkRepository extends JpaRepository<JobBookmark, Long> 
     List<Long> findFolderIdsByJobPostingId(@Param("userId") Long userId, @Param("jobPostingId") Long jobPostingId);
 
     long countByJobBookmarkFolder_User_Id(Long userId);
+
+    // OneToMany대신 사용하는 벌크 삭제,
+    @Modifying // 데이터 변경 쿼리임을 명시
+    @Query("DELETE FROM JobBookmark jb WHERE jb.jobBookmarkFolder.id = :folderId")
+    void deleteByJobBookmarkFolderId(@Param("folderId") Long folderId);
 }
