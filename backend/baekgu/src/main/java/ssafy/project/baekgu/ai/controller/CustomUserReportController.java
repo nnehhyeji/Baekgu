@@ -35,9 +35,9 @@ public class CustomUserReportController {
         return SuccessResponse.success("맞춤 공고 조회 성공", responseDto);
     }
 
-
+    // SLACK API MONITORING 대상
     @PostMapping("/reports/analysis")
-    @ResponseStatus(HttpStatus.ACCEPTED) // 분석 시작이므로 202 Accepted 권장
+    @ResponseStatus(HttpStatus.ACCEPTED)
     public SuccessResponse startAnalysis(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @RequestBody @Valid MultiAnalysisRequestDto requestDto
