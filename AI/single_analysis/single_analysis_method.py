@@ -197,68 +197,94 @@ from pathlib import Path
 from typing import List, Dict
 
 
-def collect_frontend_files(repo_root: Path) -> List[Dict[str, str]]:
+def detect_react_language(repo_root: Path) -> str:
+    repo_root = Path(repo_root) 
+    
+    for path in repo_root.rglob("*"):
+        if path.suffix in {".ts", ".tsx"}:
+            return "TypeScript"
+    return "JavaScript"
+
+
+def detect_vue_language(repo_root) -> str:
+    repo_root = Path(repo_root) 
+
+    for path in repo_root.rglob("*"):
+        if path.suffix == ".ts":
+            return "TypeScript"
+    return "JavaScript"
+
+def collect_frontend_react_files(repo_root: Path) -> List[Dict[str, str]]:
     """
-    프론트엔드 레포에서 핵심 파일 선별
-    - React / Next / Vue / Svelte 공용
-    - 확장자 기준 수집
-    - 테스트/빌드/설정 노이즈 제거
+    React / Next.js '핵심 로직' 파일만 선별 (초강화)
     """
 
     repo_root = Path(repo_root)
+    selected_files: List[Dict[str, str]] = []
 
-    selected_files = []
+    # JSX가 있는 파일만 (React 핵심)
+    ALLOWED_EXTENSIONS = {".tsx", ".jsx"}
 
-    # 핵심 확장자
-    ALLOWED_EXTENSIONS = {
-        ".tsx", ".jsx",   # React / Next
-        ".ts", ".js",     # 공통 로직
-        ".vue",           # Vue
-        ".svelte",        # Svelte
+    # 진짜 핵심 디렉토리만
+    INCLUDE_DIRS = {
+        "pages",        # 페이지 단위 로직
+        "app",          # Next app router
+        "hooks",        # 커스텀 훅
+        "features",     # 도메인 로직
+        "services",     # API 연동
+        "apis",
+        "store",        # 상태 관리
+        "stores",
+        "contexts"
     }
 
-    # 제외 디렉토리 (노이즈)
+    # 과감한 제외
     EXCLUDE_DIRS = {
-        # 기본 노이즈
         "node_modules", ".git",
         "dist", "build", "out",
-        ".next", ".turbo", ".vercel",
-
-        # 테스트 / 스토리
-        "__tests__", "tests", "test",
-        "__mocks__", "mocks",
-        "stories", "__stories__",
-
-        # 문서 / 정적 리소스
-        "public", "assets", "static",
-        "images", "img", "fonts",
-
-        # 기타
-        "coverage", ".storybook"
+        ".next", ".vercel", ".turbo",
+        "components",       # ❗ 단순 UI 비율 높음 → 제외
+        "layouts",
+        "layout",
+        "ui",
+        "common",
+        "shared",
+        "styles",
+        "assets", "public", "static",
+        "__tests__", "tests",
+        ".storybook", "stories"
     }
 
-    # 제외 파일 (설정/엔트리성 파일)
+    # 이름만 봐도 버릴 파일
     EXCLUDE_FILES = {
-        # 빌드/번들 설정
+        # 엔트리 / 설정
+        "main.tsx", "index.tsx",
+        "page.tsx", "layout.tsx",  # Next app 기본 레이아웃
+        "error.tsx", "loading.tsx",
+        "not-found.tsx",
+
+        # 스타일 / UI
+        "App.tsx",
+        "Header.tsx", "Footer.tsx",
+        "Navbar.tsx", "Sidebar.tsx",
+        "Layout.tsx",
+
+        # 설정
         "next.config.js", "next.config.ts",
-        "vite.config.js", "vite.config.ts",
-        "webpack.config.js", "webpack.config.ts",
-        "babel.config.js", "postcss.config.js",
-
-        # 스타일 설정
+        "vite.config.ts", "vite.config.js",
         "tailwind.config.js",
-        "tailwind.config.ts",
-
-        # 린트/포맷
-        "eslint.config.js",
-        ".eslintrc.js", ".eslintrc.cjs",
-        ".prettierrc.js", ".prettierrc.cjs",
-
-        # 엔트리/부트스트랩 (분석 가치 낮음)
-        "main.tsx", "main.jsx",
-        "index.tsx", "index.jsx"
+        "postcss.config.js"
     }
 
+    # 파일 내용 기반 필터 (로직 없는 JSX 제거)
+    LOGIC_KEYWORDS = [
+        "useEffect", "useState", "useReducer",
+        "useQuery", "useMutation",
+        "fetch(", "axios",
+        "if (", "for (", "while (",
+        "try {", "catch (", "async ", "await ",
+        "dispatch(", "createContext"
+    ]
 
     for path in repo_root.rglob("*"):
         if not path.is_file():
@@ -267,14 +293,86 @@ def collect_frontend_files(repo_root: Path) -> List[Dict[str, str]]:
         if path.suffix not in ALLOWED_EXTENSIONS:
             continue
 
+        if path.name in EXCLUDE_FILES:
+            continue
+
         if any(part in EXCLUDE_DIRS for part in path.parts):
+            continue
+
+        if not any(part in INCLUDE_DIRS for part in path.parts):
+            continue
+
+        content = path.read_text(encoding="utf-8", errors="ignore")
+
+        # 로직 없는 JSX 파일 제거
+        if not any(keyword in content for keyword in LOGIC_KEYWORDS):
+            continue
+
+        selected_files.append({
+            "path": str(path.relative_to(repo_root)).replace("\\", "/"),
+            "content": content
+        })
+
+    return selected_files
+
+
+def collect_frontend_vue_files(repo_root: Path) -> List[Dict[str, str]]:
+    """
+    Vue 프론트엔드 '균형 버전' 핵심 파일 선별
+    """
+
+    repo_root = Path(repo_root)
+    selected_files: List[Dict[str, str]] = []
+
+    ALLOWED_EXTENSIONS = {".vue", ".ts", ".js"}
+
+    INCLUDE_DIRS = {
+        "components",
+        "views",
+        "pages",
+        "composables",
+        "store",
+        "stores",
+        "services",
+        "apis",
+        "utils"
+    }
+
+    EXCLUDE_DIRS = {
+        "node_modules", ".git",
+        "dist", "build",
+        "public", "assets", "static",
+        "styles",
+        "__tests__", "tests",
+        ".storybook", "stories"
+    }
+
+    EXCLUDE_FILES = {
+        "App.vue",
+        "main.ts", "main.js",
+        "vite.config.ts", "vite.config.js",
+        "vue.config.js",
+        "router.ts", "router.js"
+    }
+
+    for path in repo_root.rglob("*"):
+        if not path.is_file():
+            continue
+
+        if path.suffix not in ALLOWED_EXTENSIONS:
             continue
 
         if path.name in EXCLUDE_FILES:
             continue
 
+        if any(part in EXCLUDE_DIRS for part in path.parts):
+            continue
+
+        if not any(part in INCLUDE_DIRS for part in path.parts):
+            continue
+
         selected_files.append({
-            "path": str(path.relative_to(repo_root)),
+            "path": str(path.relative_to(repo_root)).replace("\\", "/"),
             "content": path.read_text(encoding="utf-8", errors="ignore")
         })
 
@@ -282,6 +380,95 @@ def collect_frontend_files(repo_root: Path) -> List[Dict[str, str]]:
 
 #################################################################
 
+### AI 파일 선별
+
+def collect_ai_files(repo_root: Path) -> List[Dict[str, str]]:
+    """
+    AI 레포에서 'AI 했다는 증거'가 되는 핵심 파일만 선별
+    (프레임워크/역할 구분 없음)
+    """
+
+    repo_root = Path(repo_root)
+    selected_files: List[Dict[str, str]] = []
+
+    ALLOWED_EXTENSIONS = {
+        ".py",
+        ".ipynb",
+        ".sql",
+        ".yaml", ".yml"
+    }
+
+    INCLUDE_DIR_KEYWORDS = {
+        "data", "dataset", "datasets",
+        "preprocess", "etl", "feature",
+        "model", "models",
+        "train", "training",
+        "inference", "predict",
+        "experiment", "experiments",
+        "pipeline", "pipelines",
+        "airflow", "spark", "kafka",
+        "notebook", "notebooks"
+    }
+
+    EXCLUDE_DIRS = {
+        "__pycache__", ".git",
+        ".venv", "venv",
+        "node_modules",
+        "tests", "test",
+        "logs", "log",
+        "outputs", "results",
+        "tmp", "temp"
+    }
+
+    EXCLUDE_FILES = {
+        "__init__.py",
+        "setup.py",
+        "requirements.txt",
+        "pyproject.toml"
+    }
+
+    FILENAME_KEYWORDS = [
+        "train", "model", "embedding", "feature",
+        "preprocess", "dataset", "pipeline",
+        "inference", "predict", "experiment"
+    ]
+
+    for path in repo_root.rglob("*"):
+        if not path.is_file():
+            continue
+
+        if path.suffix not in ALLOWED_EXTENSIONS:
+            continue
+
+        if path.name in EXCLUDE_FILES:
+            continue
+
+        if any(part in EXCLUDE_DIRS for part in path.parts):
+            continue
+
+        # 디렉토리 기반 통과
+        dir_hit = any(
+            keyword in part.lower()
+            for part in path.parts
+            for keyword in INCLUDE_DIR_KEYWORDS
+        )
+
+        # 파일명 기반 통과
+        name_hit = any(
+            keyword in path.name.lower()
+            for keyword in FILENAME_KEYWORDS
+        )
+
+        if not (dir_hit or name_hit):
+            continue
+
+        selected_files.append({
+            "path": str(path.relative_to(repo_root)).replace("\\", "/"),
+            "content": path.read_text(encoding="utf-8", errors="ignore")
+        })
+
+    return selected_files
+################################################################
 
 ### 개별 파일 단위 요약 및 분석
 import os
