@@ -169,7 +169,7 @@ public class BookmarkServiceImpl implements BookmarkService {
                         .companyName(b.getJobPosting().getCompanyName())
                         .companyImage(b.getJobPosting().getCompanyImage())
                         .recruitTitle(b.getJobPosting().getRecruitTitle())
-                        .jobTitle(b.getJobPosting().getJobTitle())
+                        .jobTitle(b.getJobPosting().getJobRole())
                         .employmentType(b.getJobPosting().getEmploymentType())
                         .employmentStartDate(b.getJobPosting().getEmploymentStartDate())
                         .employmentEndDate(b.getJobPosting().getEmploymentEndDate())
