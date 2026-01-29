@@ -20,9 +20,13 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
-        // Mutable accessor 생성 (수정 가능하도록)
-        // MessageHeaderAccessor.getAccessor()는 읽기 전용일 수 있으므로 wrap() 사용
-        StompHeaderAccessor accessor = StompHeaderAccessor.wrap(message);
+        StompHeaderAccessor accessor = org.springframework.messaging.support.MessageHeaderAccessor
+                .getAccessor(message, StompHeaderAccessor.class);
+        
+        if (accessor == null) {
+            // Accessor가 없는 경우 wrap (방어 코드)
+             accessor = StompHeaderAccessor.wrap(message);
+        }
 
         if (accessor.getCommand() == null)
             return message;
@@ -61,6 +65,16 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
                     throw new AccessDeniedException("WS CONNECT: sessionAttributes is null");
                 }
                 sessionAttrs.put("userId", userId);
+
+                // WebSocket Principal 설정 (convertAndSendToUser 동작을 위해 필수)
+                // Principal.getName()이 userId 문자열과 같아야 함
+                org.springframework.security.authentication.UsernamePasswordAuthenticationToken authentication =
+                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                        String.valueOf(userId),
+                        null,
+                        java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_USER"))
+                    );
+                accessor.setUser(authentication);
 
                 log.debug("WS CONNECT OK userId={}", userId);
             } catch (AccessDeniedException e) {

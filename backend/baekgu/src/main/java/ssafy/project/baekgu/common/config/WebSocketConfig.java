@@ -20,11 +20,14 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        // 클라이언트가 구독(subscribe)하는 주소
-        registry.enableSimpleBroker("/topic");
+        // 클라이언트가 구독(subscribe)하는 주소 "/topic" 1:N , "/queue" 1:1
+        registry.enableSimpleBroker("/topic", "/queue");
 
         // 클라이언트 → 서버 메시지 prefix
         registry.setApplicationDestinationPrefixes("/app");
+
+        // 특정 사용자에게만 메시지 보내기 위한 prefix
+        registry.setUserDestinationPrefix("/user");
     }
 
     @Override
