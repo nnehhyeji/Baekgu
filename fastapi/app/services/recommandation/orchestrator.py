@@ -68,7 +68,7 @@ async def handle_analysis_orchestration(
         # 2. 백그라운드 워커 호출 (인자 전달 순서 확인)
         background_tasks.add_task(
             _analysis_pipeline_worker, 
-            user_id, owner_list, repo_list, user_input_list, position_list, framework_list, access_token, missing_tasks
+            user_id, owner_list, repo_list, user_input_list, access_token, missing_tasks
         )
 
         status_msg = f"{len(missing_tasks)}개의 신규 레포 분석 및 리포트 생성을 시작합니다." if missing_tasks else "기존 분석 데이터를 기반으로 리포트 생성을 시작합니다."
@@ -83,7 +83,7 @@ async def handle_analysis_orchestration(
 # ==========================
 # 2. Worker (실제 분석 수행)
 # ==========================
-async def _analysis_pipeline_worker(user_id, owner_list, repo_list, user_input_list, position_list, framework_list, access_token, missing_tasks):
+async def _analysis_pipeline_worker(user_id, owner_list, repo_list, user_input_list,access_token, missing_tasks):
     db = SessionLocal()
     repo_paths = [os.path.join(BASE_REPO_DIR, o, r) for o, r in zip(owner_list, repo_list)]
     try:
