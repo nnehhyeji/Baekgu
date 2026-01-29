@@ -17,6 +17,7 @@ import java.util.Map;
 public class ChatMessageWsController {
 
     private final ChatMessageService chatMessageService;
+    private final ssafy.project.baekgu.chat.service.ChatService chatService;
     private final SimpMessagingTemplate messagingTemplate;
 
     @MessageMapping("/chat/message")
@@ -34,5 +35,17 @@ public class ChatMessageWsController {
         messagingTemplate.convertAndSend("/topic/chat/room/" + chatMessageResponseDto.chatRoomId(),
             chatMessageResponseDto);
     }
+
+    @MessageMapping("/chat/read")
+    public void markRead(
+            @Payload ssafy.project.baekgu.chat.dto.request.ChatReadRequestDto req,
+            @Header("simpSessionAttributes") Map<String, Object> sessionAttrs
+    ) {
+        Long userId = (Long) sessionAttrs.get("userId");
+        if (userId == null) return;
+
+        chatService.markRead(userId, req.chatRoomId());
+    }
+
 
 }
