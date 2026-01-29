@@ -13,4 +13,5 @@ public interface CustomUserReportService {
 
     CustomUserReportListResponseDto getCustomUserReportList(Long userId, Pageable pageable);
 
+    void deleteCustomUserReportById(Long userId, Long customUserReportId);
 }

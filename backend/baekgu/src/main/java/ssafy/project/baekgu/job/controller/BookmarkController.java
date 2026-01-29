@@ -67,7 +67,6 @@ public class BookmarkController {
     ) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         bookmarkService.deleteBookmarkFolder(userId, bookmarkFolderId);
-
         return SuccessResponse.success("북마크 폴더 삭제 성공", null);
     }
 

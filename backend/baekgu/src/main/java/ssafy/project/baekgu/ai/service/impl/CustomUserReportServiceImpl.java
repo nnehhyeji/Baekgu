@@ -152,6 +152,18 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         return CustomUserReportListResponseDto.of(reportPage, summaryList);
     }
 
+    @Override
+    public void deleteCustomUserReportById(Long userId, Long customUserReportId) {
+        CustomUserReport customUserReport = customUserReportRepository.findById(customUserReportId).
+                orElseThrow(() -> new CustomException("해당 레포트를 찾을 수 없습니다.", ErrorCode.BAD_REQUEST));
+
+        if (!userId.equals(customUserReport.getUser().getId())) {
+            throw new CustomException("본인의 레포트만 삭제할 수 있습니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        customUserReportRepository.delete(customUserReport);
+    }
+
     private List<Long> callFastApiForRecommendation(Long reportId) {
         try {
             ForUserJobPostingResponseDto responseDto = fastApiWebClient.get()
