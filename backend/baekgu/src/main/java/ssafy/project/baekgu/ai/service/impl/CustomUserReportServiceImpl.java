@@ -118,7 +118,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
 
     @Override
     public void triggerAnalysis(Long userId, MultiAnalysisRequestDto requestDto) {
-
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
@@ -132,13 +131,12 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         log.info("access Token : {}", socialAccount.getGithubAccessToken());
 
         MultiAnalysisRequestDto finalDto = MultiAnalysisRequestDto.of(userId, socialAccount.getGithubAccessToken(), requestDto);
-
         fastApiWebClient.post()
-                .uri("/fastapi/v1/recommandation/") // FastAPI 서버의 엔드포인트
-                .bodyValue(finalDto) // AnalysisRequestDto의 필드명이 FastAPI와 같아야 함
+                .uri("/fastapi/v1/recommandation/")
+                .bodyValue(finalDto)
                 .retrieve()
-                .toBodilessEntity() // 결과값이 아닌 실행이 중요하므로 본문 없이 응답만 확인
-                .subscribe(); // 비동기 호출 (BackgroundTasks이므로 결과 대기 불필요)
+                .toBodilessEntity()
+                .subscribe();
     }
 
     @Override
