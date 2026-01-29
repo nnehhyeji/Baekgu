@@ -34,24 +34,33 @@ public class ChatMember {
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "chatroom_id", nullable = false)
+    @JoinColumn(name = "chat_room_id", nullable = false)
     private ChatRoom chatRoom;
 
     @Column(name = "last_read_at")
-    // 여기는 뭐 추가해줘야하지 음
     private LocalDateTime lastReadAt;
 
     @NotNull
-    @Column(name = "is_participated")
+    @Column(name = "unread_count", nullable = false)
+    private Long unreadCount;
+
+    @NotNull
+    @Column(name = "is_participated", nullable = false)
     private Boolean isParticipated; // TINYINT 매핑
 
     public void participate() {
         this.isParticipated = true;
         this.lastReadAt = LocalDateTime.now();
+        this.unreadCount = 0L;
     }
 
     public void leave() {
         this.isParticipated = false;
+    }
+
+    public void markReadNow() {
+        this.unreadCount = 0L;
+        this.lastReadAt = LocalDateTime.now();
     }
 
 }

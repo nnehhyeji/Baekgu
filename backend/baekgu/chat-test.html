@@ -123,6 +123,15 @@
 
         
         <div class="box">
+            <h3>🗂️ Room List (List API + Real-time)</h3>
+            <p><small>목록 조회 API + 실시간 웹소켓 이벤트가 통합된 목록입니다.</small></p>
+            <button onclick="loadRoomList()">Load My Room List</button>
+            <div id="roomList" style="border:1px solid #ddd; height:200px; overflow-y:auto; margin-top:10px;">
+                <div style="padding:10px; color:#999; text-align:center;">Click 'Load My Room List' or Wait for events...</div>
+            </div>
+        </div>
+
+        <div class="box">
             <h3>3. Load History (REST API)</h3>
             <div class="input-group">
                 <label>Job Posting ID:</label>
@@ -145,7 +154,17 @@
         </div>
 
         <div class="box">
-            <h3>Messages</h3>
+            <h3>5. Room Actions (API)</h3>
+            <div class="input-group">
+                <label>Room ID:</label>
+                <input type="text" id="actionRoomId" placeholder="Room ID for actions">
+            </div>
+            <button onclick="markAsRead()">Mark as Read</button>
+            <button onclick="leaveRoom()">Leave Room</button>
+        </div>
+
+        <div class="box">
+            <h3>Messages / Events</h3>
             <div id="messages"></div>
         </div>
     </div>
@@ -177,6 +196,17 @@
                 logMessage(`User ${msgBody.senderId || 'Unknown'}`, msgBody.content || message.body, 'received');
             });
             logMessage('System', `Subscribed to ${topic}`);
+
+            // Subscribe to Private Channel (Room List Updates / Read Receipts)
+            stompClient.subscribe('/user/queue/chat-rooms', (message) => {
+                console.log('Private Event:', message.body);
+                const msgBody = JSON.parse(message.body);
+                logMessage('📢 Private Event', JSON.stringify(msgBody), 'received');
+                
+                // Update Room List UI
+                updateRoomList(msgBody);
+            });
+            logMessage('System', 'Subscribed to /user/queue/chat-rooms');
         };
 
         stompClient.onWebSocketError = (error) => {
@@ -343,6 +373,143 @@
                 }
             })
             .catch(err => console.error(err));
+        }
+
+        function markAsRead() {
+            const token = document.getElementById('jwtToken').value.trim();
+            const roomId = document.getElementById('actionRoomId').value.trim();
+            if(!token || !roomId) { alert('Token/RoomID required'); return; }
+
+            fetch(`http://localhost:8080/api/chat-rooms/${roomId}/read`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            }).then(res => {
+                if(res.ok) logMessage('System', `Marked Room ${roomId} as Read`, 'sent');
+                else res.text().then(t => alert(t));
+            });
+        }
+
+        function leaveRoom() {
+            const token = document.getElementById('jwtToken').value.trim();
+            const roomId = document.getElementById('actionRoomId').value.trim();
+            if(!token || !roomId) { alert('Token/RoomID required'); return; }
+
+            fetch(`http://localhost:8080/api/v1/chat-rooms/${roomId}`, {
+                method: 'PATCH',
+                headers: { 'Authorization': `Bearer ${token}` }
+            }).then(async res => {
+                if(res.ok) {
+                    logMessage('System', `Left Room ${roomId}`, 'sent');
+                } else {
+                    const t = await res.text();
+                    alert('Fail: ' + t);
+                }
+            });
+
+
+        }
+
+        function loadRoomList() {
+            const token = document.getElementById('jwtToken').value.trim();
+            if(!token) { alert('Token required'); return; }
+
+            fetch('http://localhost:8080/api/v1/chat-rooms', {
+                method: 'GET',
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+            .then(res => res.json())
+            .then(res => {
+                console.log('Room List API:', res);
+                // Correct field name from DTO analysis: chatRoomResponseDtos
+                if(res.data && res.data.chatRoomResponseDtos) {
+                    const list = res.data.chatRoomResponseDtos;
+                    
+                    const listDiv = document.getElementById('roomList');
+                    listDiv.innerHTML = ''; // Clear placeholder
+                    
+                    // Render each
+                    list.forEach(room => updateRoomList(room, false)); 
+                    logMessage('System', `Loaded ${list.length} rooms from API`, 'received');
+                } else {
+                     alert('No rooms found or invalid response');
+                }
+            })
+            .catch(err => console.error(err));
+        }
+
+        function updateRoomList(roomData, prepend = true) {
+            const listDiv = document.getElementById('roomList');
+            if(listDiv.innerText.includes('Wait') || listDiv.innerText.includes('Click')) listDiv.innerHTML = '';
+
+            const roomId = roomData.chatRoomId || roomData.id; 
+            if(!roomId) return;
+
+            // Remove existing if any (to re-insert at top)
+            let existing = document.getElementById(`room-item-${roomId}`);
+            let existingCompany = '';
+            if(existing) {
+                // Try to preserve company name if event update doesn't have it
+                const companySpan = existing.querySelector('.company-name');
+                if(companySpan) existingCompany = companySpan.innerText;
+                existing.remove();
+            }
+
+            // Normalize Data
+            let content = '';
+            let timeVal = '';
+            let unread = 0;
+            let companyName = existingCompany;
+
+            if (roomData.lastMessageDto) {
+                // API Source
+                content = roomData.lastMessageDto.content;
+                timeVal = roomData.lastMessageDto.createAt;
+                if(roomData.jobPostingDto) companyName = roomData.jobPostingDto.companyName;
+                unread = roomData.unreadCount;
+            } else {
+                // Event Source
+                content = roomData.content || roomData.lastMessageContent || '(No content)';
+                timeVal = roomData.createdAt || roomData.lastMessageCreatedAt;
+                unread = roomData.unreadCount;
+                // Event doesn't have company name typically, keep existing or ignore
+            }
+
+            const timeStr = timeVal ? new Date(timeVal).toLocaleTimeString() : '';
+
+            const roomDiv = document.createElement('div');
+            roomDiv.id = `room-item-${roomId}`;
+            roomDiv.className = 'room-item';
+            roomDiv.style.borderBottom = '1px solid #eee';
+            roomDiv.style.padding = '8px';
+            roomDiv.style.cursor = 'pointer';
+            roomDiv.style.display = 'flex';
+            roomDiv.style.justifyContent = 'space-between';
+            roomDiv.style.alignItems = 'center';
+            roomDiv.style.backgroundColor = '#fff';
+            roomDiv.onmouseover = () => roomDiv.style.backgroundColor = '#f0f8ff';
+            roomDiv.onmouseout = () => roomDiv.style.backgroundColor = '#fff';
+            
+            roomDiv.onclick = () => {
+                    document.getElementById('roomId').value = roomId;
+                    document.getElementById('actionRoomId').value = roomId;
+            };
+
+            roomDiv.innerHTML = `
+                <div>
+                    <strong>Room ${roomId}</strong> <small class="company-name" style="color:#aaa;">${companyName || ''}</small><br>
+                    <span style="color:#666; font-size:0.9em;">${content || ''}</span>
+                </div>
+                <div style="text-align:right;">
+                    <small style="color:#999;">${timeStr}</small><br>
+                    ${unread > 0 ? `<span style="background:red; color:white; border-radius:10px; padding:2px 8px; font-size:0.8em; margin-top:2px; display:inline-block;">${unread}</span>` : ''}
+                </div>
+            `;
+
+            if(prepend) {
+                listDiv.prepend(roomDiv);
+            } else {
+                listDiv.appendChild(roomDiv);
+            }
         }
 
         function createMessageElement(sender, msg, type, id) {
