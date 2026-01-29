@@ -45,9 +45,7 @@ const RepositorySelection = () => {
     // 분석 시작 핸들러
     const handleStartAnalysis = () => {
         setIsModalOpen(false);
-        // TODO: 실제 분석 로직 또는 다음 페이지 이동
-        console.log("분석 시작:", selectedRepos);
-        navigate('/ai-reports/result'); // 예시 경로
+        navigate('/ai-reports/setting', { state: { selectedRepos } });
     };
 
     return (
