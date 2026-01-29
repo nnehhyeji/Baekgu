@@ -20,9 +20,9 @@ const ResumeItem = ({ company, job, time }) => {
                     <p className="text-xs text-gray-400">마지막 수정: {time}</p>
                 </div>
 
-                <button className="px-4 py-1.5 rounded-full border border-gray-300 text-sm text-gray-600 hover:bg-black hover:text-white hover:border-black transition-colors z-10">
+                <Link to="/cover-letter/write" className="px-4 py-1.5 rounded-full border border-gray-300 text-sm text-gray-600 hover:bg-black hover:text-white hover:border-black transition-colors z-10">
                     이어서 작성
-                </button>
+                </Link>
 
                 {/* 
                     종이 접힘 애니메이션 (Peel Effect)
@@ -60,7 +60,7 @@ const ResumeList = () => {
                     <FileText className="text-gray-600" size={20} />
                     <h3 className="text-lg font-bold text-gray-800">작성 중인 자기소개서</h3>
                 </div>
-                <Link to="#" className="text-xs text-gray-500 flex items-center gap-1 hover:text-black">
+                <Link to="/cover-letters" className="text-xs text-gray-500 flex items-center gap-1 hover:text-black">
                     더보기 <ArrowRight size={12} />
                 </Link>
             </div>
