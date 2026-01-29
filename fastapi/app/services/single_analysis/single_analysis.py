@@ -47,7 +47,7 @@ class RepoRequest(BaseModel):
 # ==========================
 # Service Entry Point
 # ==========================
-def run_github_single_analysis(owner, repo, user_input, user_id, position, framework=None) -> int:
+def run_github_single_analysis(owner, repo, user_input, user_id, position, access_token, framework=None) -> int:
     """
     GitHub 단일 레포 분석 서비스 - 분석 완료 후 DB 자동 저장
     """
@@ -58,7 +58,7 @@ def run_github_single_analysis(owner, repo, user_input, user_id, position, frame
         if not os.path.exists(repo_root) or not os.path.exists(os.path.join(repo_root, ".git")):
             print(f"📦 [0/5] 레포지토리를 찾을 수 없음. 수집 시작: {owner}/{repo}")
             # RepoRequest 객체 생성 (제공해주신 pydantic 모델 활용)
-            req = RepoRequest(owner=owner, repo=repo, base_dir=BASE_REPO_DIR)
+            req = RepoRequest(owner=owner, repo=repo, access_token=access_token, base_dir=BASE_REPO_DIR)
             # 클론 및 커밋 수집 실행
             repo_root = collect_github_commits(req)
         else:

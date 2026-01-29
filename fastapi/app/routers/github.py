@@ -10,6 +10,7 @@ router = APIRouter(
 class RepoRequest(BaseModel):
     owner: str
     repo: str
+    access_token: str
 
 
 @router.post("/clone")
@@ -22,6 +23,7 @@ async def clone_repo(request: RepoRequest, background_tasks: BackgroundTasks):
         run_github_analysis,
         owner=request.owner,
         repo=request.repo,
+        access_token=request.access_token,
         base_dir=None  
     )
     return {
