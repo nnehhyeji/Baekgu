@@ -1,0 +1,34 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/submission/repository/query/impl/SubmissionQueryRepositoryImpl.java",
+  "project_subject_signals": [
+    "회원 인증",
+    "코드 제출",
+    "매칭 알고리즘"
+  ],
+  "frameworks": [
+    "QueryDSL"
+  ],
+  "libraries": [
+    "org.springframework.data.domain.Pageable",
+    "org.springframework.data.domain.Sort",
+    "com.querydsl.core.group.GroupBy"
+  ],
+  "core_features": [
+    {
+      "feature_name": "Submission Filtering",
+      "feature_description": "제출된 코드의 필터링 기능",
+      "implementation_method": "BooleanExpression을 사용하여 조건에 맞는 제출을 필터링",
+      "job_value": "조건 기반의 데이터 필터링 능력을 보여줌"
+    },
+    {
+      "feature_name": "Submission Sorting",
+      "feature_description": "제출된 코드의 정렬 기능",
+      "implementation_method": "OrderSpecifier를 사용하여 execTime, memory, createdAt에 따라 정렬",
+      "job_value": "정렬 알고리즘 구현 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "정렬 기준을 더 다양화하여 사용자 맞춤형 정렬 기능을 추가할 수 있음.",
+    "BooleanExpression의 조건을 더 세분화하여 필터링 기능을 강화할 수 있음."
+  ]
+}

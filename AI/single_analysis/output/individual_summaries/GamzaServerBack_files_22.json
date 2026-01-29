@@ -1,0 +1,38 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/service/jwt/JwtTokenProvider.java",
+  "project_subject_signals": [
+    "JWT 토큰 관리",
+    "사용자 인증 및 권한 부여"
+  ],
+  "frameworks": [
+    "Jakarta EE"
+  ],
+  "libraries": [
+    "Gson",
+    "jjwt"
+  ],
+  "core_features": [
+    {
+      "feature_name": "JWT 토큰 생성",
+      "feature_description": "사용자의 정보를 기반으로 JWT 토큰을 생성하는 기능",
+      "implementation_method": "사용자 정보를 JSON 형태로 변환 후 암호화하여 토큰으로 생성",
+      "job_value": "JWT 기반 인증 시스템 구현 능력"
+    },
+    {
+      "feature_name": "JWT 토큰 검증",
+      "feature_description": "전달된 JWT 토큰의 유효성을 검증하는 기능",
+      "implementation_method": "서명 키를 사용하여 토큰의 서명을 검증",
+      "job_value": "보안 인증 시스템의 신뢰성 확보 능력"
+    },
+    {
+      "feature_name": "JWT 토큰에서 정보 추출",
+      "feature_description": "JWT 토큰에서 사용자 정보를 추출하는 기능",
+      "implementation_method": "토큰을 파싱하여 클레임을 추출하고, 이를 JSON 객체로 변환",
+      "job_value": "데이터 처리 및 변환 능력"
+    }
+  ],
+  "improvement_suggestions": [
+    "코드의 가독성을 높이기 위해 메서드에 대한 주석을 추가하는 것이 좋습니다.",
+    "예외 처리를 보다 세분화하여 각 상황에 맞는 에러 메시지를 제공하는 것이 필요합니다."
+  ]
+}

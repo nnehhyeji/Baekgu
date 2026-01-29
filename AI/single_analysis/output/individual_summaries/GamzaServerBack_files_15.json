@@ -1,0 +1,26 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/repository/querydslRepository/ProjectCustomRepositoryImpl.java",
+  "project_subject_signals": [
+    "프로젝트 관리",
+    "이미지 처리",
+    "데이터 조회"
+  ],
+  "frameworks": [
+    "QueryDSL"
+  ],
+  "libraries": [
+    "lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "findProjectsWithImages",
+      "feature_description": "프로젝트와 관련된 이미지를 함께 조회하는 기능",
+      "implementation_method": "JPAQueryFactory를 사용하여 프로젝트와 이미지를 조인하고 조건에 맞는 결과를 반환",
+      "job_value": "JPA 및 QueryDSL을 활용한 데이터베이스 쿼리 최적화 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "쿼리 성능을 개선하기 위해 인덱스를 활용할 수 있는지 검토 필요",
+    "조건문을 좀 더 간결하게 작성하여 가독성을 높일 수 있음"
+  ]
+}

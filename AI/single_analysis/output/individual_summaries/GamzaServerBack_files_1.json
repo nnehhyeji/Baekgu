@@ -1,0 +1,32 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/controller/AdminController.java",
+  "project_subject_signals": [
+    "프로젝트 관리",
+    "사용자 승인 및 삭제 기능"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "Swagger",
+    "Lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "프로젝트 수정 승인",
+      "feature_description": "관리자가 프로젝트 수정 요청을 승인하는 기능",
+      "implementation_method": "adminService.approveFixedExecutionApplication 메서드를 호출하여 승인 처리",
+      "job_value": "백엔드 서비스에서의 비즈니스 로직 처리 능력을 보여줌"
+    },
+    {
+      "feature_name": "프로젝트 수정 삭제",
+      "feature_description": "관리자가 프로젝트 수정 요청을 삭제하는 기능",
+      "implementation_method": "adminService.removeFixedExecutionApplication 메서드를 호출하여 삭제 처리",
+      "job_value": "데이터 관리 및 오류 처리 능력을 강조함"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 더 세분화하여 다양한 오류 상황에 대한 대응력을 높일 수 있음.",
+    "API 응답 메시지를 국제화(i18n)하여 다국어 지원을 고려할 수 있음."
+  ]
+}

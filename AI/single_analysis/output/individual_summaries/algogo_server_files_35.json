@@ -1,0 +1,29 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/review/repository/UserReviewReactionRepository.java",
+  "project_subject_signals": [
+    "회원 리뷰 관리",
+    "사용자 반응 처리"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "리뷰 삭제",
+      "feature_description": "특정 리뷰 ID에 해당하는 리뷰를 삭제하는 기능",
+      "implementation_method": "deleteByReview_Id(Long reviewId) 메서드를 통해 구현됨",
+      "job_value": "데이터베이스에서 특정 데이터를 삭제하는 능력을 보여줌"
+    },
+    {
+      "feature_name": "사용자 리뷰 반응 조회",
+      "feature_description": "특정 사용자와 리뷰 ID에 해당하는 반응을 조회하는 기능",
+      "implementation_method": "findByUser_IdAndReview_Id(Long userId, Long reviewId) 메서드를 통해 구현됨",
+      "job_value": "복합 조건으로 데이터를 조회하는 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 Javadoc 주석을 추가하여 코드 가독성을 높일 수 있음.",
+    "예외 처리 로직을 추가하여 데이터베이스 작업의 안정성을 향상시킬 수 있음."
+  ]
+}

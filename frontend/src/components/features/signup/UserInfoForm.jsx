@@ -1,0 +1,186 @@
+import React, { useState, useEffect } from 'react';
+import InputGroup from '../../common/InputGroup';
+import StackedInputGroup from '../../common/StackedInputGroup';
+import Button from '../../common/Button';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+
+const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 단계 진행에 사용됨
+    const navigate = useNavigate();
+    const [formData, setFormData] = useState({
+        nickname: '',
+        password: '',
+        confirmPassword: ''
+    });
+
+    const [errors, setErrors] = useState({
+        nickname: '',
+        password: '',
+        confirmPassword: ''
+    });
+
+    const [nicknameStatus, setNicknameStatus] = useState('idle'); // 상태: idle, available, duplicate, invalid
+
+    // 유효성 검사 (Regex)
+    // 백엔드 규격에 맞는 정규식
+    const nicknameRegex = /^[가-힣a-zA-Z0-9]{2,10}$/;
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,20}$/;
+
+    // Handlers
+    // Handlers
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+
+        // 닉네임이 변경되면 중복 확인 상태 초기화 (다시 확인해야 함)
+        if (name === 'nickname') {
+            setNicknameStatus('idle');
+        }
+    };
+
+    const handleNicknameCheck = () => {
+        if (!nicknameRegex.test(formData.nickname)) {
+            setNicknameStatus('invalid');
+            return;
+        }
+        // 백엔드와 연결해야 함 
+        // TODO: 실제 API 호출로 대체 필요 (예: axios.get('/api/check-nickname'))
+        // 현재는 "baekgu" 만 중복된 것으로 시뮬레이션 중
+        if (formData.nickname === 'baekgu') {
+            setNicknameStatus('duplicate');
+        } else {
+            setNicknameStatus('available');
+        }
+    };
+
+    // 실시간 비밀번호 유효성 검사
+    useEffect(() => {
+        // 비밀번호 형식 검사
+        if (formData.password && !passwordRegex.test(formData.password)) {
+            setErrors(prev => ({ ...prev, password: '영문, 숫자, 특수문자 포함 8자 이상 20자 이하를 사용해 주세요.' }));
+        } else {
+            setErrors(prev => ({ ...prev, password: '' }));
+        }
+
+        // 비밀번호 일치 확인
+        if (formData.confirmPassword && formData.password !== formData.confirmPassword) {
+            setErrors(prev => ({ ...prev, confirmPassword: '비밀번호가 일치하지 않습니다.' }));
+        } else {
+            setErrors(prev => ({ ...prev, confirmPassword: '' }));
+        }
+    }, [formData.password, formData.confirmPassword]);
+
+    const isFormValid =
+        nicknameStatus === 'available' &&
+        !errors.password && formData.password &&
+        !errors.confirmPassword && formData.confirmPassword;
+
+    return (
+        <div className="flex flex-col items-center justify-center w-full max-w-[600px] gap-8">
+            {/* 메시지 박스 */}
+            <div className="w-full bg-[#C2BAB5]/[0.08] border-l-4 border-[#C2BAB5] p-6 text-center">
+                <h3 className="text-gray-800 font-bold text-lg mb-1">백구의 친구가 되어주셔서 감사합니다.</h3>
+                <p className="text-[#A5A5A5] text-sm">** We are friends ! **</p>
+            </div>
+
+            {/* Form Fields */}
+            <div className="w-full space-y-8">
+                {/* 사용자 정보 섹션 */}
+                {/* 사용자 정보 섹션 */}
+                <div>
+                    <h4 className="text-sm font-bold text-gray-800 mb-2">사용자 정보 <span className="text-blue-500">•</span></h4>
+
+                    <StackedInputGroup>
+                        <InputGroup
+                            placeholder="team@naver.com"
+                            readOnly
+                            value="team@naver.com"
+                            inlineLabel="이메일"
+                        />
+                        <InputGroup
+                            placeholder=""
+                            name="nickname"
+                            value={formData.nickname}
+                            onChange={handleChange}
+                            buttonText={nicknameStatus === 'available' ? "사용 가능" : "중복 확인"}
+                            buttonClassName={nicknameStatus === 'available' ? "bg-transparent text-[#C2BAB5]" : ""}
+                            onButtonClick={handleNicknameCheck}
+                            inlineLabel="닉네임"
+                            className={`${nicknameStatus === 'invalid' || nicknameStatus === 'duplicate' ? 'z-10' : ''}`}
+                            errorMessage={
+                                nicknameStatus === 'invalid' ? "한글, 영문, 숫자만 가능 (특수문자 금지), 2~10자" :
+                                    nicknameStatus === 'duplicate' ? "이미 존재하는 닉네임입니다." : ""
+                            }
+                            helperText={
+                                nicknameStatus === 'available'
+                                    ? <span className="text-blue-400">사용 가능한 닉네임입니다.</span>
+                                    : "한글, 영문, 숫자만 가능 (특수문자 금지), 2~10자"
+                            }
+                        />
+                    </StackedInputGroup>
+                </div>
+
+                {/* 비밀번호 섹션 */}
+                <div>
+                    <h4 className="text-sm font-bold text-gray-800 mb-2">
+                        비밀번호 <span className="text-blue-500 mr-2">•</span>
+                        <span className={`text-[10px] font-normal ${errors.password ? 'text-red-400' : 'text-[#A5A5A5]'}`}>
+                            영문, 숫자, 특수문자 포함 8자 이상 20자 이하를 사용해 주세요.
+                        </span>
+                    </h4>
+
+                    <StackedInputGroup>
+                        <InputGroup
+                            type="password"
+                            placeholder="비밀번호"
+                            name="password"
+                            value={formData.password}
+                            onChange={handleChange}
+                            inlineLabel="비밀번호"
+                            className={`${errors.password ? 'z-10' : ''}`}
+                            errorMessage={!!errors.password}
+                        />
+                        <InputGroup
+                            type="password"
+                            placeholder="비밀번호 확인"
+                            name="confirmPassword"
+                            value={formData.confirmPassword}
+                            onChange={handleChange}
+                            inlineLabel="비밀번호 확인"
+                            className={`${errors.confirmPassword ? 'z-10' : ''}`}
+                            errorMessage={errors.confirmPassword}
+                            helperText={errors.confirmPassword && "비밀번호가 일치하지 않습니다."}
+                        />
+                    </StackedInputGroup>
+                </div>
+            </div>
+
+            {/* 버튼 영역 */}
+            <div className="w-full mt-4">
+                <Button
+                    variant="primary"
+                    className={!isFormValid
+                        ? "!bg-white !border !border-[#C2BAB5] !text-[#C2BAB5] hover:!bg-white cursor-not-allowed shadow-none"
+                        : ""}
+                    disabled={!isFormValid}
+                    onClick={() => {
+                        toast.success("가입이 완료되었습니다!", {
+                            position: "top-center",
+                            autoClose: 1500, // 토스트 유지 시간
+                            onClose: () => navigate('/login'), // 토스트 닫히면 이동
+                            closeOnClick: true,
+                        });
+                        // navigate('/login'); // 즉시 이동 제거 (onClose로 대체)
+                    }}
+                >
+                    가입하기
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 ml-1">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                </Button>
+            </div>
+        </div>
+    );
+};
+
+export default UserInfoForm;

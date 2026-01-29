@@ -1,0 +1,33 @@
+{
+  "target_roles": "Backend",
+  "core_skills": [
+    "Java",
+    "Spring",
+    "Spring Boot",
+    "Spring Data JPA",
+    "RESTful API 설계 및 구현",
+    "데이터베이스 쿼리",
+    "트랜잭션 관리",
+    "예외 처리",
+    "API 문서화 (Swagger)"
+  ],
+  "project_experience_summary": [
+    "월별 지출 및 결제 정보 조회 기능을 RESTful API로 구현",
+    "목표 저축 가입 및 계좌 기반 목표 저축 조회 기능을 구현",
+    "자동이체 알림 설정 변경 기능을 트랜잭션 관리와 함께 구현",
+    "시스템 시간 조회 API를 구현",
+    "데이터베이스 상호작용을 통해 비즈니스 로직을 구현"
+  ],
+  "strength_keywords": [
+    "RESTful API",
+    "JPA",
+    "트랜잭션",
+    "데이터베이스",
+    "Spring Boot",
+    "Java"
+  ],
+  "collaboration_skills": [
+    "다인 협업",
+    "명확한 커밋 메시지 작성 (개선 필요)"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/program/repository/ProgramTypeRepository.java",
+  "project_subject_signals": [
+    "프로그램 유형 관리",
+    "데이터베이스 접근",
+    "JPA 사용"
+  ],
+  "frameworks": [
+    "Spring"
+  ],
+  "libraries": [
+    "Spring Data JPA"
+  ],
+  "core_features": [
+    {
+      "feature_name": "프로그램 유형 조회",
+      "feature_description": "프로그램 유형을 이름으로 조회하는 기능",
+      "implementation_method": "JpaRepository를 상속받아 Optional<ProgramType> findByName(String name) 메서드를 구현",
+      "job_value": "JPA를 활용한 데이터베이스 접근 능력을 보여줌"
+    }
+  ],
+  "improvement_suggestions": [
+    "메서드에 대한 추가적인 예외 처리 로직을 구현할 수 있음"
+  ]
+}

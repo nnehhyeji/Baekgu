@@ -11,31 +11,31 @@ from app.services.company_analysis.orchestrator import run_company_analysis
 
 scheduler = AsyncIOScheduler(timezone="Asia/Seoul")
 
-# def start_scheduler():
-#     if scheduler.state == STATE_RUNNING:
-#         print("⏭️ 스케줄러가 이미 실행중입니다.")
-#         return
-#     scheduler.add_job(
-#         run_daily_recruit_crawl,
-#         CronTrigger(hour=0, minute=0),
-#         id="daily_recruit_crawl",
-#         replace_existing=True,
-#         max_instances=1,
-#         coalesce=True
-#     )
-#     scheduler.start()
-
 def start_scheduler():
-    if scheduler.state != STATE_RUNNING:
-        scheduler.start()
-
-    # DateTrigger에 시간을 주지 않으면 '지금 즉시 1회' 실행됩니다.
+    if scheduler.state == STATE_RUNNING:
+        print("⏭️ 스케줄러가 이미 실행중입니다.")
+        return
     scheduler.add_job(
         run_daily_recruit_crawl,
-        trigger=DateTrigger(run_date=datetime.now()), 
-        id="one_time_crawl"
+        CronTrigger(hour=0, minute=0),
+        id="daily_recruit_crawl",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True
     )
-    print("📢 1회성 크롤링 작업이 예약되었습니다.")
+    scheduler.start()
+
+# def start_scheduler():
+#     if scheduler.state != STATE_RUNNING:
+#         scheduler.start()
+
+#     # DateTrigger에 시간을 주지 않으면 '지금 즉시 1회' 실행됩니다.
+#     scheduler.add_job(
+#         run_daily_recruit_crawl,
+#         trigger=DateTrigger(run_date=datetime.now()), 
+#         id="one_time_crawl"
+#     )
+#     print("📢 1회성 크롤링 작업이 예약되었습니다.")
 
 
 def shutdown_scheduler():

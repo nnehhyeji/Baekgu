@@ -1,0 +1,29 @@
+{
+  "path": "src/main/java/gamza/project/gamzaweb/repository/ContainerRepository.java",
+  "project_subject_signals": [
+    "컨테이너 관리",
+    "사용자 기반 데이터 처리"
+  ],
+  "frameworks": [
+    "Spring Data JPA"
+  ],
+  "libraries": [],
+  "core_features": [
+    {
+      "feature_name": "Container ID 조회",
+      "feature_description": "특정 사용자에 대한 컨테이너 ID를 조회하는 기능",
+      "implementation_method": "@Query 어노테이션을 사용하여 JPQL 쿼리를 정의",
+      "job_value": "데이터베이스 쿼리 작성 및 ORM 사용 능력을 보여줌"
+    },
+    {
+      "feature_name": "Application에 따른 ContainerEntity 조회",
+      "feature_description": "주어진 ApplicationEntity에 기반하여 ContainerEntity를 조회하는 기능",
+      "implementation_method": "메서드 이름 규칙에 따라 자동으로 쿼리를 생성",
+      "job_value": "Spring Data JPA의 기능을 활용한 효율적인 데이터 접근 방식 이해를 나타냄"
+    }
+  ],
+  "improvement_suggestions": [
+    "쿼리 성능 최적화를 위해 인덱스를 고려할 수 있음",
+    "예외 처리를 추가하여 데이터 조회 시 안정성을 높일 수 있음"
+  ]
+}

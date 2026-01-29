@@ -1,0 +1,48 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Navbar from './components/layout/Navbar';
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import FindPassword from './pages/FindPassword';
+import MyPage from './pages/MyPage';
+import EditProfilePage from './pages/EditProfilePage';
+import JobPostings from './pages/JobPostings';
+import CoverLetterWrite from './pages/CoverLetterWrite';
+import CoverLetterList from './pages/CoverLetterList';
+
+
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+function App() {
+  return (
+    <BrowserRouter>
+      <ToastContainer
+        position="top-center"
+        autoClose={2000}
+        hideProgressBar
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/find-password" element={<FindPassword />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/mypage" element={<MyPage />} />
+        <Route path="/mypage/edit" element={<EditProfilePage />} />
+        <Route path="/job-postings" element={<JobPostings />} />
+        <Route path="/cover-letters" element={<CoverLetterList />} />
+        <Route path="/cover-letter/write" element={<CoverLetterWrite />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;

@@ -1,0 +1,33 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/user/service/impl/UserServiceImpl.java",
+  "project_subject_signals": [
+    "회원 인증",
+    "비밀번호 관리",
+    "이메일 발송"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "jakarta.mail",
+    "lombok"
+  ],
+  "core_features": [
+    {
+      "feature_name": "이메일 발송",
+      "feature_description": "사용자에게 임시 비밀번호를 이메일로 발송하는 기능",
+      "implementation_method": "JavaMailSender를 사용하여 MimeMessage를 생성하고, 이메일 내용을 설정한 후 전송",
+      "job_value": "이메일 발송 기능 구현을 통해 JavaMail API와 Spring Framework의 통합 사용 능력을 보여줌"
+    },
+    {
+      "feature_name": "임시 비밀번호 발급",
+      "feature_description": "사용자가 요청한 임시 비밀번호를 생성하고 이메일로 전송하는 기능",
+      "implementation_method": "임시 비밀번호를 생성한 후, sendPasswordEmail 메서드를 통해 이메일로 발송",
+      "job_value": "비밀번호 관리 기능을 통해 사용자 인증 및 보안 관련 역량을 강조"
+    }
+  ],
+  "improvement_suggestions": [
+    "예외 처리 로직을 개선하여 다양한 오류 상황에 대한 세부적인 피드백을 제공할 수 있도록 한다.",
+    "이메일 발송 기능의 테스트 케이스를 추가하여 안정성을 높인다."
+  ]
+}

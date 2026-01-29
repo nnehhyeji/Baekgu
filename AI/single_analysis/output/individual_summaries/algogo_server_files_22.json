@@ -1,0 +1,34 @@
+{
+  "path": "src/main/java/com/ssafy/algogo/program/problemset/service/impl/ProblemSetServiceImpl.java",
+  "project_subject_signals": [
+    "문제 집합 관리",
+    "프로그램 문제 검색",
+    "페이지네이션 처리"
+  ],
+  "frameworks": [
+    "Spring Framework"
+  ],
+  "libraries": [
+    "javax.transaction.Transactional",
+    "org.springframework.data.domain.Pageable",
+    "org.springframework.data.domain.Page"
+  ],
+  "core_features": [
+    {
+      "feature_name": "문제 집합 검색",
+      "feature_description": "주어진 키워드를 기반으로 문제 집합을 검색한다.",
+      "implementation_method": "escapeLike 메소드를 사용하여 키워드를 이스케이프 처리하고, programQueryRepository를 통해 검색 결과를 반환한다.",
+      "job_value": "검색 기능 구현 능력을 보여준다."
+    },
+    {
+      "feature_name": "페이지네이션 처리",
+      "feature_description": "검색 결과를 페이지 단위로 나누어 반환한다.",
+      "implementation_method": "Pageable 객체를 사용하여 페이지 정보를 관리하고, PageImpl을 통해 결과를 반환한다.",
+      "job_value": "효율적인 데이터 처리 및 사용자 경험 개선 능력을 보여준다."
+    }
+  ],
+  "improvement_suggestions": [
+    "입력된 키워드가 null 또는 빈 문자열일 경우에 대한 예외 처리를 강화할 수 있다.",
+    "검색 성능을 개선하기 위해 인덱스 최적화를 고려할 수 있다."
+  ]
+}
