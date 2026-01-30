@@ -85,9 +85,33 @@ const JobPostings = () => {
     const [selectedJob, setSelectedJob] = useState(null);
     const [searchParams, setSearchParams] = useSearchParams();
 
-    // URL 파라미터가 변경될 때마다 모달 상태 업데이트
+    // URL 파라미터가 변경될 때마다 모달 상태 업데이트 및 정렬 처리
     useEffect(() => {
         const jobId = searchParams.get('jobId');
+        const sort = searchParams.get('sort');
+
+        // 정렬 처리
+        let jobs = [...MOCK_JOBS];
+        if (sort === 'recommendation') {
+            // 추천순 정렬 시뮬레이션 (AI 분석 결과의 recommendedJobs 순서와 맞춤)
+            // 여기서는 임시로 특정 ID 순서로 정렬 (1, 2, 3이 상위로 오도록)
+            const recommendedIds = [1, 2, 3];
+            jobs.sort((a, b) => {
+                const aIndex = recommendedIds.indexOf(a.id);
+                const bIndex = recommendedIds.indexOf(b.id);
+
+                if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+                if (aIndex !== -1) return -1;
+                if (bIndex !== -1) return 1;
+                return 0;
+            });
+            setFilteredJobs(jobs);
+        } else {
+            // 기본 정렬 (초기화)
+            setFilteredJobs(MOCK_JOBS);
+        }
+
+        // 모달 처리
         if (jobId) {
             const job = MOCK_JOBS.find(j => j.id === parseInt(jobId));
             if (job) {
