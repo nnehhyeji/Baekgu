@@ -229,10 +229,7 @@ def save_posting(item: Dict[str, Any]):
                 new_ocr = models.JobPostingOCR(
                     job_posting_id=new_posting.id,
                     company_name=ocr_result.get("company") or item["company_name"],
-                    job_role=matched_job_info.get("job_role"),
-                    employment_type=item["employment_type"],
-                    
-                    # [변경됨] job_info 리스트를 통째로 JSON 컬럼에 저장
+                    job_role=matched_job_info.get("job_role"),  
                     job_info=matched_job_info.get("job_info", []) 
                 )
                 db.add(new_ocr)
@@ -444,22 +441,19 @@ async def run_recruit_crawl() -> str:
                             
                             if temp_file:
                                 full_path = os.path.join(RECRUIT_IMG_DIR, temp_file)
-                                print(full_path)
-
-                                if is_valid_recruit_image(full_path):
-                                    print(f"🔍 [OCR] 유효한 공고 이미지 확인 -> 분석 시작")
-                                    saved_file_name = temp_file # 유효하므로 저장 파일명으로 확정
-                                    # OCR 함수 호출 
-                                    try:
-                                        ocr_res = await process_ocr_analysis(
-                                            image_path=full_path,
-                                            company_name=base["company_name"],
-                                            job_roles=job_roles_list
-                                        )
-                                    except Exception as e:
-                                        print(f"❌ OCR 함수 에러: {e}")
-                                    
-                                    ocr_cache[rid] = {"file_name": saved_file_name, "result": ocr_res}
+                                print(full_path)                            
+                                saved_file_name = temp_file
+                                # OCR 함수 호출 
+                                try:
+                                    ocr_res = await process_ocr_analysis(
+                                        image_path=full_path,
+                                        company_name=base["company_name"],
+                                        job_roles=job_roles_list
+                                    )
+                                except Exception as e:
+                                    print(f"❌ OCR 함수 에러: {e}")
+                                
+                                ocr_cache[rid] = {"file_name": saved_file_name, "result": ocr_res}
 
                     # 5. [저장] 직무(Question Set) 별로 데이터 구성 후 즉시 저장
                     for q_set in questions:

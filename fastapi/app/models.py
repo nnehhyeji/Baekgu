@@ -47,7 +47,6 @@ class JobPostingOCR(Base):
     job_posting_id = Column(BigInteger, nullable=False)     
     company_name = Column(String(255))
     job_info = Column(JSON) 
-    employment_type = Column(String(255))
     job_role = Column(String(255))
 
 
