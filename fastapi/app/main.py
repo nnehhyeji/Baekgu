@@ -13,18 +13,18 @@ from .database import engine
 
 load_dotenv() 
 
-# 스케쥴러
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # 시작
+# # 스케쥴러
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     # 시작
     
-    start_scheduler()
-    yield
-    # 종료
-    shutdown_scheduler()
+#     start_scheduler()
+#     yield
+#     # 종료
+#     shutdown_scheduler()
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI()
 
 # 라우터 등록
 # 기업 분석 라우터

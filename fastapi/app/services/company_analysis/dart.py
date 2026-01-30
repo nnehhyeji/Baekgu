@@ -1,7 +1,7 @@
 import os
 import json
 import re
-from openai import OpenAI
+from openai import AsyncOpenAI
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -9,7 +9,7 @@ load_dotenv()
 # ==============================
 # GPT 설정
 # ==============================
-client = OpenAI(
+client = AsyncOpenAI(
     api_key=os.getenv("GMS_API_KEY"),
     base_url=os.getenv("GMS_GPT_BASE_URL")
 )
@@ -46,7 +46,7 @@ def safe_json_loads(raw_text: str) -> dict:
 # ==============================
 # DART txt → 요약
 # ==============================
-def summarize_dart_txt(dart_text: str) -> dict | None:
+async def summarize_dart_txt(dart_text: str) -> dict | None:
     if not dart_text or not isinstance(dart_text, str):
         return None
 
@@ -72,7 +72,7 @@ def summarize_dart_txt(dart_text: str) -> dict | None:
 {dart_text}
 """.strip()
 
-    response = client.responses.create(
+    response = await client.responses.create(
         model=MODEL_NAME,
         input=prompt
     )
@@ -83,13 +83,13 @@ def summarize_dart_txt(dart_text: str) -> dict | None:
 # ==============================
 # 외부 인터페이스 
 # ==============================
-def run_dart_analysis(dart_text: str) -> dict | None:
+async def run_dart_analysis(dart_text: str) -> dict | None:
     """
     DART 공시 txt → 기업 분석 JSON 생성
     return: 생성된 json 파일 경로
     """
 
-    summary = summarize_dart_txt(dart_text)
+    summary = await summarize_dart_txt(dart_text)
 
     if not summary:
         return None
