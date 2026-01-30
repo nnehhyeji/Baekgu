@@ -24,6 +24,13 @@ public class CustomUserReport {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private CustomUserReportAnalysisStatus buildStatus = CustomUserReportAnalysisStatus.PENDING;
+
+    @Builder.Default
+    private int progress = 0; // 진행률
+
     @Column(name = "custom_user_report_name")
     private String customUserReportName;
 
@@ -50,11 +57,9 @@ public class CustomUserReport {
     @Column(name = "collaboration_skills", columnDefinition = "json")
     private String collaborationSkills;
 
-    @NotNull
     @Column(name = "user_identity", columnDefinition = "TEXT")
     private String userIdentity;
 
-    @NotNull
     @Column(name = "analysis_id_1")
     private Long analysisId1;
 
@@ -68,5 +73,28 @@ public class CustomUserReport {
     @Column(name = "created_at", updatable = false)
     @CreatedDate
     private LocalDateTime createdAt; // 생성 일자
+
+    // 비즈니스 로직: 진행률 및 상태 업데이트
+    public void updateProgress(int progress, CustomUserReportAnalysisStatus status) {
+        this.progress = progress;
+        this.buildStatus = status;
+    }
+
+    // COMPLTED  됐을때 아래 로직을 통해 저장됨,
+    public void completeAnalysis(String targetRoles, String coreSkills, String projectExperienceSummary,
+                                 String strengthKeywords, String collaborationSkills, String userIdentity,
+                                 Long id1, Long id2, Long id3) {
+        this.targetRoles = targetRoles;
+        this.coreSkills = coreSkills;
+        this.projectExperienceSummary = projectExperienceSummary;
+        this.strengthKeywords = strengthKeywords;
+        this.collaborationSkills = collaborationSkills;
+        this.userIdentity = userIdentity;
+        this.analysisId1 = id1;
+        this.analysisId2 = id2;
+        this.analysisId3 = id3;
+        this.progress = 100;
+        this.buildStatus = CustomUserReportAnalysisStatus.COMPLETED;
+    }
 
 }

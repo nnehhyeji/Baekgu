@@ -15,6 +15,9 @@ public class MultiAnalysisRequestDto {
     @JsonProperty("user_id")
     private Long userId;
 
+    @JsonProperty("report_id")
+    private Long reportId;
+
     @JsonProperty("owner_list")
     @Size(min = 1, max = 3)
     private List<String> ownerList;
@@ -38,9 +41,10 @@ public class MultiAnalysisRequestDto {
     /**
      * 정적 팩토리 메서드: 프론트 DTO에 서버에서 추출한 userId와 accessToken을 결합
      */
-    public static MultiAnalysisRequestDto of(Long userId, String accessToken, MultiAnalysisRequestDto dto) {
+    public static MultiAnalysisRequestDto of(Long userId, String accessToken, MultiAnalysisRequestDto dto, Long reportId) {
         return MultiAnalysisRequestDto.builder()
                 .userId(userId)
+                .reportId(reportId)
                 .accessToken(accessToken) // 프론트에서 준 토큰이 있다면 그대로, 없다면 서버꺼 사용 가능
                 .ownerList(dto.getOwnerList())
                 .repoList(dto.getRepoList())
