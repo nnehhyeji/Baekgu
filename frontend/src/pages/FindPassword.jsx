@@ -2,30 +2,26 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import InputGroup from '../components/common/InputGroup';
 import Button from '../components/common/Button';
+import { sendTempPassword } from '../api/userApi';
 
 const FindPassword = () => {
     const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [isSent, setIsSent] = useState(false);
 
-    const handleSend = () => {
+    const handleSend = async () => {
         if (!email) {
             alert('이메일을 입력해주세요.');
             return;
         }
 
-        // [임시 로직] DB 조회 시뮬레이션
-        // 테스트용: 'team@naver.com'만 가입된 것으로 가정합니다.
-        // 모든 이메일을 허용하려면 이 조건을 변경하세요.
-        const mockRegisteredEmail = 'team@naver.com';
-
-        if (email !== mockRegisteredEmail) {
-            alert('가입된 이메일이 없습니다.');
-            return;
+        try {
+            await sendTempPassword(email);
+            setIsSent(true);
+        } catch (error) {
+            const errorMessage = error.response?.data?.message || "가입된 이메일이 없거나 오류가 발생했습니다.";
+            alert(errorMessage);
         }
-
-        // 성공 처리 (전송 완료 상태로 변경)
-        setIsSent(true);
     };
 
     return (

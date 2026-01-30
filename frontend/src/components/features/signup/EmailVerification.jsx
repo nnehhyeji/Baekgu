@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import InputGroup from '../../common/InputGroup';
 import Button from '../../common/Button';
 import { Link } from 'react-router-dom';
+import { checkEmail, sendEmailCode, verifyEmailCode } from '../../../api/userApi';
 
 const EmailVerification = ({ onNext }) => {
     const [email, setEmail] = useState('');
@@ -32,7 +33,7 @@ const EmailVerification = ({ onNext }) => {
     };
 
     // 핸들러 함수들
-    const handleDuplicateCheck = () => {
+    const handleDuplicateCheck = async () => {
         // 백엔드 규격 정규식
         const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,6}$/;
 
@@ -45,43 +46,53 @@ const EmailVerification = ({ onNext }) => {
             return;
         }
 
-        // 테스트 용도
-        // 시뮬레이션: 테스트 목적, 'test@test.com'은 중복된 것으로 가정
-        if (email === 'test@test.com') {
-            setEmailStatus('duplicate');
-        } else {
+        try {
+            // 이메일 중복 확인 API 호출
+            await checkEmail(email);
             setEmailStatus('available');
+        } catch (error) {
+            // 409 Conflict 등의 에러 발생 시 중복으로 처리
+            setEmailStatus('duplicate');
         }
     };
 
-    // 가상 서버 상태 (Mock Server State)
-    const [mockServerCode, setMockServerCode] = useState('');
+    // 가상 서버 상태 (Mock Server State) -> 제거됨 (API 사용)
 
-    const handleSendCode = () => {
+
+    const handleSendCode = async () => {
         if (emailStatus !== 'available') {
             alert("이메일 중복 확인을 해주세요.");
             return;
         }
-        setIsCodeSent(true);
-        setTimer(300); // 타이머 초기화
-        const newCode = Math.floor(100000 + Math.random() * 900000).toString();
-        setMockServerCode(newCode);
-        alert(`[TEST] 인증코드가 ${email}로 전송되었습니다.\n인증코드: ${newCode}`);
+
+        try {
+            await sendEmailCode(email);
+            setIsCodeSent(true);
+            setTimer(300); // 타이머 초기화
+            alert(`인증코드가 ${email}로 전송되었습니다.`);
+        } catch (error) {
+            alert("인증코드 전송에 실패했습니다. 다시 시도해주세요.");
+        }
     };
 
-    const handleResend = () => {
-        setTimer(300); // 타이머 초기화
-        setVerificationCode(''); // 입력창 초기화
-        const newCode = Math.floor(100000 + Math.random() * 900000).toString();
-        setMockServerCode(newCode);
-        alert(`[TEST] 인증코드가 ${email}로 재전송되었습니다.\n새로운 인증코드: ${newCode}`);
+    const handleResend = async () => {
+        try {
+            await sendEmailCode(email);
+            setTimer(300); // 타이머 초기화
+            setVerificationCode(''); // 입력창 초기화
+            alert(`인증코드가 ${email}로 재전송되었습니다.`);
+        } catch (error) {
+            alert("인증코드 재전송에 실패했습니다.");
+        }
     };
 
-    const handleVerify = () => {
-        if (verificationCode === mockServerCode) {
-            onNext();
-        } else {
-            alert("인증번호가 올바르지 않습니다. 다시 확인해주세요.");
+    const handleVerify = async () => {
+        try {
+            await verifyEmailCode(email, verificationCode);
+            onNext(email); // 성공 시 부모에게 이메일 전달하며 다음 단계 이동
+        } catch (error) {
+            const errorMessage = error.response?.data?.message || "인증번호가 올바르지 않습니다. 다시 확인해주세요.";
+            alert(errorMessage);
         }
     };
 
