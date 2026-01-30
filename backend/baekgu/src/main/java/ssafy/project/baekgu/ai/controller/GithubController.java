@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import ssafy.project.baekgu.ai.dto.response.AnalysisGithubRepositoryListResponseDto;
 import ssafy.project.baekgu.ai.dto.response.GithubRepoResponseDto;
 import ssafy.project.baekgu.ai.service.GithubService;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
@@ -34,4 +35,15 @@ public class GithubController {
         List<GithubRepoResponseDto> repositories = githubService.getMyGithubRepositories(userId);
         return SuccessResponse.success("깃허브 레포지토리 목록 조회 성공", repositories);
     }
+
+    @GetMapping("/analysis/repositories")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse getAnalysisGitRepositories(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        AnalysisGithubRepositoryListResponseDto analysisGithubRepositoryListResponseDto = githubService.getAnalysisGithubRepoList(userId);
+        return SuccessResponse.success("깃허브 분석된 레포지토리 목록 조회 성공", analysisGithubRepositoryListResponseDto);
+    }
+
 }

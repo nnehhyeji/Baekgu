@@ -13,7 +13,10 @@ import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
 import ssafy.project.baekgu.ai.dto.response.*;
 import ssafy.project.baekgu.ai.entity.CustomUserReport;
 import ssafy.project.baekgu.ai.entity.CustomUserReportAnalysisStatus;
+import ssafy.project.baekgu.ai.entity.GithubRepository;
 import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
+import ssafy.project.baekgu.ai.repository.GithubRepositoryRepo;
+import ssafy.project.baekgu.ai.repository.SingleAnalysisRepository;
 import ssafy.project.baekgu.ai.service.CustomUserReportService;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
@@ -29,6 +32,7 @@ import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -47,6 +51,8 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     private final UserRepository userRepository;
     private final JobBookmarkRepository jobBookmarkRepository;
     private final SocialAccountRepository socialAccountRepository;
+    private final SingleAnalysisRepository singleAnalysisRepository;
+    private final GithubRepositoryRepo githubRepositoryRepo;
 
     // 비 로그인 회원 - 단순 공고만 추출 -> 그냥DB에서 꺼내줌
     // 자사 로그인 회원 - 단순 공고만 추출 -> 그냥 DB에서 꺼내줌
@@ -182,7 +188,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
 
     @Override
     public void updateProgressFromAi(AnalysisCallbackDto dto) {
-        // 1. 전달받은 reportId로 기존 PENDING 상태의 리포트 조회
         CustomUserReport report = customUserReportRepository.findById(dto.getReportId())
                 .orElseThrow(() -> new CustomException("리포트를 찾을 수 없습니다.", ErrorCode.INTERNAL_SERVER_ERROR));
 
@@ -198,6 +203,10 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                     dto.getAnalysisId2(),
                     dto.getAnalysisId3()
             );
+
+            saveGithubRepoLink(dto.getAnalysisId1(), report.getUser());
+            saveGithubRepoLink(dto.getAnalysisId2(), report.getUser());
+            saveGithubRepoLink(dto.getAnalysisId3(), report.getUser());
         } else {
             report.updateProgress(dto.getProgress(), dto.getBuildStatus());
         }
@@ -220,6 +229,21 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .reportId(report.getId())
                 .buildStatus(report.getBuildStatus())
                 .progress(report.getProgress())
+                .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CustomUserReportAnalysisReasonResponseDto getUserReportDetail(Long userId, Long reportId) {
+        CustomUserReport report = customUserReportRepository.findById(reportId)
+                .orElseThrow(() -> new CustomException("해당 리포트를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        if (!report.getUser().getId().equals(userId)) {
+            throw new CustomException("이 리포트에 접근할 권한이 없습니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        return CustomUserReportAnalysisReasonResponseDto.builder()
+                .userIdentity(report.getUserIdentity())
                 .build();
     }
 
@@ -254,5 +278,22 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .build();
     }
 
+    private void saveGithubRepoLink(Long analysisId, User user) {
+        if (analysisId == null) return;
+
+        // SingleAnalysis에서 정보를 가져와 GithubRepository 생성
+        singleAnalysisRepository.findById(analysisId).ifPresent(analysis -> {
+            GithubRepository githubRepo = GithubRepository.builder()
+                    .user(user)
+                    .singleAnalysis(analysis)
+                    .repoName(analysis.getRepo())
+                    .repoFullName(analysis.getOwner() + "/" + analysis.getRepo())
+                    .repoUrl("https://github.com/" + analysis.getOwner() + "/" + analysis.getRepo())
+                    .updatedAt(LocalDateTime.now())
+                    .build();
+
+            githubRepositoryRepo.save(githubRepo);
+        });
+    }
 }
 

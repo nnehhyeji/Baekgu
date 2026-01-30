@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
+import ssafy.project.baekgu.ai.dto.response.CustomUserReportAnalysisReasonResponseDto;
 import ssafy.project.baekgu.ai.dto.response.CustomUserReportListResponseDto;
 import ssafy.project.baekgu.ai.dto.response.CustomUserReportStatusResponse;
 import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
@@ -67,8 +68,8 @@ public class CustomUserReportController {
             @PathVariable Long customUserReportId
     ) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
-        // 이거 뭐 필요함? 프론트에서 추천 이유? 맞춤공고 레포에서 어떤게 필요한지 물어보기
-        return SuccessResponse.success("맞춤 공고 리포트 상세 조회 성공", null);
+        CustomUserReportAnalysisReasonResponseDto customUserReportAnalysisReasonResponseDto = customUserReportService.getUserReportDetail(userId, customUserReportId);
+        return SuccessResponse.success("맞춤 공고 리포트 상세 조회 성공", customUserReportAnalysisReasonResponseDto);
     }
 
     @DeleteMapping("/reports/{customUserReportId}")
@@ -87,7 +88,9 @@ public class CustomUserReportController {
         customUserReportService.updateProgressFromAi(analysisCallbackDto);
     }
 
+    // 해당 API를 주기적으로 프론트에서 CALL
     @GetMapping("/reports/{reportId}/status")
+    @ResponseStatus(HttpStatus.OK)
     public SuccessResponse getReportStatus(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable Long reportId
@@ -96,5 +99,6 @@ public class CustomUserReportController {
         CustomUserReportStatusResponse status = customUserReportService.getReportStatus(userId, reportId);
         return SuccessResponse.success("리포트 상태 조회 성공", status);
     }
+
 
 }
