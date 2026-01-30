@@ -65,3 +65,13 @@ export const sendTempPassword = async (email) => {
         throw error;
     }
 };
+
+// 유저 정보 조회 API (Access Token 필요)
+export const getUserInfo = async () => {
+    try {
+        const response = await api.get('/users/info');
+        return response;
+    } catch (error) {
+        throw error;
+    }
+};

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
 import ssafy.project.baekgu.ai.dto.response.CustomUserReportListResponseDto;
+import ssafy.project.baekgu.ai.dto.response.CustomUserReportStatusResponse;
 import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
 import ssafy.project.baekgu.ai.service.CustomUserReportService;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
@@ -85,4 +86,15 @@ public class CustomUserReportController {
     public void updateAnalysisCallback(@RequestBody AnalysisCallbackDto analysisCallbackDto) {
         customUserReportService.updateProgressFromAi(analysisCallbackDto);
     }
+
+    @GetMapping("/reports/{reportId}/status")
+    public SuccessResponse getReportStatus(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long reportId
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        CustomUserReportStatusResponse status = customUserReportService.getReportStatus(userId, reportId);
+        return SuccessResponse.success("리포트 상태 조회 성공", status);
+    }
+
 }

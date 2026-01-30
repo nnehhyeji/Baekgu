@@ -7,6 +7,7 @@ from app.services.recommandation.orchestrator import handle_analysis_orchestrati
 # 사용자가 보낼 데이터 구조 정의
 class RecommandRequest(BaseModel):
     user_id: int
+    report_id: int
     owner_list: list 
     repo_list: list
     user_input_list: list
@@ -24,6 +25,7 @@ async def start_analysis(request: RecommandRequest, background_tasks: Background
     # 오케스트레이터 호출
     result = await handle_analysis_orchestration(
         user_id=request.user_id,
+        report_id=request.report_id,
         owner_list=request.owner_list,
         repo_list=request.repo_list,
         user_input_list=request.user_input_list,
