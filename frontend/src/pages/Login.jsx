@@ -18,10 +18,14 @@ const Login = () => {
     });
     const [rememberEmail, setRememberEmail] = useState(false);
 
-    // 로그인 상태라면 홈으로 리다이렉트 (접근 제한)
+    // 로그인 상태라면 홈으로 리다이렉트 (접근 제한), 아니라면 토큰 정리
     useEffect(() => {
         if (user) {
             navigate('/');
+        } else {
+            // 이미 로그인 페이지에 왔다면, 기존의 만료된/유효하지 않은 토큰이 남아있을 수 있으므로 정리한다.
+            // 이렇게 하면 로그인 요청 시 Bearer 토큰이 잘못 날아가는 것을 방지함.
+            useAuthStore.getState().logout();
         }
     }, [user, navigate]);
 

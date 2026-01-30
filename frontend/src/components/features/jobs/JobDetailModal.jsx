@@ -1,9 +1,11 @@
+
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../../../store/useAuthStore';
 import jobDetailImg from '../../../assets/job_detail_example.png';
 import BookmarkPopover from './BookmarkPopover';
 import { getFolders, createFolder, addBookmark, removeBookmark } from '../../../api/bookmarkApi';
+import { convertCompanyType, convertCareerType } from '../../../utils/jobUtils';
 
 const JobDetailModal = ({ job, onClose }) => {
     // 북마크 관련 상태
@@ -23,8 +25,13 @@ const JobDetailModal = ({ job, onClose }) => {
     const navigate = useNavigate();
 
     const handleSiteClick = () => {
-        const url = job.url || 'https://www.saramin.co.kr';
-        window.open(url, '_blank', 'noopener,noreferrer');
+        // 백엔드 DTO 확인 결과 필드명: careerSiteUrl
+        const url = job.careerSiteUrl;
+        if (url && url !== 'null' && url !== 'undefined') {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        } else {
+            alert('채용 사이트 주소가 존재하지 않습니다.');
+        }
     };
 
     const handleResumeClick = () => {
@@ -40,7 +47,7 @@ const JobDetailModal = ({ job, onClose }) => {
         const day = date.getDate();
         const hour = date.getHours().toString().padStart(2, '0');
         const minute = date.getMinutes().toString().padStart(2, '0');
-        return `${year}년 ${month}월 ${day}일 ${hour}:${minute}`;
+        return `${year}년 ${month}월 ${day}일 ${hour}:${minute} `;
     };
 
     // D-Day 계산 함수
@@ -63,12 +70,19 @@ const JobDetailModal = ({ job, onClose }) => {
             try {
                 // 폴더 목록 가져오기
                 const folderData = await getFolders();
-                // UI 컴포넌트 호환을 위해 bookmarkFolderId -> id로 매핑 (필요시)
-                const mappedFolders = folderData.map(f => ({
-                    id: f.bookmarkFolderId,
-                    name: f.name
-                }));
-                setFolders(mappedFolders);
+
+                // 데이터 유효성 검사 (배열인지 확인)
+                if (Array.isArray(folderData)) {
+                    // UI 컴포넌트 호환을 위해 bookmarkFolderId -> id로 매핑 (필요시)
+                    const mappedFolders = folderData.map(f => ({
+                        id: f.bookmarkFolderId,
+                        name: f.name
+                    }));
+                    setFolders(mappedFolders);
+                } else {
+                    console.warn("폴더 데이터 형식이 올바르지 않습니다:", folderData);
+                    setFolders([]);
+                }
 
                 // TODO: 이 공고가 현재 어떤 폴더에 담겨있는지 확인하는 API 호출 필요
                 // 현재 API 명세에는 '공고 상세 조회'에서 확인 가능할 것으로 추정됨
@@ -203,7 +217,7 @@ const JobDetailModal = ({ job, onClose }) => {
                         <div className="mb-2">
                             <div className="flex items-center gap-2 mb-2">
                                 {job.companyImage ? (
-                                    <img src={job.companyImage} alt={job.companyName} className="h-8 w-auto object-contain" />
+                                    <img src={job.companyImage} alt={job.companyName} className="max-h-6 max-w-[100px] w-auto object-contain" />
                                 ) : (
                                     <span className="font-bold text-blue-600">{job.companyName || job.company}</span>
                                 )}
@@ -211,7 +225,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                 <span className="font-bold text-gray-800">{job.companyName || job.company}</span>
                             </div>
 
-                            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3 leading-tight">
+                            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3 leading-tight">
                                 {job.recruitTitle || job.title}
                             </h2>
 
@@ -227,8 +241,9 @@ const JobDetailModal = ({ job, onClose }) => {
                             >
                                 <div className="flex-1 h-[36px] flex items-center justify-center border-r-[0.5px] border-[rgba(127,127,127,0.32)] last:border-0">
                                     <span className="text-[#7F7F7F] text-[13px] leading-[20px] font-normal font-sans">
-                                        {job.companyType === 'MID_SIZED_COMPANY' ? '중견기업' : '기업'} ·
-                                        {job.careerType === 'EXPERIENCED' ? ' 경력' : ' 신입'}
+                                        {/* 기업 형태 매핑 */}
+                                        {convertCompanyType(job.companyType)} ·
+                                        {convertCareerType(job.careerType)}
                                     </span>
                                 </div>
                                 <div className="flex-1 h-[36px] flex items-center justify-center border-r-[0.5px] border-[rgba(127,127,127,0.32)] last:border-0">
@@ -273,7 +288,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                             setIsFolderSelectOpen(!isFolderSelectOpen);
                                         }
                                     }}
-                                    className={`w-full h-full bg-white border-[0.8px] border-[#C7C7C7] text-[#7A7777] text-[13px] font-normal box-border hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 leading-[20px] ${isBookmarked ? 'bg-yellow-50 border-yellow-400 text-yellow-700' : ''}`}
+                                    className={`w - full h - full bg - white border - [0.8px] border - [#C7C7C7] text - [#7A7777] text - [13px] font - normal box - border hover: bg - gray - 50 transition - colors flex items - center justify - center gap - 2 leading - [20px] ${isBookmarked ? 'bg-yellow-50 border-yellow-400 text-yellow-700' : ''} `}
                                 >
                                     <svg
                                         width="18"
