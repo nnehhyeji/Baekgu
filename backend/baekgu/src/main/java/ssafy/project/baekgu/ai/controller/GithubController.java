@@ -44,4 +44,5 @@ public class GithubController {
 
         return SuccessResponse.success("깃허브 분석된 레포지토리 목록 조회 성공", null);
     }
+
 }
