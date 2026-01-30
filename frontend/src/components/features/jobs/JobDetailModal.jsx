@@ -215,7 +215,7 @@ const JobDetailModal = ({ job, onClose }) => {
                         <div className="mb-2">
                             <div className="flex items-center gap-2 mb-2">
                                 {job.companyImage ? (
-                                    <img src={job.companyImage} alt={job.companyName} className="h-8 w-auto object-contain" />
+                                    <img src={job.companyImage} alt={job.companyName} className="max-h-6 max-w-[100px] w-auto object-contain" />
                                 ) : (
                                     <span className="font-bold text-blue-600">{job.companyName || job.company}</span>
                                 )}
@@ -223,7 +223,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                 <span className="font-bold text-gray-800">{job.companyName || job.company}</span>
                             </div>
 
-                            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3 leading-tight">
+                            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3 leading-tight">
                                 {job.recruitTitle || job.title}
                             </h2>
 

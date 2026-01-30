@@ -25,12 +25,12 @@ const JobPostings = () => {
     // Enum 변환 헬퍼 함수
     const convertToCompanyTypeEnum = (val) => {
         const map = { '대기업': 'LARGE_ENTERPRISE', '중견기업': 'MID_SIZED_COMPANY', '공공기관': 'PUBLIC_INSTITUTION', '기타': 'OTHER' };
-        return map[val] || null;
+        return map[val] || undefined;
     };
 
     const convertToRecruitTypeEnum = (val) => { // convertToCareerTypeEnum -> convertToRecruitTypeEnum
         const map = { '신입': 'ENTRY_LEVEL', '경력': 'EXPERIENCED', '계약직': 'CONTRACT', '인턴': 'INTERN', '교육': 'TRAINING' };
-        return map[val] || null;
+        return map[val] || undefined;
     };
 
     // 태그 표시를 위한 한글 변환 함수
