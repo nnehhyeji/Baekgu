@@ -1,10 +1,12 @@
 import json
 import re
 import os
-from dotenv import load_dotenv
-from openai import OpenAI
+from openai import AsyncOpenAI
 
-load_dotenv()
+perplexity_client = AsyncOpenAI(
+    api_key=os.getenv("PERPLEXITY_API_KEY"),
+    base_url="https://api.perplexity.ai"
+)
 
 # ==============================
 # 유틸 함수
@@ -37,17 +39,12 @@ def clean_citations(text: str) -> str:
 # ==============================
 # Perplexity 분석 실행 (🔥 핵심)
 # ==============================
-def run_perplexity_analysis(company: str) -> dict | None:
+async def run_perplexity_analysis(company: str) -> dict | None:
     """
     Perplexity 기반 기업 분석
     return: 생성된 json 파일 경로
     """
     try:
-        client = OpenAI(
-            api_key=os.getenv("PERPLEXITY_API_KEY"),
-            base_url="https://api.perplexity.ai"
-        )
-
         system_prompt = (
             "너는 기업 채용 분석 전문가다. 반드시 한국어로만 답변해라.\n"
             "응답은 반드시 하나의 JSON 객체여야 하며, 아래 구조를 정확히 따라야 한다.\n"
@@ -74,7 +71,7 @@ def run_perplexity_analysis(company: str) -> dict | None:
             },
         ]
 
-        response = client.chat.completions.create(
+        response = await perplexity_client.chat.completions.create(
             model="sonar-pro",
             messages=messages,
             max_tokens=512,

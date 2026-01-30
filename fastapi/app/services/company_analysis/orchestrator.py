@@ -9,7 +9,7 @@ OUTPUT_DIR = os.path.join(BASE_DIR, "company_analysis")
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-def run_company_analysis(company: str) -> dict:
+async def run_company_analysis(company: str) -> dict:
     """
     기업 분석 오케스트레이터
 
@@ -21,29 +21,19 @@ def run_company_analysis(company: str) -> dict:
 
     try:
         # 1️⃣ DART 공시 크롤링
-        dart_data = crawl_dart_business_section(company)
+        dart_data = await crawl_dart_business_section(company)
         
         # ==============================
         # 2️⃣ 분석 분기
         # ==============================
         if dart_data:            
-            summary = run_dart_analysis(dart_data["business_section"])
+            return await run_dart_analysis(dart_data["business_section"])
 
         else:
             # 3️⃣ DART 공시 없거나 실패 → Perplexity 분석
-            summary = run_perplexity_analysis(company)
+            return await run_perplexity_analysis(company)
 
-        # # ==============================
-        # # 3️⃣ 테스트용으로 파일 저장
-        # # ==============================
-        # if summary:
-        #     output_path = os.path.join(OUTPUT_DIR, f"{company}.json")
-        #     import json
-        #     with open(output_path, "w", encoding="utf-8") as f:
-        #         json.dump(summary, f, ensure_ascii=False, indent=2)
-        #     print(f"[TEST] {company} 분석 결과 저장: {output_path}")
-
-        return summary
+ 
 
 
     except Exception as e:
