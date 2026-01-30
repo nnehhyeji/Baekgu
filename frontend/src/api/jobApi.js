@@ -10,7 +10,7 @@ export const searchJobPostings = async (params) => {
                 companyType: params.companyType,
                 careerType: params.careerType,
                 // employmentType: params.employmentType, // 필요 시 추가
-                excludeEndDate: true,
+                excludeEndDate: params.excludeEndDate !== undefined ? params.excludeEndDate : true,
             }
         });
         // SuccessResponse 구조에 맞춰 데이터 반환

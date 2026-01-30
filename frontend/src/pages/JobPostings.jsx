@@ -5,6 +5,12 @@ import JobFilter from '../components/features/jobs/JobFilter';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
 import { searchJobPostings } from '../api/jobApi';
 import jobDetailImg from '../assets/job_detail_example.png'; // 기본 이미지 import
+import {
+    convertCompanyType,
+    convertCareerType,
+    convertToCompanyTypeEnum,
+    convertToRecruitTypeEnum
+} from '../utils/jobUtils';
 
 const JobPostings = () => {
     // 공고 목록 상태
@@ -21,40 +27,6 @@ const JobPostings = () => {
         companyType: null,
         recruitType: null // careerType -> recruitType
     });
-
-    // Enum 변환 헬퍼 함수
-    const convertToCompanyTypeEnum = (val) => {
-        const map = { '대기업': 'LARGE_ENTERPRISE', '중견기업': 'MID_SIZED_COMPANY', '공공기관': 'PUBLIC_INSTITUTION', '기타': 'OTHER' };
-        return map[val] || undefined;
-    };
-
-    const convertToRecruitTypeEnum = (val) => { // convertToCareerTypeEnum -> convertToRecruitTypeEnum
-        const map = { '신입': 'ENTRY_LEVEL', '경력': 'EXPERIENCED', '계약직': 'CONTRACT', '인턴': 'INTERN', '교육': 'TRAINING' };
-        return map[val] || undefined;
-    };
-
-    // 태그 표시를 위한 한글 변환 함수
-    const convertCompanyType = (type) => {
-        const map = {
-            'LARGE_ENTERPRISE': '대기업',
-            'MID_SIZED_COMPANY': '중견기업',
-            'PUBLIC_INSTITUTION': '공공기관',
-            'FOREIGN_COMPANY': '외국계',
-            'VENTURE_COMPANY': '벤처기업',
-            'OTHER': '기타'
-        };
-        return map[type] || '기업';
-    };
-
-    const convertCareerType = (type) => {
-        const map = { 'ENTRY_LEVEL': '신입', 'EXPERIENCED': '경력', 'CONTRACT': '계약직', 'INTERN': '인턴', 'TRAINING': '교육' };
-        return map[type] || '';
-    };
-
-    const convertEmploymentType = (type) => {
-        const map = { 'UNTIL_FILLED': '상시채용', 'DATE': '마감일지정' };
-        return map[type] || '';
-    };
 
     // API 호출 함수
     const fetchJobs = async () => {

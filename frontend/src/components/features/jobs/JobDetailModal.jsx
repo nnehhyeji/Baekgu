@@ -1,9 +1,11 @@
+
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../../../store/useAuthStore';
 import jobDetailImg from '../../../assets/job_detail_example.png';
 import BookmarkPopover from './BookmarkPopover';
 import { getFolders, createFolder, addBookmark, removeBookmark } from '../../../api/bookmarkApi';
+import { convertCompanyType, convertCareerType } from '../../../utils/jobUtils';
 
 const JobDetailModal = ({ job, onClose }) => {
     // 북마크 관련 상태
@@ -45,7 +47,7 @@ const JobDetailModal = ({ job, onClose }) => {
         const day = date.getDate();
         const hour = date.getHours().toString().padStart(2, '0');
         const minute = date.getMinutes().toString().padStart(2, '0');
-        return `${year}년 ${month}월 ${day}일 ${hour}:${minute}`;
+        return `${year}년 ${month}월 ${day}일 ${hour}:${minute} `;
     };
 
     // D-Day 계산 함수
@@ -240,17 +242,8 @@ const JobDetailModal = ({ job, onClose }) => {
                                 <div className="flex-1 h-[36px] flex items-center justify-center border-r-[0.5px] border-[rgba(127,127,127,0.32)] last:border-0">
                                     <span className="text-[#7F7F7F] text-[13px] leading-[20px] font-normal font-sans">
                                         {/* 기업 형태 매핑 */}
-                                        {(() => {
-                                            const type = job.companyType;
-                                            if (type === 'LARGE_ENTERPRISE') return '대기업';
-                                            if (type === 'MID_SIZED_COMPANY') return '중견기업';
-                                            if (type === 'PUBLIC_INSTITUTION') return '공공기관';
-                                            if (type === 'FOREIGN_COMPANY') return '외국계';
-                                            if (type === 'VENTURE_COMPANY') return '벤처기업';
-                                            if (type === 'OTHER') return '기타';
-                                            return '기업'; // Default
-                                        })()} ·
-                                        {job.careerType === 'EXPERIENCED' ? ' 경력' : ' 신입'}
+                                        {convertCompanyType(job.companyType)} ·
+                                        {convertCareerType(job.careerType)}
                                     </span>
                                 </div>
                                 <div className="flex-1 h-[36px] flex items-center justify-center border-r-[0.5px] border-[rgba(127,127,127,0.32)] last:border-0">
@@ -295,7 +288,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                             setIsFolderSelectOpen(!isFolderSelectOpen);
                                         }
                                     }}
-                                    className={`w-full h-full bg-white border-[0.8px] border-[#C7C7C7] text-[#7A7777] text-[13px] font-normal box-border hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 leading-[20px] ${isBookmarked ? 'bg-yellow-50 border-yellow-400 text-yellow-700' : ''}`}
+                                    className={`w - full h - full bg - white border - [0.8px] border - [#C7C7C7] text - [#7A7777] text - [13px] font - normal box - border hover: bg - gray - 50 transition - colors flex items - center justify - center gap - 2 leading - [20px] ${isBookmarked ? 'bg-yellow-50 border-yellow-400 text-yellow-700' : ''} `}
                                 >
                                     <svg
                                         width="18"
