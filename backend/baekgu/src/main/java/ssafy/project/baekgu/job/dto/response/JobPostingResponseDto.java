@@ -24,7 +24,8 @@ public record JobPostingResponseDto(Long postingId,
                                     Long viewCount,
                                     Long bookmarkCount,
                                     boolean isBookmarked,
-                                    boolean isChatJoined
+                                    boolean isChatJoined,
+                                    String recentTrend
                                     ) {
     public static JobPostingResponseDto from(JobPosting jobPosting, Long bookmarkCount, boolean isBookmarked, boolean isChatJoined) {
         return new JobPostingResponseDto(
@@ -44,7 +45,8 @@ public record JobPostingResponseDto(Long postingId,
             jobPosting.getViewCount(),
             bookmarkCount,
             isBookmarked,
-            isChatJoined
+            isChatJoined,
+            jobPosting.getRecentTrend()
         );
     }
 }
