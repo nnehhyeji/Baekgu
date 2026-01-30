@@ -30,7 +30,8 @@ public class JobPostingOCR {
     @Column(name = "job_role")
     private String jobRole;
 
-    @Column(name = "job_info")
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "job_info", columnDefinition = "json")
     private String jobInfo;
 
 }
