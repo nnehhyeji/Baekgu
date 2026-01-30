@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import JobCard from '../components/features/jobs/JobCard';
 import Button from '../components/common/Button';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
+import RepositoryCard from '../components/features/ai-analysis/RepositoryCard';
+import AnalysisSection from '../components/features/ai-analysis/AnalysisSection';
 
 // 더미 데이터 (디자인 시안 내용 반영)
 const MOCK_REPORT = {
@@ -117,45 +119,29 @@ const AiAnalysisResult = () => {
                 {/* 2. 레포지토리 카드 섹션 (반응형 그리드) */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
                     {report.repos.map((repo) => (
-                        <div
+                        <RepositoryCard
                             key={repo.id}
+                            repo={repo}
                             onClick={() => navigate(`/ai-reports/${id}/repo/${repo.id}`)}
-                            className="w-full aspect-[391/204] min-h-[204px] bg-[#9FAA7C] p-6 lg:p-8 flex flex-col items-center justify-start cursor-pointer hover:opacity-90 transition-opacity"
-                        >
-                            {/* 레포지토리 이름 */}
-                            <h3 className="font-sans font-normal text-lg md:text-[18px] leading-snug text-white mb-4 text-center">
-                                {repo.name}
-                            </h3>
-                            {/* 설명 */}
-                            <p className="font-sans font-normal text-base md:text-[20px] leading-snug text-white text-center break-keep">
-                                {repo.description}
-                            </p>
-                        </div>
+                        />
                     ))}
                 </div>
 
                 {/* 3. 추천 이유 섹션 */}
                 <div className="mb-12">
-                    <div className="w-full border border-[#7A7777] p-6 md:p-8 relative">
-                        <h2 className="font-sans font-normal text-lg md:text-[18px] text-black mb-6">
-                            추천 이유
-                        </h2>
-                        <div className="w-full h-[1px] bg-[#7A7777] mb-6 shadow-sm"></div>
-
-                        {/* 본문 텍스트 */}
+                    <AnalysisSection title="추천 이유">
                         <p className="font-sans font-normal text-base md:text-[20px] leading-relaxed text-black tracking-[0.03em] break-keep">
                             {report.reason}
                         </p>
-                    </div>
+                    </AnalysisSection>
                 </div>
 
                 {/* 4. 채용 공고 추천 섹션 */}
                 <div className="">
-                    <div className="w-full border border-[#7A7777] p-6 md:p-8 min-h-[504px]">
-                        <div className="flex justify-between items-center mb-6">
-                            <h2 className="font-sans font-normal text-lg md:text-[18px] text-black">
-                                채용 공고 추천
-                            </h2>
+                    <AnalysisSection
+                        title="채용 공고 추천"
+                        className="min-h-[504px]"
+                        rightElement={
                             <button
                                 onClick={() => navigate(`/job-postings?sort=recommendation`)}
                                 className="text-gray-500 hover:text-black hover:underline text-sm font-medium flex items-center gap-1"
@@ -165,11 +151,10 @@ const AiAnalysisResult = () => {
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                                 </svg>
                             </button>
-                        </div>
-                        <div className="w-full h-[1px] bg-[#7A7777] mb-8 shadow-sm"></div>
-
-                        {/* 공고 리스트 (Grid) */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        }
+                    >
+                        {/* 공고 리스트 (Grid) - 상단 여백 보정 필요 시 mt-2 등 추가 */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-2">
                             {report.recommendedJobs.slice(0, 3).map((job) => (
                                 <JobCard
                                     key={job.id}
@@ -178,7 +163,7 @@ const AiAnalysisResult = () => {
                                 />
                             ))}
                         </div>
-                    </div>
+                    </AnalysisSection>
                 </div>
 
                 {/* 하단 버튼 */}
