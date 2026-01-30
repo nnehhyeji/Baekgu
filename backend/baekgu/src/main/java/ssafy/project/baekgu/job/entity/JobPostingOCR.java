@@ -27,35 +27,10 @@ public class JobPostingOCR {
     @Column(name = "company_name")
     private String companyName;
 
-    @Column(name = "career_level")
-    private String careerLevel;
+    @Column(name = "job_role")
+    private String jobRole;
 
-    @Column(name = "employment_type")
-    private String employmentType;
-
-    @Column(name = "category")
-    private String category;
-
-    @Column(name = "job_title")
-    private String jobTitle;
-
-    @Column(name = "location")
-    private String location;
-
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "main_tasks", columnDefinition = "json")
-    private List<String> mainTasks;
-
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "required_skills", columnDefinition = "json")
-    private List<String> requiredSkills;
-
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "qualifications", columnDefinition = "json")
-    private List<String> qualifications;
-
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "preferred", columnDefinition = "json")
-    private List<String> preferred;
+    @Column(name = "job_info")
+    private String jobInfo;
 
 }

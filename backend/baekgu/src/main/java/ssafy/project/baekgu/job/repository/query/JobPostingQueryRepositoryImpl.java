@@ -81,7 +81,8 @@ public class JobPostingQueryRepositoryImpl implements JobPostingQueryRepository 
                 jobPosting.viewCount,
                 jobBookmark.id.countDistinct(),
                 isBookmarkedExpr,
-                isChatJoinedExpr
+                isChatJoinedExpr,
+                jobPosting.recentTrend
             ))
             .from(jobPosting)
             .leftJoin(jobBookmark).on(jobBookmark.jobPosting.id.eq(jobPosting.id))
