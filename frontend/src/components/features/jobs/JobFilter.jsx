@@ -121,11 +121,11 @@ const JobFilter = ({ onSearch }) => {
 
                     {/* 재사용 가능한 드롭다운 컴포넌트 */}
                     <Dropdown
-                        title="채용형태"
-                        name="recruit"
+                        title="기업형태"
+                        name="company"
                         options={['대기업', '중견기업', '공공기관', '기타']}
-                        selectedValue={selectedFilters.recruit}
-                        isOpen={openDropdown === 'recruit'}
+                        selectedValue={selectedFilters.company}
+                        isOpen={openDropdown === 'company'}
                         onToggle={toggleDropdown}
                         onSelect={handleSelectOption}
                         activeClass={`bg-point text-white border-transparent`}
@@ -136,11 +136,11 @@ const JobFilter = ({ onSearch }) => {
                     />
 
                     <Dropdown
-                        title="기업형태"
-                        name="company"
+                        title="채용형태"
+                        name="recruit"
                         options={['신입', '경력', '계약직', '인턴', '교육']}
-                        selectedValue={selectedFilters.company}
-                        isOpen={openDropdown === 'company'}
+                        selectedValue={selectedFilters.recruit}
+                        isOpen={openDropdown === 'recruit'}
                         onToggle={toggleDropdown}
                         onSelect={handleSelectOption}
                         activeClass={`bg-point text-white border-transparent`}

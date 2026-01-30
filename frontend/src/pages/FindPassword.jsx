@@ -4,7 +4,15 @@ import InputGroup from '../components/common/InputGroup';
 import Button from '../components/common/Button';
 import { sendTempPassword } from '../api/userApi';
 
+import useAuthStore from '../store/useAuthStore';
+
 const FindPassword = () => {
+    // 비밀번호 찾기 페이지 진입 시, 로그인 상태(토큰 등)가 남아있다면 정리해서 API 호출 시 401 오류 방지
+    React.useEffect(() => {
+        useAuthStore.getState().logout();
+    }, []);
+
+
     const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [isSent, setIsSent] = useState(false);

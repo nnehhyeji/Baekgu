@@ -23,8 +23,13 @@ const JobDetailModal = ({ job, onClose }) => {
     const navigate = useNavigate();
 
     const handleSiteClick = () => {
-        const url = job.url || 'https://www.saramin.co.kr';
-        window.open(url, '_blank', 'noopener,noreferrer');
+        // 백엔드 DTO 확인 결과 필드명: careerSiteUrl
+        const url = job.careerSiteUrl;
+        if (url && url !== 'null' && url !== 'undefined') {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        } else {
+            alert('채용 사이트 주소가 존재하지 않습니다.');
+        }
     };
 
     const handleResumeClick = () => {
@@ -63,12 +68,19 @@ const JobDetailModal = ({ job, onClose }) => {
             try {
                 // 폴더 목록 가져오기
                 const folderData = await getFolders();
-                // UI 컴포넌트 호환을 위해 bookmarkFolderId -> id로 매핑 (필요시)
-                const mappedFolders = folderData.map(f => ({
-                    id: f.bookmarkFolderId,
-                    name: f.name
-                }));
-                setFolders(mappedFolders);
+
+                // 데이터 유효성 검사 (배열인지 확인)
+                if (Array.isArray(folderData)) {
+                    // UI 컴포넌트 호환을 위해 bookmarkFolderId -> id로 매핑 (필요시)
+                    const mappedFolders = folderData.map(f => ({
+                        id: f.bookmarkFolderId,
+                        name: f.name
+                    }));
+                    setFolders(mappedFolders);
+                } else {
+                    console.warn("폴더 데이터 형식이 올바르지 않습니다:", folderData);
+                    setFolders([]);
+                }
 
                 // TODO: 이 공고가 현재 어떤 폴더에 담겨있는지 확인하는 API 호출 필요
                 // 현재 API 명세에는 '공고 상세 조회'에서 확인 가능할 것으로 추정됨
@@ -227,7 +239,17 @@ const JobDetailModal = ({ job, onClose }) => {
                             >
                                 <div className="flex-1 h-[36px] flex items-center justify-center border-r-[0.5px] border-[rgba(127,127,127,0.32)] last:border-0">
                                     <span className="text-[#7F7F7F] text-[13px] leading-[20px] font-normal font-sans">
-                                        {job.companyType === 'MID_SIZED_COMPANY' ? '중견기업' : '기업'} ·
+                                        {/* 기업 형태 매핑 */}
+                                        {(() => {
+                                            const type = job.companyType;
+                                            if (type === 'LARGE_ENTERPRISE') return '대기업';
+                                            if (type === 'MID_SIZED_COMPANY') return '중견기업';
+                                            if (type === 'PUBLIC_INSTITUTION') return '공공기관';
+                                            if (type === 'FOREIGN_COMPANY') return '외국계';
+                                            if (type === 'VENTURE_COMPANY') return '벤처기업';
+                                            if (type === 'OTHER') return '기타';
+                                            return '기업'; // Default
+                                        })()} ·
                                         {job.careerType === 'EXPERIENCED' ? ' 경력' : ' 신입'}
                                     </span>
                                 </div>
