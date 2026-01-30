@@ -7,8 +7,9 @@ const useAuthStore = create((set) => ({
 
     // 로그인 액션
     login: (userInfo, token) => {
-        // 토큰을 로컬 스토리지에 저장 (선택 사항, 영속성 유지용)
+        // 토큰과 유저 정보를 로컬 스토리지에 저장
         localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(userInfo));
 
         set({
             user: userInfo,
@@ -20,6 +21,7 @@ const useAuthStore = create((set) => ({
     // 로그아웃 액션
     logout: () => {
         localStorage.removeItem('token');
+        localStorage.removeItem('user');
 
         set({
             user: null,
@@ -28,12 +30,26 @@ const useAuthStore = create((set) => ({
         });
     },
 
-    // 앱 실행 시 초기화 (예: 로컬스토리지에서 토큰 복구)
+    // 앱 실행 시 초기화
     initialize: () => {
         const token = localStorage.getItem('token');
-        if (token) {
-            // 필요하다면 여기서 토큰 유효성 검사 API 호출 가능
-            set({ token: token, isAuthenticated: true });
+        const user = localStorage.getItem('user');
+
+        if (token && user) {
+            try {
+                // 토큰과 유저 정보가 모두 있을 때만 로그인 복구
+                set({
+                    token: token,
+                    user: JSON.parse(user),
+                    isAuthenticated: true
+                });
+            } catch (e) {
+                // 파싱 에러 시 초기화
+                console.error("Failed to parse user info:", e);
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                set({ token: null, user: null, isAuthenticated: false });
+            }
         }
     }
 }));

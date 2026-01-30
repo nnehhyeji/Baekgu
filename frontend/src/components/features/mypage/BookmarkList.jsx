@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'react-toastify';
 import { Bookmark, FolderPlus, MoreVertical, ArrowLeft, Trash2, Edit2 } from 'lucide-react';
 // 1. API 함수들을 가져옵니다.
 import { getFolders, createFolder, updateFolder, deleteFolder } from '@/api/bookmarkApi';
@@ -38,11 +39,11 @@ const BookmarkList = () => {
 
         try {
             await createFolder(name); // API 호출
-            alert("폴더 생성 성공!");
+            toast.success("폴더 생성 성공!");
             refreshFolders(); // 성공하면 목록 새로고침
         } catch (error) {
             console.error("폴더 생성 실패:", error);
-            alert("폴더 생성 실패!");
+            toast.error("폴더 생성 실패!");
         }
     };
 
@@ -52,11 +53,11 @@ const BookmarkList = () => {
 
         try {
             await deleteFolder(id); // API 호출
-            alert("삭제되었습니다.");
+            toast.success("삭제되었습니다.");
             refreshFolders(); // 성공하면 목록 새로고침
         } catch (error) {
             console.error("폴더 삭제 실패:", error);
-            alert("폴더 삭제 실패!");
+            toast.error("폴더 삭제 실패!");
         }
     };
 
@@ -67,11 +68,11 @@ const BookmarkList = () => {
 
         try {
             await updateFolder(folder.id, newName); // API 호출
-            alert("수정되었습니다.");
+            toast.success("수정되었습니다.");
             refreshFolders(); // 성공하면 목록 새로고침
         } catch (error) {
             console.error("폴더 수정 실패:", error);
-            alert("폴더 수정 실패!");
+            toast.error("폴더 수정 실패!");
         }
     };
 
