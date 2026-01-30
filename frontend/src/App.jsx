@@ -20,20 +20,30 @@ import GithubCallback from './pages/GithubCallback';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
+
+import { useEffect } from 'react';
+import useAuthStore from './store/useAuthStore';
+
 function App() {
+  const initializeAuth = useAuthStore(state => state.initialize);
+  useEffect(() => {
+    initializeAuth();
+  }, [initializeAuth]);
+
   return (
     <BrowserRouter>
       <ToastContainer
         position="top-center"
         autoClose={2000}
-        hideProgressBar
+        hideProgressBar={true}
         newestOnTop={false}
         closeOnClick
         rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
+        pauseOnFocusLoss={false}
+        draggable={false}
+        pauseOnHover={false}
         theme="light"
+        limit={1}
       />
       <Navbar />
       <Routes>
