@@ -4,6 +4,7 @@ import org.springframework.data.domain.Pageable;
 import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
 import ssafy.project.baekgu.ai.dto.response.CustomUserReportListResponseDto;
+import ssafy.project.baekgu.ai.dto.response.CustomUserReportStatusResponse;
 import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
 
 public interface CustomUserReportService {
@@ -17,4 +18,7 @@ public interface CustomUserReportService {
     void deleteCustomUserReportById(Long userId, Long customUserReportId);
 
     void updateProgressFromAi(AnalysisCallbackDto analysisCallbackDto);
+
+    CustomUserReportStatusResponse getReportStatus(Long userId, Long reportId) ;
+
 }

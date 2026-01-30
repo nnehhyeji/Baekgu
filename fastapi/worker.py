@@ -58,12 +58,19 @@ async def scheduled_job():
 
 async def main():
     # 스케줄러 설정
-    scheduler.add_job(scheduled_job, CronTrigger(hour=0, minute=0))
-    
-    # 즉시 실행 테스트 (실행하자마자 바로 시작하게 함)
-    # scheduler.add_job(scheduled_job)
+    scheduler.add_job(scheduled_job, CronTrigger(hour=0, minute=0))    
+
     scheduler.start()
     print("🚀 비동기 크롤링 워커 시작됨 (Ctrl+C로 종료)")
+
+    # 💡 스케줄러에 등록하지 말고 '직접' 호출해서 즉시 실행 확인
+    print("--- [DEBUG] 3. 테스트 작업을 직접 호출합니다 ---", flush=True)
+    try:
+        await scheduled_job() 
+    except Exception as e:
+        print(f"--- [DEBUG] ❌ 작업 실행 중 에러 발생: {e} ---", flush=True)
+    
+    print("🚀 모든 설정 완료. 이제 대기 모드로 들어갑니다.", flush=True)
     
     try:
         # 프로세스 유지

@@ -5,6 +5,7 @@ import StackedInputGroup from '../components/common/StackedInputGroup';
 import Button from '../components/common/Button';
 import useAuthStore from '../store/useAuthStore';
 import { login as loginapi } from '../api/authApi';
+import { getUserInfo } from '../api/userApi'; // 유저 정보 조회 API 추가
 import { toast } from 'react-toastify';
 import { API_BASE_URL } from '../constants/apiUrls';
 
@@ -24,6 +25,15 @@ const Login = () => {
         }
     }, [user, navigate]);
 
+    // 이메일 기억하기 불러오기
+    useEffect(() => {
+        const savedEmail = localStorage.getItem('savedEmail');
+        if (savedEmail) {
+            setFormData(prev => ({ ...prev, email: savedEmail }));
+            setRememberEmail(true);
+        }
+    }, []);
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
@@ -36,26 +46,40 @@ const Login = () => {
         }
 
         try {
-            // 실제 로그인 API 호출
+            // 1. 로그인 요청
             const response = await loginapi(formData);
-
-            // 성공 시 토큰과 유저 정보 처리
-            // 응답 구조: response.data = { message, data: { accessToken, refreshToken, ... } }
-            // AuthController.java: SuccessResponse.success("로그인에 성공했습니다.", authResultDto);
-            // 따라서 response.data.data 에 AuthResultDto가 들어있음.
-
-            // 토큰 추출 (헤더 혹은 바디)
-            // AuthController.java: response.setHeader("Authorization", authResultDto.getAccessToken());
             const accessToken = response.headers['authorization'] || response.data.data.accessToken;
 
             if (accessToken) {
-                // 로그인 상태 업데이트 (useAuthStore)
-                // 현재 user 정보는 별도로 조회해야 할 수도 있지만, 일단 이메일 정보라도 저장
-                // 필요하다면 /api/v1/users/info 를 호출하여 유저 정보를 가져오는 로직 추가 가능
+                // 2. 이메일 기억하기 처리
+                if (rememberEmail) {
+                    localStorage.setItem('savedEmail', formData.email);
+                } else {
+                    localStorage.removeItem('savedEmail');
+                }
+
+                // 3. 유저 정보 조회 (닉네임 등)
+                // 토큰은 axios interceptor 혹은 authStore 로직에 의해 관리되어야 함.
+                // 여기서는 login 함수에 토큰을 먼저 주입하거나, api 호출 시 토큰을 헤더에 넣어야 함.
+                // axios interceptor가 store의 token을 쓰는지, localStorage를 쓰는지에 따라 다름.
+                // 보통 login(user, token)을 호출하면 store에 토큰이 저장됨.
+                // 하지만 getUserInfo를 부르려면 토큰이 설정되어 있어야 하므로, 
+                // 순서상: 토큰 저장 -> API 호출 -> 유저 정보 업데이트 가 이상적임.
+                // 일단 store.login을 호출해서 토큰을 세팅. 유저 정보는 임시로 이메일만 넣음.
                 login({ email: formData.email }, accessToken);
 
+                try {
+                    // 유저 정보 가져오기 시도
+                    const userInfoResponse = await getUserInfo();
+                    const userInfo = userInfoResponse.data.data; // UserInfoResponseDto
+                    // 유저 정보와 함께 다시 로그인 상태 업데이트
+                    login(userInfo, accessToken);
+                } catch (userError) {
+                    console.error("Failed to fetch user info:", userError);
+                    // 유저 정보 조회 실패해도 로그인은 유지 (최소한의 정보로)
+                }
+
                 toast.success("로그인되었습니다.");
-                // navigate('/')는 useEffect에서 user 상태 감지하여 처리됨
             }
         } catch (error) {
             console.error("Login failed:", error);

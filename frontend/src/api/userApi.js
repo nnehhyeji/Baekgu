@@ -1,33 +1,67 @@
 import api from './axios';
 
-// 1. 회원가입 API
-export const signup = (signupRequestDto) => {
-    // /api를 제거하고 /users로 시작합니다.
-    return api.post('/users/signup', signupRequestDto);
+// UserController 매핑
+// 기본 경로: /api/v1/users/
+
+// 회원가입 API
+export const signup = async (signupRequestDto) => {
+    try {
+        // UserController: @PostMapping("/signup") -> /api/v1/users/signup
+        const response = await api.post('/users/signup', signupRequestDto);
+        return response;
+    } catch (error) {
+        throw error;
+    }
 };
 
-// 2. 닉네임 중복 확인 API
-export const checkNickname = (nickname) => {
-    return api.post('/users/validation/nickname', { nickname });
+// 닉네임 중복 확인 API
+export const checkNickname = async (nickname) => {
+    try {
+        const response = await api.post('/users/validation/nickname', { nickname });
+        return response;
+    } catch (error) {
+        throw error;
+    }
 };
 
-// 3. 이메일 중복 확인 API
-export const checkEmail = (email) => {
-    return api.post('/users/check/emails', { email });
+// 이메일 중복 확인 API
+export const checkEmail = async (email) => {
+    try {
+        const response = await api.post('/users/check/emails', { email });
+        return response;
+    } catch (error) {
+        throw error;
+    }
 };
 
-// 4. 이메일 인증번호 발송 API
-export const sendEmailCode = (email) => {
-    // 이미 잘 작성되어 있던 부분입니다.
-    return api.post('/users/email-verifications/request', { email });
+// 이메일 인증번호 발송 API
+export const sendEmailCode = async (email) => {
+    try {
+        const response = await api.post('/users/email-verifications/request', { email });
+        return response;
+    } catch (error) {
+        throw error;
+    }
 };
 
-// 5. 이메일 인증번호 검증 API
-export const verifyEmailCode = (email, code) => {
-    return api.post('/users/email-verifications', { email, code });
+// 이메일 인증번호 검증 API
+export const verifyEmailCode = async (email, code) => {
+    try {
+        // Backend DTO: CheckEmailCodeRequestDto { email, code }
+        const response = await api.post('/users/email-verifications', { email, code });
+        return response;
+    } catch (error) {
+        throw error;
+    }
 };
 
-// 6. 임시 비밀번호 발급 API
-export const sendTempPassword = (email) => {
-    return api.post('/users/temp/password', { email });
+// 임시 비밀번호 발급 API
+export const sendTempPassword = async (email) => {
+    try {
+        // Backend DTO: TempPasswordRequestDto { email } (이름 불필요)
+        const response = await api.post('/users/temp/password', { email });
+        return response;
+    } catch (error) {
+        throw error;
+    }
 };

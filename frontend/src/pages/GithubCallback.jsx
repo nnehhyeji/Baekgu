@@ -8,11 +8,16 @@ const GithubCallback = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const login = useAuthStore((state) => state.login); // Zustand store login action
+    const isCalled = React.useRef(false); // 중복 호출 방지 ref
 
     useEffect(() => {
         const code = searchParams.get('code');
 
         if (code) {
+            // 이미 호출되었다면 중단 (Strict Mode 대응)
+            if (isCalled.current) return;
+            isCalled.current = true;
+
             handleGithubLogin(code);
         } else {
             console.error("No code found in URL");
