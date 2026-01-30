@@ -61,7 +61,7 @@ async def main():
     scheduler.add_job(scheduled_job, CronTrigger(hour=0, minute=0))
     
     # 즉시 실행 테스트 (실행하자마자 바로 시작하게 함)
-    scheduler.add_job(scheduled_job)
+    # scheduler.add_job(scheduled_job)
     scheduler.start()
     print("🚀 비동기 크롤링 워커 시작됨 (Ctrl+C로 종료)")
     

@@ -1,201 +1,163 @@
 import os
-import io
 import re
 import json
-import base64
+import asyncio
 from typing import List, Optional
-from PIL import Image
 from pydantic import BaseModel
-from openai import AsyncOpenAI 
+from openai import AsyncOpenAI
+from google.cloud import vision
+from dotenv import load_dotenv
 
+# 환경변수 로드
+load_dotenv()
 
-# 비동기 클라이언트 설정
+# ==========================================
+# 1. 인증 및 클라이언트 초기화 (전역 설정)
+# ==========================================
+
+# OpenAI 클라이언트
 client = AsyncOpenAI(
     api_key=os.getenv("GMS_API_KEY"),
     base_url=os.getenv("GMS_GPT_BASE_URL")
 )
 
-# --- Pydantic 모델 ---
-class JobGroup(BaseModel):
-    career_level: Optional[str] = None
-    employment_type: Optional[str] = None
-    category: Optional[str] = None
-    job_title: str
-    location: Optional[str] = None
-    main_tasks: List[str] = []
-    required_skills: List[str] = []
-    qualifications: List[str] = []
-    preferred: List[str] = []
+# GCP Credential 체크
+cred_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+if not cred_path or not os.path.exists(cred_path):
+    # 에러를 내지 않고 경고만 출력 (서버 실행 자체를 막지 않기 위해)
+    print(f"⚠️ [경고] GOOGLE_APPLICATION_CREDENTIALS 경로가 없거나 잘못됨: {cred_path}")
+    vision_client = None
+else:
+    try:
+        # 🔥 [핵심 수정] 클라이언트를 여기서 한 번만 생성합니다!
+        print("✅ Google Vision API 클라이언트 초기화 중...")
+        vision_client = vision.ImageAnnotatorClient()
+        print("✅ Google Vision API 클라이언트 준비 완료")
+    except Exception as e:
+        print(f"❌ Google Vision Client 생성 실패: {e}")
+        vision_client = None
 
-class JobPostingOCR(BaseModel):
-    company_name: Optional[str] = None
-    job_groups: List[JobGroup] = []
 
-# --- 유틸리티 함수 (CPU 작업이므로 동기 유지) ---
-def encode_resized_image(path, max_size=1024, max_mb=2):
-    with Image.open(path) as img:
-        width, height = img.size
-        if max(width, height) > max_size:
-            ratio = max_size / float(max(width, height))
-            img = img.resize((int(width*ratio), int(height*ratio)), Image.Resampling.LANCZOS)
-        if img.mode in ("RGBA", "P"):
-            img = img.convert("RGB")
-        quality = 85
-        while True:
-            buffer = io.BytesIO()
-            img.save(buffer, format="JPEG", quality=quality)
-            size_kb = len(buffer.getvalue()) / 1024
-            if size_kb <= max_mb * 1024 or quality <= 30:
-                break
-            quality -= 10
-        buffer = io.BytesIO()
-        img.save(buffer, format="JPEG", quality=85)
-        return base64.b64encode(buffer.getvalue()).decode()
+# ==========================================
+# 2. 데이터 모델
+# ==========================================
+class StructuredJobInfo(BaseModel):
+    job_role: str
+    job_info: List[str] = []
 
+class JobPostingResult(BaseModel):
+    company: Optional[str] = None
+    jobs: List[StructuredJobInfo] = []
+
+
+# ==========================================
+# 3. 유틸리티 함수
+# ==========================================
 def extract_json(text: str) -> dict:
     text = re.sub(r"```json|```", "", text).strip()
     match = re.search(r"\{.*\}", text, re.DOTALL)
     if not match:
-        raise ValueError(f"JSON 객체를 찾을 수 없습니다.")
+        raise ValueError("JSON 객체를 찾을 수 없습니다.")
     return json.loads(match.group())
 
-# --- 핵심 분석 함수 (Async 변경) ---
-async def process_ocr_analysis(image_path: str) -> Optional[dict]:
+def _run_google_vision_ocr_sync(image_path: str) -> str:
     """
-    [Async] 이미지 경로를 받아 OCR 분석 후 dict 형태로 반환
+    [Sync] 이미 생성된 vision_client를 재사용하여 OCR 수행
     """
+    # 클라이언트가 정상적으로 생성되지 않았으면 중단
+    if vision_client is None:
+        raise RuntimeError("Google Vision Client가 초기화되지 않았습니다.")
+
+    try:
+        with open(image_path, "rb") as f:
+            content = f.read()
+        
+        image = vision.Image(content=content)
+        
+        # 🔥 전역 변수 vision_client 재사용
+        response = vision_client.text_detection(image=image)
+        
+        if response.error.message:
+            raise RuntimeError(f"Google Vision API Error: {response.error.message}")
+            
+        return response.text_annotations[0].description if response.text_annotations else ""
+        
+    except Exception as e:
+        print(f"❌ Google Vision OCR 실패: {e}")
+        raise e
+
+
+# ==========================================
+# 4. 메인 비동기 함수
+# ==========================================
+async def process_ocr_analysis(image_path: str, company_name: str, job_roles: List[str]) -> Optional[dict]:
+    # 1. 파일 경로 체크
     if not os.path.exists(image_path):
         print(f"⚠️ 이미지가 존재하지 않습니다: {image_path}")
         return None
+    
+    # 2. 폴더인지 체크 (안전장치)
+    if os.path.isdir(image_path):
+        print(f"❌ [Error] 입력된 경로는 파일이 아니라 폴더입니다: {image_path}")
+        return None
 
     try:
-        # 이미지 인코딩은 CPU 작업이므로 여기서 바로 수행 (오래 걸리면 run_in_executor 고려)
-        image_base64 = encode_resized_image(image_path)
+        loop = asyncio.get_running_loop()
+        # 동기 함수를 스레드풀에서 실행
+        ocr_text = await loop.run_in_executor(None, _run_google_vision_ocr_sync, image_path)
+
+        if not ocr_text or not ocr_text.strip():
+            return None
+
+        prompt = f"""
+        너는 채용공고 구조화 AI다.
+        아래 텍스트는 '{company_name}'의 채용공고 이미지에서 OCR로 추출된 원문이다.
         
-        # await로 변경
+        ❗이 공고에 포함된 job_role 목록 : {job_roles}
+
+        ❗규칙:
+        - 회사는 '{company_name}'으로 고정
+        - 위 'job_role 목록'에 있는 직무를 기준으로 내용을 분류해라.
+        - 각 job_role마다 'job_info' 배열을 생성해라.
+        - 'job_info'에는 다음 내용을 모두 포함해서 문자열 리스트로 정리해라:
+          - 담당업무, 주요업무
+          - 자격요건, 지원자격, 기본사항, 필요역량
+          - 우대사항
+        - OCR 텍스트에 명시된 정보만 사용 (추측 금지)
+        - 정보가 없으면 빈 배열 []
+        - 반드시 JSON 형식으로만 출력해라.
+
+        출력 형식:
+        {{
+          "company": "{company_name}",
+          "jobs": [
+            {{
+              "job_role": "직무명",
+              "job_info": ["업무 내용1", "자격 요건1", "우대 사항1"]
+            }}
+          ]
+        }}
+
+        OCR 원문:
+        \"\"\"{ocr_text}\"\"\"
+        """
+
         response = await client.chat.completions.create(
-            model="gpt-4o-mini", 
+            model="gpt-4o-mini",
             messages=[
-                {"role": "system", "content": "너는 채용공고 OCR 및 정보 구조화 전문가다. 출력은 반드시 JSON 형식만 사용한다."},
-                {"role": "user", "content": [
-                    {"type": "text", "text": """이미지에서 직무별 주요업무, 필요역량, 자격조건, 우대사항을 JSON으로 추출해라... (생략) ..."""},
-                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{image_base64}"}}
-                ]}
+                {"role": "system", "content": "You are a strict JSON-only extractor."},
+                {"role": "user", "content": prompt}
             ],
-            max_tokens=2000,
-            temperature=0.2
+            temperature=0,
+            max_tokens=2000
         )
 
         raw_content = response.choices[0].message.content
-        data = extract_json(raw_content)
-        validated_data = JobPostingOCR(**data)
+        data_dict = extract_json(raw_content)
+        
+        validated_data = JobPostingResult(**data_dict)
         return validated_data.model_dump()
 
     except Exception as e:
-        print(f"❌ OCR 처리 중 오류 발생: {e}")
+        print(f"❌ OCR 분석 프로세스 중 오류 발생: {e}")
         return None
-
-# import os
-# import io
-# import re
-# import json
-# import base64
-# from typing import List, Optional
-# from PIL import Image
-# from pydantic import BaseModel
-# from openai import OpenAI
-# from dotenv import load_dotenv
-
-# load_dotenv()
-
-# # OpenAI 클라이언트 설정
-# client = OpenAI(
-#     api_key=os.getenv("GMS_API_KEY"),
-#     base_url=os.getenv("GMS_GPT_BASE_URL")
-# )
-
-# # --- Pydantic 모델 ---
-# class JobGroup(BaseModel):
-#     career_level: Optional[str] = None
-#     employment_type: Optional[str] = None
-#     category: Optional[str] = None
-#     job_title: str
-#     location: Optional[str] = None
-#     main_tasks: List[str] = []
-#     required_skills: List[str] = []
-#     qualifications: List[str] = []
-#     preferred: List[str] = []
-
-# class JobPostingOCR(BaseModel):
-#     company_name: Optional[str] = None
-#     job_groups: List[JobGroup] = []
-
-# # --- 유틸리티 함수 ---
-# def encode_resized_image(path, max_size=1024, max_mb=2):
-#     with Image.open(path) as img:
-#         width, height = img.size
-#         if max(width, height) > max_size:
-#             ratio = max_size / float(max(width, height))
-#             img = img.resize((int(width*ratio), int(height*ratio)), Image.Resampling.LANCZOS)
-#         if img.mode in ("RGBA", "P"):
-#             img = img.convert("RGB")
-#         quality = 85
-#         while True:
-#             buffer = io.BytesIO()
-#             img.save(buffer, format="JPEG", quality=quality)
-#             size_kb = len(buffer.getvalue()) / 1024
-            
-#             # 설정한 MB보다 작아지거나 퀄리티가 너무 낮아지면 중단
-#             if size_kb <= max_mb * 1024 or quality <= 30:
-#                 break
-#             quality -= 10  # 용량이 크면 퀄리티를 10씩 낮춤
-#         buffer = io.BytesIO()
-#         img.save(buffer, format="JPEG", quality=85)
-#         return base64.b64encode(buffer.getvalue()).decode()
-
-# def extract_json(text: str) -> dict:
-#     # 1. 마크다운 코드 블록 표시 제거
-#     text = re.sub(r"```json|```", "", text).strip()
-    
-#     # 2. JSON 객체 추출
-#     match = re.search(r"\{.*\}", text, re.DOTALL)
-#     if not match:
-#         raise ValueError(f"JSON 객체를 찾을 수 없습니다. 응답 내용: {text[:100]}...")
-    
-#     return json.loads(match.group())
-
-# # --- 핵심 분석 함수 ---
-# def process_ocr_analysis(image_path: str) -> Optional[dict]:
-#     """
-#     이미지 경로를 받아 OCR 분석 후 dict 형태로 반환합니다.
-#     """
-#     if not os.path.exists(image_path):
-#         print(f"⚠️ 이미지가 존재하지 않습니다: {image_path}")
-#         return None
-
-#     try:
-#         image_base64 = encode_resized_image(image_path)
-        
-#         response = client.chat.completions.create(
-#             model="gpt-4.1-mini",
-#             messages=[
-#                 {"role": "system", "content": "너는 채용공고 OCR 및 정보 구조화 전문가다. 출력은 반드시 JSON 형식만 사용한다."},
-#                 {"role": "user", "content": [
-#                     {"type": "text", "text": """이미지에서 직무별 주요업무, 필요역량, 자격조건, 우대사항을 JSON으로 추출해라. JSON 외에 아무것도 말하지 마라. 반드시 아래 JSON 구조를 지켜서 응답해줘. 한글 키를 사용하지 말고 아래 영어 키를 사용해: { "company_name": "...", "job_groups": [ { "job_title": "...", "main_tasks": ["리스트"], "required_skills": ["리스트"], "qualifications": ["리스트"], "preferred": ["리스트"] } ] }"""},
-#                     {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{image_base64}"}}
-#                 ]}
-#             ],
-#             max_tokens=2000,
-#             temperature=0.2
-#         )
-
-#         raw_content = response.choices[0].message.content
-#         data = extract_json(raw_content)
-        
-#         # Pydantic을 이용한 데이터 검증 및 정규화
-#         validated_data = JobPostingOCR(**data)
-#         return validated_data.model_dump()
-
-#     except Exception as e:
-#         print(f"❌ OCR 처리 중 오류 발생: {e}")
-#         return None
