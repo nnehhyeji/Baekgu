@@ -22,29 +22,15 @@ public class QJobPostingOCR extends EntityPathBase<JobPostingOCR> {
 
     public static final QJobPostingOCR jobPostingOCR = new QJobPostingOCR("jobPostingOCR");
 
-    public final StringPath careerLevel = createString("careerLevel");
-
-    public final StringPath category = createString("category");
-
     public final StringPath companyName = createString("companyName");
-
-    public final StringPath employmentType = createString("employmentType");
 
     public final NumberPath<Long> id = createNumber("id", Long.class);
 
+    public final StringPath jobInfo = createString("jobInfo");
+
     public final QJobPosting jobPosting;
 
-    public final StringPath jobTitle = createString("jobTitle");
-
-    public final StringPath location = createString("location");
-
-    public final ListPath<String, StringPath> mainTasks = this.<String, StringPath>createList("mainTasks", String.class, StringPath.class, PathInits.DIRECT2);
-
-    public final ListPath<String, StringPath> preferred = this.<String, StringPath>createList("preferred", String.class, StringPath.class, PathInits.DIRECT2);
-
-    public final ListPath<String, StringPath> qualifications = this.<String, StringPath>createList("qualifications", String.class, StringPath.class, PathInits.DIRECT2);
-
-    public final ListPath<String, StringPath> requiredSkills = this.<String, StringPath>createList("requiredSkills", String.class, StringPath.class, PathInits.DIRECT2);
+    public final StringPath jobRole = createString("jobRole");
 
     public QJobPostingOCR(String variable) {
         this(JobPostingOCR.class, forVariable(variable), INITS);
