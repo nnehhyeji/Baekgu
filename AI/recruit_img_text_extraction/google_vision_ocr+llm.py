@@ -24,7 +24,11 @@ if not cred_path or not os.path.exists(cred_path):
 # =========================
 # 1. 경로 설정
 # =========================
-company = "다우데이타"
+company = "디와이"
+
+################# 자소설닷컴 크롤링에서, 해당 회사의 job_role들 get해와서 리스트로 프롬프트에 추가해주기 ######################
+# job_roles_from_crawling.py 참고
+job_roles = ['[DY]공시', '[DY]IR 및 지배구조', '[DY INNOVATE]특장 해외 CS', '[DY INNOVATE]EV 해외 (일본) CS', '[DY INNOVATE]EV 자율주행 설계', '[DY INNOVATE]세차기 제어 설계']
 
 IMAGE_PATH = rf"C:\Users\SSAFY\Desktop\S14P11B111\AI\recruit_img_text_extraction\recruit_img\{company}.png"
 
@@ -85,22 +89,15 @@ def build_prompt(ocr_text: str) -> str:
 아래 텍스트는 하나의 채용공고 이미지에서 OCR로 추출된 원문이다.
 이 공고에는 여러 개의 직무가 포함되어 있다.
 
-❗매우 중요한 정의:
-- job_role 이란:
-  - "상품기획", "CX기획", "설계", "생산관리", "구매", "인사", "재무", "WEB 개발" 처럼
-  - 실제 수행하는 **업무/직무 명칭**이다.
-- 다음은 job_role 이 아니다 (절대 포함 금지):
-  - 신입, 경력, 계약직, 인턴
-  - 채용연계형 인턴
-  - 고용 형태, 경력 구분
+❗해당 공고에 포함된 job_role 목록 : {job_roles}
+
 
 ❗규칙:
-- 회사는 1개
-- job_role은 반드시 **업무 명칭 기준으로 추출**
+- 회사는 반드시 1개
 - 각 job_role마다 job_info 배열 생성
 - 다음 내용은 모두 job_info에 포함:
   - 담당업무, 주요업무
-  - 자격요건, 지원자격, 기본사항
+  - 자격요건, 지원자격, 기본사항, 필요역량
   - 우대사항
 - OCR 텍스트에 명시된 정보만 사용 (추측 금지)
 - 정보가 없으면 빈 배열 []
