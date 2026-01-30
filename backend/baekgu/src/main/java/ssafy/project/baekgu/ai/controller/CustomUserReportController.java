@@ -8,6 +8,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
 import ssafy.project.baekgu.ai.dto.response.CustomUserReportListResponseDto;
 import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
@@ -43,8 +44,8 @@ public class CustomUserReportController {
             @RequestBody @Valid MultiAnalysisRequestDto requestDto
     ) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
-        customUserReportService.triggerAnalysis(userId, requestDto);
-        return SuccessResponse.success("분석 요청이 성공적으로 접수되었습니다.", null);
+        Long reportId = customUserReportService.triggerAnalysis(userId, requestDto);
+        return SuccessResponse.success("분석 요청이 성공적으로 접수되었습니다.", reportId);
     }
 
     @GetMapping("/reports")
@@ -78,5 +79,10 @@ public class CustomUserReportController {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         customUserReportService.deleteCustomUserReportById(userId, customUserReportId);
         return SuccessResponse.success("맞춤 공고 리포트 삭제 성공", null);
+    }
+
+    @PostMapping("/callback")
+    public void updateAnalysisCallback(@RequestBody AnalysisCallbackDto analysisCallbackDto) {
+        customUserReportService.updateProgressFromAi(analysisCallbackDto);
     }
 }
