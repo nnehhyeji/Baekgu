@@ -44,20 +44,12 @@ class JobPostingOCR(Base):
 
     id = Column(BigInteger, primary_key=True, autoincrement=True)
     # JPA 엔티티에 연관관계 대신 ID만 있으므로 그대로 유지
-    job_posting_id = Column(BigInteger, nullable=False) 
-    
+    job_posting_id = Column(BigInteger, nullable=False)     
     company_name = Column(String(255))
-    career_level = Column(String(255))
+    job_info = Column(JSON) 
     employment_type = Column(String(255))
-    category = Column(String(255))
-    job_title = Column(String(255))
-    location = Column(String(255))
+    job_role = Column(String(255))
 
-    # JPA의 @JdbcTypeCode(SqlTypes.JSON) 대응
-    main_tasks = Column(JSON)
-    required_skills = Column(JSON)
-    qualifications = Column(JSON)
-    preferred = Column(JSON)
 
 # ==============================
 # PostingQuestion 모델

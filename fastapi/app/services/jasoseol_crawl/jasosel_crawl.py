@@ -5,12 +5,18 @@ import asyncio
 import httpx 
 from bs4 import BeautifulSoup
 from datetime import datetime, timedelta, timezone
-from typing import List
+from typing import List, Dict, Any
 from playwright.async_api import async_playwright
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
+from PIL import Image
+
+# ==============================
+# 로컬 모듈 Import
+# ==============================
 from app.database import SessionLocal
 from app import models
+# 리팩토링된 OCR 함수 (경로가 맞는지 꼭 확인하세요!)
 from app.services.jasoseol_crawl.recruit_ocr import process_ocr_analysis
 
 # ==============================
@@ -41,6 +47,8 @@ async def download_recruit_image(client: httpx.AsyncClient, url: str, rid: str) 
     try:
         file_name = f"{rid}.png"
         save_path = os.path.join(RECRUIT_IMG_DIR, file_name)
+        
+        # 이미 파일이 있으면 다운로드 스킵 (네트워크 절약)
         if not os.path.exists(save_path):
             res = await client.get(url, timeout=10) 
             res.raise_for_status()
@@ -55,6 +63,7 @@ async def download_recruit_image(client: httpx.AsyncClient, url: str, rid: str) 
 # Playwright 관련 (Async)
 # ==============================
 async def has_meaningful_text_in_html_container(page) -> bool:
+    """HTML 본문에 텍스트가 충분히 있는지 확인 (OCR 필요 여부 판단)"""
     container = page.locator("div.html-container")
     if await container.count() == 0:
         return False
@@ -73,7 +82,23 @@ async def has_meaningful_text_in_html_container(page) -> bool:
             return True
     return False
 
+def is_valid_recruit_image(image_path: str) -> bool:
+    """
+    이미지 높이를 확인하여 로고(너무 작은 이미지)인지 판별
+    True: 채용공고 이미지 (높이 500px 이상)
+    False: 로고 또는 아이콘 (높이 500px 미만)
+    """
+    try:
+        with Image.open(image_path) as img:
+            width, height = img.size
+            if height < 500: # 높이가 500픽셀보다 작으면 로고로 간주
+                return False 
+            return True
+    except:
+        return False
+
 async def crawl_employment_questions(page) -> List[dict]:
+    """자소서 문항 및 직무명 수집"""
     questions = []
     items = page.locator("li:has(button:text('자소서 문항 보기'))")
     count = await items.count()
@@ -85,6 +110,7 @@ async def crawl_employment_questions(page) -> List[dict]:
             divs = item.locator("div")
             career_raw = await spans.nth(0).inner_text()
             career_list = [t.strip() for t in career_raw.split("/") if t.strip()]
+            
             job_raw = await divs.nth(1).inner_text()
             job_role = job_raw.split("\n")[1] if "\n" in job_raw else job_raw
         except:
@@ -94,6 +120,7 @@ async def crawl_employment_questions(page) -> List[dict]:
         if await button.count() == 0: continue
 
         try:
+            # 네트워크 요청 가로채기
             async with page.expect_response("**/employment/employment_question.json") as res_info:
                 await button.hover()
             
@@ -120,7 +147,7 @@ async def crawl_employment_questions(page) -> List[dict]:
     return questions
 
 # ==============================
-# 데이터 저장 및 매핑 (동기 유지)
+# 데이터 매핑 유틸
 # ==============================
 def map_company_type(raw_text: str) -> str:
     if not raw_text: return "OTHER"
@@ -138,88 +165,92 @@ def map_career_type(career_list: list) -> str:
     elif "교육" in combined: return "TRAINING"
     return "ENTRY_LEVEL"
 
-def save_to_db(recruit_list: list):
+# ==============================
+# 단건 데이터 즉시 저장 함수
+# ==============================
+def save_posting(item: Dict[str, Any]):
     """
-    수집된 데이터를 DB에 일괄 저장
+    크롤링된 1개의 상세 데이터를 DB에 즉시 저장
     """
     db: Session = SessionLocal()
     try:
-        new_count = 0
-        skip_count = 0
-        for item in recruit_list:
-            target_id = int(item["jasoseol_id"])
-            target_title = item.get("job_role", "기타 직무")
-            
-            exists = db.query(models.JobPosting).filter(
-                and_(models.JobPosting.jasoseol_id == target_id, models.JobPosting.job_role == target_title)
-            ).first()
-            
-            if exists:
-                skip_count += 1
-                continue
-            
-            # 데이터 가공
-            start_dt = datetime.fromisoformat(item["employment_start_date"]) if item["employment_start_date"] else None
-            end_dt = datetime.fromisoformat(item["employment_end_date"]) if item["employment_end_date"] else None
-            c_type = map_company_type(item.get("company_type"))
-            career_val = map_career_type(item.get("question_career_type", []))
+        target_id = int(item["jasoseol_id"])
+        target_title = item.get("job_role", "기타 직무")
+        
+        # 1. 중복 체크 (공고 ID + 직무명 조합 확인)
+        exists = db.query(models.JobPosting).filter(
+            and_(models.JobPosting.jasoseol_id == target_id, models.JobPosting.job_role == target_title)
+        ).first()
+        
+        if exists:
+            # print(f"⏭️ [Skip] 이미 존재: {target_id} - {target_title}")
+            return 
+        
+        # 2. 데이터 가공
+        start_dt = datetime.fromisoformat(item["employment_start_date"]) if item["employment_start_date"] else None
+        end_dt = datetime.fromisoformat(item["employment_end_date"]) if item["employment_end_date"] else None
+        c_type = map_company_type(item.get("company_type"))
+        career_val = map_career_type(item.get("question_career_type", []))
 
-            # JobPosting 생성
-            new_posting = models.JobPosting(
-                jasoseol_id=target_id,
-                company_name=item["company_name"],
-                company_image=item["company_image"] or "",
-                recruit_title=item["recruit_title"],
-                job_role=target_title,
-                company_type=c_type,
-                career_type=career_val,
-                detail_url=item["detail_url"],
-                career_site_url=item["career_site_url"] or item["detail_url"],
-                recruit_image=item["recruit_image"] or "",
-                employment_type=item["employment_type"],
-                employment_start_date=start_dt,
-                employment_end_date=end_dt,
-                view_count=0
-            )
-            db.add(new_posting)
-            db.flush()
+        # 3. JobPosting 저장
+        new_posting = models.JobPosting(
+            jasoseol_id=target_id,
+            company_name=item["company_name"],
+            company_image=item["company_image"] or "",
+            recruit_title=item["recruit_title"],
+            job_role=target_title,
+            company_type=c_type,
+            career_type=career_val,
+            detail_url=item["detail_url"],
+            career_site_url=item["career_site_url"] or item["detail_url"],
+            recruit_image=item["recruit_image"] or "",
+            employment_type=item["employment_type"],
+            employment_start_date=start_dt,
+            employment_end_date=end_dt,
+            view_count=0
+        )
+        db.add(new_posting)
+        db.flush() # ID 생성을 위해 flush
+        
+        # 4. OCR 데이터 저장 (JSON 컬럼 사용)
+        ocr_result = item.get("ocr_result")
+        if ocr_result and "jobs" in ocr_result:
+            matched_job_info = None
             
-            # OCR 데이터 저장
-            if item.get("ocr_result"):
-                ocr = item["ocr_result"]
-                job_groups = ocr.get("job_groups", [])
-                main_group = job_groups[0] if job_groups else {}
-
+            # OCR 결과 리스트 중 현재 직무(target_title)와 일치하는 것 찾기
+            for job in ocr_result["jobs"]:
+                # 공백 제거 및 정규화 후 비교
+                if normalize_text(job.get("job_role")) == normalize_text(target_title):
+                    matched_job_info = job
+                    break
+            
+            # 매칭된 정보가 있으면 저장
+            if matched_job_info:
                 new_ocr = models.JobPostingOCR(
                     job_posting_id=new_posting.id,
-                    company_name=ocr.get("company_name") or item["company_name"],
-                    career_level=main_group.get("career_level"),
-                    employment_type=main_group.get("employment_type"),
-                    category=main_group.get("category"),
-                    job_title=main_group.get("job_title") or target_title,
-                    location=main_group.get("location"),
-                    main_tasks=main_group.get("main_tasks", []),
-                    required_skills=main_group.get("required_skills", []),
-                    qualifications=main_group.get("qualifications", []),
-                    preferred=main_group.get("preferred", [])
+                    company_name=ocr_result.get("company") or item["company_name"],
+                    job_role=matched_job_info.get("job_role"),
+                    employment_type=item["employment_type"],
+                    
+                    # [변경됨] job_info 리스트를 통째로 JSON 컬럼에 저장
+                    job_info=matched_job_info.get("job_info", []) 
                 )
                 db.add(new_ocr)
 
-            # 자소서 문항 저장
-            for q in item.get("question_text", []):
-                db.add(models.PostingQuestion(
-                    posting_id=new_posting.id,
-                    question_text=q["question_content"],
-                    max_chars=q.get("max_chars")
-                ))
-
-            new_count += 1
+        # 5. 자소서 문항 저장
+        for q in item.get("question_text", []):
+            db.add(models.PostingQuestion(
+                posting_id=new_posting.id,
+                question_text=q["question_content"],
+                max_chars=q.get("max_chars")
+            ))
             
         db.commit()
-        print(f"✅ DB 연동 완료 - 신규: {new_count}, 중복: {skip_count}")
+        print(f"💾 [저장 완료] {item['company_name']} - {target_title}")
+
     except Exception as e:
         db.rollback()
-        print(f"❌ DB 저장 오류: {e}")
+        print(f"❌ 저장 실패 ({item.get('jasoseol_id')}): {e}")
     finally:
         db.close()
 
@@ -229,6 +260,7 @@ def save_to_db(recruit_list: list):
 async def run_recruit_crawl() -> str:
     BASE_URL = "https://jasoseol.com/search"
     DETAIL_BASE_URL = "https://jasoseol.com/recruit"
+    # 수집할 직무 ID 목록
     DUTY_IDS = "160,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182"
     HEADERS = {"User-Agent": "Mozilla/5.0"}
     
@@ -262,7 +294,7 @@ async def run_recruit_crawl() -> str:
                     img = card.find("img", alt=re.compile("로고"))
                     if img: logo = img.get("src")
                     
-                    company_name = card.find("h5").get_text(strip=True) if card.find("h5") else None
+                    company_name = card.find("h5").get_text(strip=True) if card.find("h5") else "Unknown"
                     title = card.find("h4").get_text(strip=True) if card.find("h4") else None
                     
                     company_type = None
@@ -281,7 +313,7 @@ async def run_recruit_crawl() -> str:
                             "company_type": company_type,
                             "detail_url": f"{DETAIL_BASE_URL}/{rid}"
                         }
-                
+                    break                
                 print(f"📄 리스트 {page_num}페이지 완료 (누적 {len(recruit_map)}건)")
                 page_num += 1
                 await asyncio.sleep(0.3)
@@ -290,10 +322,9 @@ async def run_recruit_crawl() -> str:
                 break
 
     # -------------------------------
-    # 2. 상세 페이지 수집 (Playwright Async)
+    # 2. 상세 페이지 수집 & 즉시 저장
     # -------------------------------
-    final_list = []
-    ocr_cache = {} # OCR 중복 방지 캐시
+    ocr_cache = {} # OCR 중복 호출 방지 캐시
     
     print(f"▶️ 상세 페이지 수집 시작 (총 {len(recruit_map)}건)")
     
@@ -302,48 +333,47 @@ async def run_recruit_crawl() -> str:
             headless=True,
             args=["--disable-dev-shm-usage", "--no-sandbox"]
         )
-        # 봇 탐지 방지용 User-Agent 설정
-        context = await browser.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+        context = await browser.new_context(user_agent="Mozilla/5.0")
         page = await context.new_page()
         
-        # 상세 페이지 내 HTTP 요청용 클라이언트 (이미지 다운 등)
         async with httpx.AsyncClient(headers=HEADERS) as http_client:
             for rid, base in recruit_map.items():
-                # DB 중복 체크 (DB는 동기지만 빠르므로 여기서 수행)
+                
+                # [전체 스킵 체크] 
+                # 해당 공고(rid)에 대해 DB에 질문 데이터가 이미 존재한다면, 
+                # 크롤링이 완료된 것으로 간주하고 상세 페이지 진입 자체를 스킵
                 db = SessionLocal()
-                # 문항까지 다 있는 완전한 데이터인지 확인
                 is_complete = db.query(models.JobPosting).filter(
                     models.JobPosting.jasoseol_id == int(rid)
                 ).join(models.PostingQuestion, models.JobPosting.id == models.PostingQuestion.posting_id).first()
                 db.close()
-                
+
                 if is_complete:
                     print(f"⏭️ [완전 중복] ID {rid}: 스킵")
                     continue
                 
-                print(f"➡️ 상세 처리 중: {rid}")
+                print(f"➡️ 상세 처리 중: {rid} ({base['company_name']})")
                 
                 try:
-                    # 1. Playwright로 문항 수집
+                    # 1. 상세 페이지 이동
                     try:
                         await page.goto(base["detail_url"], wait_until="domcontentloaded", timeout=15000)
                         await page.wait_for_selector("div.html-container", timeout=5000)
                     except:
-                        # 타임아웃 등 로딩 실패시 다음으로
+                        # 로딩 실패시 다음 공고로
                         continue
 
-                    # 의미 있는 텍스트가 이미 있으면(이미지 공고가 아니면) 패스하는 로직
-                    if await has_meaningful_text_in_html_container(page):
-                        print(f"⏩ 텍스트 공고라 OCR 스킵: {rid}")
-                        continue
-
+                    # 2. 자소서 문항 수집 (직무 리스트 파악용)
                     questions = await crawl_employment_questions(page)
                     
-                    # 2. httpx로 상세 페이지 HTML 파싱 (이미지, 링크, 날짜 정보)
+                    # 직무 리스트 추출 (OCR 프롬프트에 주입할 정보)
+                    job_roles_list = list(set([q["job_role"] for q in questions if q.get("job_role")]))
+
+                    # 3. HTML 파싱 (날짜, 이미지 URL, 채용사이트 URL)
                     res = await http_client.get(base["detail_url"], timeout=10)
                     soup = BeautifulSoup(res.text, "html.parser")
                     
-                    # 채용 사이트 URL
+                    # 채용 사이트 링크
                     career_site_url = None
                     for a_tag in soup.find_all("a", href=True):
                         btn = a_tag.find("button")
@@ -351,7 +381,7 @@ async def run_recruit_crawl() -> str:
                             career_site_url = a_tag["href"]
                             break
                     
-                    # JSON-LD에서 이미지 URL 추출
+                    # 이미지 URL (JSON-LD)
                     recruit_image_url = None
                     for tag in soup.find_all("script", type="application/ld+json"):
                         if not tag.string: continue
@@ -363,10 +393,17 @@ async def run_recruit_crawl() -> str:
                                     break
                         except: continue
                         if recruit_image_url: break
+
+                    # 태그 직접 찾기 방식 (보완)
+                    if not recruit_image_url:
+                        img_tag = soup.find("img", src=re.compile(r"content_images"))
+                        if img_tag: recruit_image_url = img_tag.get("src")                 
                     
-                    # 고용 형태 및 날짜 파싱
+                    
+                    # 마감일 및 날짜 파싱
                     employment_type = "DATE"
                     start_date = None
+
                     end_date = None
                     if soup.find("span", class_="text-red-600", string=lambda t: t and "채용 시 마감" in t):
                         employment_type = "UNTIL_FILLED"
@@ -386,63 +423,69 @@ async def run_recruit_crawl() -> str:
                             else:
                                 employment_type = "UNKNOWN"
                     
-                    # 3. OCR 처리 (Async)
+                    # 4. OCR 처리 (텍스트 공고 확인 -> 이미지 다운 -> 분석)
                     ocr_res = None
-                    # OCR 캐싱 로직
-                    if rid in ocr_cache:
-                        print(f"♻️ [OCR] 캐시 사용: {rid}")
-                        saved_name = ocr_cache[rid]["file_name"]
-                        ocr_res = ocr_cache[rid]["result"]
-                    else:
-                        if recruit_image_url:
-                            print(f"🔍 [OCR] 신규 분석: {rid}")
-                            saved_name = await download_recruit_image(http_client, recruit_image_url, rid)
-                            if saved_name:
-                                full_path = os.path.join(RECRUIT_IMG_DIR, saved_name)
-                                # 비동기 OCR 함수 호출
-                                ocr_res = await process_ocr_analysis(full_path)
-                                ocr_cache[rid] = {"file_name": saved_name, "result": ocr_res}
-                            else:
-                                saved_name = ""
-                                ocr_cache[rid] = {"file_name": "", "result": None}
-                        else:
-                            saved_name = ""
-                            ocr_cache[rid] = {"file_name": "", "result": None}
+                    saved_file_name = ""
 
-                    # 4. 결과 리스트에 추가
+                    is_text_posting = await has_meaningful_text_in_html_container(page)
+
+                    if is_text_posting:
+                        print(f"⏩ 텍스트 공고라 OCR 스킵: {rid}")
+                        continue                                      
+                    
+                    else:              
+                        if rid in ocr_cache:
+                            print(f"[OCR] 캐시 사용: {rid}")
+                            saved_file_name = ocr_cache[rid]["file_name"]
+                            ocr_res = ocr_cache[rid]["result"]
+                        elif recruit_image_url:
+                            print(f"🔍 [OCR] 이미지 다운로드 및 분석: {rid}")
+                            temp_file = await download_recruit_image(http_client, recruit_image_url, rid)
+                            
+                            if temp_file:
+                                full_path = os.path.join(RECRUIT_IMG_DIR, temp_file)
+                                print(full_path)
+
+                                if is_valid_recruit_image(full_path):
+                                    print(f"🔍 [OCR] 유효한 공고 이미지 확인 -> 분석 시작")
+                                    saved_file_name = temp_file # 유효하므로 저장 파일명으로 확정
+                                    # OCR 함수 호출 
+                                    try:
+                                        ocr_res = await process_ocr_analysis(
+                                            image_path=full_path,
+                                            company_name=base["company_name"],
+                                            job_roles=job_roles_list
+                                        )
+                                    except Exception as e:
+                                        print(f"❌ OCR 함수 에러: {e}")
+                                    
+                                    ocr_cache[rid] = {"file_name": saved_file_name, "result": ocr_res}
+
+                    # 5. [저장] 직무(Question Set) 별로 데이터 구성 후 즉시 저장
                     for q_set in questions:
-                        final_list.append({
+                        single_item = {
                             **base,
                             "jasoseol_id": rid,
                             "career_site_url": career_site_url,
-                            "recruit_image": saved_name,
-                            "ocr_result": ocr_res,
+                            "recruit_image": saved_file_name,
+                            "ocr_result": ocr_res, 
                             "employment_type": employment_type,
                             "employment_start_date": to_iso(start_date),
                             "employment_end_date": to_iso(end_date),
                             "job_role": q_set.get("job_role"),
                             "question_career_type": q_set.get("career_type"),
                             "question_text": q_set.get("question_text")
-                        })
+                        }
+                        
+                        # 건별 저장 함수 호출
+                        save_posting(single_item)
                     
                     await asyncio.sleep(0.3)
                     
                 except Exception as e:
-                    print(f"❌ Error Detail {rid}: {e}")
+                    print(f"❌ 상세 처리 중 에러 ({rid}): {e}")
                     continue
         
         await browser.close()
-
-    # -------------------------------
-    # 3. DB 저장 (한 번에 수행)
-    # -------------------------------
-    if final_list:
-        save_to_db(final_list)
     
-    # JSON 파일 저장 (선택 사항)
-    today_str = today_kst().strftime("%Y%m%d")
-    output_dir = os.getenv("BASE_DIR", "./output")
-    os.makedirs(output_dir, exist_ok=True)
-    output_path = os.path.join(output_dir, f"recruit_full_data_{today_str}.json")
-    
-    return output_path
+    return "Done"
