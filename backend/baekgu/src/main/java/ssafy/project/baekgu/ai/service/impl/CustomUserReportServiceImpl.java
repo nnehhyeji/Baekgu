@@ -223,6 +223,21 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .build();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public CustomUserReportAnalysisReasonResponseDto getUserReportDetail(Long userId, Long reportId) {
+        CustomUserReport report = customUserReportRepository.findById(reportId)
+                .orElseThrow(() -> new CustomException("해당 리포트를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        if (!report.getUser().getId().equals(userId)) {
+            throw new CustomException("이 리포트에 접근할 권한이 없습니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        return CustomUserReportAnalysisReasonResponseDto.builder()
+                .userIdentity(report.getUserIdentity())
+                .build();
+    }
+
     private List<Long> callFastApiForRecommendation(Long reportId) {
         try {
             ForUserJobPostingResponseDto responseDto = fastApiWebClient.get()

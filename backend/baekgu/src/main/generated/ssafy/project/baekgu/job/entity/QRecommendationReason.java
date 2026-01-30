@@ -28,6 +28,8 @@ public class QRecommendationReason extends EntityPathBase<RecommendationReason> 
 
     public final StringPath recommendationReason = createString("recommendationReason");
 
+    public final NumberPath<Long> score = createNumber("score", Long.class);
+
     public final ssafy.project.baekgu.user.entity.QUser user;
 
     public QRecommendationReason(String variable) {

@@ -34,4 +34,14 @@ public class GithubController {
         List<GithubRepoResponseDto> repositories = githubService.getMyGithubRepositories(userId);
         return SuccessResponse.success("깃허브 레포지토리 목록 조회 성공", repositories);
     }
+
+    @GetMapping("/analysis/repositories")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse getAnalysisGitRepositories(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+
+        return SuccessResponse.success("깃허브 분석된 레포지토리 목록 조회 성공", null);
+    }
 }
