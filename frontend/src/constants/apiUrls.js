@@ -11,6 +11,9 @@ export const API_URLS = {
         LIST: '/board',
         DETAIL: (id) => `/board/${id}`,
     },
+    BOOKMARK: {
+        DEFAULT: '/bookmarks',
+    },
     USER: {
         PROFILE: '/user/profile',
     },
