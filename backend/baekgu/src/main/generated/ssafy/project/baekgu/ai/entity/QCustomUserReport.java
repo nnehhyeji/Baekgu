@@ -28,6 +28,8 @@ public class QCustomUserReport extends EntityPathBase<CustomUserReport> {
 
     public final NumberPath<Long> analysisId3 = createNumber("analysisId3", Long.class);
 
+    public final EnumPath<CustomUserReportAnalysisStatus> buildStatus = createEnum("buildStatus", CustomUserReportAnalysisStatus.class);
+
     public final StringPath collaborationSkills = createString("collaborationSkills");
 
     public final StringPath coreSkills = createString("coreSkills");
@@ -37,6 +39,8 @@ public class QCustomUserReport extends EntityPathBase<CustomUserReport> {
     public final StringPath customUserReportName = createString("customUserReportName");
 
     public final NumberPath<Long> id = createNumber("id", Long.class);
+
+    public final NumberPath<Integer> progress = createNumber("progress", Integer.class);
 
     public final StringPath projectExperienceSummary = createString("projectExperienceSummary");
 

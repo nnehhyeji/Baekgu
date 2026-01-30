@@ -222,16 +222,17 @@ public class AuthServiceImpl implements AuthService {
 
     // 4. 소셜 계정 연동
     private SocialAccount linkSocialAccount(User user, GithubUserResponseDto info, String githubAccessToken) {
-        return socialAccountRepository.findByUserIdAndProvider(user.getId(), "GITHUB")
-                .orElseGet(() -> socialAccountRepository.save(
-                        SocialAccount.builder()
-                                .user(user)
-                                .provider("GITHUB")
-                                .providerUser(info.getId()) // GitHub 고유 번호
-                                .githubUrl(info.getHtmlUrl()) // GitHub 프로필 주소
-                                .githubAccessToken(githubAccessToken)
-                                .build()
-                ));
+        SocialAccount socialAccount = socialAccountRepository.findByUserIdAndProvider(user.getId(), "GITHUB")
+                .orElseGet(() -> SocialAccount.builder()
+                        .user(user)
+                        .provider("GITHUB")
+                        .providerUser(info.getId())
+                        .githubUrl(info.getHtmlUrl())
+                        .build());
+
+        // 매 로그인마다 최신 토큰과 프로필 정보를 업데이트해줍니다.
+        socialAccount.updateAccessToken(githubAccessToken);
+        return socialAccountRepository.save(socialAccount);
     }
 
     // 5. 시큐리티 인증 객체 생성

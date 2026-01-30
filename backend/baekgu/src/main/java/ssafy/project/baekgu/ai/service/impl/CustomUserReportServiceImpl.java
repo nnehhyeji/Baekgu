@@ -8,9 +8,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
+import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
 import ssafy.project.baekgu.ai.dto.response.*;
 import ssafy.project.baekgu.ai.entity.CustomUserReport;
+import ssafy.project.baekgu.ai.entity.CustomUserReportAnalysisStatus;
 import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
 import ssafy.project.baekgu.ai.service.CustomUserReportService;
 import ssafy.project.baekgu.common.advice.CustomException;
@@ -117,7 +119,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     }
 
     @Override
-    public void triggerAnalysis(Long userId, MultiAnalysisRequestDto requestDto) {
+    public Long triggerAnalysis(Long userId, MultiAnalysisRequestDto requestDto) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
@@ -130,13 +132,27 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
 
         log.info("access Token : {}", socialAccount.getGithubAccessToken());
 
-        MultiAnalysisRequestDto finalDto = MultiAnalysisRequestDto.of(userId, socialAccount.getGithubAccessToken(), requestDto);
+        CustomUserReport report = CustomUserReport.builder()
+                .customUserReportName(socialAccount.getUser().getNickname() + "_" + userId)
+                .user(user)
+                .build();
+        customUserReportRepository.save(report); // 일단 초기값들만 저장,
+
+        MultiAnalysisRequestDto finalDto = MultiAnalysisRequestDto.of(
+                userId,
+                socialAccount.getGithubAccessToken(),
+                requestDto,
+                report.getId()
+        );
+
         fastApiWebClient.post()
                 .uri("/fastapi/v1/recommandation/")
                 .bodyValue(finalDto)
                 .retrieve()
                 .toBodilessEntity()
                 .subscribe();
+
+        return report.getId();
     }
 
     @Override
@@ -162,6 +178,49 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         }
 
         customUserReportRepository.delete(customUserReport);
+    }
+
+    @Override
+    public void updateProgressFromAi(AnalysisCallbackDto dto) {
+        // 1. 전달받은 reportId로 기존 PENDING 상태의 리포트 조회
+        CustomUserReport report = customUserReportRepository.findById(dto.getReportId())
+                .orElseThrow(() -> new CustomException("리포트를 찾을 수 없습니다.", ErrorCode.INTERNAL_SERVER_ERROR));
+
+        if (dto.getBuildStatus() == CustomUserReportAnalysisStatus.COMPLETED) {
+            report.completeAnalysis(
+                    dto.getTargetRoles(),
+                    dto.getCoreSkills(),
+                    dto.getProjectExperienceSummary(),
+                    dto.getStrengthKeywords(),
+                    dto.getCollaborationSkills(),
+                    dto.getUserIdentity(),
+                    dto.getAnalysisId1(),
+                    dto.getAnalysisId2(),
+                    dto.getAnalysisId3()
+            );
+        } else {
+            report.updateProgress(dto.getProgress(), dto.getBuildStatus());
+        }
+
+        customUserReportRepository.save(report);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CustomUserReportStatusResponse getReportStatus(Long userId, Long reportId) {
+        CustomUserReport report = customUserReportRepository.findById(reportId)
+                .orElseThrow(() -> new CustomException("리포트를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        // 본인 확인 (보안)
+        if (!report.getUser().getId().equals(userId)) {
+            throw new CustomException("조회 권한이 없습니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        return CustomUserReportStatusResponse.builder()
+                .reportId(report.getId())
+                .buildStatus(report.getBuildStatus())
+                .progress(report.getProgress())
+                .build();
     }
 
     private List<Long> callFastApiForRecommendation(Long reportId) {

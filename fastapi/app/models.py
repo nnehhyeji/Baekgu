@@ -1,4 +1,4 @@
-from sqlalchemy import Column, BigInteger, String, Text, DateTime, ForeignKey, JSON, func
+from sqlalchemy import Column, BigInteger, String, Text, DateTime, ForeignKey, JSON, func, Integer
 from sqlalchemy.orm import relationship
 import enum
 from .database import Base
@@ -47,7 +47,6 @@ class JobPostingOCR(Base):
     job_posting_id = Column(BigInteger, nullable=False)     
     company_name = Column(String(255))
     job_info = Column(JSON) 
-    employment_type = Column(String(255))
     job_role = Column(String(255))
 
 
@@ -101,6 +100,10 @@ class CustomUserReport(Base):
 
     id = Column(BigInteger, primary_key=True, index=True, autoincrement=True)
     user_id = Column(BigInteger, nullable=False)
+# ✨ [추가] 진행률 및 상태 필드 (Spring의 필드와 맞춰줍니다)
+    progress = Column(Integer, nullable=False, default=0) 
+    build_status = Column(String(50), nullable=True) # Spring의 Enum과 매칭
+
     target_roles = Column(String(255), nullable=True)
     core_skills = Column(JSON, nullable=True)
     project_experience_summary = Column(JSON, nullable=True)
