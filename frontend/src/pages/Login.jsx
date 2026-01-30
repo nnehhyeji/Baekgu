@@ -4,7 +4,9 @@ import InputGroup from '../components/common/InputGroup';
 import StackedInputGroup from '../components/common/StackedInputGroup';
 import Button from '../components/common/Button';
 import useAuthStore from '../store/useAuthStore';
+import { login as loginapi } from '../api/authApi';
 import { toast } from 'react-toastify';
+import { API_BASE_URL } from '../constants/apiUrls';
 
 const Login = () => {
     const navigate = useNavigate();
@@ -27,17 +29,39 @@ const Login = () => {
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleLogin = () => {
-        // Mock Login Logic
-        // In a real app, you would validate against backend here
+    const handleLogin = async () => {
         if (!formData.email || !formData.password) {
             toast.error('이메일과 비밀번호를 입력해주세요.');
             return;
         }
 
-        // Success: Set global user state and redirect
-        // [임시] 닉네임이 입력되었다면 로그인 성공 처리 (백엔드 연동 전)
-        login({ nickname: 'jiwoo' }, 'mock-access-token');
+        try {
+            // 실제 로그인 API 호출
+            const response = await loginapi(formData);
+
+            // 성공 시 토큰과 유저 정보 처리
+            // 응답 구조: response.data = { message, data: { accessToken, refreshToken, ... } }
+            // AuthController.java: SuccessResponse.success("로그인에 성공했습니다.", authResultDto);
+            // 따라서 response.data.data 에 AuthResultDto가 들어있음.
+
+            // 토큰 추출 (헤더 혹은 바디)
+            // AuthController.java: response.setHeader("Authorization", authResultDto.getAccessToken());
+            const accessToken = response.headers['authorization'] || response.data.data.accessToken;
+
+            if (accessToken) {
+                // 로그인 상태 업데이트 (useAuthStore)
+                // 현재 user 정보는 별도로 조회해야 할 수도 있지만, 일단 이메일 정보라도 저장
+                // 필요하다면 /api/v1/users/info 를 호출하여 유저 정보를 가져오는 로직 추가 가능
+                login({ email: formData.email }, accessToken);
+
+                toast.success("로그인되었습니다.");
+                // navigate('/')는 useEffect에서 user 상태 감지하여 처리됨
+            }
+        } catch (error) {
+            console.error("Login failed:", error);
+            const errorMessage = error.response?.data?.message || "이메일 또는 비밀번호를 확인해주세요.";
+            toast.error(errorMessage);
+        }
     };
 
     const isFormValid = formData.email && formData.password;
@@ -52,7 +76,11 @@ const Login = () => {
                 </div>
 
                 {/* Github Login Button */}
-                <Button variant="outline-gray" className="w-full">
+                <Button
+                    variant="outline-gray"
+                    className="w-full"
+                    onClick={() => window.location.href = `${API_BASE_URL}/auth/oauth/github`}
+                >
                     <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" xmlns="http://www.w3.org/2000/svg">
                         <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
                     </svg>
