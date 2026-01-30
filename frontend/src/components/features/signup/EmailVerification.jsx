@@ -48,11 +48,19 @@ const EmailVerification = ({ onNext }) => {
 
         try {
             // 이메일 중복 확인 API 호출
-            await checkEmail(email);
-            setEmailStatus('available');
+            const response = await checkEmail(email);
+            console.log("Email check response:", response.data); // 디버깅용 로그
+            const isAvailable = response.data.data.isAvailable;
+
+            if (isAvailable) {
+                setEmailStatus('available');
+            } else {
+                setEmailStatus('duplicate');
+            }
         } catch (error) {
-            // 409 Conflict 등의 에러 발생 시 중복으로 처리
-            setEmailStatus('duplicate');
+            console.error("Email check failed:", error);
+            alert("이메일 확인 중 오류가 발생했습니다.");
+            setEmailStatus('idle');
         }
     };
 

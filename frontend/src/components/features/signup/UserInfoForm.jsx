@@ -46,10 +46,20 @@ const UserInfoForm = ({ email, onNext }) => { // email props 추가
         }
 
         try {
-            await checkNickname(formData.nickname);
-            setNicknameStatus('available');
+            const response = await checkNickname(formData.nickname);
+            const isAvailable = response.data.data.isAvailable;
+
+            if (isAvailable) {
+                setNicknameStatus('available');
+            } else {
+                setNicknameStatus('duplicate');
+            }
         } catch (error) {
-            setNicknameStatus('duplicate');
+            console.error("Nickname check failed:", error);
+            // 에러가 발생한 경우 (4xx, 5xx) - 중복 상태가 아님
+            // 404 등 경로 에러일 수 있으므로 사용자에게 알림
+            toast.error("중복 확인 중 문제가 발생했습니다.");
+            setNicknameStatus('idle'); // 상태 초기화
         }
     };
 
