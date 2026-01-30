@@ -47,7 +47,7 @@ function App() {
         <Route path="/ai-reports/setting" element={<AiAnalysisSetting />} />
         <Route path="/cover-letters" element={<CoverLetterList />} />
         <Route path="/cover-letter/write" element={<CoverLetterWrite />} />
-        <Route path="/oauth/callback/github" element={<GithubCallback />} />
+        <Route path="/login/callback" element={<GithubCallback />} />
       </Routes>
     </BrowserRouter>
   );
