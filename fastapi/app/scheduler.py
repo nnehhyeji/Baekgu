@@ -26,16 +26,16 @@ def start_scheduler():
     scheduler.start()
 
 # def start_scheduler():
-#     if scheduler.state != STATE_RUNNING:
-#         scheduler.start()
+    # if scheduler.state != STATE_RUNNING:
+    #     scheduler.start()
 
-#     # DateTrigger에 시간을 주지 않으면 '지금 즉시 1회' 실행됩니다.
-#     scheduler.add_job(
-#         run_daily_recruit_crawl,
-#         trigger=DateTrigger(run_date=datetime.now()), 
-#         id="one_time_crawl"
-#     )
-#     print("📢 1회성 크롤링 작업이 예약되었습니다.")
+    # # DateTrigger에 시간을 주지 않으면 '지금 즉시 1회' 실행됩니다.
+    # scheduler.add_job(
+    #     run_daily_recruit_crawl,
+    #     trigger=DateTrigger(run_date=datetime.now()), 
+    #     id="one_time_crawl"
+    # )
+    # print("📢 1회성 크롤링 작업이 예약되었습니다.")
 
 
 def shutdown_scheduler():

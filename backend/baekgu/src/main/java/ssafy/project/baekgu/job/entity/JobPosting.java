@@ -53,7 +53,7 @@ public class JobPosting {
     private String detailUrl;
 
     @NotNull
-    @Column(name = "career_site_url")
+    @Column(name = "career_site_url", columnDefinition = "TEXT")
     private String careerSiteUrl;
 
     @NotNull

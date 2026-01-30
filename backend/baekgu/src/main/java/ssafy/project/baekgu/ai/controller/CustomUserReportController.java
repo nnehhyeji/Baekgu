@@ -3,17 +3,17 @@ package ssafy.project.baekgu.ai.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
+import ssafy.project.baekgu.ai.dto.response.CustomUserReportListResponseDto;
 import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
 import ssafy.project.baekgu.ai.service.CustomUserReportService;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
-import ssafy.project.baekgu.job.dto.response.BookmarkListPageResponseDto;
-import ssafy.project.baekgu.user.entity.UserRole;
 
 @RestController
 @RequestMapping("/api/v1/ai/recommendations")
@@ -47,5 +47,36 @@ public class CustomUserReportController {
         return SuccessResponse.success("분석 요청이 성공적으로 접수되었습니다.", null);
     }
 
+    @GetMapping("/reports")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse customUserReportList(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        CustomUserReportListResponseDto customUserReportListResponseDto = customUserReportService.getCustomUserReportList(userId, pageable);
+        return SuccessResponse.success("맞춤 공고 리포트 리스트 조회 성공", customUserReportListResponseDto);
+    }
 
+    @GetMapping("/reports/{customUserReportId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse getCustomUserReportDetail(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long customUserReportId
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        // 이거 뭐 필요함? 프론트에서 추천 이유? 맞춤공고 레포에서 어떤게 필요한지 물어보기
+        return SuccessResponse.success("맞춤 공고 리포트 상세 조회 성공", null);
+    }
+
+    @DeleteMapping("/reports/{customUserReportId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse deleteCustomUserReport(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long customUserReportId
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        customUserReportService.deleteCustomUserReportById(userId, customUserReportId);
+        return SuccessResponse.success("맞춤 공고 리포트 삭제 성공", null);
+    }
 }
