@@ -210,7 +210,8 @@ def save_posting(item: Dict[str, Any]):
             view_count=0
         )
         db.add(new_posting)
-        db.flush() # ID 생성을 위해 flush
+        db.commit() 
+        db.refresh(new_posting) 
         
         # 4. OCR 데이터 저장 (JSON 컬럼 사용)
         ocr_result = item.get("ocr_result")
@@ -233,6 +234,7 @@ def save_posting(item: Dict[str, Any]):
                     job_info=matched_job_info.get("job_info", []) 
                 )
                 db.add(new_ocr)
+                db.commit()
 
         # 5. 자소서 문항 저장
         for q in item.get("question_text", []):
@@ -309,8 +311,7 @@ async def run_recruit_crawl() -> str:
                             "recruit_title": title,
                             "company_type": company_type,
                             "detail_url": f"{DETAIL_BASE_URL}/{rid}"
-                        }
-                    break                
+                        }                                   
                 print(f"📄 리스트 {page_num}페이지 완료 (누적 {len(recruit_map)}건)")
                 page_num += 1
                 await asyncio.sleep(0.3)
