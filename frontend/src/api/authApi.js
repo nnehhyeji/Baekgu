@@ -22,3 +22,14 @@ export const logout = async () => {
         throw error;
     }
 };
+
+// GitHub 로그인 (Callback) API
+export const githubLogin = async (code) => {
+    try {
+        // Backend: GET /api/v1/auth/oauth/github/callback?code=...
+        const response = await api.get(`/auth/oauth/github/callback?code=${code}`);
+        return response;
+    } catch (error) {
+        throw error;
+    }
+};
