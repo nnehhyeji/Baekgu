@@ -34,6 +34,8 @@ public class QGithubRepository extends EntityPathBase<GithubRepository> {
 
     public final DateTimePath<java.time.LocalDateTime> updatedAt = createDateTime("updatedAt", java.time.LocalDateTime.class);
 
+    public final ssafy.project.baekgu.user.entity.QUser user;
+
     public QGithubRepository(String variable) {
         this(GithubRepository.class, forVariable(variable), INITS);
     }
@@ -53,6 +55,7 @@ public class QGithubRepository extends EntityPathBase<GithubRepository> {
     public QGithubRepository(Class<? extends GithubRepository> type, PathMetadata metadata, PathInits inits) {
         super(type, metadata, inits);
         this.singleAnalysis = inits.isInitialized("singleAnalysis") ? new QSingleAnalysis(forProperty("singleAnalysis"), inits.get("singleAnalysis")) : null;
+        this.user = inits.isInitialized("user") ? new ssafy.project.baekgu.user.entity.QUser(forProperty("user")) : null;
     }
 
 }

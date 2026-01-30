@@ -204,9 +204,9 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                     dto.getAnalysisId3()
             );
 
-            saveGithubRepoLink(dto.getAnalysisId1());
-            saveGithubRepoLink(dto.getAnalysisId2());
-            saveGithubRepoLink(dto.getAnalysisId3());
+            saveGithubRepoLink(dto.getAnalysisId1(), report.getUser());
+            saveGithubRepoLink(dto.getAnalysisId2(), report.getUser());
+            saveGithubRepoLink(dto.getAnalysisId3(), report.getUser());
         } else {
             report.updateProgress(dto.getProgress(), dto.getBuildStatus());
         }
@@ -278,12 +278,13 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .build();
     }
 
-    private void saveGithubRepoLink(Long analysisId) {
+    private void saveGithubRepoLink(Long analysisId, User user) {
         if (analysisId == null) return;
 
         // SingleAnalysis에서 정보를 가져와 GithubRepository 생성
         singleAnalysisRepository.findById(analysisId).ifPresent(analysis -> {
             GithubRepository githubRepo = GithubRepository.builder()
+                    .user(user)
                     .singleAnalysis(analysis)
                     .repoName(analysis.getRepo())
                     .repoFullName(analysis.getOwner() + "/" + analysis.getRepo())
