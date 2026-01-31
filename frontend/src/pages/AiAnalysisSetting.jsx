@@ -115,6 +115,8 @@ const AiAnalysisSetting = () => {
 
         console.log("설정 완료:", { configs, attachedFile });
         // navigate('/ai-reports/result'); 
+        // 임시로 1번 리포트로 이동
+        navigate('/ai-reports/1');
     };
 
     // 레포 카드 렌더링 (index: 0, 1, 2)

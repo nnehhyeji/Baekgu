@@ -1,0 +1,39 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+from pydantic import BaseModel
+from app.database import SessionLocal
+from app.services.job_fit.job_fit_service import evaluate_fit_score, create_ai_reason
+
+router = APIRouter(
+    prefix="/fastapi/v1",
+    tags=["Jobfit"]
+)
+
+class RecommendationRequest(BaseModel):
+    report_id: int
+    job_posting_id: int
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+# 1단계: 점수 계산 및 DB 저장 API
+@router.post("/score")
+def get_fit_score_api(request: RecommendationRequest, db: Session = Depends(get_db)):
+    """
+    User Report와 Job Posting 데이터를 비교하여 점수를 계산하고,
+    recommendation_reasons 테이블에 점수(score)를 저장합니다.
+    """
+    return evaluate_fit_score(db, request.report_id, request.job_posting_id)
+
+# 2단계: AI 추천 사유 생성 API
+@router.post("/reason")
+async def create_reason_api(request: RecommendationRequest, db: Session = Depends(get_db)):
+    """
+    이미 계산된 점수 데이터를 기반으로 AI가 추천 사유를 작성하고,
+    recommendation_reasons 테이블에 사유(reason)를 업데이트합니다.
+    """
+    return await create_ai_reason(db, request.report_id, request.job_posting_id)

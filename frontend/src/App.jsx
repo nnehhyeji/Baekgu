@@ -10,28 +10,40 @@ import JobPostings from './pages/JobPostings';
 import CoverLetterWrite from './pages/CoverLetterWrite';
 import CoverLetterList from './pages/CoverLetterList';
 import AiAnalysisList from './pages/AiAnalysisList';
+import AiRepoAnalysisResult from './pages/AiRepoAnalysisResult';
 import RepositorySelection from './pages/RepositorySelection';
 import AiAnalysisSetting from './pages/AiAnalysisSetting';
+import AiAnalysisResult from './pages/AiAnalysisResult';
 import GithubCallback from './pages/GithubCallback';
 
 
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
+
+import { useEffect } from 'react';
+import useAuthStore from './store/useAuthStore';
+
 function App() {
+  const initializeAuth = useAuthStore(state => state.initialize);
+  useEffect(() => {
+    initializeAuth();
+  }, [initializeAuth]);
+
   return (
     <BrowserRouter>
       <ToastContainer
         position="top-center"
         autoClose={2000}
-        hideProgressBar
+        hideProgressBar={true}
         newestOnTop={false}
         closeOnClick
         rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
+        pauseOnFocusLoss={false}
+        draggable={false}
+        pauseOnHover={false}
         theme="light"
+        limit={1}
       />
       <Navbar />
       <Routes>
@@ -45,6 +57,8 @@ function App() {
         <Route path="/ai-reports" element={<AiAnalysisList />} />
         <Route path="/ai-reports/select-repo" element={<RepositorySelection />} />
         <Route path="/ai-reports/setting" element={<AiAnalysisSetting />} />
+        <Route path="/ai-reports/:id" element={<AiAnalysisResult />} />
+        <Route path="/ai-reports/:id/repo/:repoId" element={<AiRepoAnalysisResult />} />
         <Route path="/cover-letters" element={<CoverLetterList />} />
         <Route path="/cover-letter/write" element={<CoverLetterWrite />} />
         <Route path="/login/callback" element={<GithubCallback />} />

@@ -85,7 +85,7 @@ const AiAnalysisList = () => {
                                     id={report.id}
                                     title={report.title}
                                     date={report.date}
-                                    onCheck={() => console.log(`Check analysis ${report.id}`)}
+                                    onCheck={() => navigate(`/ai-reports/${report.id}`)}
                                     onEdit={handleEdit}
                                     onDelete={handleDelete}
                                 />

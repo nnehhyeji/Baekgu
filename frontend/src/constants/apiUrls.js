@@ -7,9 +7,17 @@ export const API_URLS = {
         SIGNUP: '/auth/signup',
         LOGOUT: '/auth/logout',
     },
+    JOB: {
+        SEARCH: '/job-postings/search', // 검색 및 목록
+        DETAIL: (id) => `/job-postings/${id}`, // 상세
+        RECOMMENDATION: (id) => `/job-postings/${id}/reason`, // 추천 이유
+    },
     BOARD: {
         LIST: '/board',
         DETAIL: (id) => `/board/${id}`,
+    },
+    BOOKMARK: {
+        DEFAULT: '/bookmarks',
     },
     USER: {
         PROFILE: '/user/profile',

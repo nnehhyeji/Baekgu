@@ -37,8 +37,10 @@ public class JobController {
             @PathVariable("jobPostingId") Long jobPostingId
         ) {
 
+        Long userId = customUserDetails != null ? customUserDetails.getUserId() : null;
+
         JobPostingResponseDto jobPostingResponseDto = jobService.getJobPostingDetail(
-            customUserDetails.getUserId(), jobPostingId);
+            userId, jobPostingId);
 
         return new SuccessResponse("공고 상세 정보 조회를 성공했습니다.", jobPostingResponseDto);
     }
@@ -53,11 +55,14 @@ public class JobController {
         @RequestParam(name = "careerType", required = false) CareerType careerType,
         @RequestParam(name = "excludeEndDate", defaultValue = "true") boolean excludeEndDate
     ) {
+
+        Long userId = customUserDetails != null ? customUserDetails.getUserId() : null;
+
         JobPostingSearchCond jobPostingSearchCond = new JobPostingSearchCond(
-            customUserDetails.getUserId(), keyword, employmentType, companyType, careerType, excludeEndDate
+            keyword, employmentType, companyType, careerType, excludeEndDate
         );
 
-        JobPostingListResponseDto jobPostingListResponseDto = jobService.searchJobPosting(jobPostingSearchCond);
+        JobPostingListResponseDto jobPostingListResponseDto = jobService.searchJobPosting(userId, jobPostingSearchCond);
 
         return new SuccessResponse("공고 검색을 성공했습니다.", jobPostingListResponseDto);
     }

@@ -4,19 +4,23 @@ const JobCard = ({ job, onClick }) => {
   return (
     <div
       onClick={onClick}
-      className="flex flex-col group cursor-pointer border border-gray-100 bg-white rounded-none overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.03]"
+      className="flex flex-col group cursor-pointer border border-[#E2E8F0] bg-white rounded-none overflow-hidden shadow-[0px_4px_6px_rgba(0,0,0,0.09)] hover:shadow-lg transition-all duration-300 hover:scale-[1.03]"
     >
-      {/* 이미지 / 썸네일 영역 */}
-      <div className="relative w-full aspect-[4/3] bg-gray-50 border-b border-gray-100">
+      {/* 이미지 / 썸네일 영역 - 4:3 비율 (244px x 178px 유사) */}
+      <div className="relative w-full aspect-[4/3] bg-gray-50 overflow-hidden">
         <img
           src={job.image}
           alt={`${job.company} thumbnail`}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover object-top"
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = 'https://placehold.co/400x300?text=No+Image';
+          }}
         />
       </div>
 
-      {/* 콘텐츠 영역 */}
-      <div className="flex flex-col gap-1 p-4">
+      {/* 콘텐츠 영역 - padding 17px, gap 8px (Frame 6 참고) */}
+      <div className="flex flex-col gap-[8px] p-[17px]">
 
         {/* 회사명 */}
         <div className="flex items-center gap-2">
@@ -31,7 +35,7 @@ const JobCard = ({ job, onClick }) => {
         </p>
 
         {/* 태그 / 메타 정보 (지역 & 경력) */}
-        <div className="flex items-center gap-1 mt-2 text-[13px] text-gray-400">
+        <div className="flex items-center gap-1 mt-1 text-[13px] text-gray-400">
           {job.tags.map((tag, index) => (
             <React.Fragment key={index}>
               <span>{tag}</span>

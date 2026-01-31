@@ -2,8 +2,8 @@ import os
 import re
 import json
 import asyncio
-from typing import List, Optional
-from pydantic import BaseModel
+from typing import List, Optional, Any
+from pydantic import BaseModel, field_validator
 from openai import AsyncOpenAI
 from google.cloud import vision
 from dotenv import load_dotenv
@@ -44,6 +44,22 @@ else:
 class StructuredJobInfo(BaseModel):
     job_role: str
     job_info: List[str] = []
+
+    @field_validator('job_info', mode='before')
+    @classmethod
+    def validate_job_info(cls, v: Any) -> List[str]:
+        if not isinstance(v, list):
+            return []
+        
+        # 1. 요소가 리스트인 것(중첩 배열)은 제외
+        # 2. 빈 값이나 None 제외
+        # 3. 모든 요소를 문자열(str)로 강제 변환
+        cleaned = [
+            str(item).strip() 
+            for item in v 
+            if not isinstance(item, list) and item is not None and str(item).strip() != ""
+        ]
+        return cleaned
 
 class JobPostingResult(BaseModel):
     company: Optional[str] = None
@@ -119,12 +135,14 @@ async def process_ocr_analysis(image_path: str, company_name: str, job_roles: Li
         - 회사는 '{company_name}'으로 고정
         - 위 'job_role 목록'에 있는 직무를 기준으로 내용을 분류해라.
         - 각 job_role마다 'job_info' 배열을 생성해라.
+        -'job_info'는 반드시 '문자열'로만 이루어진 단일 차원 배열이어야 한다. (중첩된 배열 금지)
         - 'job_info'에는 다음 내용을 모두 포함해서 문자열 리스트로 정리해라:
           - 담당업무, 주요업무
           - 자격요건, 지원자격, 기본사항, 필요역량
           - 우대사항
         - OCR 텍스트에 명시된 정보만 사용 (추측 금지)
-        - 정보가 없으면 빈 배열 []
+        - 해당 직무에 대한 정보가 전혀 없으면 "jobs" 목록에서 해당 직무를 제외하거나, "job_info": [] 처럼 빈 배열로 두어라.
+        - 절대로 ["내용", []] 처럼 리스트 안에 리스트를 넣지 마라.
         - 반드시 JSON 형식으로만 출력해라.
 
         출력 형식:

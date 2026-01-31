@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Dropdown from '../../common/Dropdown';
 
-const JobFilter = ({ onSearch }) => {
+const JobFilter = ({ onSearch, onFilterChange }) => {
     // 필터 상태
     const [activeFilter, setActiveFilter] = useState('All');
     // 각 드롭다운의 선택된 값 저장
@@ -9,6 +9,9 @@ const JobFilter = ({ onSearch }) => {
         recruit: '채용형태',
         company: '기업형태'
     });
+
+    const companyOptions = ['전체', '대기업', '중견기업', '공공기관', '기타'];
+    const recruitOptions = ['전체', '신입', '경력', '계약직', '인턴', '교육'];
 
     // 검색 오버레이 상태
     const [isSearchActive, setIsSearchActive] = useState(false);
@@ -67,13 +70,34 @@ const JobFilter = ({ onSearch }) => {
     };
 
     const handleSelectOption = (name, option) => {
-        // 특정 필터의 선택된 값 업데이트
-        setSelectedFilters(prev => ({
-            ...prev,
-            [name]: option
-        }));
-        setOpenDropdown(null); // 드롭다운 닫기
-        setActiveFilter('Custom'); // 'All' 선택 해제
+        const defaultTitles = {
+            recruit: '채용형태',
+            company: '기업형태'
+        };
+        const isAll = option === '전체';
+
+        setSelectedFilters(prev => {
+            const newFilters = {
+                ...prev,
+                [name]: isAll ? defaultTitles[name] : option
+            };
+
+            const isAllCompany = newFilters.company === '기업형태';
+            const isAllRecruit = newFilters.recruit === '채용형태';
+
+            if (isAllCompany && isAllRecruit) {
+                setActiveFilter('All');
+            } else {
+                setActiveFilter('Custom');
+            }
+            return newFilters;
+        });
+
+        setOpenDropdown(null);
+
+        if (onFilterChange) {
+            onFilterChange(name, isAll ? 'All' : option);
+        }
     };
 
     const handleAllClick = () => {
@@ -83,6 +107,12 @@ const JobFilter = ({ onSearch }) => {
             recruit: '채용형태',
             company: '기업형태'
         });
+
+        // 부모 컴포넌트에 초기화 알림
+        if (onFilterChange) {
+            onFilterChange('recruit', 'All');
+            onFilterChange('company', 'All');
+        }
     };
 
     // All 버튼을 위한 색상 상수
@@ -121,11 +151,11 @@ const JobFilter = ({ onSearch }) => {
 
                     {/* 재사용 가능한 드롭다운 컴포넌트 */}
                     <Dropdown
-                        title="채용형태"
-                        name="recruit"
-                        options={['대기업', '중견기업', '공공기관', '기타']}
-                        selectedValue={selectedFilters.recruit}
-                        isOpen={openDropdown === 'recruit'}
+                        title="기업형태"
+                        name="company"
+                        options={companyOptions}
+                        selectedValue={selectedFilters.company}
+                        isOpen={openDropdown === 'company'}
                         onToggle={toggleDropdown}
                         onSelect={handleSelectOption}
                         activeClass={`bg-point text-white border-transparent`}
@@ -136,11 +166,11 @@ const JobFilter = ({ onSearch }) => {
                     />
 
                     <Dropdown
-                        title="기업형태"
-                        name="company"
-                        options={['신입', '경력', '계약직', '인턴', '교육']}
-                        selectedValue={selectedFilters.company}
-                        isOpen={openDropdown === 'company'}
+                        title="채용형태"
+                        name="recruit"
+                        options={recruitOptions}
+                        selectedValue={selectedFilters.recruit}
+                        isOpen={openDropdown === 'recruit'}
                         onToggle={toggleDropdown}
                         onSelect={handleSelectOption}
                         activeClass={`bg-point text-white border-transparent`}

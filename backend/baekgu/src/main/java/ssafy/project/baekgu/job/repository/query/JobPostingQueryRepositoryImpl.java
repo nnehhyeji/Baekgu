@@ -30,9 +30,7 @@ public class JobPostingQueryRepositoryImpl implements JobPostingQueryRepository 
     private final JPAQueryFactory query;
 
     @Override
-    public List<JobPostingResponseDto> searchJobPosting(JobPostingSearchCond cond) {
-
-        Long userId = cond.userId();
+    public List<JobPostingResponseDto> searchJobPosting(Long userId, JobPostingSearchCond cond) {
 
         Expression<Boolean> isBookmarkedExpr =
             (userId == null)

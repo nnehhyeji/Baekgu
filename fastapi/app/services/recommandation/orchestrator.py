@@ -13,7 +13,7 @@ from app.services.recommandation.user_identity import run_multi_repo_identity_an
 from app.services.recommandation.multi_analysis import multi_analysis
 
 BASE_REPO_DIR = os.getenv("GITHUB_REPO_BASE_DIR")
-SPRING_API_URL = "http://localhost:8080/api/v1/reports/analysis/callback"
+SPRING_API_URL = "http://localhost:8080/api/v1/ai/recommendations/callback"
 
 def remove_readonly(func, path, excinfo):
     """윈도우 .git 파일 권한 거부 해결 핸들러"""
@@ -40,23 +40,26 @@ def safe_remove_repo(repo_path: str):
         print(f"⚠️ 파일 정리 중 오류 발생: {e}")
 
 
-# ==========================
-# 0. Spring 알림 유틸리티
-# ==========================
+# 0. Spring 알림 유틸리티 수정
 async def notify_spring(report_id: int, progress: int, status: str, result: dict = None):
-    """Spring Boot에게 현재 진행 상황이나 최종 결과를 보고합니다."""
+    """Spring의 AnalysisCallbackDto 구조에 정확히 맞춰서 보냅니다."""
+    # 1. 기본 필드 구성 (Spring 필드명과 일치시킴)
     payload = {
         "reportId": report_id,
         "progress": progress,
-        "status": status
+        "buildStatus": status # FastAPI의 status를 buildStatus로 매핑
     }
+    
+    # 2. 결과 데이터가 있다면 payload에 합쳐서 평면 구조로 만듦
     if result:
         payload.update(result)
 
     try:
         async with httpx.AsyncClient() as client:
-            # 타임아웃 넉넉히 설정
-            await client.post(SPRING_API_URL, json=payload, timeout=10.0)
+            # URL 확인: 컨트롤러의 @RequestMapping과 @PostMapping 경로 확인 필요
+            # 예: http://localhost:8080/api/v1/reports/analysis/callback
+            response = await client.post(SPRING_API_URL, json=payload, timeout=15.0)
+            print(f"🚀 Spring Callback 응답 상태: {response.status_code}")
     except Exception as e:
         print(f"⚠️ Spring 알림 실패: {e}")
 
@@ -166,10 +169,10 @@ async def _analysis_pipeline_worker(user_id, report_id, owner_list, repo_list, u
         # 4. 최종 결과 빌드 (Spring 전송용)
         analysis_result_for_spring = {
             "targetRoles": target_roles_str,
-            "core_skills": json.dumps(final_result.get('core_skills', [])),
-            "project_experience_summary": json.dumps(final_result.get('project_experience_summary', [])),
-            "strength_keywords": json.dumps(final_result.get('strength_keywords', [])),
-            "collaboration_skills": json.dumps(final_result.get('collaboration_skills', [])),
+            "coreSkills": json.dumps(final_result.get('core_skills', [])),
+            "projectExperienceSummary": json.dumps(final_result.get('project_experience_summary', [])),
+            "strengthKeywords": json.dumps(final_result.get('strength_keywords', [])),
+            "collaborationSkills": json.dumps(final_result.get('collaboration_skills', [])),
             "userIdentity": user_identity_result,
             "analysisId1": analysis_ids[0] if len(analysis_ids) > 0 else None,
             "analysisId2": analysis_ids[1] if len(analysis_ids) > 1 else None,
