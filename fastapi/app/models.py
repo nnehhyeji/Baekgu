@@ -1,4 +1,4 @@
-from sqlalchemy import Column, BigInteger, String, Text, DateTime, ForeignKey, JSON, func, Integer
+from sqlalchemy import Column, BigInteger, String, Text, DateTime, ForeignKey, JSON, Integer, func
 from sqlalchemy.orm import relationship
 import enum
 from .database import Base
@@ -100,9 +100,9 @@ class CustomUserReport(Base):
 
     id = Column(BigInteger, primary_key=True, index=True, autoincrement=True)
     user_id = Column(BigInteger, nullable=False)
-# ✨ [추가] 진행률 및 상태 필드 (Spring의 필드와 맞춰줍니다)
     progress = Column(Integer, nullable=False, default=0) 
-    build_status = Column(String(50), nullable=True) # Spring의 Enum과 매칭
+    build_status = Column(String(50), nullable=True)
+
 
     target_roles = Column(String(255), nullable=True)
     core_skills = Column(JSON, nullable=True)
@@ -116,6 +116,15 @@ class CustomUserReport(Base):
     analysis_id_1 = Column(BigInteger, nullable=False)
     analysis_id_2 = Column(BigInteger, nullable=True)
     analysis_id_3 = Column(BigInteger, nullable=True)
+
+class RecommendationReason(Base):
+    __tablename__ = "recommendation_reasons"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    user_id = Column(BigInteger, nullable=False)   
+    posting_id = Column(BigInteger, nullable=False)
+    recommendation_reason = Column(Text, nullable=True) 
+    score = Column(BigInteger, nullable=False)      
 
 # class CompanyAnalysis(Base):
 #     __tablename__ = "company_analysis"
