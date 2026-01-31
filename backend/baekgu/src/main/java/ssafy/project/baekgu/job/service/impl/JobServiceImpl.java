@@ -40,37 +40,36 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobPostingResponseDto getJobPostingDetail(Long userId, Long jobPostingId) {
 
-        User user = userRepository.findById(userId)
-            .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
-
         JobPosting jobPosting = jobPostingRepository.findById(jobPostingId)
             .orElseThrow(() -> new CustomException("jobPosting ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.JOB_POSTING_NOT_FOUND));
 
         jobPosting.increaseViewCount();
         long bookmarkCount = jobBookmarkRepository.countByJobPostingId_Id(jobPostingId);
 
-        boolean isBookmarked =
-            jobBookmarkRepository.existsByJobPostingId_IdAndJobBookmarkFolderId_UserId(
-                jobPostingId,
-                userId
-            );
+        boolean isBookmarked = false;
+        boolean isChatJoined = false;
 
-        boolean isChatJoined =
-            chatMemberRepository
-                .existsByChatRoom_JobPosting_IdAndUser_IdAndIsParticipatedTrue(jobPostingId, userId);
+        if(userId != null) {
+            isBookmarked =
+                jobBookmarkRepository.existsByJobPostingId_IdAndJobBookmarkFolderId_UserId(
+                    jobPostingId,
+                    userId
+                );
+
+            isChatJoined =
+                chatMemberRepository
+                    .existsByChatRoom_JobPosting_IdAndUser_IdAndIsParticipatedTrue(jobPostingId,
+                        userId);
+        }
 
 
         return JobPostingResponseDto.from(jobPosting, bookmarkCount, isBookmarked, isChatJoined);
     }
 
     @Override
-    public JobPostingListResponseDto searchJobPosting(JobPostingSearchCond cond) {
+    public JobPostingListResponseDto searchJobPosting(Long userId, JobPostingSearchCond cond) {
 
-        if(cond.userId() == null) {
-            throw new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND);
-        }
-
-        List<JobPostingResponseDto> jobPostingResponseDtos = jobPostingRepository.searchJobPosting(cond);
+        List<JobPostingResponseDto> jobPostingResponseDtos = jobPostingRepository.searchJobPosting(userId, cond);
 
         return JobPostingListResponseDto.from(jobPostingResponseDtos);
     }
