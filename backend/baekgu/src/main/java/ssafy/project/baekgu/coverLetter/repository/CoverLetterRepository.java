@@ -14,4 +14,7 @@ public interface CoverLetterRepository extends JpaRepository<CoverLetter, Long>,
 
     Optional<CoverLetter> findByUser_IdAndJobPosting_Id(Long userId, Long postingId);
 
+    Optional<CoverLetter> findByIdAndUser_Id(Long coverLetterId, Long userId);
+
+
 }

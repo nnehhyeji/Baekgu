@@ -53,4 +53,8 @@ public class CoverLetter {
     @Enumerated(EnumType.STRING)
     @Builder.Default
     private CoverLetterStatus coverLetterStatus = CoverLetterStatus.WRITING;
+
+    public void rename(String newName) {
+        this.coverLetterName = newName;
+    }
 }
