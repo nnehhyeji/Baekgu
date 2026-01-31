@@ -9,6 +9,7 @@ import ssafy.project.baekgu.chat.repository.ChatMemberRepository;
 import ssafy.project.baekgu.chat.repository.ChatRoomRepository;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.coverLetter.repository.CoverLetterRepository;
 import ssafy.project.baekgu.job.dto.condition.JobPostingSearchCond;
 import ssafy.project.baekgu.job.dto.response.JobPostingListResponseDto;
 import ssafy.project.baekgu.job.dto.response.JobPostingResponseDto;
@@ -35,6 +36,7 @@ public class JobServiceImpl implements JobService {
     private final JobBookmarkRepository jobBookmarkRepository;
     private final RecommendationReasonRepository recommendationReasonRepository;
     private final ChatMemberRepository chatMemberRepository;
+    private final CoverLetterRepository coverLetterRepository;
 
 
     @Override
@@ -59,8 +61,11 @@ public class JobServiceImpl implements JobService {
             chatMemberRepository
                 .existsByChatRoom_JobPosting_IdAndUser_IdAndIsParticipatedTrue(jobPostingId, userId);
 
+        Long myCoverLetterId = coverLetterRepository.findByUser_IdAndJobPosting_Id(userId, jobPostingId)
+            .map(ssafy.project.baekgu.coverLetter.entity.CoverLetter::getId)
+            .orElse(null);
 
-        return JobPostingResponseDto.from(jobPosting, bookmarkCount, isBookmarked, isChatJoined);
+        return JobPostingResponseDto.from(jobPosting, bookmarkCount, isBookmarked, isChatJoined, myCoverLetterId);
     }
 
     @Override
