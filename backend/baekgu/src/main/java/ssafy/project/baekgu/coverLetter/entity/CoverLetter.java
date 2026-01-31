@@ -57,4 +57,8 @@ public class CoverLetter {
     public void rename(String newName) {
         this.coverLetterName = newName;
     }
+
+    public void changeStatus(CoverLetterStatus newStatus) {
+        this.coverLetterStatus = newStatus;
+    }
 }

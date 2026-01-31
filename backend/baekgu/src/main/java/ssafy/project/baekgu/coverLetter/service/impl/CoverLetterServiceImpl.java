@@ -14,6 +14,7 @@ import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterNameUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterStatusUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetter;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetterQuestion;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetterStatus;
@@ -118,5 +119,24 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         coverLetter.rename(newName);
 
         return CoverLetterNameUpdateResponseDto.from(coverLetter.getCoverLetterName());
+    }
+
+    @Override
+    public CoverLetterStatusUpdateResponseDto updateCoverLetterStatus(Long userId, Long coverLetterId,
+        CoverLetterStatus newStatus) {
+
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        CoverLetter coverLetter =
+            coverLetterRepository.findByIdAndUser_Id(coverLetterId, userId)
+                .orElseThrow(() ->
+                    new CustomException("해당 자소서가 존재하지 않거나, 수정 권한이 없습니다.",
+                        ErrorCode.COVER_LETTER_FORBIDDEN)
+                );
+
+        coverLetter.changeStatus(newStatus);
+
+        return CoverLetterStatusUpdateResponseDto.from(coverLetter.getCoverLetterStatus());
     }
 }

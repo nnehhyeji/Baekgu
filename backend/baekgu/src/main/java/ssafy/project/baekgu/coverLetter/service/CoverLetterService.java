@@ -5,6 +5,8 @@ import org.springframework.data.domain.Pageable;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterNameUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterStatusUpdateResponseDto;
+import ssafy.project.baekgu.coverLetter.entity.CoverLetterStatus;
 
 public interface CoverLetterService {
 
@@ -13,4 +15,6 @@ public interface CoverLetterService {
     CoverLetterResponseDto createCoverLetter(Long userId, Long jobPostingId);
 
     CoverLetterNameUpdateResponseDto updateCoverLetterName(Long userId, Long coverLetterId, String name);
+
+    CoverLetterStatusUpdateResponseDto updateCoverLetterStatus(Long userId, Long coverLetterId, CoverLetterStatus status);
 }
