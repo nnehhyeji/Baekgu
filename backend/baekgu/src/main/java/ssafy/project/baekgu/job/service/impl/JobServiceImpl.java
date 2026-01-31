@@ -66,6 +66,10 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobPostingListResponseDto searchJobPosting(JobPostingSearchCond cond) {
 
+        if(cond.userId() == null) {
+            throw new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND);
+        }
+
         List<JobPostingResponseDto> jobPostingResponseDtos = jobPostingRepository.searchJobPosting(cond);
 
         return JobPostingListResponseDto.from(jobPostingResponseDtos);
