@@ -20,9 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterNameUpdateRequestDto;
+import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterStatusUpdateRequestDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterNameUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterStatusUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.service.CoverLetterService;
 
 @Slf4j
@@ -77,6 +79,18 @@ public class CoverLetterController {
         CoverLetterNameUpdateResponseDto newName = coverLetterService.updateCoverLetterName(customUserDetails.getUserId(), coverLetterId, updateName.getName());
 
         return new SuccessResponse("자소서 이름 수정을 성공했습니다.", newName);
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @PutMapping("/{coverLetterId}/status")
+    public SuccessResponse updateCoverLetterStatus(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("coverLetterId") Long coverLetterId,
+        @Valid @RequestBody CoverLetterStatusUpdateRequestDto updateStatus
+    ) {
+        CoverLetterStatusUpdateResponseDto newStatus = coverLetterService.updateCoverLetterStatus(customUserDetails.getUserId(), coverLetterId, updateStatus.getStatus());
+
+        return new SuccessResponse("자소서 이름 수정을 성공했습니다.", newStatus);
     }
 
 }
