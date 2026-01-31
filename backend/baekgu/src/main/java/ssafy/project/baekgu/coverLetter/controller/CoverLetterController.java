@@ -90,7 +90,7 @@ public class CoverLetterController {
     ) {
         CoverLetterStatusUpdateResponseDto newStatus = coverLetterService.updateCoverLetterStatus(customUserDetails.getUserId(), coverLetterId, updateStatus.getStatus());
 
-        return new SuccessResponse("자소서 이름 수정을 성공했습니다.", newStatus);
+        return new SuccessResponse("자소서 상태 수정을 성공했습니다.", newStatus);
     }
 
 }
