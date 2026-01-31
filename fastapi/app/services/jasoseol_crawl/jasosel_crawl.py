@@ -260,7 +260,8 @@ async def run_recruit_crawl() -> str:
     BASE_URL = "https://jasoseol.com/search"
     DETAIL_BASE_URL = "https://jasoseol.com/recruit"
     # 수집할 직무 ID 목록
-    DUTY_IDS = "160,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182"
+    # DUTY_IDS = "160,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182"
+    DUTY_IDS = "164,165,167,168,172,173,174,175,176,177,178,179,180,181,182"
     HEADERS = {"User-Agent": "Mozilla/5.0"}
     
     recruit_map = {}
