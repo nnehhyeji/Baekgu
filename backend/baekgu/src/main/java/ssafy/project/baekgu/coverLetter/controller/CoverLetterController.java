@@ -1,5 +1,6 @@
 package ssafy.project.baekgu.coverLetter.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -10,13 +11,17 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
+import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterNameUpdateRequestDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterNameUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
 import ssafy.project.baekgu.coverLetter.service.CoverLetterService;
 
@@ -59,6 +64,19 @@ public class CoverLetterController {
         CoverLetterResponseDto coverLetter = coverLetterService.createCoverLetter(customUserDetails.getUserId(), jobPostingId);
 
         return new SuccessResponse("내 자소서로 추가를 성공했습니다.", coverLetter);
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @PutMapping("/{coverLetterId}/name")
+    public SuccessResponse updateCoverLetterName(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("coverLetterId") Long coverLetterId,
+        @Valid @RequestBody CoverLetterNameUpdateRequestDto updateName
+    ) {
+
+        CoverLetterNameUpdateResponseDto newName = coverLetterService.updateCoverLetterName(customUserDetails.getUserId(), coverLetterId, updateName.getName());
+
+        return new SuccessResponse("자소서 이름 수정을 성공했습니다.", newName);
     }
 
 }

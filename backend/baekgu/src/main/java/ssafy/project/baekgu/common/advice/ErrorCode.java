@@ -227,6 +227,11 @@ public enum ErrorCode {
     VERSION_NOT_FOUND(HttpStatus.NOT_FOUND, "VERSION_NOT_FOUND"),
 
     /**
+     * 자소서 접근 권한 없음
+     */
+    COVER_LETTER_FORBIDDEN(HttpStatus.FORBIDDEN, "COVER_LETTER_FORBIDDEN"),
+
+    /**
      * AI 분석 리포트를 찾을 수 없을 때
      */
     ANALYSIS_NOT_FOUND(HttpStatus.NOT_FOUND, "ANALYSIS_NOT_FOUND"),
