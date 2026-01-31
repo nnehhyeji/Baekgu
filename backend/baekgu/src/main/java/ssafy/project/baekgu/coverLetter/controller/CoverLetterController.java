@@ -19,12 +19,15 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
+import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterAiGenerateRequestDto;
 import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterNameUpdateRequestDto;
 import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterStatusUpdateRequestDto;
+import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterAiResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterNameUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterStatusUpdateResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.QuestionResponseDto;
 import ssafy.project.baekgu.coverLetter.service.CoverLetterService;
 
 @Slf4j
@@ -91,6 +94,21 @@ public class CoverLetterController {
         CoverLetterStatusUpdateResponseDto newStatus = coverLetterService.updateCoverLetterStatus(customUserDetails.getUserId(), coverLetterId, updateStatus.getStatus());
 
         return new SuccessResponse("자소서 상태 수정을 성공했습니다.", newStatus);
+    }
+
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping("/{coverLetterId}/questions/{questionId}/answer")
+    public SuccessResponse generateCoverLetterAnswerByAi(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("coverLetterId") Long coverLetterId,
+        @PathVariable("questionId") Long questionId,
+        @Valid @RequestBody CoverLetterAiGenerateRequestDto aiRequestDto
+    ) {
+
+        CoverLetterAiResponseDto coverLetterAiResponseDto = coverLetterService.generateCoverLetterAnswerByAi(
+            customUserDetails.getUserId(), coverLetterId, questionId, aiRequestDto);
+
+        return new SuccessResponse("자소서 문항 내용 AI 작성을 성공했습니다.", coverLetterAiResponseDto);
     }
 
 }
