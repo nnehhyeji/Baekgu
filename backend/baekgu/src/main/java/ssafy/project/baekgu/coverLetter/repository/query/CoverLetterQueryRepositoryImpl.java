@@ -15,9 +15,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
+import com.querydsl.jpa.impl.JPAQuery;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetterStatus;
 import ssafy.project.baekgu.job.dto.response.SimpleJobPostingResponseDto;
@@ -29,7 +32,7 @@ public class CoverLetterQueryRepositoryImpl implements CoverLetterQueryRepositor
     private final JPAQueryFactory query;
 
     @Override
-    public List<CoverLetterResponseDto> findCoverLetterList(Long userId, String status, Pageable pageable) {
+    public Page<CoverLetterResponseDto> findCoverLetterList(Long userId, String status, Pageable pageable) {
 
         // 1. Fetch CoverLetters and JobPosting info as flat Tuples
         List<Tuple> results = query
@@ -55,8 +58,16 @@ public class CoverLetterQueryRepositoryImpl implements CoverLetterQueryRepositor
             .limit(pageable.getPageSize())
             .fetch();
 
+        JPAQuery<Long> countQuery = query
+            .select(coverLetter.count())
+            .from(coverLetter)
+            .where(
+                coverLetter.user.id.eq(userId),
+                statusEq(status)
+            );
+
         if (results.isEmpty()) {
-            return Collections.emptyList();
+            return Page.empty(pageable);
         }
 
         // 2. Fetch Questions based on CoverLetter IDs
@@ -68,9 +79,11 @@ public class CoverLetterQueryRepositoryImpl implements CoverLetterQueryRepositor
         Map<Long, List<Long>> questionMap = fetchQuestionMap(coverLetterIds);
 
         // 3. Map Tuples to DTOs
-        return results.stream()
+        List<CoverLetterResponseDto> content = results.stream()
             .map(t -> mapToDto(t, questionMap))
             .toList();
+
+        return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
     }
 
     private Map<Long, List<Long>> fetchQuestionMap(List<Long> coverLetterIds) {
