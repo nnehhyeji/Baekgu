@@ -1,6 +1,5 @@
 package ssafy.project.baekgu.coverLetter.service.impl;
 
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -32,8 +31,6 @@ public class CoverLetterServiceImpl implements CoverLetterService {
             .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
 
         Page<CoverLetterResponseDto> coverLetterPage = coverLetterRepository.findCoverLetterList(userId, status, pageable);
-        List<CoverLetterResponseDto> coverLetterList = coverLetterPage.getContent();
-
-        return new CoverLetterListResponseDto(coverLetterPage.getTotalElements(), coverLetterList);
+        return CoverLetterListResponseDto.from(coverLetterPage);
     }
 }
