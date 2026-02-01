@@ -2,6 +2,7 @@ package ssafy.project.baekgu.coverLetter.service;
 
 import java.util.List;
 import org.springframework.data.domain.Pageable;
+import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterNameUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
@@ -19,4 +20,6 @@ public interface CoverLetterService {
     CoverLetterStatusUpdateResponseDto updateCoverLetterStatus(Long userId, Long coverLetterId, CoverLetterStatus status);
 
     CoverLetterResponseDto getCoverLetterQuestions(Long userId, Long coverLetterId);
+
+    AnswerVersionListResponseDto getAnswerVersions(Long userId, Long coverLetterId, Long questionId);
 }
