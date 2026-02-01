@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionDetailResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionResponseDto;
 import ssafy.project.baekgu.coverLetter.repository.PostingQuestionVersionRepository;
@@ -183,5 +184,20 @@ public class CoverLetterServiceImpl implements CoverLetterService {
             .toList();
 
         return AnswerVersionListResponseDto.from(versionDtos);
+    }
+
+    @Override
+    public AnswerVersionDetailResponseDto getAnswerVersionDetail(Long userId, Long coverLetterId,
+        Long questionId, Long versionId) {
+
+        coverLetterRepository.findByIdAndUser_Id(coverLetterId, userId)
+            .orElseThrow(() -> new CustomException("해당 자소서가 존재하지 않거나, 조회 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN));
+
+        // 해당 자소서에 속한 질문인지 확인
+        coverLetterQuestionRepository.findByIdAndCoverLetter_Id(questionId, coverLetterId)
+            .orElseThrow(() -> new CustomException("해당 질문이 존재하지 않거나, 자소서에 속하지 않습니다.", ErrorCode.QUESTION_NOT_FOUND));
+
+        return postingQuestionVersionRepository.findAnswerVersionDetail(questionId, versionId)
+            .orElseThrow(() -> new CustomException("해당 버전을 찾을 수 없습니다.", ErrorCode.VERSION_NOT_FOUND));
     }
 }
