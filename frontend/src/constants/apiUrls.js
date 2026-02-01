@@ -34,4 +34,14 @@ export const API_URLS = {
         ALL_REPOS: '/git/users/repositories',
         ANALYZED_REPOS: '/git/users/analysis/repositories',
     },
+    CHAT: {
+        ROOMS: '/chat-rooms', // 목록 조회
+        JOIN: (id) => `/chat-rooms/${id}/join`, // 참여
+        LEAVE: (id) => `/chat-rooms/${id}`, // 나가기
+        MESSAGES: (id) => `/chat-rooms/${id}/messages`, // 히스토리
+    },
 };
+
+// 웹소켓 URL: API_BASE_URL의 프로토콜/호스트만 가져와서 /ws 붙임
+// 예: http://localhost:8080/api/v1 -> http://localhost:8080/ws
+export const WS_BASE_URL = new URL(API_BASE_URL).origin + '/ws';

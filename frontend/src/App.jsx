@@ -16,6 +16,7 @@ import AiAnalysisSetting from './pages/AiAnalysisSetting';
 import AiAnalysisResult from './pages/AiAnalysisResult';
 import GithubCallback from './pages/GithubCallback';
 
+import ChatPage from './pages/ChatPage';
 
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -61,6 +62,7 @@ function App() {
         <Route path="/ai-reports/:id/repo/:repoId" element={<AiRepoAnalysisResult />} />
         <Route path="/cover-letters" element={<CoverLetterList />} />
         <Route path="/cover-letter/write" element={<CoverLetterWrite />} />
+        <Route path="/chat" element={<ChatPage />} />
         <Route path="/login/callback" element={<GithubCallback />} />
       </Routes>
     </BrowserRouter>
