@@ -60,7 +60,7 @@ const Navbar = () => {
         {user ? (
           <div className="flex items-center gap-3">
             <Link to="/mypage" className="text-sm text-gray-800 hover:text-black transition-colors font-medium">
-              {user.nickname}님
+              {user.nickname || user.email?.split('@')[0] || '사용자'}님
             </Link>
             <button
               onClick={handleLogout}

@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { checkNickname, updateMyPage } from '../../../api/userApi';
+import { checkNickname, updateMyPage, getUserInfo } from '../../../api/userApi';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import useAuthStore from '../../../store/useAuthStore';
 
 const EditProfileForm = ({ initialData }) => {
     const navigate = useNavigate();
+    const { login, token } = useAuthStore();
 
     // 입력 상태 관리
     const [formData, setFormData] = useState({
@@ -85,8 +87,6 @@ const EditProfileForm = ({ initialData }) => {
             return;
         }
 
-        // 필수 값 검증 로직이 필요하다면 추가 (예: 닉네임, 이메일 등)
-
         try {
             // DTO 매핑
             const updateData = {
@@ -94,11 +94,6 @@ const EditProfileForm = ({ initialData }) => {
                 team: formData.affiliation,
                 description: formData.intro,
                 phoneNumber: formData.phone,
-                // 비밀번호가 수정 모드이고 값이 있을 때만 전송, 아니면 null 보내야 백엔드에서 무시하는지 확인 필요
-                // 명세 예시는 필드 포함. 빈 값일 경우 백엔드 처리가 불명확하므로 값이 있을 때만 보내거나
-                // DTO 필드는 항상 존재해야 하므로 보내되 비어있으면 백엔드가 무시하길 기대하거나,
-                // 명세대로 !fix... 로 보내야 함.
-                // 여기서는 값이 없으면 기존 비밀번호 유지 의도로 null 또는 빈 문자열 전송
                 // 비밀번호가 수정 모드이고 값이 있을 때만 전송
                 password: isPasswordEditable && formData.password ? formData.password : null
             };
@@ -108,7 +103,15 @@ const EditProfileForm = ({ initialData }) => {
                 delete updateData.password;
             }
 
+            // 1. 정보 수정 요청
             await updateMyPage(updateData);
+
+            // 2. 수정된 최신 유저 정보 조회 및 스토어 업데이트 (Navbar 반영)
+            const updatedUserInfo = await getUserInfo();
+            if (updatedUserInfo && token) {
+                login(updatedUserInfo, token);
+            }
+
             toast.success("회원 정보가 수정되었습니다.");
 
             // 수정 후 마이페이지 메인이나 리로드
