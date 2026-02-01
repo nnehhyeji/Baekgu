@@ -78,7 +78,6 @@ public class AuthServiceImpl implements AuthService {
         }
 
         if (!passwordEncoder.matches(localLoginRequestDto.getPassword(), user.getPassword())) {
-            blackListService.reportInvalidAccess(user);
             throw new CustomException("비밀번호가 일치하지 않습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS);
         }
 
