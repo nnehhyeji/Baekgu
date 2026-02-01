@@ -59,12 +59,13 @@ public class AuthServiceImpl implements AuthService {
     private final SocialAccountRepository socialAccountRepository;
     private final JobBookmarkFolderRepository jobBookmarkFolderRepository;
 
+    private final AuthService authService;
     private final RestTemplate restTemplate;
-    private final RedisTemplate<String, String> redisTemplate;
     private final RedisJwtService redisJwtService;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthenticationManager authenticationManager;
+    private final RedisTemplate<String, String> redisTemplate;
 
     @Override
     public AuthResultDto login(LocalLoginRequestDto localLoginRequestDto, HttpServletRequest request, HttpServletResponse response) {
@@ -73,7 +74,12 @@ public class AuthServiceImpl implements AuthService {
         user = userRepository.findByEmail(localLoginRequestDto.getEmail())
                 .orElseThrow(() -> new CustomException("존재하는 이메일이 없습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS));
 
+        if (authService.isBlocked(user.getId(), user.getEmail())) {
+            throw new CustomException("차단된 계정입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
+
         if (!passwordEncoder.matches(localLoginRequestDto.getPassword(), user.getPassword())) {
+            authService.reportInvalidAccess(user.getId(), user.getEmail(), jwtTokenProvider.getIpFromRequest(request));
             throw new CustomException("비밀번호가 일치하지 않습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS);
         }
 
@@ -128,6 +134,13 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
+    @Override
+    public boolean isBlocked(Long userId, String email) {
+        if (email != null && blackListUserRepository.existsByEmail(email)) return true;
+        if (userId != null && blackListUserRepository.existsByUserId(userId)) return true;
+        return false;
+    }
+
     @Transactional
     @Override
     public AuthResultDto oauthLogin(String provider, String code, HttpServletRequest request, HttpServletResponse response) {
@@ -139,9 +152,12 @@ public class AuthServiceImpl implements AuthService {
 
         String email = githubInfo.getEmail();
 
-        // 2. 이메일로 기존 유저 검색 및 계정 연동
         User user = userRepository.findByEmail(email)
                 .orElseGet(() -> registerNewUser(githubInfo));
+
+        if (authService.isBlocked(user.getId(), email)) {
+            throw new CustomException("차단된 계정입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
 
         // 3. SocialAccount 정보 업데이트 또는 생성 (필드 매핑 수정)
         user.updateUserToGithubUser(UserRole.GIT_USER);
@@ -288,12 +304,5 @@ public class AuthServiceImpl implements AuthService {
 
         log.warn("🚫 블랙리스트 등록 완료: UserID={}, Email={}", userId, email);
     }
-
-    public boolean isBlocked(Long userId, String email) {
-        if (email != null && blackListUserRepository.existsByEmail(email)) return true;
-        if (userId != null && blackListUserRepository.existsByUserId(userId)) return true;
-        return false;
-    }
-
 
 }

@@ -15,4 +15,6 @@ public interface AuthService {
 
     void reportInvalidAccess(Long userId, String email, String ip);
 
+    boolean isBlocked(Long userId, String email);
+
 }
