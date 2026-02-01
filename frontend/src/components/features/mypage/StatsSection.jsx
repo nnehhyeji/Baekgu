@@ -19,13 +19,18 @@ const StatCard = ({ title, count, unit, highlight = false, badgeText = null }) =
     );
 };
 
-const StatsSection = () => {
+const StatsSection = ({ stats }) => {
+    // stats가 없으면 0으로 초기화
+    const { bookmarkCount = 0, analysisCount = 0, resumeCount = 0, passRate = 0 } = stats || {};
+
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-            <StatCard title="작성한 자소서" count="24" unit="건" badgeText="+3건 (이번주)" />
-            <StatCard title="관심 공고" count="15" unit="건" />
-            <StatCard title="AI 분석 횟수" count="42" unit="건" />
-            <StatCard title="서류 합격률" count="50" unit="%" />
+            {/* 작성한 자소서 개수는 API 응답에 없는 경우도 있어 확인 필요 (DTO엔 없었음) -> resumeCount는 임시로 0 혹은 다른 API 필요할수도 */}
+            {/* DTO에는 bookmarkCount, reportCount, passRate 만 있었음. */}
+            <StatCard title="작성한 자소서" count={resumeCount} unit="건" />
+            <StatCard title="관심 공고" count={bookmarkCount} unit="건" />
+            <StatCard title="AI 분석 횟수" count={analysisCount} unit="건" />
+            <StatCard title="서류 합격률" count={passRate} unit="%" />
         </div>
     );
 };
