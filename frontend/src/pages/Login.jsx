@@ -74,8 +74,8 @@ const Login = () => {
 
                 try {
                     // 유저 정보 가져오기 시도
-                    const userInfoResponse = await getUserInfo();
-                    const userInfo = userInfoResponse.data.data; // UserInfoResponseDto
+                    const userInfo = await getUserInfo(); // userApi에서 이미 data.data를 반환함
+
                     // 유저 정보와 함께 다시 로그인 상태 업데이트
                     login(userInfo, accessToken);
                 } catch (userError) {
