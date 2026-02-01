@@ -11,10 +11,7 @@ import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.job.dto.request.CreateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.request.UpdateBookmarkFolderRequestDto;
-import ssafy.project.baekgu.job.dto.response.BookmarkFolderListResponseDto;
-import ssafy.project.baekgu.job.dto.response.BookmarkListPageResponseDto;
-import ssafy.project.baekgu.job.dto.response.IsBookmarkedBookmarkFolderListResponseDto;
-import ssafy.project.baekgu.job.dto.response.IsBookmarkedBookmarkFolderResponseDto;
+import ssafy.project.baekgu.job.dto.response.*;
 import ssafy.project.baekgu.job.service.BookmarkService;
 
 import java.util.List;
@@ -33,7 +30,7 @@ public class BookmarkController {
             @RequestBody CreateBookmarkFolderRequestDto createBookmarkFolderRequestDto
     ) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
-        String bookmarkFolderName = bookmarkService.createBookmarkFolder(userId, createBookmarkFolderRequestDto);
+        BookmarkFolderCreateResponseDto bookmarkFolderName = bookmarkService.createBookmarkFolder(userId, createBookmarkFolderRequestDto);
         return SuccessResponse.success("북마크 폴더 생성 성공", bookmarkFolderName);
     }
 
