@@ -61,11 +61,6 @@ public class PostingQuestionVersion {
     private LocalDateTime modifiedAt;
     public void updateContent(String content) {
         this.questionContent = content;
-        // currentChars는 공백 제외 길이로 저장? 아니면 DB에는 그냥 길이 저장하고 조회할 때 빼나? 
-        // 기존 코드: this.currentChars = ... 
-        // 요구사항: 조회할 때 공백 뺌. 저장할 때도 뺴서 저장하는게 일관성 있나?
-        // 사용자가 "역량 잘 모르겠음." 글자를 공백 미포함으로 세서 넘겨줬으면 좋겠어 -> 조회 시점 요구사항.
-        // DB 컬럼이 currentChars니까 DB에 저장될 때도 공백 제외 값으로 넣는게 안전.
         if (content != null) {
             this.currentChars = (long) content.replace(" ", "").length();
         } else {

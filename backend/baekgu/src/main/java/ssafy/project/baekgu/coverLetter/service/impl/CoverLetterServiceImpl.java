@@ -197,11 +197,11 @@ public class CoverLetterServiceImpl implements CoverLetterService {
             .orElseThrow(() -> new CustomException("해당 버전을 찾을 수 없습니다.", ErrorCode.VERSION_NOT_FOUND));
 
         if (!version.getCoverLetterQuestion().getId().equals(questionId)) {
-            throw new CustomException("해당 질문에 속하지 않는 버전입니다.", ErrorCode.VERSION_NOT_FOUND);
+            throw new CustomException("해당 질문에 속하지 않는 버전입니다.", ErrorCode.VERSION_MISMATCH);
         }
 
         if (!version.getCoverLetterQuestion().getCoverLetter().getId().equals(coverLetterId)) {
-            throw new CustomException("해당 자소서에 속하지 않는 질문입니다.", ErrorCode.QUESTION_NOT_FOUND);
+            throw new CustomException("해당 자소서에 속하지 않는 질문입니다.", ErrorCode.QUESTION_MISMATCH);
         }
 
         if (!version.getCoverLetterQuestion().getCoverLetter().getUser().getId().equals(userId)) {
@@ -210,6 +210,10 @@ public class CoverLetterServiceImpl implements CoverLetterService {
 
         version.updateContent(contentUpdateRequest.getContent());
 
-        return new AnswerContentResponseDto(version.getQuestionContent());
+        return new AnswerContentResponseDto(
+            version.getQuestionContent(),
+            version.getCurrentChars(),
+            version.getModifiedAt()
+        );
     }
 }
