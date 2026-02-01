@@ -47,3 +47,12 @@ export const deleteAiAnalysis = async (reportId) => {
         throw error;
     }
 };
+// 5. 단일 분석 카드 상세 조회 (GET) - 레포 키워드 등 추출용
+export const getSingleAnalysisDetail = async (singleAnalysisId) => {
+    try {
+        const response = await api.get(API_URLS.SINGLE_ANALYSIS.DETAIL(singleAnalysisId));
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+};

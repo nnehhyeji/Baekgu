@@ -18,6 +18,7 @@ import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
 import ssafy.project.baekgu.ai.repository.GithubRepositoryRepo;
 import ssafy.project.baekgu.ai.repository.SingleAnalysisRepository;
 import ssafy.project.baekgu.ai.service.CustomUserReportService;
+import ssafy.project.baekgu.auth.service.BlackListService;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.common.utils.PageInfo;
@@ -53,6 +54,8 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     private final SocialAccountRepository socialAccountRepository;
     private final SingleAnalysisRepository singleAnalysisRepository;
     private final GithubRepositoryRepo githubRepositoryRepo;
+    private final BlackListService blackListService;
+
 
     // 비 로그인 회원 - 단순 공고만 추출 -> 그냥DB에서 꺼내줌
     // 자사 로그인 회원 - 단순 공고만 추출 -> 그냥 DB에서 꺼내줌
@@ -130,13 +133,12 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
         if (!user.getUserRole().equals(UserRole.GIT_USER)) {
+            blackListService.reportInvalidAccess(user);
             throw new CustomException("GITHUB 연동 사용자만 이용할 수 있습니다.", ErrorCode.IS_NOT_GITHUB_USER);
         }
 
         SocialAccount socialAccount = socialAccountRepository.findByUserId(userId)
                 .orElseThrow(() -> new CustomException("깃허브 사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
-
-        log.info("access Token : {}", socialAccount.getGithubAccessToken());
 
         CustomUserReport report = CustomUserReport.builder()
                 .customUserReportName(socialAccount.getUser().getNickname() + "_" + userId)
@@ -179,7 +181,11 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         CustomUserReport customUserReport = customUserReportRepository.findById(customUserReportId).
                 orElseThrow(() -> new CustomException("해당 레포트를 찾을 수 없습니다.", ErrorCode.BAD_REQUEST));
 
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
         if (!userId.equals(customUserReport.getUser().getId())) {
+            blackListService.reportInvalidAccess(user);
             throw new CustomException("본인의 레포트만 삭제할 수 있습니다.", ErrorCode.ACCESS_DENIED);
         }
 
@@ -220,8 +226,11 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         CustomUserReport report = customUserReportRepository.findById(reportId)
                 .orElseThrow(() -> new CustomException("리포트를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
 
-        // 본인 확인 (보안)
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
         if (!report.getUser().getId().equals(userId)) {
+            blackListService.reportInvalidAccess(user);
             throw new CustomException("조회 권한이 없습니다.", ErrorCode.ACCESS_DENIED);
         }
 
@@ -238,7 +247,11 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         CustomUserReport report = customUserReportRepository.findById(reportId)
                 .orElseThrow(() -> new CustomException("해당 리포트를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
 
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
         if (!report.getUser().getId().equals(userId)) {
+            blackListService.reportInvalidAccess(user);
             throw new CustomException("이 리포트에 접근할 권한이 없습니다.", ErrorCode.ACCESS_DENIED);
         }
 
