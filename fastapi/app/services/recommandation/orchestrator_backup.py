@@ -7,11 +7,12 @@ import traceback
 from pathlib import Path
 from fastapi import BackgroundTasks
 from app.database import SessionLocal 
-from app.models import SingleAnalysis, CoreFeature, CustomUserReport 
+from app.models import SingleAnalysis, CustomUserReport, JobPosting
 from app.services.single_analysis.single_analysis import run_github_single_analysis
 from app.services.recommandation.user_identity import run_multi_repo_identity_analysis
 from app.services.recommandation.multi_analysis import multi_analysis
 from app.services.ocr.ocr_service import process_portfolio_file
+from app.services.job_fit.job_fit_service import evaluate_fit_score
 
 BASE_REPO_DIR = os.getenv("GITHUB_REPO_BASE_DIR")
 SPRING_API_URL = "http://localhost:8080/api/v1/ai/recommendations/callback"
@@ -266,7 +267,48 @@ async def _analysis_pipeline_worker(
             # (예외 처리: Insert 로직 생략 가능하면 생략, 필요시 추가)
             pass
 
-        # Spring 최종 알림
+# ---------------------------------------------------
+        # [Step 6] 모든 채용 공고(JobPosting) 대상 Fit Score 계산 (95~100%)
+        # ---------------------------------------------------
+        print(f"🎯 [Worker] 모든 공고 대상 적합도 점수 계산 시작 (Report ID: {report_id})")
+        
+        try:
+            # 1. DB에서 모든 공고의 ID만 가져오기 (메모리 효율을 위해)
+            # evaluate_fit_score가 내부에서 다시 조회하므로 ID 리스트만 있으면 됩니다.
+            posting_ids = db.query(JobPosting.id).all()
+            total_postings = len(posting_ids)
+            
+            if total_postings > 0:
+                print(f"🔍 [Scoring] 총 {total_postings}개의 공고 대조 시작")
+                
+                for idx, (p_id,) in enumerate(posting_ids):
+                    try:
+                        # 2. 제공해주신 함수 그대로 호출 (절대 수정 금지 원칙 준수)
+                        # 입력값 1: 세션(db), 입력값 2: 현재 생성된 리포트ID, 입력값 3: 공고ID
+                        evaluate_fit_score(db, report_id, p_id)
+                        
+                        # 대량 작업 시 진행 상황 로그 (50개 단위)
+                        if idx % 50 == 0:
+                             print(f"⏳ [Scoring] 진행 중... ({idx}/{total_postings})")
+                             
+                    except Exception as e:
+                        # 개별 공고 계산 에러가 전체 파이프라인을 멈추지 않도록 처리
+                        print(f"⚠️ [Scoring Error] 공고 ID {p_id} 건너뜀: {e}")
+                        continue
+                
+                # evaluate_fit_score 내부에서 commit을 한다고 하셨지만, 
+                # 안전하게 최종 확인을 위해 출력
+                print(f"✅ [Scoring] 모든 공고 적합도 계산 완료")
+            else:
+                print("ℹ️ [Scoring] 대조할 공고(JobPosting) 데이터가 없습니다.")
+
+        except Exception as e:
+            # Step 6 자체에서 발생한 에러 처리
+            print(f"❌ [Step 6 Error] 점수 계산 프로세스 중 오류 발생: {e}")
+
+        # ---------------------------------------------------
+        # [Step 7] 최종 완료 보고 (100%)
+        # ---------------------------------------------------
         await notify_spring(report_id, 100, "COMPLETED", result=analysis_result_for_spring)
         print("✨ [Worker] 모든 프로세스 종료")
 

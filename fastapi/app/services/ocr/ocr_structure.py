@@ -24,11 +24,24 @@ async def structure_portfolio_data(ocr_data: dict) -> dict:
     """
     # 1. OCR 텍스트를 하나의 문자열로 합치기
     ocr_blocks = []
-    # 파일명 순서대로 정렬 (page_1, page_2...)
-    sorted_keys = sorted(ocr_data.keys(), key=lambda x: x) 
     
+    # ✅ [수정] 페이지 번호 기준 자연수 정렬 (중요!)
+    def get_page_num(filename):
+        try:
+            # page_1_uuid.png -> 1 추출
+            return int(filename.split('_')[1])
+        except (IndexError, ValueError):
+            return float('inf') # 형식이 다르면 맨 뒤로
+
+    sorted_keys = sorted(ocr_data.keys(), key=get_page_num)
+    
+    print(f"📄 정렬된 페이지 순서: {sorted_keys}") # 디버깅용 로그
+
     for filename in sorted_keys:
         text_list = ocr_data[filename]
+        # 리스트가 비어있을 경우 대비
+        if not text_list: 
+            continue
         joined_text = " ".join(text_list)
         ocr_blocks.append(f"[{filename}]\n{joined_text}")
 
