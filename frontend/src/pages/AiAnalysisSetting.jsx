@@ -2,6 +2,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import { requestAiAnalysis } from '../api/aiApi'; // import 추가
 import { toast } from 'react-toastify';
+import AiAnalysisLoading from './AiAnalysisLoading';
 
 const AiAnalysisSetting = () => {
     const navigate = useNavigate();
@@ -265,6 +266,10 @@ const AiAnalysisSetting = () => {
             </div>
         );
     };
+
+    if (isSubmitting) {
+        return <AiAnalysisLoading />;
+    }
 
     return (
         <div className="min-h-screen bg-white flex flex-col items-center pb-20">
