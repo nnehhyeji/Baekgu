@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { checkNickname, updateMyPage } from '../../../api/userApi';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import useAuthStore from '../../../store/useAuthStore';
 
 const EditProfileForm = ({ initialData }) => {
     const navigate = useNavigate();
+    const { login, token, user } = useAuthStore();
 
     // 입력 상태 관리
     const [formData, setFormData] = useState({
@@ -85,8 +87,6 @@ const EditProfileForm = ({ initialData }) => {
             return;
         }
 
-        // 필수 값 검증 로직이 필요하다면 추가 (예: 닉네임, 이메일 등)
-
         try {
             // DTO 매핑
             const updateData = {
@@ -94,11 +94,6 @@ const EditProfileForm = ({ initialData }) => {
                 team: formData.affiliation,
                 description: formData.intro,
                 phoneNumber: formData.phone,
-                // 비밀번호가 수정 모드이고 값이 있을 때만 전송, 아니면 null 보내야 백엔드에서 무시하는지 확인 필요
-                // 명세 예시는 필드 포함. 빈 값일 경우 백엔드 처리가 불명확하므로 값이 있을 때만 보내거나
-                // DTO 필드는 항상 존재해야 하므로 보내되 비어있으면 백엔드가 무시하길 기대하거나,
-                // 명세대로 !fix... 로 보내야 함.
-                // 여기서는 값이 없으면 기존 비밀번호 유지 의도로 null 또는 빈 문자열 전송
                 // 비밀번호가 수정 모드이고 값이 있을 때만 전송
                 password: isPasswordEditable && formData.password ? formData.password : null
             };
@@ -108,14 +103,32 @@ const EditProfileForm = ({ initialData }) => {
                 delete updateData.password;
             }
 
-            await updateMyPage(updateData);
+            // 1. 정보 수정 요청 (응답으로 수정된 정보 받기)
+            const updatedResponse = await updateMyPage(updateData);
+
+            // [검증] 응답이 제대로 왔는지 확인
+            if (!updatedResponse) {
+                throw new Error("서버로부터 응답을 받지 못했습니다.");
+            }
+
+            // 2. 스토어 업데이트
+            if (token) {
+                // 기존 유저 정보와 수정된 정보를 병합하여 저장 (안전한 업데이트)
+                // 응답 객체(Updated DTO)와 기존 User 객체를 병합하여 최신 상태 유지
+                const newUserInfo = { ...user, ...updatedResponse };
+                login(newUserInfo, token);
+            }
+
             toast.success("회원 정보가 수정되었습니다.");
 
             // 수정 후 마이페이지 메인이나 리로드
             navigate('/mypage');
+
         } catch (error) {
             console.error("정보 수정 실패:", error);
-            toast.error("정보 수정에 실패했습니다.");
+            // 에러 메시지 구체화
+            const errorMsg = error.response?.data?.message || "정보 수정에 실패했습니다.";
+            toast.error(errorMsg);
         }
     };
 

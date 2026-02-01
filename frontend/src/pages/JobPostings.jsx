@@ -1,10 +1,11 @@
+
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import JobCard from '../components/features/jobs/JobCard';
 import JobFilter from '../components/features/jobs/JobFilter';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
-import { searchJobPostings } from '../api/jobApi';
-import jobDetailImg from '../assets/job_detail_example.png'; // 기본 이미지 import
+import { searchJobPostings, getJobPostingDetail } from '../api/jobApi'; // getJobPostingDetail 추가
+import jobDetailImg from '../assets/job_detail_example.png';
 import {
     convertCompanyType,
     convertCareerType,
@@ -25,7 +26,7 @@ const JobPostings = () => {
     const [filterParams, setFilterParams] = useState({
         keyword: '',
         companyType: null,
-        recruitType: null // careerType -> recruitType
+        recruitType: null
     });
 
     // API 호출 함수
@@ -35,19 +36,18 @@ const JobPostings = () => {
             const apiParams = {
                 keyword: filterParams.keyword,
                 companyType: convertToCompanyTypeEnum(filterParams.companyType),
-                careerType: convertToRecruitTypeEnum(filterParams.recruitType) // 백엔드 파라미터명(careerType)은 유지, 값은 recruitType에서 가져옴
+                careerType: convertToRecruitTypeEnum(filterParams.recruitType),
+                excludeEndDate: true
             };
 
             const data = await searchJobPostings(apiParams);
 
-            // 데이터가 있으면 매핑 (postingId -> id 등으로 변환하여 통일)
             if (data && data.jobPostingResponseDtos) {
                 const mappedJobs = data.jobPostingResponseDtos.map(job => ({
                     ...job,
-                    id: job.postingId, // UI 컴포넌트들이 id를 기대하므로 매핑
-                    company: job.companyName, // JobCard 호환용
-                    title: job.recruitTitle,  // JobCard 호환용
-                    // 이미지 매핑: 공고 이미지 -> 기본 이미지 (회사 이미지는 썸네일로 부적절할 수 있음)
+                    id: job.postingId,
+                    company: job.companyName,
+                    title: job.recruitTitle,
                     image: job.recruitImage || jobDetailImg,
                 }));
                 setJobs(mappedJobs);
@@ -67,32 +67,64 @@ const JobPostings = () => {
         fetchJobs();
     }, [filterParams]);
 
-    // URL 파라미터(jobId)가 변경되거나, jobs 목록이 로드되면 선택된 공고(모달용) 업데이트
+    // URL 파라미터(jobId) 처리: 목록에 없는 경우 단건 조회 지원
     useEffect(() => {
-        const jobId = searchParams.get('jobId');
-        if (jobId && jobs.length > 0) {
-            const job = jobs.find(j => j.id === parseInt(jobId));
-            if (job) {
-                setSelectedJob(job);
+        const fetchJobDetail = async (jobId) => {
+            // 로딩 중이거나 이미 선택된 공고가 해당 ID라면 스킵하는 로직을 넣을 수도 있지만,
+            // 여기서는 단순히 API를 호출합니다.
+            try {
+                const response = await getJobPostingDetail(jobId);
+                const detailData = response.data.data;
+
+                if (detailData) {
+                    // JobCard/Modal 호환 매핑
+                    const mappedJob = {
+                        ...detailData,
+                        id: detailData.postingId || detailData.id,
+                        company: detailData.companyName,
+                        title: detailData.recruitTitle,
+                        image: detailData.recruitImage || jobDetailImg,
+                        // 상세 조회 DTO에만 있는 필드들도 그대로 들어감
+                    };
+                    setSelectedJob(mappedJob);
+                }
+            } catch (error) {
+                console.error("공고 상세 조회 실패:", error);
+                // 존재하지 않는 공고거나 에러 발생 시
+                // 사용자에게 알리거나 모달을 닫을 수 있음
+                // alert("해당 공고를 찾을 수 없습니다.");
+            }
+        };
+
+        const jobIdStr = searchParams.get('jobId');
+        if (jobIdStr) {
+            const jobId = parseInt(jobIdStr, 10);
+
+            // 1. 현재 로드된 목록(jobs)에서 먼저 찾아본다.
+            const existingJob = jobs.find(j => j.id === jobId);
+
+            if (existingJob) {
+                setSelectedJob(existingJob);
+            } else {
+                // 2. 목록에 없으면(북마크에서 넘어왔거나 등) 단건 조회를 시도한다.
+                fetchJobDetail(jobId);
             }
         } else {
             setSelectedJob(null);
         }
-    }, [searchParams, jobs]);
+    }, [searchParams, jobs]); // jobs가 바뀔 때도 재평가 (fetchJobs 완료 시점 등)
 
 
-    // 검색 핸들러 (JobFilter에서 호출)
+    // 검색 핸들러 
     const handleSearch = (keyword) => {
         setFilterParams(prev => ({ ...prev, keyword }));
     };
 
     // 필터 변경 핸들러
     const handleFilterChange = (type, value) => {
-        // JobFilter에서 넘어오는 name: 'company' (기업형태), 'recruit' (경력구분)
         if (type === 'company') {
             setFilterParams(prev => ({ ...prev, companyType: value === 'All' ? null : value }));
         } else if (type === 'recruit') {
-            // recruit -> recruitType으로 매핑
             setFilterParams(prev => ({ ...prev, recruitType: value === 'All' ? null : value }));
         }
     };
@@ -109,7 +141,7 @@ const JobPostings = () => {
 
     return (
         <div className="min-h-screen bg-white pb-20">
-            {/* 히어로 섹션 (상단 배너) */}
+            {/* 히어로 섹션 */}
             <div className="bg-[#CFD8A9] w-full py-20 px-8 mb-12">
                 <div className="max-w-[1400px] mx-auto">
                     <h1 className="text-3xl font-serif font-bold text-gray-900 mb-2">
@@ -144,7 +176,6 @@ const JobPostings = () => {
                                 key={job.id}
                                 job={{
                                     ...job,
-                                    // Tags: 기업형태, 채용형태(경력구분)
                                     tags: [convertCompanyType(job.companyType), convertCareerType(job.careerType)].filter(Boolean)
                                 }}
                                 onClick={() => handleJobClick(job)}

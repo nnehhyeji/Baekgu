@@ -6,10 +6,14 @@ const useAuthStore = create((set) => ({
     isAuthenticated: false, // 로그인 여부
 
     // 로그인 액션
-    login: (userInfo, token) => {
+    login: (userInfo, token, refreshToken = null) => {
         // 토큰과 유저 정보를 로컬 스토리지에 저장
         localStorage.setItem('token', token);
         localStorage.setItem('user', JSON.stringify(userInfo));
+
+        if (refreshToken) {
+            localStorage.setItem('refreshToken', refreshToken);
+        }
 
         set({
             user: userInfo,
@@ -22,6 +26,7 @@ const useAuthStore = create((set) => ({
     logout: () => {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+        localStorage.removeItem('refreshToken');
 
         set({
             user: null,
