@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 @Builder
 public record BookmarkDetailResponseDto(
-        Long bookmarkId,
+        Long jobPostingId,
         String companyName,
         String companyImage,
         String recruitTitle,
