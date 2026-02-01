@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatChatDate } from '../../../utils/dateUtils';
 
 const ChatRoomList = ({ rooms, activeRoomId, onSelectRoom }) => {
     if (!rooms || rooms.length === 0) {
@@ -24,7 +25,7 @@ const ChatRoomList = ({ rooms, activeRoomId, onSelectRoom }) => {
                         <div
                             key={room.chatRoomId}
                             onClick={() => onSelectRoom(room.chatRoomId)}
-                            className={`p-4 cursor-pointer hover:bg-gray-50 transition-colors flex items-center gap-3 border-b border-gray-50 ${isActive ? 'bg-purple-50 hover:bg-purple-50' : ''}`}
+                            className={`p - 4 cursor - pointer hover: bg - gray - 50 transition - colors flex items - center gap - 3 border - b border - gray - 50 ${isActive ? 'bg-purple-50 hover:bg-purple-50' : ''} `}
                         >
                             {/* 회사 이미지 또는 기본 아이콘 */}
                             <div className="w-12 h-12 rounded-full bg-gray-200 flex-shrink-0 overflow-hidden flex items-center justify-center">
@@ -42,7 +43,7 @@ const ChatRoomList = ({ rooms, activeRoomId, onSelectRoom }) => {
                                     </h3>
                                     {lastMessage.createAt && (
                                         <span className="text-[10px] text-gray-400 flex-shrink-0">
-                                            {formatChatTime(lastMessage.createAt)}
+                                            {formatChatDate(lastMessage.createAt)}
                                         </span>
                                     )}
                                 </div>
@@ -65,17 +66,6 @@ const ChatRoomList = ({ rooms, activeRoomId, onSelectRoom }) => {
     );
 };
 
-// 시간 포맷팅 헬퍼
-function formatChatTime(dateString) {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    const now = new Date();
-
-    // 오늘이면 시간만, 아니면 날짜
-    if (date.toDateString() === now.toDateString()) {
-        return date.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
-    }
-    return date.toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' });
-}
-
 export default ChatRoomList;
+
+

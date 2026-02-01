@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { formatMessageTime } from '../../../utils/dateUtils';
 
 const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeaveRoom }) => {
     const [inputText, setInputText] = useState('');
@@ -160,11 +161,5 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
         </div>
     );
 };
-
-function formatMessageTime(dateString) {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    return date.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: true });
-}
 
 export default ChatWindow;
