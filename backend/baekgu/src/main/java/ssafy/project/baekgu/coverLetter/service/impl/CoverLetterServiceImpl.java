@@ -139,4 +139,18 @@ public class CoverLetterServiceImpl implements CoverLetterService {
 
         return CoverLetterStatusUpdateResponseDto.from(coverLetter.getCoverLetterStatus());
     }
+
+    @Override
+    public CoverLetterResponseDto getCoverLetterQuestions(Long userId, Long coverLetterId) {
+
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        CoverLetter coverLetter = coverLetterRepository.findByIdAndUser_Id(coverLetterId, userId)
+            .orElseThrow(() -> new CustomException("해당 자소서가 존재하지 않거나, 조회 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN));
+
+        List<Long> questionIds = coverLetterQuestionRepository.findAllIdsByCoverLetterId(coverLetterId);
+
+        return CoverLetterResponseDto.from(coverLetter, questionIds);
+    }
 }
