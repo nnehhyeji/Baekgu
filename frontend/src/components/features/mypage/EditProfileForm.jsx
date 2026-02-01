@@ -106,10 +106,15 @@ const EditProfileForm = ({ initialData }) => {
             // 1. 정보 수정 요청 (응답으로 수정된 정보 받기)
             const updatedResponse = await updateMyPage(updateData);
 
-            // 2. 스토어 업데이트 (불필요한 getUserInfo 호출 제거)
-            if (updatedResponse && token) {
-                // 기존 유저 정보와 수정된 정보를 병합하여 저장
-                // (응답에 없는 필드가 있어도 기존 정보 유지)
+            // [검증] 응답이 제대로 왔는지 확인
+            if (!updatedResponse) {
+                throw new Error("서버로부터 응답을 받지 못했습니다.");
+            }
+
+            // 2. 스토어 업데이트
+            if (token) {
+                // 기존 유저 정보와 수정된 정보를 병합하여 저장 (안전한 업데이트)
+                // 응답 객체(Updated DTO)와 기존 User 객체를 병합하여 최신 상태 유지
                 const newUserInfo = { ...user, ...updatedResponse };
                 login(newUserInfo, token);
             }
@@ -118,9 +123,12 @@ const EditProfileForm = ({ initialData }) => {
 
             // 수정 후 마이페이지 메인이나 리로드
             navigate('/mypage');
+
         } catch (error) {
             console.error("정보 수정 실패:", error);
-            toast.error("정보 수정에 실패했습니다.");
+            // 에러 메시지 구체화
+            const errorMsg = error.response?.data?.message || "정보 수정에 실패했습니다.";
+            toast.error(errorMsg);
         }
     };
 
