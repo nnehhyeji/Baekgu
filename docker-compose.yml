@@ -27,6 +27,7 @@ services:
 
   # Backend Service (Spring Boot)
   backend:
+    image: ${CI_REGISTRY_IMAGE}/backend:latest
     build:
       context: ./backend/baekgu
       dockerfile: Dockerfile
@@ -48,6 +49,7 @@ services:
 
   # FastAPI Service (AI Interface)
   fastapi:
+    image: ${CI_REGISTRY_IMAGE}/fastapi:latest
     build:
       context: ./fastapi
       dockerfile: Dockerfile
@@ -67,6 +69,7 @@ services:
 
   # Frontend Service (React/Nginx)
   frontend:
+    image: ${CI_REGISTRY_IMAGE}/frontend:latest
     build:
       context: ./frontend
       dockerfile: Dockerfile
@@ -80,6 +83,7 @@ services:
 
   # AI Utility Container (Scripts)
   ai-worker:
+    image: ${CI_REGISTRY_IMAGE}/ai-worker:latest
     build:
       context: ./AI
       dockerfile: Dockerfile

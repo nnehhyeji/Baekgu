@@ -1,0 +1,85 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  REGISTRY: "registry.lab.ssafy.com"
+  REGISTRY_IMAGE: "registry.lab.ssafy.com/s14-webmobile2-sub1/s14p11b111"
+
+runner-docker-smoke-test:
+  stage: build
+  image: docker:27
+  tags:
+    - docker
+  script:
+    - echo "=== whoami / uname ==="
+    - whoami || true
+    - uname -a || true
+    - echo "=== docker sock ==="
+    - ls -al /var/run/docker.sock || true
+    - echo "=== docker version ==="
+    - docker version
+    - echo "=== docker info ==="
+    - docker info
+  only:
+    - develop
+
+.build_template: &build_definition
+  stage: build
+  image: docker:27
+  tags:
+    - docker
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$REGISTRY"
+  script:
+    - docker build -t "$REGISTRY_IMAGE/$SERVICE_NAME:latest" $BUILD_CONTEXT
+    - docker push "$REGISTRY_IMAGE/$SERVICE_NAME:latest"
+
+build-backend:
+  <<: *build_definition
+  variables:
+    SERVICE_NAME: backend
+    BUILD_CONTEXT: ./backend/baekgu
+
+build-fastapi:
+  <<: *build_definition
+  variables:
+    SERVICE_NAME: fastapi
+    BUILD_CONTEXT: ./fastapi
+
+build-frontend:
+  <<: *build_definition
+  variables:
+    SERVICE_NAME: frontend
+    BUILD_CONTEXT: ./frontend
+
+build-ai-worker:
+  <<: *build_definition
+  variables:
+    SERVICE_NAME: ai-worker
+    BUILD_CONTEXT: ./AI
+
+deploy-to-ec2:
+  stage: deploy
+  image: ubuntu:latest
+  tags:
+    - docker
+  before_script:
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H $EC2_IP >> ~/.ssh/known_hosts
+  script:
+    - scp docker-compose.prod.yml $SSH_USER@$EC2_IP:/home/$SSH_USER/docker-compose.prod.yml
+    - |
+      ssh $SSH_USER@$EC2_IP "
+        # ✅ 여기도 GitLab Registry로 로그인 고정
+        echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin registry.lab.ssafy.com
+        docker compose -f /home/$SSH_USER/docker-compose.prod.yml pull
+        docker compose -f /home/$SSH_USER/docker-compose.prod.yml up -d --remove-orphans
+        docker image prune -f
+      "
+  only:
+    - develop
