@@ -27,17 +27,20 @@ const RepositorySelection = () => {
 
                 // 1. 전체 레포지토리 매핑
                 if (allReposResult.status === 'fulfilled') {
-                    // 피드백 반영: 응답 자체가 배열일 수 있으므로 구조 확인
-                    // 우선적으로 response.data(Axios)가 배열인지 확인하거나, response.data.data가 배열인지 확인
+                    // 피드백 반영: 데이터 파싱 우선순위 조정 (value.data -> value)
                     const payload = allReposResult.value;
                     let allReposData = [];
 
-                    if (Array.isArray(payload)) {
-                        allReposData = payload;
-                    } else if (payload?.data && Array.isArray(payload.data)) {
+                    if (payload?.data && Array.isArray(payload.data)) {
+                        // Axios Response 구조 또는 { data: [...] } 구조 대응
                         allReposData = payload.data;
+                    } else if (Array.isArray(payload)) {
+                        // 바로 배열이 반환된 경우 대응
+                        allReposData = payload;
                     } else {
-                        console.warn("전체 레포지토리 데이터 구조가 예상과 다릅니다:", payload);
+                        if (process.env.NODE_ENV === 'development') {
+                            console.warn("전체 레포지토리 데이터 구조가 예상과 다릅니다:", payload);
+                        }
                     }
 
                     const mappedRepos = allReposData.map((repo) => ({
@@ -55,20 +58,27 @@ const RepositorySelection = () => {
 
                 // 2. 이미 분석된 레포지토리 이름 Set 생성
                 if (analyzedReposResult.status === 'fulfilled') {
-                    // 분석된 레포 응답도 구조 확인 (data.data... or data...)
                     const payload = analyzedReposResult.value;
                     let analyzedList = [];
 
+                    // 피드백 반영: payload.data 내부 우선 확인
                     if (payload?.data?.analysisGithubRepositoryList) {
                         analyzedList = payload.data.analysisGithubRepositoryList;
                     } else if (payload?.analysisGithubRepositoryList) {
                         analyzedList = payload.analysisGithubRepositoryList;
+                    } else {
+                        if (process.env.NODE_ENV === 'development') {
+                            console.warn("분석된 레포지토리 데이터 구조가 예상과 다릅니다:", payload);
+                        }
                     }
 
                     const analyzedSet = new Set(analyzedList.map(item => item.repoFullName));
                     setAnalyzedRepoNames(analyzedSet);
                 } else {
-                    console.warn("분석된 레포지토리 목록 조회 실패 (기능 제한됨):", analyzedReposResult.reason);
+                    if (process.env.NODE_ENV === 'development') {
+                        console.warn("분석된 레포지토리 목록 조회 실패:", analyzedReposResult.reason);
+                    }
+                    // 기능 제한 안내
                     toast.warn("분석 완료 상태를 확인할 수 없어 일부 기능이 제한됩니다.");
                 }
 
