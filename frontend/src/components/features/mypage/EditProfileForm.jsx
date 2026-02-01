@@ -99,8 +99,14 @@ const EditProfileForm = ({ initialData }) => {
                 // DTO 필드는 항상 존재해야 하므로 보내되 비어있으면 백엔드가 무시하길 기대하거나,
                 // 명세대로 !fix... 로 보내야 함.
                 // 여기서는 값이 없으면 기존 비밀번호 유지 의도로 null 또는 빈 문자열 전송
+                // 비밀번호가 수정 모드이고 값이 있을 때만 전송
                 password: isPasswordEditable && formData.password ? formData.password : null
             };
+
+            // 비밀번호가 null이거나 비어있으면 아예 필드에서 제거 (RESTful 관례)
+            if (!updateData.password) {
+                delete updateData.password;
+            }
 
             await updateMyPage(updateData);
             toast.success("회원 정보가 수정되었습니다.");
@@ -221,14 +227,20 @@ const EditProfileForm = ({ initialData }) => {
                         </div>
 
                         {/* git 연동 확인 */}
-                        <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-8">
-                            <label className="w-32 text-gray-500 font-medium">git 연동 확인 <span className="text-orange-400">*</span></label>
-                            <input
-                                type="text"
-                                value={formData.gitUrl}
-                                readOnly
-                                className="flex-1 border border-gray-300 rounded px-4 py-3 bg-gray-100 text-gray-400 cursor-not-allowed"
-                            />
+                        <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-8">
+                            <label className="w-32 text-gray-500 font-medium pt-3">git 연동 확인 <span className="text-orange-400">*</span></label>
+                            <div className="flex-1">
+                                <input
+                                    type="text"
+                                    value={formData.gitUrl || ''}
+                                    readOnly
+                                    placeholder="연동된 GitHub 계정이 없습니다."
+                                    className="w-full border border-gray-300 rounded px-4 py-3 bg-gray-100 text-gray-500 cursor-not-allowed"
+                                />
+                                <p className="mt-1 text-xs text-gray-400">
+                                    * GitHub 주소는 소셜 계정 연동을 통해서만 변경할 수 있습니다.
+                                </p>
+                            </div>
                         </div>
 
                         {/* 휴대폰 번호 */}
