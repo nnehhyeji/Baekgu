@@ -1,106 +1,205 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Dropdown from '../components/common/Dropdown';
-
-const MOCK_QUESTIONS = [
-    {
-        id: 1,
-        question: "자신의 성장과정과 학창시절을 기술하여 주십시오. (1000자)",
-        answer: "",
-        limit: 1000,
-        repo: '레포 선택',
-        keywords: [],
-        isAnalyzing: false
-    },
-    {
-        id: 2,
-        question: "지원 동기와 입사 후 포부를 기술하여 주십시오. (1000자)",
-        answer: "",
-        limit: 1000,
-        repo: '레포 선택',
-        keywords: [],
-        isAnalyzing: false
-    },
-    {
-        id: 3,
-        question: "성격의 장단점과 생활신조를 기술하여 주십시오. (1000자)",
-        answer: "",
-        limit: 1000,
-        repo: '레포 선택',
-        keywords: [],
-        isAnalyzing: false
-    },
-];
-
-const MOCK_REPOS = ['레포 B', 'S14P11B111', 'Algorithm-Study'];
-
-const MOCK_KEYWORD_DB = {
-    '레포 B': [
-        "Spring Data JPA/QueryDSL 기반 데이터 조회 최적화",
-        "Spring Security·JWT 인증/권한 설계",
-        "Redis 활용 세션·캐시 설계",
-        "REST API 로그/지표 기반 운영 개선"
-    ],
-    'S14P11B111': [
-        "React 컴포넌트 재사용성 강화",
-        "TailwindCSS 기반 디자인 시스템 구축",
-        "Axios Interceptor 활용 토큰 관리",
-        "프론트엔드 성능 최적화 (Lighthouse)"
-    ],
-    'Algorithm-Study': [
-        "백트래킹/DP 알고리즘 문제 해결 능력",
-        "시간 복잡도 최적화 경험",
-        "Java Stream API 활용 데이터 처리",
-        "자료구조 (Stack, Queue, Graph) 응용"
-    ]
-};
-
-const MOCK_HISTORY_DATA = {
-    1: {
-        items: [
-            { id: 101, version: 'version 1', date: '2026.01.23 14:30', content: "성장과정 초안..." },
-            { id: 102, version: 'version 2', date: '2026.01.23 14:45', content: "성장과정 수정본..." }
-        ],
-        nextVersion: 3
-    },
-    2: {
-        items: [
-            { id: 201, version: 'version 1', date: '2026.01.23 15:00', content: "지원동기 초안..." }
-        ],
-        nextVersion: 2
-    },
-    3: {
-        items: [],
-        nextVersion: 1
-    }
-};
-
+import {
+    getCoverLetterQuestions,
+    getAnswerVersions,
+    getAnswerVersionDetail,
+    updateAnswerContent
+} from '../api/coverLetterApi';
+import { getJobPostingDetail } from '../api/jobApi';
+import { getAnalyzedRepositories } from '../api/gitApi';
+import { getSingleAnalysisDetail } from '../api/aiApi';
+import { toast } from 'react-toastify';
 
 const CoverLetterWrite = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const job = location.state?.job || { company: 'MG 새마을금고', title: '2026년 상반기 채용연계형 인턴 및 경력직 채용' };
+    const { job, coverLetterId } = location.state || {};
 
     // State
-    const [activeTab, setActiveTab] = useState(1);
-    const [questions, setQuestions] = useState(MOCK_QUESTIONS);
-    const [isRepoOpen, setIsRepoOpen] = useState(false);
+    const [activeTab, setActiveTab] = useState(null); // questionId
+    const [questions, setQuestions] = useState([]);
+    const [history, setHistory] = useState({}); // { [questionId]: { items: [], nextVersion: 1 } }
+    const [currentVersionId, setCurrentVersionId] = useState(null);
+    const [isLoading, setIsLoading] = useState(false);
 
-    // UI States for Features (Analysis & Chat)
+    // AI & Git State
+    const [analyzedRepos, setAnalyzedRepos] = useState([]); // [{ id, name, url, singleAnalysisId }]
+    const [selectedRepoId, setSelectedRepoId] = useState(null); // singleAnalysisId
+    const [isRepoOpen, setIsRepoOpen] = useState(false);
     const [baekguQuery, setBaekguQuery] = useState('');
 
-    // History State (Per Question) - now includes nextVersion metadata
-    const [history, setHistory] = useState(MOCK_HISTORY_DATA);
-
     // Derived Data
-    const activeQ = questions.find(q => q.id === activeTab) || questions[0];
+    const activeQ = questions.find(q => q.id === activeTab) || { question: '', answer: '', limit: 1000, keywords: [] };
     const currentHistoryState = history[activeTab] || { items: [], nextVersion: 1 };
     const currentHistory = currentHistoryState.items;
 
-    // Helper: Get formatted current time
-    const getCurrentTime = () => {
-        const now = new Date();
-        return `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    // 1. Initial Load: Fetch Questions & Real Repositories
+    useEffect(() => {
+        const fetchInitialData = async () => {
+            try {
+                setIsLoading(true);
+
+                // Case 1: 이미 작성중인 자소서가 있는 경우
+                if (coverLetterId) {
+                    const qResponse = await getCoverLetterQuestions(coverLetterId);
+                    const qData = qResponse.data || qResponse;
+
+                    if (qData && qData.questionIds) {
+                        const qIds = qData.questionIds;
+                        const jobId = qData.jobPosting?.jobPostingId || job?.id;
+
+                        // 질문 상세 정보는 백엔드 수정 대기중이므로 fallback 사용
+                        let jobQuestions = [];
+                        if (jobId) {
+                            try {
+                                const jobRes = await getJobPostingDetail(jobId);
+                                const jobDetail = jobRes.data?.data || jobRes.data;
+                                jobQuestions = jobDetail?.postingQuestions || [];
+                            } catch (err) {
+                                console.warn("Failed to fetch job details for questions:", err);
+                            }
+                        }
+
+                        const initialQuestions = qIds.map((id, index) => {
+                            const jobQ = jobQuestions[index];
+                            return {
+                                id,
+                                question: jobQ?.questionText || `질문 ${index + 1}`,
+                                answer: '',
+                                limit: jobQ?.maxChars || 1000,
+                                keywords: [],
+                                isAnalyzing: false
+                            };
+                        });
+
+                        setQuestions(initialQuestions);
+                        if (qIds.length > 0 && !activeTab) {
+                            setActiveTab(qIds[0]);
+                        }
+                    }
+                }
+                // Case 2: 자소서 없이 질문만 보러 온 경우
+                else if (job) {
+                    console.log("[DEBUG] job 객체:", job);
+                    const jobId = job.id || job.postingId;
+                    console.log("[DEBUG] jobId:", jobId);
+                    if (jobId) {
+                        try {
+                            const jobRes = await getJobPostingDetail(jobId);
+                            console.log("[DEBUG] jobRes:", jobRes);
+                            const jobDetail = jobRes.data?.data || jobRes.data;
+                            console.log("[DEBUG] jobDetail:", jobDetail);
+                            const jobQuestions = jobDetail?.postingQuestions || [];
+                            console.log("[DEBUG] jobQuestions:", jobQuestions);
+
+                            const initialQuestions = jobQuestions.map((jobQ, index) => ({
+                                id: jobQ.id || index,  // 임시 ID
+                                question: jobQ.questionText || `질문 ${index + 1}`,
+                                answer: '',
+                                limit: jobQ.maxChars || 1000,
+                                keywords: [],
+                                isAnalyzing: false
+                            }));
+
+                            setQuestions(initialQuestions);
+                            if (initialQuestions.length > 0) {
+                                setActiveTab(initialQuestions[0].id);
+                            }
+                        } catch (err) {
+                            console.error("Failed to fetch job posting:", err);
+                            toast.error("공고 정보를 불러오는데 실패했습니다.");
+                        }
+                    }
+                }
+
+                // Fetch Analyzed Repos (optional - failure is non-blocking)
+                try {
+                    const repoData = await getAnalyzedRepositories();
+                    if (repoData.data && repoData.data.analysisGithubRepositoryList) {
+                        const repos = repoData.data.analysisGithubRepositoryList.map(r => ({
+                            id: r.singleAnalysisId,
+                            name: r.repoFullName,
+                            url: r.repoUrl
+                        }));
+                        setAnalyzedRepos(repos);
+                    }
+                } catch (repoError) {
+                    // Analyzed repos are optional, silently fail
+                    console.warn("Could not load analyzed repositories:", repoError);
+                }
+            } catch (error) {
+                console.error("Failed to fetch initial data:", error);
+                // coverLetterId만 500 에러 시 토스트 표시
+                if (coverLetterId) {
+                    toast.error("자소서 정보를 불러오는데 실패했습니다.");
+                }
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        fetchInitialData();
+    }, [coverLetterId]);
+
+    // 2. Tab Change: Fetch Versions and Detail
+    useEffect(() => {
+        const fetchVersionsForQuestion = async () => {
+            if (!coverLetterId || !activeTab) return;
+            try {
+                const data = await getAnswerVersions(coverLetterId, activeTab);
+                if (data.data && data.data.versions) {
+                    const versions = data.data.versions.map(v => ({
+                        id: v.versionId,
+                        version: `version ${v.versionName}`,
+                        date: new Date(v.modifiedAt).toLocaleString(),
+                        content: ''
+                    }));
+
+                    setHistory(prev => ({
+                        ...prev,
+                        [activeTab]: {
+                            items: versions,
+                            nextVersion: versions.length + 1
+                        }
+                    }));
+
+                    // Load the latest version detail if available
+                    if (versions.length > 0) {
+                        loadVersionDetail(versions[versions.length - 1].id);
+                    } else {
+                        // No versions yet - keep the fallback question text, clear answer
+                        setCurrentVersionId(null);
+                        setQuestions(prev => prev.map(q => q.id === activeTab ? {
+                            ...q,
+                            answer: ''
+                        } : q));
+                    }
+                }
+            } catch (error) {
+                console.error("Failed to fetch versions:", error);
+            }
+        };
+        fetchVersionsForQuestion();
+    }, [coverLetterId, activeTab]);
+
+    const loadVersionDetail = async (versionId) => {
+        if (!coverLetterId || !activeTab || !versionId) return;
+        try {
+            const data = await getAnswerVersionDetail(coverLetterId, activeTab, versionId);
+            if (data.data) {
+                const detail = data.data;
+                setQuestions(prev => prev.map(q => q.id === activeTab ? {
+                    ...q,
+                    question: detail.question.questionText,
+                    answer: detail.content || '',
+                    limit: detail.question.maxChars
+                } : q));
+                setCurrentVersionId(versionId);
+            }
+        } catch (error) {
+            console.error("Failed to load version detail:", error);
+        }
     };
 
     const handleAnswerChange = (e) => {
@@ -108,166 +207,94 @@ const CoverLetterWrite = () => {
         setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, answer: newText } : q));
     };
 
-    // Repo Selection Handler
-    const handleRepoSelect = (repoName) => {
-        setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, repo: repoName } : q));
+    const handleRepoSelect = (singleAnalysisId) => {
+        setSelectedRepoId(singleAnalysisId);
         setIsRepoOpen(false);
     };
 
-    // Feature: Simulate AI Analysis
-    const handleAnalyze = () => {
-        // Use activeQ.repo
-        if (!activeQ.repo || activeQ.repo === '레포 선택') return alert('레포지토리를 선택해주세요.');
+    const handleAnalyze = async () => {
+        if (!selectedRepoId) return toast.warning('레포지토리를 선택해주세요.');
 
-        // Set analyzing state for this question
-        setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, isAnalyzing: true } : q));
+        try {
+            setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, isAnalyzing: true } : q));
+            const data = await getSingleAnalysisDetail(selectedRepoId);
 
-        // Simulate API call delay
-        setTimeout(() => {
-            const newKeywords = MOCK_KEYWORD_DB[activeQ.repo] || [];
+            if (data.data) {
+                const detail = data.data;
+                // Extract keywords from frameworks and coreFeatures
+                const frameworks = Array.isArray(detail.frameworks) ? detail.frameworks : [];
+                const features = detail.coreFeatures?.coreFeatureList?.map(f => f.featureName) || [];
+                const allKeywords = [...new Set([...frameworks, ...features])].slice(0, 10);
 
-            const draftText = `[AI 자동 생성 초안 - ${activeQ.repo} 분석 기반]
-
-저는 대학 시절 컴퓨터공학을 전공하며, 단순히 이론을 배우는 것을 넘어 실제 문제를 해결하는 기술에 깊은 관심을 가져왔습니다. 특히 '${activeQ.repo}' 프로젝트를 진행하면서, 기존의 비효율적인 데이터 처리 방식을 개선하고자 주도적으로 아키텍처를 설계하고 구현한 경험이 있습니다.
-
-(이하 ${activeQ.repo} 관련 내용이 이어집니다...)
-${newKeywords.length > 0 ? `특히 ${newKeywords[0]} 경험을 통해...` : ''}
-
-앞으로도 끊임없이 새로운 기술을 학습하고 적용하며, 사용자에게 더 나은 경험을 제공하는 개발자로 성장하고 싶습니다.`;
-
-            // Update Answer, Keywords, Stop Analyzing
-            setQuestions(prev => prev.map(q => q.id === activeTab ? {
-                ...q,
-                answer: draftText,
-                keywords: newKeywords,
-                isAnalyzing: false
-            } : q));
-
-            // Add New Version to History
-            const newVersionNum = currentHistoryState.nextVersion;
-            const newEntry = {
-                id: Date.now(),
-                version: `version ${newVersionNum}`,
-                date: getCurrentTime(),
-                content: draftText
-            };
-
-            setHistory(prev => ({
-                ...prev,
-                [activeTab]: {
-                    items: [newEntry, ...(prev[activeTab]?.items || [])],
-                    nextVersion: newVersionNum + 1
-                }
-            }));
-
-        }, 1500);
+                setQuestions(prev => prev.map(q => q.id === activeTab ? {
+                    ...q,
+                    keywords: allKeywords,
+                    isAnalyzing: false
+                } : q));
+                toast.success('레포지토리 분석이 완료되었습니다.');
+            }
+        } catch (error) {
+            console.error("Analysis failed:", error);
+            toast.error("분석에 실패했습니다.");
+            setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, isAnalyzing: false } : q));
+        }
     };
 
-    // Feature: Simulate Ask Baekgu (AI Modification)
     const handleAskBaekgu = () => {
         if (!baekguQuery.trim()) return;
-
-        const newDraft = `[AI 수정됨 - "${baekguQuery}" 요청 반영]
-
-(사용자의 요청사항인 "${baekguQuery}"에 맞춰 수정된 내용입니다.)
-
-저는 대학 시절 컴퓨터공학을 전공하며... (수정된 본문 내용)
-
-${activeQ.answer.substring(0, 100)}...`;
-
-        // Update Answer
-        setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, answer: newDraft } : q));
-
-        // Append New Version to History
-        const newVersionNum = currentHistoryState.nextVersion;
-        const newEntry = {
-            id: Date.now(),
-            version: `version ${newVersionNum}`,
-            date: getCurrentTime(),
-            content: newDraft
-        };
-
-        setHistory(prev => ({
-            ...prev,
-            [activeTab]: {
-                items: [newEntry, ...(prev[activeTab]?.items || [])],
-                nextVersion: newVersionNum + 1
-            }
-        }));
+        toast.info('백구에게 물어보기 기능은 준비 중입니다.');
         setBaekguQuery('');
     };
 
-    // Feature: Save (Update Current Version or Create New)
-    const handleSave = () => {
-        if (currentHistory.length === 0) {
-            // First time saving
-            const newVersionNum = currentHistoryState.nextVersion;
-            const newEntry = {
-                id: Date.now(),
-                version: `version ${newVersionNum}`,
-                date: getCurrentTime(),
-                content: activeQ.answer
-            };
-            setHistory(prev => ({
-                ...prev,
-                [activeTab]: {
-                    items: [newEntry],
-                    nextVersion: newVersionNum + 1
-                }
-            }));
-            alert('초안이 저장되었습니다.');
-        } else {
-            // Update latest version
-            const updatedLatest = {
-                ...currentHistory[0],
-                date: getCurrentTime(),
-                content: activeQ.answer
-            };
+    const handleSave = async () => {
+        if (!coverLetterId || !activeTab) {
+            toast.warn("자소서 정보를 불러오는 중입니다.");
+            return;
+        }
 
-            const newTabHistoryItems = [...currentHistory];
-            newTabHistoryItems[0] = updatedLatest;
+        if (!currentVersionId) {
+            toast.info("레포지토리 분석을 실행하여 첫 번째 버전을 생성해주세요.", {
+                autoClose: 4000
+            });
+            return;
+        }
 
-            setHistory(prev => ({
-                ...prev,
-                [activeTab]: {
-                    ...prev[activeTab],
-                    items: newTabHistoryItems
-                }
-            }));
-            alert('현재 버전이 업데이트되었습니다.');
+        try {
+            await updateAnswerContent(coverLetterId, activeTab, currentVersionId, activeQ.answer);
+            toast.success("성공적으로 저장되었습니다.");
+
+            setHistory(prev => {
+                const qHistory = prev[activeTab];
+                if (!qHistory) return prev;
+                const newItems = qHistory.items.map(item =>
+                    item.id === currentVersionId ? { ...item, date: new Date().toLocaleString() } : item
+                );
+                return { ...prev, [activeTab]: { ...qHistory, items: newItems } };
+            });
+        } catch (error) {
+            console.error("Failed to save answer:", error);
+            toast.error("저장에 실패했습니다.");
         }
     };
 
-    // Visual Only: Delete Version
     const handleDeleteVersion = (e, index) => {
         e.stopPropagation();
-        if (window.confirm('정말 삭제하시겠습니까?')) {
-            setHistory(prev => ({
-                ...prev,
-                [activeTab]: {
-                    ...prev[activeTab],
-                    items: prev[activeTab].items.filter((_, i) => i !== index)
-                }
-            }));
-        }
+        alert('삭제 기능은 백엔드 준비 중입니다.');
     };
 
+    const selectedRepoName = analyzedRepos.find(r => r.id === selectedRepoId)?.name || '레포 선택';
 
     return (
         <div className="min-h-screen bg-[#F5F5F5] pt-20 pb-10 px-4 md:px-8 font-sans">
             <div className="max-w-[1600px] mx-auto">
-
-                {/* Header Title */}
-                <h1 className="text-2xl font-bold text-gray-900 mb-6">
-                    {job.company} - {job.title}
-                </h1>
+                <div className="flex justify-between items-center mb-6">
+                    <h1 className="text-2xl font-bold text-gray-900">
+                        {job?.companyName || job?.company || '자기소개서'} - {job?.recruitTitle || job?.title || '작성'}
+                    </h1>
+                </div>
 
                 <div className="flex flex-col lg:flex-row gap-6">
-
-                    {/* Left Column: Editor (70%) */}
                     <div className="flex-1 flex flex-col">
-
-                        {/* Tabs */}
                         <div className="flex items-center gap-1 mb-0 pl-1">
                             {questions.map((q, idx) => (
                                 <button
@@ -283,106 +310,106 @@ ${activeQ.answer.substring(0, 100)}...`;
                             ))}
                         </div>
 
-                        {/* Editor Card */}
                         <div className="bg-white rounded-lg rounded-tl-none shadow-sm border border-gray-200 p-8 flex flex-col h-[700px] relative">
-                            {/* Question Title */}
-                            <h3 className="text-lg font-bold text-gray-800 mb-6 border-b border-gray-100 pb-4">
-                                문항 {activeTab}. {activeQ.question}
-                            </h3>
+                            {isLoading ? (
+                                <div className="flex-1 flex items-center justify-center text-gray-400">불러오는 중...</div>
+                            ) : (
+                                <>
+                                    <h3 className="text-lg font-bold text-gray-800 mb-6 border-b border-gray-100 pb-4">
+                                        문항 {questions.findIndex(q => q.id === activeTab) + 1}. {activeQ.question}
+                                        {activeQ.limit && <span className="text-sm text-gray-500 font-normal ml-2">({activeQ.limit}자)</span>}
+                                    </h3>
 
-                            {/* Text Area */}
-                            <div className="flex-1 relative mb-6">
-                                <div className="absolute inset-0 border border-dashed border-gray-300 rounded-lg p-6 bg-[#FAFAFA]/50">
-                                    {/* Placeholder styled text if empty (Visual cue from design) */}
-                                    {!activeQ.answer && (
-                                        <div className="text-center text-gray-400 text-sm leading-relaxed absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3/4">
-                                            <p className="mb-2">AI가 자동으로 써주는 초안 내용이 레포 선택되면 자동으로 작성되어야 함.</p>
-                                            <p className="mb-2">그런데, 여기서도 키보드 입력이 됨.<br />사용자가 초안 내용을 수정할 수 있음</p>
+                                    <div className="flex-1 relative mb-6">
+                                        <div className="absolute inset-0 border border-dashed border-gray-300 rounded-lg p-6 bg-[#FAFAFA]/50">
+                                            {!currentVersionId && (
+                                                <div className="text-center text-gray-400 text-sm leading-relaxed absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3/4">
+                                                    <p className="mb-2">🔍 레포지토리 분석을 먼저 실행해주세요</p>
+                                                    <p className="text-xs">AI 분석 결과를 기반으로 답변을 작성할 수 있습니다</p>
+                                                </div>
+                                            )}
+                                            <textarea
+                                                className="w-full h-full bg-transparent resize-none outline-none text-gray-800 leading-relaxed custom-scrollbar relative z-10"
+                                                value={activeQ.answer}
+                                                onChange={handleAnswerChange}
+                                                spellCheck="false"
+                                                disabled={!currentVersionId}
+                                            />
                                         </div>
-                                    )}
-                                    <textarea
-                                        className="w-full h-full bg-transparent resize-none outline-none text-gray-800 leading-relaxed custom-scrollbar relative z-10"
-                                        placeholder=""
-                                        value={activeQ.answer}
-                                        onChange={handleAnswerChange}
-                                        spellCheck="false"
-                                    />
-                                </div>
-                                <div className="absolute bottom-4 right-4 z-20 flex items-center gap-2">
-                                    <span className={`text-sm ${activeQ.answer.length > activeQ.limit ? 'text-red-500 font-bold' : 'text-gray-400'}`}>
-                                        {activeQ.answer.length}/{activeQ.limit}자
-                                    </span>
-                                    <button
-                                        onClick={handleSave}
-                                        className="px-4 py-1.5 bg-black text-white text-xs rounded hover:bg-gray-800"
-                                    >
-                                        저장
-                                    </button>
-                                </div>
-                            </div>
+                                        <div className="absolute bottom-4 right-4 z-20 flex items-center gap-2">
+                                            <span className={`text-sm ${activeQ.answer.length > activeQ.limit ? 'text-red-500 font-bold' : 'text-gray-400'}`}>
+                                                {activeQ.answer.length}/{activeQ.limit}자
+                                            </span>
+                                            <button
+                                                onClick={handleSave}
+                                                className="px-4 py-1.5 bg-black text-white text-xs rounded hover:bg-gray-800"
+                                            >
+                                                저장
+                                            </button>
+                                        </div>
+                                    </div>
 
-                            {/* 'Ask Baekgu' Bar (Interactive) */}
-                            <div className="mt-auto pt-4 border-t border-gray-100">
-                                <div className="relative flex gap-2">
-                                    <input
-                                        type="text"
-                                        value={baekguQuery}
-                                        maxLength={100}
-                                        onChange={(e) => setBaekguQuery(e.target.value)}
-                                        onKeyDown={(e) => e.key === 'Enter' && handleAskBaekgu()}
-                                        placeholder="백구에게 물어보기 (100자 이내)"
-                                        className="flex-1 pl-6 pr-24 py-4 bg-white border border-gray-200 rounded-full shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all placeholder-gray-400 text-sm"
-                                    />
-                                    <span className="absolute right-14 top-1/2 transform -translate-y-1/2 text-xs text-gray-400 font-medium">
-                                        {baekguQuery.length}/100
-                                    </span>
-                                    <button
-                                        onClick={handleAskBaekgu}
-                                        className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-blue-600"
-                                    >
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-
+                                    <div className="mt-auto pt-4 border-t border-gray-100">
+                                        <div className="relative flex gap-2">
+                                            <input
+                                                type="text"
+                                                value={baekguQuery}
+                                                maxLength={100}
+                                                onChange={(e) => setBaekguQuery(e.target.value)}
+                                                onKeyDown={(e) => e.key === 'Enter' && handleAskBaekgu()}
+                                                placeholder="백구에게 물어보기 (100자 이내)"
+                                                className="flex-1 pl-6 pr-24 py-4 bg-white border border-gray-200 rounded-full shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all placeholder-gray-400 text-sm"
+                                            />
+                                            <span className="absolute right-14 top-1/2 transform -translate-y-1/2 text-xs text-gray-400 font-medium">
+                                                {baekguQuery.length}/100
+                                            </span>
+                                            <button
+                                                onClick={handleAskBaekgu}
+                                                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-blue-600"
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
                         </div>
                     </div>
 
-                    {/* Right Column: Sidebar (30%) */}
                     <div className="w-full lg:w-[350px] flex flex-col gap-6 lg:mt-9">
-
-                        {/* Repository Selection */}
                         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                             <h3 className="font-bold text-base text-gray-900 mb-4">레포지토리 선택</h3>
                             <div className="flex gap-2 mb-4">
                                 <Dropdown
-                                    title={activeQ.repo}
-                                    options={MOCK_REPOS}
-                                    selectedValue={activeQ.repo}
+                                    title={selectedRepoName}
+                                    options={analyzedRepos.map(r => r.name)}
+                                    selectedValue={selectedRepoName}
                                     isOpen={isRepoOpen}
                                     onToggle={() => setIsRepoOpen(!isRepoOpen)}
-                                    onSelect={(name, val) => handleRepoSelect(val)}
+                                    onSelect={(name, val) => {
+                                        const repo = analyzedRepos.find(r => r.name === val);
+                                        if (repo) handleRepoSelect(repo.id);
+                                    }}
                                     className="flex-1 w-full"
                                 />
                                 <button
                                     onClick={handleAnalyze}
-                                    disabled={activeQ.isAnalyzing}
-                                    className={`px-4 py-2 bg-black text-white rounded text-sm font-medium hover:bg-gray-800 whitespace-nowrap transition-all ${activeQ.isAnalyzing ? 'opacity-70 cursor-not-allowed' : ''}`}
+                                    disabled={activeQ.isAnalyzing || analyzedRepos.length === 0}
+                                    className={`px-4 py-2 bg-black text-white rounded text-sm font-medium hover:bg-gray-800 whitespace-nowrap transition-all ${activeQ.isAnalyzing || analyzedRepos.length === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
                                 >
                                     {activeQ.isAnalyzing ? '분석 중...' : '분석'}
                                 </button>
                             </div>
                         </div>
 
-                        {/* Recommended Keywords */}
-                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 animate-fadeIn min-h-[140px]">
+                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 min-h-[140px]">
                             <h4 className="font-bold text-gray-900 mb-4 text-base">추천 키워드</h4>
                             {activeQ.keywords && activeQ.keywords.length > 0 ? (
                                 <div className="flex gap-2 flex-wrap">
                                     {activeQ.keywords.map((k, i) => (
-                                        <span key={i} className="bg-gray-100 px-3 py-2 rounded text-sm font-medium text-gray-700 leading-snug break-keep text-left hover:bg-gray-200 transition-colors cursor-default">
+                                        <span key={i} className="bg-gray-100 px-3 py-2 rounded text-sm font-medium text-gray-700 leading-snug hover:bg-gray-200 transition-colors cursor-default">
                                             # {k}
                                         </span>
                                     ))}
@@ -391,13 +418,12 @@ ${activeQ.answer.substring(0, 100)}...`;
                                 <div className="flex items-center justify-center h-20 text-center">
                                     <p className="text-gray-400 text-sm">
                                         레포지토리 분석을 실행하면,<br />
-                                        직무와 관련된 추천 키워드가 표시됩니다.
+                                        관련된 추천 키워드가 표시됩니다.
                                     </p>
                                 </div>
                             )}
                         </div>
 
-                        {/* History */}
                         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 flex-1 min-h-[300px] flex flex-col">
                             <h3 className="font-bold text-base text-gray-900 mb-4 flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
@@ -405,17 +431,19 @@ ${activeQ.answer.substring(0, 100)}...`;
                                 </svg>
                                 기록 ({currentHistory.length})
                             </h3>
-                            <div className="flex flex-col gap-3 max-h-[220px] overflow-y-auto custom-scrollbar pr-1">
+                            <div className="flex flex-col gap-3 max-h-[350px] overflow-y-auto custom-scrollbar pr-1">
                                 {currentHistory.length === 0 ? (
                                     <p className="text-gray-400 text-sm text-center py-4">저장된 기록이 없습니다.</p>
                                 ) : (
                                     currentHistory.map((h, idx) => (
                                         <div
                                             key={h.id}
-                                            className="flex items-center justify-between p-3 bg-gray-50 rounded group hover:bg-gray-100 transition-colors cursor-pointer"
+                                            className={`flex items-center justify-between p-3 rounded group hover:bg-gray-100 transition-colors cursor-pointer ${currentVersionId === h.id ? 'bg-blue-50 border border-blue-100' : 'bg-gray-50'}`}
                                             onClick={() => {
-                                                if (window.confirm(`${h.version} 내용을 불러오시겠습니까? 현재 작성 중인 내용은 사라집니다.`)) {
-                                                    setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, answer: h.content } : q));
+                                                if (currentVersionId !== h.id) {
+                                                    if (window.confirm(`${h.version} 내용을 불러오시겠습니까?`)) {
+                                                        loadVersionDetail(h.id);
+                                                    }
                                                 }
                                             }}
                                         >
@@ -423,22 +451,13 @@ ${activeQ.answer.substring(0, 100)}...`;
                                                 <p className="font-bold text-sm text-gray-800">{h.version}</p>
                                                 <p className="text-xs text-gray-400 mt-0.5">{h.date}</p>
                                             </div>
-                                            <button
-                                                onClick={(e) => handleDeleteVersion(e, idx)}
-                                                className="text-gray-300 hover:text-red-500 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                                            >
-                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                                                </svg>
-                                            </button>
+                                            {/* Deletion withheld until backend ready */}
                                         </div>
                                     ))
                                 )}
                             </div>
                         </div>
-
                     </div>
-
                 </div>
             </div>
         </div>

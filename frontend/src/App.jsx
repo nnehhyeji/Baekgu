@@ -45,6 +45,7 @@ function App() {
         pauseOnHover={false}
         theme="light"
         limit={1}
+        style={{ zIndex: 10001 }}
       />
       <Navbar />
       <Routes>
