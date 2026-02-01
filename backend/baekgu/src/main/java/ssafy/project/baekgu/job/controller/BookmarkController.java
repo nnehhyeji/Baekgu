@@ -92,7 +92,7 @@ public class BookmarkController {
     }
 
     @GetMapping("/{bookmarkFolderId}")
-    @ResponseStatus(HttpStatus.OK) // 해당 공고 필터링이 필요한가요?
+    @ResponseStatus(HttpStatus.OK)
     public SuccessResponse getJobPostingsInFolder(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable Long bookmarkFolderId,

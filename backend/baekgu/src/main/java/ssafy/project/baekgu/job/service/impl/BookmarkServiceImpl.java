@@ -171,7 +171,7 @@ public class BookmarkServiceImpl implements BookmarkService {
 
         List<BookmarkDetailResponseDto> bookmarkDetails = bookmarkPage.getContent().stream()
                 .map(b -> BookmarkDetailResponseDto.builder()
-                        .bookmarkId(b.getId())
+                        .jobPostingId(b.getId())
                         .companyName(b.getJobPosting().getCompanyName())
                         .companyImage(b.getJobPosting().getCompanyImage())
                         .recruitTitle(b.getJobPosting().getRecruitTitle())
