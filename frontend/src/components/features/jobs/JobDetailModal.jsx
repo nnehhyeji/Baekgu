@@ -1,10 +1,10 @@
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../../../store/useAuthStore';
 import jobDetailImg from '../../../assets/job_detail_example.png';
 import BookmarkPopover from './BookmarkPopover';
-import { getFolders, createFolder, addBookmark, removeBookmark } from '../../../api/bookmarkApi';
+import { createFolder, addBookmark, removeBookmark, getFoldersWithBookmarkStatus } from '../../../api/bookmarkApi';
 import { convertCompanyType, convertCareerType } from '../../../utils/jobUtils';
 
 const JobDetailModal = ({ job, onClose }) => {
@@ -12,7 +12,7 @@ const JobDetailModal = ({ job, onClose }) => {
     const [selectedFolderIds, setSelectedFolderIds] = useState([]); // 선택된 폴더 ID 목록
     const [isFolderSelectOpen, setIsFolderSelectOpen] = useState(false); // 팝오버 열림/닫힘 상태
 
-    // 폴더 목록 상태 (초기값: 가짜 데이터)
+    // 폴더 목록 상태
     const [folders, setFolders] = useState([]);
 
     // 파생 상태: 하나라도 선택되어 있으면 북마크 된 것으로 간주
@@ -63,42 +63,40 @@ const JobDetailModal = ({ job, onClose }) => {
         return `${diffDays}일 남음`;
     };
 
+    // 1. 초기 데이터 로딩 (폴더 목록 및 북마크 여부)
+    const fetchInitialData = useCallback(async () => {
+        if (!user || !job.id) return;
 
-    // 1. 초기 데이터 로딩 (폴더 목록)
-    useEffect(() => {
-        const fetchInitialData = async () => {
-            try {
-                // 폴더 목록 가져오기
-                const folderData = await getFolders();
+        try {
+            // 해당 공고의 북마크 상태를 포함한 폴더 목록 가져오기
+            // DTO List: [{ folderId, folderName, isBookmarked }, ...]
+            const folderList = await getFoldersWithBookmarkStatus(job.id);
 
-                // 데이터 유효성 검사 (배열인지 확인)
-                if (Array.isArray(folderData)) {
-                    // UI 컴포넌트 호환을 위해 bookmarkFolderId -> id로 매핑 (필요시)
-                    const mappedFolders = folderData.map(f => ({
-                        id: f.bookmarkFolderId,
-                        name: f.name
-                    }));
-                    setFolders(mappedFolders);
-                } else {
-                    console.warn("폴더 데이터 형식이 올바르지 않습니다:", folderData);
-                    setFolders([]);
-                }
+            if (Array.isArray(folderList)) {
+                // UI용 데이터 매핑
+                const mappedFolders = folderList.map(f => ({
+                    id: f.folderId,
+                    name: f.folderName
+                }));
+                setFolders(mappedFolders);
 
-                // TODO: 이 공고가 현재 어떤 폴더에 담겨있는지 확인하는 API 호출 필요
-                // 현재 API 명세에는 '공고 상세 조회'에서 확인 가능할 것으로 추정됨
-                // const jobDetail = await getJobDetail(job.id);
-                // if (jobDetail.bookmarkFolderIds) setSelectedFolderIds(jobDetail.bookmarkFolderIds);
-
-            } catch (error) {
-                console.error("데이터 로딩 실패:", error);
-                // 실패 시 기본값(빈 배열) 유지 또는 에러 처리
+                // 현재 북마크된 폴더 ID 추출
+                const bookmarkedIds = folderList
+                    .filter(f => f.isBookmarked)
+                    .map(f => f.folderId);
+                setSelectedFolderIds(bookmarkedIds);
+            } else {
+                console.warn("폴더 데이터 형식이 올바르지 않습니다:", folderList);
+                setFolders([]);
             }
-        };
-
-        if (user) { // 로그인한 유저만
-            fetchInitialData();
+        } catch (error) {
+            console.error("데이터 로딩 실패:", error);
         }
     }, [user, job.id]);
+
+    useEffect(() => {
+        fetchInitialData();
+    }, [fetchInitialData]);
 
     // 폴더 토글 핸들러 (API 연동)
     const handleToggleFolder = async (folderId) => {
@@ -114,42 +112,58 @@ const JobDetailModal = ({ job, onClose }) => {
         try {
             if (isSelected) {
                 // 이미 선택됨 -> 해제 요청 (DELETE)
-                await removeBookmark(folderId, job.id); // job.id가 jobPostingId라고 가정
+                await removeBookmark(folderId, job.id);
             } else {
                 // 선택 안됨 -> 추가 요청 (POST)
                 await addBookmark(folderId, job.id);
             }
+            // 안전을 위해 최신 상태 다시 로드 (선택 사항)
+            // await fetchInitialData(); 
         } catch (error) {
             console.error("북마크 변경 실패:", error);
-            // 에러 발생 시 롤백 로직이 필요할 수 있음
-            // alert("북마크 변경을 서버에 반영하지 못했습니다.");
+            // 에러 발생 시 롤백
             setSelectedFolderIds(prev =>
                 isSelected
-                    ? [...prev, folderId] // 원래대로 복구 (다시 추가)
-                    : prev.filter(id => id !== folderId) // 원래대로 복구 (다시 제거)
+                    ? [...prev, folderId]
+                    : prev.filter(id => id !== folderId)
             );
+            alert("북마크 상태 변경에 실패했습니다.");
         }
     };
 
     // 새 폴더 생성 핸들러 (API 연동)
     const handleCreateFolder = async (name) => {
         try {
-            const newFolderData = await createFolder(name);
-            // 서버 응답이 { bookmarkFolderId: 123, name: '...' } 형태라고 가정
-            const newFolder = {
-                id: newFolderData.bookmarkFolderId,
-                name: newFolderData.name
-            };
+            // 폴더 생성 요청
+            await createFolder(name);
 
-            setFolders(prev => [...prev, newFolder]);
+            // 생성된 폴더 ID를 알 수 없으므로 전체 목록을 다시 불러와서 찾는다.
+            const folderList = await getFoldersWithBookmarkStatus(job.id);
 
-            // 폴더 생성 후 자동으로 해당 폴더에 공고 북마크 추가
-            await addBookmark(newFolder.id, job.id);
-            setSelectedFolderIds(prev => [...prev, newFolder.id]);
+            // 목록 갱신
+            if (Array.isArray(folderList)) {
+                const mappedFolders = folderList.map(f => ({
+                    id: f.folderId,
+                    name: f.folderName
+                }));
+                setFolders(mappedFolders);
 
+                // 방금 만든 폴더(이름으로 매칭)를 찾아서 자동으로 북마크 추가
+                const newFolder = folderList.find(f => f.folderName === name);
+                if (newFolder) {
+                    await addBookmark(newFolder.folderId, job.id);
+                    // UI에 반영
+                    setSelectedFolderIds(prev => [...prev, newFolder.folderId]);
+                }
+            }
         } catch (error) {
             console.error("폴더 생성 실패:", error);
-            alert("폴더 생성 중 오류가 발생했습니다.");
+            // 409 Conflict 등의 에러 처리
+            if (error.response?.status === 409) {
+                alert("이미 존재하는 폴더 이름입니다.");
+            } else {
+                alert("폴더 생성 중 오류가 발생했습니다.");
+            }
         }
     };
 
@@ -282,13 +296,16 @@ const JobDetailModal = ({ job, onClose }) => {
                                         e.stopPropagation();
                                         if (isBookmarked) {
                                             if (window.confirm('북마크를 해제하시겠습니까? (모든 폴더에서 제거됩니다)')) {
-                                                setSelectedFolderIds([]);
+                                                // 모든 선택된 폴더에서 제거
+                                                Promise.all(selectedFolderIds.map(id => removeBookmark(id, job.id)))
+                                                    .then(() => setSelectedFolderIds([]))
+                                                    .catch(err => console.error("일괄 삭제 실패", err));
                                             }
                                         } else {
                                             setIsFolderSelectOpen(!isFolderSelectOpen);
                                         }
                                     }}
-                                    className={`w - full h - full bg - white border - [0.8px] border - [#C7C7C7] text - [#7A7777] text - [13px] font - normal box - border hover: bg - gray - 50 transition - colors flex items - center justify - center gap - 2 leading - [20px] ${isBookmarked ? 'bg-yellow-50 border-yellow-400 text-yellow-700' : ''} `}
+                                    className={`w-full h-full bg-white border-[0.8px] border-[#C7C7C7] text-[#7A7777] text-[13px] font-normal box-border hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 leading-[20px] ${isBookmarked ? 'bg-yellow-50 border-yellow-400 text-yellow-700' : ''}`}
                                 >
                                     <svg
                                         width="18"
@@ -399,19 +416,16 @@ const JobDetailModal = ({ job, onClose }) => {
                             </div>
                         </div>
 
-                        {/* 4. 긴 이미지 섹션 - 패딩 래퍼 내부로 이동됨 */}
+                        {/* 4. 긴 이미지 섹션 */}
                         <div className="w-full bg-gray-100 flex items-center justify-center">
                             <img
                                 src={job.recruitImage || jobDetailImg}
-
                                 alt="Job Detail Description"
                                 className="w-full h-auto"
                             />
                         </div>
 
-                    </div>{/* 패딩 래퍼 종료 */}
-
-
+                    </div>
                 </div>
 
                 {showScrollTop && (
