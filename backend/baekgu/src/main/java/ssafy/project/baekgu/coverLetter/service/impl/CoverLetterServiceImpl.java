@@ -11,6 +11,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionListResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionResponseDto;
+import ssafy.project.baekgu.coverLetter.repository.PostingQuestionVersionRepository;
+import ssafy.project.baekgu.coverLetter.entity.PostingQuestionVersion;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterNameUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
@@ -41,6 +45,7 @@ public class CoverLetterServiceImpl implements CoverLetterService {
     private final SocialAccountRepository socialAccountRepository;
     private final JobPostingRepository jobPostingRepository;
     private final PostingQuestionRepository postingQuestionRepository;
+    private final PostingQuestionVersionRepository postingQuestionVersionRepository;
 
     @Override
     public CoverLetterListResponseDto getMyCoverLetters(Long userId, String status, Pageable pageable) {
@@ -152,5 +157,31 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         List<Long> questionIds = coverLetterQuestionRepository.findAllIdsByCoverLetterId(coverLetterId);
 
         return CoverLetterResponseDto.from(coverLetter, questionIds);
+    }
+
+    @Override
+    public AnswerVersionListResponseDto getAnswerVersions(Long userId, Long coverLetterId, Long questionId) {
+
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        CoverLetter coverLetter = coverLetterRepository.findByIdAndUser_Id(coverLetterId, userId)
+            .orElseThrow(() -> new CustomException("해당 자소서가 존재하지 않거나, 조회 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN));
+
+        // 해당 자소서에 속한 질문인지 확인
+        CoverLetterQuestion question = coverLetterQuestionRepository.findById(questionId)
+            .orElseThrow(() -> new CustomException("해당 질문이 존재하지 않습니다.", ErrorCode.QUESTION_NOT_FOUND));
+
+        if (!question.getCoverLetter().getId().equals(coverLetterId)) {
+            throw new CustomException("해당 자소서에 속하지 않는 질문입니다.", ErrorCode.QUESTION_NOT_FOUND);
+        }
+
+        List<PostingQuestionVersion> versions = postingQuestionVersionRepository.findAllByCoverLetterQuestion_IdOrderByVersionNameAsc(questionId);
+
+        List<AnswerVersionResponseDto> versionDtos = versions.stream()
+            .map(AnswerVersionResponseDto::from)
+            .toList();
+
+        return AnswerVersionListResponseDto.from(versionDtos);
     }
 }
