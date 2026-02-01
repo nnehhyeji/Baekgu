@@ -75,7 +75,8 @@ const Sidebar = ({ userData }) => {
                 if (confirmLink) {
                     localStorage.setItem('oauth_origin', '/mypage');
                     // 백엔드 OAuth 엔드포인트로 이동
-                    window.location.href = `${API_BASE_URL}/auth/oauth/github`;
+                    const redirectUri = encodeURIComponent(`${window.location.origin}/login/callback`);
+                    window.location.href = `${API_BASE_URL}/auth/oauth/github?redirect_uri=${redirectUri}`;
                 }
             }
         } else {

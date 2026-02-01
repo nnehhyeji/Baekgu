@@ -1,6 +1,5 @@
 // 환경변수 사용 (없으면 기본값 사용)
-// 末尾에 슬래시(/)가 없으면 추가하여 안전하게 결합되도록 함
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api').replace(/\/?$/, '/');
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
 
 export const API_URLS = {
     AUTH: {

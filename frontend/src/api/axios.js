@@ -6,6 +6,7 @@ import useAuthStore from '../store/useAuthStore';
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 5000,
+  withCredentials: true, // 쿠키를 포함하여 요청 (CORS 환경에서 세션 유지)
   headers: {
     'Content-Type': 'application/json',
   },

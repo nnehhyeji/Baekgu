@@ -34,12 +34,22 @@ const GithubCallback = () => {
             const response = await githubLogin(code);
 
             // 2. 응답 데이터 추출
-            // 명세: { message, data: { accessToken, refreshToken, localLoginResponseDto, ... } }
-            const { accessToken, refreshToken, localLoginResponseDto } = response.data.data;
+            // 명세: { message, data: { accessToken, refreshToken, localLoginResponseDto, socialAccountResponseDto } }
+            const { accessToken, refreshToken, localLoginResponseDto, socialAccountResponseDto } = response.data.data;
 
             if (accessToken && localLoginResponseDto) {
-                // 3. 상태 관리 스토어에 유저 정보와 토큰 저장
-                login(localLoginResponseDto, accessToken, refreshToken);
+                // 3. 소셜 계정 정보를 사용자 정보에 병합
+                const mergedUserInfo = {
+                    ...localLoginResponseDto,
+                    ...(socialAccountResponseDto && {
+                        githubUrl: socialAccountResponseDto.githubUrl,
+                        provider: socialAccountResponseDto.provider,
+                        providerUserId: socialAccountResponseDto.providerUserId
+                    })
+                };
+
+                // 4. 상태 관리 스토어에 유저 정보와 토큰 저장
+                login(mergedUserInfo, accessToken, refreshToken);
 
                 toast.success("GitHub 로그인에 성공했습니다!");
 
