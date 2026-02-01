@@ -23,6 +23,7 @@ import ssafy.project.baekgu.auth.dto.response.LocalLoginResponseDto;
 import ssafy.project.baekgu.auth.dto.response.SocialAccountResponseDto;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.auth.service.AuthService;
+import ssafy.project.baekgu.auth.service.BlackListService;
 import ssafy.project.baekgu.auth.service.jwt.JwtTokenProvider;
 import ssafy.project.baekgu.auth.service.jwt.RedisJwtService;
 import ssafy.project.baekgu.common.advice.CustomException;
@@ -55,17 +56,15 @@ public class AuthServiceImpl implements AuthService {
     private String clientSecret;
 
     private final UserRepository userRepository;
-    private final BlackListUserRepository blackListUserRepository;
     private final SocialAccountRepository socialAccountRepository;
     private final JobBookmarkFolderRepository jobBookmarkFolderRepository;
 
-    private final AuthService authService;
     private final RestTemplate restTemplate;
     private final RedisJwtService redisJwtService;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private final BlackListService blackListService;
     private final AuthenticationManager authenticationManager;
-    private final RedisTemplate<String, String> redisTemplate;
 
     @Override
     public AuthResultDto login(LocalLoginRequestDto localLoginRequestDto, HttpServletRequest request, HttpServletResponse response) {
@@ -74,12 +73,12 @@ public class AuthServiceImpl implements AuthService {
         user = userRepository.findByEmail(localLoginRequestDto.getEmail())
                 .orElseThrow(() -> new CustomException("존재하는 이메일이 없습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS));
 
-        if (authService.isBlocked(user.getId(), user.getEmail())) {
+        if (blackListService.isBlocked(user.getId(), user.getEmail())) {
             throw new CustomException("차단된 계정입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
         }
 
         if (!passwordEncoder.matches(localLoginRequestDto.getPassword(), user.getPassword())) {
-            authService.reportInvalidAccess(user.getId(), user.getEmail(), jwtTokenProvider.getIpFromRequest(request));
+            blackListService.reportInvalidAccess(user);
             throw new CustomException("비밀번호가 일치하지 않습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS);
         }
 
@@ -118,29 +117,6 @@ public class AuthServiceImpl implements AuthService {
         redisJwtService.delete(userId);
     }
 
-    @Override
-    public void reportInvalidAccess(Long userId, String email, String ip) {
-        String key = Commons.VIOLATION_PREFIX + (userId != null ? userId : email);
-
-        Long count = redisTemplate.opsForValue().increment(key);
-        if (count != null && count == 1) {
-            redisTemplate.expire(key, Commons.BAN_WINDOW_MINUTES, TimeUnit.MINUTES);
-        }
-
-        log.warn("⚠️ 위반 감지 [{}]: {}회 위반", (userId != null ? userId : email), count);
-
-        if (count != null && count >= Commons.MAX_ATTEMPTS) {
-            executeBlacklist(userId, email, ip);
-        }
-    }
-
-    @Override
-    public boolean isBlocked(Long userId, String email) {
-        if (email != null && blackListUserRepository.existsByEmail(email)) return true;
-        if (userId != null && blackListUserRepository.existsByUserId(userId)) return true;
-        return false;
-    }
-
     @Transactional
     @Override
     public AuthResultDto oauthLogin(String provider, String code, HttpServletRequest request, HttpServletResponse response) {
@@ -155,7 +131,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseGet(() -> registerNewUser(githubInfo));
 
-        if (authService.isBlocked(user.getId(), email)) {
+        if (blackListService.isBlocked(user.getId(), email)) {
             throw new CustomException("차단된 계정입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
         }
 
@@ -285,24 +261,6 @@ public class AuthServiceImpl implements AuthService {
         );
         CustomUserDetails customUserDetails = new CustomUserDetails(user.getId(), user.getEmail(), "", authorities);
         return new UsernamePasswordAuthenticationToken(customUserDetails, null, authorities);
-    }
-
-    private void executeBlacklist(Long userId, String email, String ip) {
-        BlackListUser blackListUser = BlackListUser.builder()
-                .userId(userId)
-                .email(email)
-                .userIp(ip)
-                .blockedAt(LocalDateTime.now())
-                .build();
-
-        blackListUserRepository.save(blackListUser);
-
-        // 현재 로그인 중이라면 강제 로그아웃 (RT 삭제)
-        if (userId != null) {
-            redisJwtService.delete(userId);
-        }
-
-        log.warn("🚫 블랙리스트 등록 완료: UserID={}, Email={}", userId, email);
     }
 
 }
