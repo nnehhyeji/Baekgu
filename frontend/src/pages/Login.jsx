@@ -5,7 +5,7 @@ import StackedInputGroup from '../components/common/StackedInputGroup';
 import Button from '../components/common/Button';
 import useAuthStore from '../store/useAuthStore';
 import { login as loginapi } from '../api/authApi';
-import { getUserInfo } from '../api/userApi'; // 유저 정보 조회 API 추가
+import { getMyPage } from '../api/userApi'; // 유저 정보 조회 API (GitHub 연동 정보 포함)
 import { toast } from 'react-toastify';
 import { API_BASE_URL } from '../constants/apiUrls';
 
@@ -73,8 +73,8 @@ const Login = () => {
                 login({ email: formData.email }, accessToken);
 
                 try {
-                    // 유저 정보 가져오기 시도
-                    const userInfo = await getUserInfo(); // userApi에서 이미 data.data를 반환함
+                    // 유저 정보 가져오기 시도 (GitHub 연동 정보 포함)
+                    const userInfo = await getMyPage(); // GitHub 연동 정보(githubUrl 등)를 포함한 전체 정보
 
                     // 유저 정보와 함께 다시 로그인 상태 업데이트
                     login(userInfo, accessToken);
@@ -109,7 +109,8 @@ const Login = () => {
                     className="w-full"
                     onClick={() => {
                         localStorage.removeItem('oauth_origin');
-                        window.location.href = `${API_BASE_URL}/auth/oauth/github`;
+                        const redirectUri = encodeURIComponent(`${window.location.origin}/login/callback`);
+                        window.location.href = `${API_BASE_URL}/auth/oauth/github?redirect_uri=${redirectUri}`;
                     }}
                 >
                     <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" xmlns="http://www.w3.org/2000/svg">
