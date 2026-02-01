@@ -50,7 +50,7 @@ const MyPage = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row gap-12">
                 {/* Left Sidebar - Fixed width on Desktop */}
                 <div className="w-full md:w-48 shrink-0">
-                    <Sidebar />
+                    <Sidebar userData={userData} />
                 </div>
 
                 {/* Main Content */}
