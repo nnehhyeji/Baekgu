@@ -20,6 +20,9 @@ export const API_URLS = {
         DEFAULT: '/bookmarks',
     },
     USER: {
-        PROFILE: '/user/profile',
+        INFO: '/users/info',
+        MYPAGE: '/users/mypage',
+        ME: '/users/me',
+        PROFILE_IMAGE: '/users/profile-image',
     },
 };
