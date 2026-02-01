@@ -7,6 +7,7 @@ import BookmarkPopover from './BookmarkPopover';
 import { createFolder, addBookmark, removeBookmark, getFoldersWithBookmarkStatus } from '../../../api/bookmarkApi';
 import { joinChatRoom, getChatRooms, getChatMessages } from '../../../api/chatApi';
 import { getJobPostingDetail, getJobPostingRecommendation } from '../../../api/jobApi';
+import { createCoverLetter } from '../../../api/coverLetterApi';
 import { formatMessageTime } from '../../../utils/dateUtils';
 import { toast } from 'react-toastify';
 import { convertCompanyType, convertCareerType } from '../../../utils/jobUtils';
@@ -84,7 +85,7 @@ const JobDetailModal = ({ job, onClose }) => {
         }
     };
 
-    const handleResumeClick = () => {
+    const handleResumeClick = async () => {
         if (!user) {
             if (window.confirm('로그인이 필요한 서비스입니다. 로그인 페이지로 이동하시겠습니까?')) {
                 navigate('/login');
@@ -92,12 +93,22 @@ const JobDetailModal = ({ job, onClose }) => {
             return;
         }
 
-        if (detailJob.myCoverLetterId) {
-            // 이미 작성한 자소서가 있으면 상세/수정 페이지로 이동 (구현에 따라 다름, 여기선 작성페이지로 가서 데이터 로드 가정 혹은 별도 라우트)
-            // 우선 작성 페이지로 보내되, 수정 모드임을 알리거나 ID를 넘기는 것이 좋음
-            navigate(`/cover-letter/write`, { state: { job, coverLetterId: detailJob.myCoverLetterId } });
-        } else {
-            navigate('/cover-letter/write', { state: { job } });
+        try {
+            const coverLetterId = detailJob.myCoverLetterId;
+            const targetJob = job || detailJob;
+
+
+            // 이미 작성중인 자소서가 있으면 해당 자소서로 이동
+            // 없으면 jobPosting 정보만 전달하여 질문 항목만 조회 가능하도록
+            navigate(`/cover-letter/write`, {
+                state: {
+                    job: targetJob,
+                    coverLetterId: coverLetterId || null
+                }
+            });
+        } catch (error) {
+            console.error("페이지 이동 실패:", error);
+            toast.error("페이지 이동에 실패했습니다.");
         }
     };
 

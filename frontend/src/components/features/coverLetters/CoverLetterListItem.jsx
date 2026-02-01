@@ -28,7 +28,7 @@ const CoverLetterListItem = ({
 
     return (
         <div
-            onClick={() => handleCardClick(item.id)}
+            onClick={() => handleCardClick(item.id, item)}
             className={`w-full bg-white border border-[#D9D9D9] h-[113px] px-8 flex items-center justify-between cursor-pointer hover:shadow-md transition-shadow relative ${isStatusOpen || isMenuOpen ? 'z-50' : 'z-10'}`}
         >
             {/* Left Content */}
