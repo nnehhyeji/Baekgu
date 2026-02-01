@@ -72,7 +72,7 @@ const JobDetailModal = ({ job, onClose }) => {
         };
 
         fetchChatInfo();
-    }, [user, job]);
+    }, [user?.userId, user?.id, job?.id]);
 
     const handleSiteClick = () => {
         // 백엔드 DTO 확인 결과 필드명: careerSiteUrl

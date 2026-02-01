@@ -137,7 +137,10 @@ const ChatPage = () => {
             // 권한 없음 등의 에러 처리 가능
         }
 
-        // 새 방 구독은 useEffect([connected, activeRoomId])에서 처리됨
+        // 새 방 구독 (즉시 실행 보장)
+        if (connected) {
+            subscribeRoom(roomId);
+        }
 
         // 읽음 처리 전송
         sendRead(roomId);
@@ -220,8 +223,11 @@ const ChatPage = () => {
                 await leaveChatRoom(roomId);
                 toast.success("채팅방에서 나갔습니다.");
             } catch (error) {
-                console.error("나가기 API 에러(무시됨):", error);
-                // 500 에러 발생 시 사용자에게 혼란을 주지 않도록 조용히 처리
+                console.error("나가기 API 에러:", error);
+
+                // 500 에러라도 복구 로직 수행 (피드백 반영)
+                toast.error("채팅방 나가기 처리에 실패하여 목록을 복구합니다.");
+                loadRooms(); // 목록 복구 (롤백)
             }
         }
     };

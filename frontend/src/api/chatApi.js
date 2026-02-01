@@ -21,8 +21,8 @@ export const joinChatRoom = async (jobPostingId) => {
 
 export const leaveChatRoom = async (chatRoomId) => {
     try {
-        // 명세에 Method 미기재, 통상적으로 DELETE 사용
-        const response = await api.delete(API_URLS.CHAT.LEAVE(chatRoomId));
+        // 명세에 Method 미기재, 통상적으로 DELETE 사용 -> PATCH라고 함
+        const response = await api.patch(API_URLS.CHAT.LEAVE(chatRoomId));
         return response.data;
     } catch (error) {
         throw error;
