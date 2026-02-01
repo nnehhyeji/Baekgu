@@ -42,7 +42,10 @@ const GithubCallback = () => {
                 login(localLoginResponseDto, accessToken, refreshToken);
 
                 toast.success("GitHub 로그인에 성공했습니다!");
-                navigate('/'); // 홈으로 이동
+
+                const origin = localStorage.getItem('oauth_origin');
+                localStorage.removeItem('oauth_origin');
+                navigate(origin || '/'); // 원래 위치 혹은 홈으로 이동
             } else {
                 throw new Error("로그인 데이터가 올바르지 않습니다.");
             }
@@ -52,7 +55,10 @@ const GithubCallback = () => {
             // 백엔드 에러 메시지 표시
             const errorMessage = error.response?.data?.message || "GitHub 연동에 실패했습니다.";
             toast.error(errorMessage);
-            navigate('/login');
+
+            const origin = localStorage.getItem('oauth_origin');
+            localStorage.removeItem('oauth_origin');
+            navigate(origin || '/login'); // 실패 시 원래 위치(마이페이지) 혹은 로그인으로 이동
         }
     };
 

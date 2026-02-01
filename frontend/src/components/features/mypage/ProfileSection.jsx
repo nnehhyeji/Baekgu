@@ -1,49 +1,14 @@
-import React, { useRef } from 'react';
-import { Mail, Github, MapPin, Calendar, Camera, Trash2 } from 'lucide-react';
-import { updateProfileImage, deleteProfileImage } from '../../../api/userApi';
+import React, { useRef, useState, useEffect } from 'react';
+import { Mail, Github, MapPin, Calendar, Camera, RefreshCw, Image as ImageIcon } from 'lucide-react';
+import { updateProfileImage } from '../../../api/userApi';
 import { toast } from 'react-toastify';
 
 const ProfileSection = ({ userData, onProfileUpdate }) => {
     const fileInputRef = useRef(null);
-    const [imageError, setImageError] = React.useState(false);
+    const [imageError, setImageError] = useState(false);
+    const [showMenu, setShowMenu] = useState(false);
+    const menuRef = useRef(null);
 
-    // userData가 변경되면 에러 상태 초기화 (새 이미지가 들어왔을 수 있으므로)
-    React.useEffect(() => {
-        setImageError(false);
-    }, [userData?.profileImage]);
-
-    const handleImageClick = () => {
-        fileInputRef.current?.click();
-    };
-
-    const handleFileChange = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        try {
-            await updateProfileImage(file);
-            toast.success('프로필 이미지가 변경되었습니다.');
-            if (onProfileUpdate) onProfileUpdate(); // 상위 컴포넌트에 갱신 요청
-        } catch (error) {
-            console.error('프로필 이미지 변경 실패:', error);
-            toast.error('프로필 이미지 변경에 실패했습니다.');
-        }
-    };
-
-    const handleImageDelete = async () => {
-        if (!window.confirm("프로필 이미지를 삭제하시겠습니까?")) return;
-
-        try {
-            await deleteProfileImage();
-            toast.success('프로필 이미지가 삭제되었습니다.');
-            if (onProfileUpdate) onProfileUpdate(); // 상위 컴포넌트에 갱신 요청 (기본 이미지로 변경됨)
-        } catch (error) {
-            console.error('프로필 이미지 삭제 실패:', error);
-            toast.error('프로필 이미지 삭제에 실패했습니다.');
-        }
-    };
-
-    // userData가 없을 때의 대비 (Skeleton 대신 빈 값 처리)
     const {
         nickname = '사용자',
         description = '한 줄 소개가 없습니다.',
@@ -54,18 +19,129 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
         team
     } = userData || {};
 
-    // 가입일 포맷팅 (YYYY-MM-DDT... -> YYYY년 M월 가입)
+    // userData가 변경되면 에러 상태 초기화
+    useEffect(() => {
+        setImageError(false);
+    }, [profileImage]);
+
+    // 메뉴 외부 클릭 시 닫기
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (menuRef.current && !menuRef.current.contains(event.target)) {
+                setShowMenu(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    // 닉네임 기반 파스텔 배경색 생성 (Canvas용)
+    const getPastelColor = (str) => {
+        if (!str) return '#A3B18A';
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+            hash = str.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const h = Math.abs(hash) % 360;
+        return `hsl(${h}, 70%, 80%)`;
+    };
+
+    // 캔버스로 이니셜 아바타 생성
+    const generateAvatarFile = (text) => {
+        return new Promise((resolve) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 200;
+            canvas.height = 200;
+            const ctx = canvas.getContext('2d');
+
+            // 배경
+            ctx.fillStyle = getPastelColor(text);
+            ctx.fillRect(0, 0, 200, 200);
+
+            // 텍스트 (이니셜)
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "bold 100px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(text.charAt(0).toUpperCase(), 100, 100);
+
+            canvas.toBlob((blob) => {
+                const file = new File([blob], "default_avatar.png", { type: "image/png" });
+                resolve(file);
+            }, 'image/png');
+        });
+    };
+
+    const handleFileChange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        try {
+            await updateProfileImage(file);
+            toast.success('프로필 이미지가 변경되었습니다.');
+            if (onProfileUpdate) onProfileUpdate();
+        } catch (error) {
+            console.error('프로필 변경 실패:', error);
+            toast.error('변경에 실패했습니다.');
+        }
+        setShowMenu(false);
+        e.target.value = '';
+    };
+
+    const handleImageReset = async () => {
+        if (!window.confirm("기본 이미지로 변경하시겠습니까?")) return;
+
+        try {
+            let fileToUpload = null;
+            let message = "기본 이미지로 변경되었습니다.";
+
+            // 1. GitHub 연동 유저라면 GitHub 아바타 우선 시도
+            if (githubUrl) {
+                try {
+                    const username = githubUrl.split('/').pop() || '';
+                    if (username) {
+                        // GitHub Avatar URL (공개 URL)
+                        const response = await fetch(`https://github.com/${username}.png`, { mode: 'cors' });
+                        if (response.ok) {
+                            const blob = await response.blob();
+                            fileToUpload = new File([blob], "github_profile.png", { type: "image/png" });
+                            message = "GitHub 프로필로 변경되었습니다.";
+                        }
+                    }
+                } catch (e) {
+                    console.warn("GitHub Profile Fetch Failed, Using Initials", e);
+                }
+            }
+
+            // 2. GitHub 실패 혹은 미연동 시 이니셜 아바타 생성
+            if (!fileToUpload) {
+                fileToUpload = await generateAvatarFile(nickname);
+            }
+
+            // 3. 이미지 업로드 (delete 대신 update 사용)
+            if (fileToUpload) {
+                await updateProfileImage(fileToUpload);
+                toast.success(message);
+                if (onProfileUpdate) onProfileUpdate();
+            }
+
+        } catch (error) {
+            console.error('이미지 초기화 실패:', error);
+            toast.error('초기화에 실패했습니다.');
+        }
+        setShowMenu(false);
+    };
+
     const formattedDate = createdAt
         ? `${new Date(createdAt).getFullYear()}년 ${new Date(createdAt).getMonth() + 1}월 가입`
         : '-';
 
-    // 기본 프로필 이미지 (이니셜) - 한글도 첫 글자 따서 보여줌
+    const bgColor = getPastelColor(nickname);
     const initial = nickname ? nickname.charAt(0).toUpperCase() : 'U';
 
     return (
         <div className="flex flex-col items-center sm:items-start max-w-xs">
-            {/* Profile Image & Badge */}
-            <div className="relative mb-4 group">
+            <div className="relative mb-4 group" ref={menuRef}>
                 <input
                     type="file"
                     ref={fileInputRef}
@@ -74,6 +150,11 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
                     onChange={handleFileChange}
                 />
 
+                {/* 프로필 이미지 표시 (없으면 이니셜 표시) 
+                    백엔드가 기본 이미지를 URL로 주는 경우도 있으므로,
+                    사용자가 '초기화'를 통해 덮어씌운 이미지를 보여줌.
+                    단, profileImage가 아예 없으면 프론트에서 이니셜 렌더링.
+                */}
                 {profileImage && !imageError ? (
                     <img
                         src={profileImage}
@@ -82,35 +163,42 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
                         onError={() => setImageError(true)}
                     />
                 ) : (
-                    <div className="w-32 h-32 rounded-full bg-[#A3B18A] flex items-center justify-center text-white text-5xl font-light">
+                    <div
+                        className="w-32 h-32 rounded-full flex items-center justify-center text-white text-5xl font-bold shadow-sm border-2 border-slate-100"
+                        style={{ backgroundColor: bgColor }}
+                    >
                         {initial}
                     </div>
                 )}
 
-                <div className="absolute bottom-0 right-0 flex gap-1">
-                    {/* 삭제 버튼 (이미지가 있을 때만 표시) */}
-                    {profileImage && (
-                        <button
-                            onClick={handleImageDelete}
-                            className="p-2 bg-white rounded-full border border-gray-200 text-gray-500 hover:text-red-500 hover:border-red-200 transition-colors shadow-sm"
-                            title="이미지 삭제"
-                        >
-                            <Trash2 size={16} />
-                        </button>
-                    )}
+                <button
+                    onClick={() => setShowMenu(!showMenu)}
+                    className="absolute bottom-0 right-0 p-2 bg-[#D9E3CC] rounded-full border-2 border-white text-[#5F6C4B] hover:bg-[#C5D1B8] transition-colors cursor-pointer shadow-sm z-10"
+                    title="프로필 사진 설정"
+                >
+                    <Camera size={18} />
+                </button>
 
-                    {/* 수정/업로드 버튼 */}
-                    <button
-                        onClick={handleImageClick}
-                        className="p-2 bg-[#D9E3CC] rounded-full border-2 border-white text-[#5F6C4B] hover:bg-[#C5D1B8] transition-colors cursor-pointer shadow-sm"
-                        title="이미지 변경"
-                    >
-                        <Camera size={18} />
-                    </button>
-                </div>
+                {showMenu && (
+                    <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 overflow-hidden z-50 flex flex-col animated fadeIn">
+                        <button
+                            onClick={() => fileInputRef.current?.click()}
+                            className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 text-left transition-colors w-full"
+                        >
+                            <ImageIcon size={16} className="text-gray-500" />
+                            <span>사진 변경하기</span>
+                        </button>
+                        <button
+                            onClick={handleImageReset}
+                            className="flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 text-left transition-colors border-t border-gray-100 w-full"
+                        >
+                            <RefreshCw size={16} />
+                            <span>기본 이미지로 변경</span>
+                        </button>
+                    </div>
+                )}
             </div>
 
-            {/* Name & Greeting */}
             <h2 className="text-2xl font-bold text-gray-900 mb-1 min-h-[32px]">
                 {nickname || '닉네임 불러오는 중...'}
             </h2>
@@ -118,7 +206,6 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
                 {description}
             </p>
 
-            {/* Info List */}
             <div className="flex flex-col space-y-3 w-full">
                 <div className="flex items-center gap-2 text-sm text-gray-500">
                     <Mail size={16} />

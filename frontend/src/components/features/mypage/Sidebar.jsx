@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../../../constants/apiUrls';
 
-const Sidebar = () => {
+const Sidebar = ({ userData }) => {
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -63,11 +64,18 @@ const Sidebar = () => {
             navigate(menu.path);
         } else if (menu.type === 'action') {
             if (menu.name === "소셜 계정 연동") {
-                // TODO: 실제 깃허브 연동 로직 또는 OAuth 페이지 이동
-                // window.location.href = 'https://github.com/login/oauth/authorize...';
+                // 이미 연동된 경우 (userData.githubUrl 존재)
+                if (userData && userData.githubUrl) {
+                    alert("이미 깃허브 계정과 연동되어 있습니다.");
+                    return;
+                }
+
+                // 연동 프로세스 시작
                 const confirmLink = window.confirm("깃허브와 연동하시겠습니까?");
                 if (confirmLink) {
-                    alert("연동 프로세스를 시작합니다.");
+                    localStorage.setItem('oauth_origin', '/mypage');
+                    // 백엔드 OAuth 엔드포인트로 이동
+                    window.location.href = `${API_BASE_URL}/auth/oauth/github`;
                 }
             }
         } else {
@@ -116,8 +124,8 @@ const Sidebar = () => {
                             key={index}
                             onClick={() => handleMenuClick(menu)}
                             className={`text-left text-sm transition-all duration-300 ease-in-out ${isActive
-                                    ? 'font-bold text-gray-900 border-b-2 border-gray-900 w-fit pb-0.5 translate-x-1'
-                                    : 'text-gray-500 hover:text-gray-800 font-medium border-b-2 border-transparent pb-0.5'
+                                ? 'font-bold text-gray-900 border-b-2 border-gray-900 w-fit pb-0.5 translate-x-1'
+                                : 'text-gray-500 hover:text-gray-800 font-medium border-b-2 border-transparent pb-0.5'
                                 }`}
                         >
                             {menu.name}
