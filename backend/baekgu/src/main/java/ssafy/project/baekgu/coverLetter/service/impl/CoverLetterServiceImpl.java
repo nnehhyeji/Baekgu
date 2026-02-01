@@ -190,14 +190,7 @@ public class CoverLetterServiceImpl implements CoverLetterService {
     public AnswerVersionDetailResponseDto getAnswerVersionDetail(Long userId, Long coverLetterId,
         Long questionId, Long versionId) {
 
-        coverLetterRepository.findByIdAndUser_Id(coverLetterId, userId)
-            .orElseThrow(() -> new CustomException("해당 자소서가 존재하지 않거나, 조회 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN));
-
-        // 해당 자소서에 속한 질문인지 확인
-        coverLetterQuestionRepository.findByIdAndCoverLetter_Id(questionId, coverLetterId)
-            .orElseThrow(() -> new CustomException("해당 질문이 존재하지 않거나, 자소서에 속하지 않습니다.", ErrorCode.QUESTION_NOT_FOUND));
-
-        return postingQuestionVersionRepository.findAnswerVersionDetail(questionId, versionId)
+        return postingQuestionVersionRepository.findAnswerVersionDetail(userId, coverLetterId, questionId, versionId)
             .orElseThrow(() -> new CustomException("해당 버전을 찾을 수 없습니다.", ErrorCode.VERSION_NOT_FOUND));
     }
 }
