@@ -17,4 +17,6 @@ public interface CoverLetterService {
     CoverLetterNameUpdateResponseDto updateCoverLetterName(Long userId, Long coverLetterId, String name);
 
     CoverLetterStatusUpdateResponseDto updateCoverLetterStatus(Long userId, Long coverLetterId, CoverLetterStatus status);
+
+    CoverLetterResponseDto getCoverLetterQuestions(Long userId, Long coverLetterId);
 }

@@ -93,4 +93,16 @@ public class CoverLetterController {
         return new SuccessResponse("자소서 상태 수정을 성공했습니다.", newStatus);
     }
 
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/{coverLetterId}/questions")
+    public SuccessResponse getCoverLetterQuestions(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("coverLetterId") Long coverLetterId
+    ) {
+
+        CoverLetterResponseDto coverLetterResponseDto = coverLetterService.getCoverLetterQuestions(customUserDetails.getUserId(), coverLetterId);
+
+        return new SuccessResponse("자소서 문항 조회를 성공했습니다.", coverLetterResponseDto);
+    }
+
 }

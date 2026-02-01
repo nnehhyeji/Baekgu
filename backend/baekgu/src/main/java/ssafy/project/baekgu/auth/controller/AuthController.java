@@ -56,7 +56,7 @@ public class AuthController {
     }
 
     @GetMapping("/oauth/github/callback")
-    public SuccessResponse githubLogin(@RequestParam String code, HttpServletRequest request, HttpServletResponse response) {
+    public SuccessResponse githubLogin(@RequestParam("code") String code, HttpServletRequest request, HttpServletResponse response) {
         // 서비스에서 GitHub 정보를 가져와 로그인/연동 처리
         AuthResultDto authResultDto = authService.oauthLogin("github", code, request, response);
 
