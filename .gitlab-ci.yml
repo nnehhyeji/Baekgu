@@ -2,7 +2,6 @@ stages:
   - build
   - deploy
 
-# ✅ SSAFY GitLab Registry를 강제로 고정
 variables:
   REGISTRY: "registry.lab.ssafy.com"
   REGISTRY_IMAGE: "registry.lab.ssafy.com/s14-webmobile2-sub1/S14P11B111"
@@ -31,7 +30,6 @@ runner-docker-smoke-test:
   tags:
     - docker
   before_script:
-    # ✅ Docker Hub 말고 GitLab Registry로 로그인 고정
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$REGISTRY"
   script:
     - docker build -t "$REGISTRY_IMAGE/$SERVICE_NAME:latest" $BUILD_CONTEXT
