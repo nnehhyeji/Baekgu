@@ -1,7 +1,6 @@
 package ssafy.project.baekgu.coverLetter.controller;
 
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -22,8 +21,8 @@ import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterNameUpdateRequestDto;
 import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterStatusUpdateRequestDto;
+import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionDetailResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionListResponseDto;
-import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterNameUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
@@ -120,6 +119,21 @@ public class CoverLetterController {
             .getAnswerVersions(customUserDetails.getUserId(), coverLetterId, questionId);
 
         return new SuccessResponse("자소서 버전 조회를 성공했습니다.", answerVersions);
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/{coverLetterId}/questions/{questionId}/answers/{versionId}")
+    public SuccessResponse getAnswerVersionDetail(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("coverLetterId") Long coverLetterId,
+        @PathVariable("questionId") Long questionId,
+        @PathVariable("versionId") Long versionId
+    ) {
+
+        AnswerVersionDetailResponseDto answerVersionDetail = coverLetterService
+            .getAnswerVersionDetail(customUserDetails.getUserId(), coverLetterId, questionId, versionId);
+
+        return new SuccessResponse("자소서 문항 내용 조회를 성공했습니다.", answerVersionDetail);
     }
 
 }
