@@ -11,7 +11,8 @@ public record CoverLetterResponseDto(
     LocalDateTime createdAt,
     LocalDateTime modifiedAt,
     String status,
-    SimpleJobPostingResponseDto jobPosting
+    SimpleJobPostingResponseDto jobPosting,
+    List<Long> questionIds
 ) {
     public static CoverLetterResponseDto from(CoverLetter coverLetter) {
         return from(coverLetter, List.of());
@@ -24,7 +25,8 @@ public record CoverLetterResponseDto(
             coverLetter.getJobPostingCreatedAt(),
             coverLetter.getJobPostingModifiedAt(),
             coverLetter.getCoverLetterStatus().toString(),
-            SimpleJobPostingResponseDto.from(coverLetter.getJobPosting(), questionIds)
+            SimpleJobPostingResponseDto.from(coverLetter.getJobPosting()),
+            questionIds
         );
     }
 }
