@@ -30,7 +30,6 @@ const AiAnalysisSetting = () => {
         }), {})
     );
 
-    const [attachedFile, setAttachedFile] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false); // 로딩 상태
 
     // 옵션 정의
@@ -62,9 +61,13 @@ const AiAnalysisSetting = () => {
         setConfigs(prev => {
             const newConfig = { ...prev[repoId], [field]: value };
 
-            // 포지션 변경 시 프레임워크 초기화
+            // 포지션 변경 시 프레임워크 초기화 및 값 설정
             if (field === 'position') {
-                newConfig.framework = '';
+                if (value === 'ai') {
+                    newConfig.framework = 'none'; // AI는 프레임워크 없음(none) 명시
+                } else {
+                    newConfig.framework = ''; // 그 외는 다시 선택하도록 초기화
+                }
             }
 
             return { ...prev, [repoId]: newConfig };
@@ -81,12 +84,7 @@ const AiAnalysisSetting = () => {
         }));
     };
 
-    const handleFileChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            setAttachedFile(file);
-        }
-    };
+
 
     const handleNext = async () => {
         // 유효성 검사 및 데이터 수집
@@ -127,11 +125,8 @@ const AiAnalysisSetting = () => {
             requestBody.repo_list.push(repoName);
             requestBody.user_input_list.push(config.description || '');
             requestBody.position_list.push(config.position);
-            requestBody.framework_list.push(config.framework || 'none');
+            requestBody.framework_list.push(config.framework);
         }
-
-        // 파일 첨부는 현재 JSON 명세에 없으므로 제외 (백엔드 스펙 확인 불명확)
-        // if (attachedFile) { ... } 
 
         setIsSubmitting(true);
         try {
@@ -144,7 +139,15 @@ const AiAnalysisSetting = () => {
             console.error("분석 요청 실패:", error);
 
             const errorMessage = error.response?.data?.message || "분석 요청 중 오류가 발생했습니다.";
-            toast.error(errorMessage);
+
+            // 상세 에러 핸들링
+            if (error.response?.status === 400) {
+                toast.error(`입력 정보를 다시 확인해주세요.`);
+            } else if (error.response?.status === 500) {
+                toast.error("서버 내부 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+            } else {
+                toast.error(errorMessage);
+            }
         } finally {
             setIsSubmitting(false);
         }
@@ -327,39 +330,7 @@ const AiAnalysisSetting = () => {
                     {[0, 1, 2].map(index => renderRepoCard(index))}
                 </div>
 
-                {/* 추가 포트폴리오 첨부 영역 (모서리 각지게) */}
-                <div className="w-full border border-gray-300 p-6 flex flex-col items-center justify-center gap-4 h-[150px] bg-white rounded-none">
-                    <p className="font-bold text-gray-700">추가 포트폴리오 첨부</p>
 
-                    <div className="flex flex-col items-center gap-2">
-                        {attachedFile ? (
-                            <div className="flex items-center gap-2 text-green-600 bg-green-50 px-4 py-2 rounded-none border border-green-100">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                                </svg>
-                                <span className="text-sm font-medium">{attachedFile.name} ({(attachedFile.size / 1024 / 1024).toFixed(2)} MB)</span>
-                                <button onClick={() => setAttachedFile(null)} className="text-red-500 ml-4 hover:underline text-xs font-bold">삭제</button>
-                            </div>
-                        ) : (
-                            <>
-                                <p className="text-sm text-gray-500">PDF 형식의 파일만 첨부 가능합니다. (최대 50MB / 1개)</p>
-                                <label
-                                    htmlFor="portfolio-upload"
-                                    className="cursor-pointer px-6 py-2 bg-gray-800 text-white text-sm font-medium hover:bg-gray-700 transition-colors rounded-none"
-                                >
-                                    파일 선택
-                                </label>
-                                <input
-                                    id="portfolio-upload"
-                                    type="file"
-                                    accept=".pdf"
-                                    className="hidden"
-                                    onChange={handleFileChange}
-                                />
-                            </>
-                        )}
-                    </div>
-                </div>
 
                 {/* 하단 버튼 */}
                 <div className="mt-8 mb-4 w-full flex justify-center">
