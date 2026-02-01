@@ -17,6 +17,7 @@ import AiAnalysisResult from './pages/AiAnalysisResult';
 import GithubCallback from './pages/GithubCallback';
 
 import ChatPage from './pages/ChatPage';
+import BookmarkFolderPage from './pages/BookmarkFolderPage';
 
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -54,6 +55,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/mypage" element={<MyPage />} />
         <Route path="/mypage/edit" element={<EditProfilePage />} />
+        <Route path="/bookmarks/:folderId" element={<BookmarkFolderPage />} />
         <Route path="/job-postings" element={<JobPostings />} />
         <Route path="/ai-reports" element={<AiAnalysisList />} />
         <Route path="/ai-reports/select-repo" element={<RepositorySelection />} />
