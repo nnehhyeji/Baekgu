@@ -1,3 +1,12 @@
+stages:
+  - build
+  - deploy
+
+# ✅ SSAFY GitLab Registry를 강제로 고정
+variables:
+  REGISTRY: "registry.lab.ssafy.com"
+  REGISTRY_IMAGE: "registry.lab.ssafy.com/s14-webmobile2-sub1/S14P11B111"
+
 runner-docker-smoke-test:
   stage: build
   image: docker:27
@@ -16,21 +25,17 @@ runner-docker-smoke-test:
   only:
     - develop
 
-
-stages:
-  - build
-  - deploy
-
 .build_template: &build_definition
   stage: build
   image: docker:27
   tags:
     - docker
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    # ✅ Docker Hub 말고 GitLab Registry로 로그인 고정
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$REGISTRY"
   script:
-    - docker build -t "$CI_REGISTRY_IMAGE/$SERVICE_NAME:latest" $BUILD_CONTEXT
-    - docker push "$CI_REGISTRY_IMAGE/$SERVICE_NAME:latest"
+    - docker build -t "$REGISTRY_IMAGE/$SERVICE_NAME:latest" $BUILD_CONTEXT
+    - docker push "$REGISTRY_IMAGE/$SERVICE_NAME:latest"
 
 build-backend:
   <<: *build_definition
@@ -72,7 +77,8 @@ deploy-to-ec2:
     - scp docker-compose.prod.yml $SSH_USER@$EC2_IP:/home/$SSH_USER/docker-compose.prod.yml
     - |
       ssh $SSH_USER@$EC2_IP "
-        echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin $CI_REGISTRY
+        # ✅ 여기도 GitLab Registry로 로그인 고정
+        echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin registry.lab.ssafy.com
         docker compose -f /home/$SSH_USER/docker-compose.prod.yml pull
         docker compose -f /home/$SSH_USER/docker-compose.prod.yml up -d --remove-orphans
         docker image prune -f
