@@ -30,4 +30,8 @@ export const API_URLS = {
         DETAIL: (id) => `/ai/recommendations/reports/${id}`,
         LIST: '/ai/recommendations/reports',
     },
+    GIT: {
+        ALL_REPOS: '/git/users/repositories',
+        ANALYZED_REPOS: '/git/users/analysis/repositories',
+    },
 };
