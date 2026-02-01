@@ -77,7 +77,7 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
 
         Long userId = Long.valueOf(token.get("subject"));
 
-        if (blackListService.isBlocked(userId, currentIp)) {
+        if (blackListService.isBlocked(userId)) {
             log.warn("🚫 [FILTER BLOCKED] 블랙리스트 유저가 접근에 시도했습니다. - UserId: {}, IP: {}, URI: {}",
                     userId, currentIp, request.getRequestURI());
             throw new CustomException("해당 계정은 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
@@ -116,7 +116,7 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
             throw new CustomException("IP 불일치", ErrorCode.ACCESS_DENIED);
         }
 
-        if (blackListService.isBlocked(userId, currentIp)) {
+        if (blackListService.isBlocked(userId)) {
             log.warn("🚫 [FILTER BLOCKED] 블랙리스트 유저가 접근에 시도했습니다. - UserId: {}, IP: {}, URI: {}",
                     userId, currentIp, request.getRequestURI());
             throw new CustomException("해당 계정은 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);

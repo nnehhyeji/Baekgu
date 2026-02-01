@@ -29,10 +29,6 @@ public class BlackListUser {
     private String email;
 
     @NotNull
-    @Column(name = "user_ip")
-    private String userIp;
-
-    @NotNull
     @CreatedDate
     @Column(name = "blocked_at")
     private LocalDateTime blockedAt;
