@@ -29,6 +29,7 @@ import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterNameUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterStatusUpdateResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.QuestionDetailResponseDto;
 import ssafy.project.baekgu.coverLetter.service.CoverLetterService;
 
 @Slf4j
@@ -107,6 +108,20 @@ public class CoverLetterController {
         CoverLetterResponseDto coverLetterResponseDto = coverLetterService.getCoverLetterQuestions(customUserDetails.getUserId(), coverLetterId);
 
         return new SuccessResponse("자소서 문항 조회를 성공했습니다.", coverLetterResponseDto);
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/{coverLetterId}/questions/{questionId}")
+    public SuccessResponse getQuestionDetail(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("coverLetterId") Long coverLetterId,
+        @PathVariable("questionId") Long questionId
+    ) {
+
+        QuestionDetailResponseDto questionDetail = coverLetterService
+            .getQuestionDetail(customUserDetails.getUserId(), coverLetterId, questionId);
+
+        return new SuccessResponse("자소서 문항 조회를 성공했습니다.", questionDetail);
     }
 
     @ResponseStatus(HttpStatus.OK)
