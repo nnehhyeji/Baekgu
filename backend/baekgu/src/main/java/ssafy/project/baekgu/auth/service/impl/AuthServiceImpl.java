@@ -3,7 +3,9 @@ package ssafy.project.baekgu.auth.service.impl;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.*;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -21,20 +23,27 @@ import ssafy.project.baekgu.auth.dto.response.LocalLoginResponseDto;
 import ssafy.project.baekgu.auth.dto.response.SocialAccountResponseDto;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.auth.service.AuthService;
+import ssafy.project.baekgu.auth.service.BlackListService;
 import ssafy.project.baekgu.auth.service.jwt.JwtTokenProvider;
 import ssafy.project.baekgu.auth.service.jwt.RedisJwtService;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.common.utils.Commons;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
 import ssafy.project.baekgu.job.repository.JobBookmarkFolderRepository;
+import ssafy.project.baekgu.user.entity.BlackListUser;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
+import ssafy.project.baekgu.user.repository.BlackListUserRepository;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 
+import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
+@Slf4j
 @Transactional
 @RestController
 @RequiredArgsConstructor
@@ -47,13 +56,15 @@ public class AuthServiceImpl implements AuthService {
     private String clientSecret;
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final AuthenticationManager authenticationManager;
-    private final JwtTokenProvider jwtTokenProvider;
-    private final RedisJwtService redisJwtService;
-    private final SocialAccountRepository socialAccountRepository; // SocialAccount 조작용
+    private final SocialAccountRepository socialAccountRepository;
     private final JobBookmarkFolderRepository jobBookmarkFolderRepository;
-    private final RestTemplate restTemplate; // GitHub API 호출용
+
+    private final RestTemplate restTemplate;
+    private final RedisJwtService redisJwtService;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final BlackListService blackListService;
+    private final AuthenticationManager authenticationManager;
 
     @Override
     public AuthResultDto login(LocalLoginRequestDto localLoginRequestDto, HttpServletRequest request, HttpServletResponse response) {
@@ -62,7 +73,12 @@ public class AuthServiceImpl implements AuthService {
         user = userRepository.findByEmail(localLoginRequestDto.getEmail())
                 .orElseThrow(() -> new CustomException("존재하는 이메일이 없습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS));
 
+        if (blackListService.isBlocked(user.getId())) {
+            throw new CustomException("차단된 계정입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
+
         if (!passwordEncoder.matches(localLoginRequestDto.getPassword(), user.getPassword())) {
+            blackListService.reportInvalidAccess(user);
             throw new CustomException("비밀번호가 일치하지 않습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS);
         }
 
@@ -112,9 +128,12 @@ public class AuthServiceImpl implements AuthService {
 
         String email = githubInfo.getEmail();
 
-        // 2. 이메일로 기존 유저 검색 및 계정 연동
         User user = userRepository.findByEmail(email)
                 .orElseGet(() -> registerNewUser(githubInfo));
+
+        if (blackListService.isBlocked(user.getId())) {
+            throw new CustomException("차단된 계정입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
 
         // 3. SocialAccount 정보 업데이트 또는 생성 (필드 매핑 수정)
         user.updateUserToGithubUser(UserRole.GIT_USER);
@@ -243,6 +262,5 @@ public class AuthServiceImpl implements AuthService {
         CustomUserDetails customUserDetails = new CustomUserDetails(user.getId(), user.getEmail(), "", authorities);
         return new UsernamePasswordAuthenticationToken(customUserDetails, null, authorities);
     }
-
 
 }
