@@ -5,6 +5,7 @@ import useAuthStore from '../../../store/useAuthStore';
 import jobDetailImg from '../../../assets/job_detail_example.png';
 import BookmarkPopover from './BookmarkPopover';
 import { createFolder, addBookmark, removeBookmark, getFoldersWithBookmarkStatus } from '../../../api/bookmarkApi';
+import { joinChatRoom } from '../../../api/chatApi';
 import { convertCompanyType, convertCareerType } from '../../../utils/jobUtils';
 
 const JobDetailModal = ({ job, onClose }) => {
@@ -36,6 +37,29 @@ const JobDetailModal = ({ job, onClose }) => {
 
     const handleResumeClick = () => {
         navigate('/cover-letter/write', { state: { job } });
+    };
+
+    // 채팅 참여 핸들러
+    const handleJoinChat = async () => {
+        if (!user) {
+            if (window.confirm('로그인이 필요합니다. 로그인 페이지로 이동하시겠습니까?')) {
+                navigate('/login');
+            }
+            return;
+        }
+
+        try {
+            await joinChatRoom(job.id);
+            navigate('/chat');
+        } catch (error) {
+            console.error("채팅방 참여 실패:", error);
+            // 400 or 409: 이미 참여중일 가능성 -> 채팅 페이지로 이동
+            if (error.response?.status === 400 || error.response?.status === 409) {
+                navigate('/chat');
+            } else {
+                alert("채팅방 입장에 실패했습니다.");
+            }
+        }
     };
 
     // 날짜 포맷팅 함수 (예: 2026년 1월 23일 00:00)
@@ -409,7 +433,10 @@ const JobDetailModal = ({ job, onClose }) => {
                                 </div>
 
                                 <div className="p-4 pt-2 border-t border-gray-100 bg-white shrink-0">
-                                    <button className="w-full py-2 bg-gray-50 hover:bg-gray-100 rounded text-gray-500 text-sm transition-colors">
+                                    <button
+                                        onClick={handleJoinChat}
+                                        className="w-full py-2 bg-gray-50 hover:bg-gray-100 rounded text-gray-500 text-sm transition-colors"
+                                    >
                                         채팅 더 보기
                                     </button>
                                 </div>
