@@ -9,17 +9,25 @@ import { Dog } from 'lucide-react';
 const AiAnalysisLoading = () => {
     const [progress, setProgress] = useState(0);
 
+    // 애니메이션 설정 상수 (유지보수성 향상)
+    const ANIMATION_DURATION = 10000; // 목표 지속 시간 (ms, 10초)
+    const INTERVAL_MS = 50;           // 업데이트 간격 (ms)
+    const TARGET_PERCENT = 98;        // 최대 도달 퍼센트
+
     useEffect(() => {
-        // 0% -> 98%까지 천천히 증가 (API 응답 대기용)
-        // 실제 API가 완료되면 페이지가 이동되므로 100% 도달 전까지 계속 움직임
+        // 목표 시간 동안 TARGET_PERCENT까지 도달하기 위한 스텝당 증가량 계산
+        const totalSteps = ANIMATION_DURATION / INTERVAL_MS;
+        const increment = TARGET_PERCENT / totalSteps;
+
         const interval = setInterval(() => {
             setProgress((prev) => {
-                // 초반에는 빠르다가(로그함수적?) 아니면 등속으로 -> 등속이 깔끔함
-                // 약 10초 기준 (분석이 오래 걸릴 수 있으므로 천천히)
-                const increment = 0.5;
-                return prev >= 98 ? 98 : prev + increment;
+                if (prev >= TARGET_PERCENT) {
+                    return TARGET_PERCENT;
+                }
+                const next = prev + increment;
+                return next > TARGET_PERCENT ? TARGET_PERCENT : next;
             });
-        }, 50); // 0.05초마다 0.5% 증가 -> 1초에 10% -> 10초에 100%
+        }, INTERVAL_MS);
 
         return () => clearInterval(interval);
     }, []);
