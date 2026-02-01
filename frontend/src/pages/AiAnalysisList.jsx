@@ -1,42 +1,78 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AnalysisListItem from '../components/features/ai-analysis/AnalysisListItem';
 import Pagination from '../components/common/Pagination';
 import Button from '../components/common/Button';
+import { getAiAnalysisList, deleteAiAnalysis } from '../api/aiApi';
+import { toast } from 'react-toastify';
 
 const AiAnalysisList = () => {
     const navigate = useNavigate();
     const [page, setPage] = useState(0);
     const ITEMS_PER_PAGE = 5;
 
-    // 더미 데이터 생성 (20개)
-    const initialReports = Array.from({ length: 23 }, (_, i) => ({
-        id: i + 1,
-        title: `회원의 재무 관리 및 목표 저축을 지원하는 서비스 ${i + 1}`,
-        date: '2025.01.29'
-    })).reverse(); // 최신순
+    const [reports, setReports] = useState([]);
+    const [totalPages, setTotalPages] = useState(0);
+    const [loading, setLoading] = useState(false);
 
-    const [reports, setReports] = useState(initialReports);
+    // 목록 조회
+    const fetchReports = async (currentPage) => {
+        try {
+            setLoading(true);
+            const data = await getAiAnalysisList(currentPage, ITEMS_PER_PAGE);
+            // API 구조: { pageInfo: {...}, customUserReports: [...] } (data.data 안에 있음)
+            // 하지만 aiApi.js에서 response.data를 리턴했으므로 여기서 data.data를 봐야 함? 
+            // 아니면 response.data.data가 넘어오나? 
+            // aiApi.js 코드를 보면 response.data를 리턴함. 
+            // 사용자 예시: body: { message, data: { ... } } 
 
-    // 페이지네이션 계산
-    const totalPages = Math.ceil(reports.length / ITEMS_PER_PAGE);
-    const paginatedReports = reports.slice(page * ITEMS_PER_PAGE, (page + 1) * ITEMS_PER_PAGE);
+            if (data?.data?.customUserReports) {
+                const mappedReports = data.data.customUserReports.map(report => ({
+                    id: report.id,
+                    title: report.customUserReportName,
+                    date: report.createdAt ? report.createdAt.split('T')[0].replace(/-/g, '.') : ''
+                }));
+                setReports(mappedReports);
+                setTotalPages(data.data.pageInfo.totalPages || 1);
+            } else {
+                setReports([]);
+            }
+        } catch (error) {
+            console.error("리포트 목록 조회 실패:", error);
+            // toast.error("목록을 불러오지 못했습니다.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
+    useEffect(() => {
+        fetchReports(page);
+    }, [page]);
+
+    // 수정 핸들러 (제목 수정은 현재 API 없음 - 임시 유지하거나 제거)
     const handleEdit = (id, newTitle) => {
+        // API 미구현 영역 - UI에서만 반영 시늉
         setReports(reports.map(report =>
             report.id === id ? { ...report, title: newTitle } : report
         ));
     };
 
-    const handleDelete = (id) => {
+    const handleDelete = async (id) => {
         if (window.confirm('정말 이 리포트를 삭제하시겠습니까?')) {
-            const newReports = reports.filter(report => report.id !== id);
-            setReports(newReports);
+            try {
+                await deleteAiAnalysis(id);
+                toast.success("리포트가 삭제되었습니다.");
 
-            // 현재 페이지에 아이템이 없으면 이전 페이지로 이동 (첫 페이지가 아닐 경우)
-            const newTotalPages = Math.ceil(newReports.length / ITEMS_PER_PAGE);
-            if (page >= newTotalPages && page > 0) {
-                setPage(page - 1);
+                // 삭제 후 목록 갱신
+                // 현재 페이지의 마지막 아이템이었다면 이전 페이지로 이동
+                if (reports.length === 1 && page > 0) {
+                    setPage(page - 1);
+                } else {
+                    fetchReports(page);
+                }
+            } catch (error) {
+                console.error("삭제 실패:", error);
+                toast.error("삭제에 실패했습니다.");
             }
         }
     };
@@ -78,14 +114,17 @@ const AiAnalysisList = () => {
 
                     {/* 목록 */}
                     <div className="space-y-4">
-                        {paginatedReports.length > 0 ? (
-                            paginatedReports.map((report) => (
+                        {loading ? (
+                            <div className="text-center py-12 text-gray-400">Loading...</div>
+                        ) : reports.length > 0 ? (
+                            reports.map((report) => (
                                 <AnalysisListItem
                                     key={report.id}
                                     id={report.id}
                                     title={report.title}
                                     date={report.date}
                                     onCheck={() => navigate(`/ai-reports/${report.id}`)}
+                                    // 제목 수정 기능은 API가 없으므로 일단 prop 전달은 하지만 실제 서버 반영은 안됨
                                     onEdit={handleEdit}
                                     onDelete={handleDelete}
                                 />
@@ -99,11 +138,13 @@ const AiAnalysisList = () => {
 
                     {/* 페이지네이션 */}
                     <div className="flex justify-center mt-12 pb-12">
-                        <Pagination
-                            page={page}
-                            totalPages={totalPages}
-                            onPageChange={setPage}
-                        />
+                        {totalPages > 0 && (
+                            <Pagination
+                                page={page}
+                                totalPages={totalPages}
+                                onPageChange={setPage}
+                            />
+                        )}
                     </div>
                 </div>
             </div>

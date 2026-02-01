@@ -25,4 +25,9 @@ export const API_URLS = {
         ME: '/users/me',
         PROFILE_IMAGE: '/users/profile-image',
     },
+    AI_REPORT: {
+        ANALYSIS: '/ai/recommendations/reports/analysis',
+        DETAIL: (id) => `/ai/recommendations/reports/${id}`,
+        LIST: '/ai/recommendations/reports',
+    },
 };
