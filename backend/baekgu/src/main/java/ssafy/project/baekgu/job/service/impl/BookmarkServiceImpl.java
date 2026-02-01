@@ -37,7 +37,7 @@ public class BookmarkServiceImpl implements BookmarkService {
     private final JobBookmarkRepository jobBookmarkRepository;
 
     @Override
-    public String createBookmarkFolder(Long userId, CreateBookmarkFolderRequestDto createBookmarkFolderRequestDto) {
+    public BookmarkFolderCreateResponseDto createBookmarkFolder(Long userId, CreateBookmarkFolderRequestDto createBookmarkFolderRequestDto) {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("해당 유저를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
@@ -53,7 +53,10 @@ public class BookmarkServiceImpl implements BookmarkService {
 
         jobBookmarkFolderRepository.save(jobBookmarkFolder);
 
-        return createBookmarkFolderRequestDto.getFolderName();
+        return BookmarkFolderCreateResponseDto.builder()
+                .bookmarkFolderId(jobBookmarkFolder.getId())
+                .bookmarkFolderName(jobBookmarkFolder.getFolderName())
+                .build();
     }
 
     @Override
@@ -168,7 +171,7 @@ public class BookmarkServiceImpl implements BookmarkService {
 
         List<BookmarkDetailResponseDto> bookmarkDetails = bookmarkPage.getContent().stream()
                 .map(b -> BookmarkDetailResponseDto.builder()
-                        .bookmarkId(b.getId())
+                        .jobPostingId(b.getId())
                         .companyName(b.getJobPosting().getCompanyName())
                         .companyImage(b.getJobPosting().getCompanyImage())
                         .recruitTitle(b.getJobPosting().getRecruitTitle())
