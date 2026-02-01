@@ -69,7 +69,11 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
                     </div>
                 </div>
                 <button
-                    onClick={() => onLeaveRoom(activeRoom.chatRoomId)}
+                    type="button"
+                    onClick={(e) => {
+                        e.preventDefault();
+                        onLeaveRoom(activeRoom.chatRoomId);
+                    }}
                     className="flex items-center gap-1 text-gray-400 hover:text-red-500 transition-colors text-sm px-3 py-1.5 hover:bg-red-50 rounded-lg"
                 >
                     <span>채팅 나가기</span>
