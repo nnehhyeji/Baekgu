@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Button from '../components/common/Button';
 import { getAllRepositories, getAnalyzedRepositories } from '../api/gitApi';
+import { toast } from 'react-toastify';
 
 const RepositorySelection = () => {
     const navigate = useNavigate();
@@ -26,32 +27,54 @@ const RepositorySelection = () => {
 
                 // 1. 전체 레포지토리 매핑
                 if (allReposResult.status === 'fulfilled') {
-                    const allReposData = allReposResult.value?.data || [];
+                    // 피드백 반영: 응답 자체가 배열일 수 있으므로 구조 확인
+                    // 우선적으로 response.data(Axios)가 배열인지 확인하거나, response.data.data가 배열인지 확인
+                    const payload = allReposResult.value;
+                    let allReposData = [];
+
+                    if (Array.isArray(payload)) {
+                        allReposData = payload;
+                    } else if (payload?.data && Array.isArray(payload.data)) {
+                        allReposData = payload.data;
+                    } else {
+                        console.warn("전체 레포지토리 데이터 구조가 예상과 다릅니다:", payload);
+                    }
+
                     const mappedRepos = allReposData.map((repo) => ({
                         id: repo.full_name,
                         name: repo.full_name,
-                        owner: repo.owner,
-                        avatar: `https://avatars.githubusercontent.com/${repo.owner}`,
+                        owner: repo.owner?.login || repo.owner, // owner가 객체일 수도, 문자열일 수도 있음
+                        avatar: repo.owner?.avatar_url || `https://avatars.githubusercontent.com/${repo.owner}`,
                         htmlUrl: repo.html_url
                     }));
                     setRepos(mappedRepos);
                 } else {
                     console.error("전체 레포지토리 목록 조회 실패:", allReposResult.reason);
-                    // 전체 목록 실패 시에는 할 수 있는 게 없음 (빈 화면 or 에러 메시지)
+                    toast.error("레포지토리 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.");
                 }
 
                 // 2. 이미 분석된 레포지토리 이름 Set 생성
                 if (analyzedReposResult.status === 'fulfilled') {
-                    const analyzedList = analyzedReposResult.value?.data?.analysisGithubRepositoryList || [];
+                    // 분석된 레포 응답도 구조 확인 (data.data... or data...)
+                    const payload = analyzedReposResult.value;
+                    let analyzedList = [];
+
+                    if (payload?.data?.analysisGithubRepositoryList) {
+                        analyzedList = payload.data.analysisGithubRepositoryList;
+                    } else if (payload?.analysisGithubRepositoryList) {
+                        analyzedList = payload.analysisGithubRepositoryList;
+                    }
+
                     const analyzedSet = new Set(analyzedList.map(item => item.repoFullName));
                     setAnalyzedRepoNames(analyzedSet);
                 } else {
-                    // 분석된 목록 조회 실패는 치명적이지 않음 -> 무시하고 진행
                     console.warn("분석된 레포지토리 목록 조회 실패 (기능 제한됨):", analyzedReposResult.reason);
+                    toast.warn("분석 완료 상태를 확인할 수 없어 일부 기능이 제한됩니다.");
                 }
 
             } catch (error) {
                 console.error("데이터 로딩 중 치명적 오류:", error);
+                toast.error("데이터 로딩 중 오류가 발생했습니다.");
             } finally {
                 setLoading(false);
             }
@@ -63,8 +86,7 @@ const RepositorySelection = () => {
     // 체크박스 토글 핸들러
     const toggleRepo = (repo) => {
         if (analyzedRepoNames.has(repo.id)) {
-            // 이미 분석된 레포는 선택 불가 (기획에 따라 다를 수 있음, 여기서는 일단 알림)
-            alert("이미 분석이 완료된 레포지토리입니다.");
+            toast.info("이미 분석이 완료된 레포지토리입니다.");
             return;
         }
 
@@ -76,7 +98,7 @@ const RepositorySelection = () => {
         } else {
             // 선택되지 않은 경우 추가 (최대 3개 제한)
             if (selectedRepos.length >= 3) {
-                alert("최대 3개까지만 선택할 수 있습니다.");
+                toast.warn("최대 3개까지만 선택할 수 있습니다.");
                 return;
             }
             setSelectedRepos([...selectedRepos, repo]);
@@ -86,7 +108,7 @@ const RepositorySelection = () => {
     // 다음 버튼 핸들러
     const handleNext = () => {
         if (selectedRepos.length === 0) {
-            alert("최소 1개의 레포지토리를 선택해주세요.");
+            toast.warn("최소 1개의 레포지토리를 선택해주세요.");
             return;
         }
         setIsModalOpen(true);
