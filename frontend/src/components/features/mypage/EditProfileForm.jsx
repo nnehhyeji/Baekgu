@@ -1,14 +1,117 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { checkNickname, updateMyPage } from '../../../api/userApi';
+import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router-dom';
 
-const EditProfileForm = () => {
-    // 임시 상태 관리
-    const [nickname, setNickname] = useState('nneh');
-    const [affiliation, setAffiliation] = useState('기입하렴 알아서');
-    const [intro, setIntro] = useState('내 소개 수정');
-    const [email, setEmail] = useState('hyejiyang214@gmail.com');
-    const [password, setPassword] = useState('');
-    const [gitUrl, setGitUrl] = useState('https://github.com/nnehhyeji');
-    const [phone, setPhone] = useState('010 - 1234 - 5678');
+const EditProfileForm = ({ initialData }) => {
+    const navigate = useNavigate();
+
+    // 입력 상태 관리
+    const [formData, setFormData] = useState({
+        nickname: '',
+        affiliation: '', // API DTO: team
+        intro: '',       // API DTO: description
+        email: '',
+        password: '',
+        gitUrl: '',
+        phone: ''        // API DTO: phoneNumber
+    });
+
+    // 비밀번호 수정 모드
+    const [isPasswordEditable, setIsPasswordEditable] = useState(false);
+    // 닉네임 중복 확인 여부
+    const [isNicknameChecked, setIsNicknameChecked] = useState(true); // 초기값은 본인 닉네임이므로 true
+    const [originalNickname, setOriginalNickname] = useState('');
+
+    useEffect(() => {
+        if (initialData) {
+            setFormData({
+                nickname: initialData.nickname || '',
+                affiliation: initialData.team || '',
+                intro: initialData.description || '',
+                email: initialData.email || '',
+                password: '', // 비밀번호는 보안상 표시 안 함
+                gitUrl: initialData.githubUrl || '',
+                phone: initialData.phoneNumber || ''
+            });
+            setOriginalNickname(initialData.nickname || '');
+        }
+    }, [initialData]);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+
+        if (name === 'nickname') {
+            setIsNicknameChecked(value === originalNickname);
+        }
+    };
+
+    const handleNicknameCheck = async () => {
+        if (!formData.nickname) {
+            toast.error("닉네임을 입력해주세요.");
+            return;
+        }
+        if (formData.nickname === originalNickname) {
+            toast.info("현재 사용 중인 닉네임입니다.");
+            setIsNicknameChecked(true);
+            return;
+        }
+
+        try {
+            const response = await checkNickname(formData.nickname);
+            // 백엔드: SuccessResponse { message, data: CheckDuplicateNicknameResponseDto { isAvailable } }
+            // userApi.js의 checkNickname은 response 객체 자체를 반환함.
+
+            const isAvailable = response.data?.data?.isAvailable;
+
+            if (isAvailable) {
+                toast.success("사용 가능한 닉네임입니다.");
+                setIsNicknameChecked(true);
+            } else {
+                toast.error("이미 사용 중인 닉네임입니다.");
+                setIsNicknameChecked(false);
+            }
+        } catch (error) {
+            console.error("닉네임 중복 확인 실패", error);
+            toast.error("중복 확인에 실패했습니다.");
+            setIsNicknameChecked(false);
+        }
+    };
+
+    const handleSubmit = async () => {
+        if (!isNicknameChecked) {
+            toast.warn("닉네임 중복 확인을 해주세요.");
+            return;
+        }
+
+        // 필수 값 검증 로직이 필요하다면 추가 (예: 닉네임, 이메일 등)
+
+        try {
+            // DTO 매핑
+            const updateData = {
+                nickname: formData.nickname,
+                team: formData.affiliation,
+                description: formData.intro,
+                phoneNumber: formData.phone,
+                // 비밀번호가 수정 모드이고 값이 있을 때만 전송, 아니면 null 보내야 백엔드에서 무시하는지 확인 필요
+                // 명세 예시는 필드 포함. 빈 값일 경우 백엔드 처리가 불명확하므로 값이 있을 때만 보내거나
+                // DTO 필드는 항상 존재해야 하므로 보내되 비어있으면 백엔드가 무시하길 기대하거나,
+                // 명세대로 !fix... 로 보내야 함.
+                // 여기서는 값이 없으면 기존 비밀번호 유지 의도로 null 또는 빈 문자열 전송
+                password: isPasswordEditable && formData.password ? formData.password : null
+            };
+
+            await updateMyPage(updateData);
+            toast.success("회원 정보가 수정되었습니다.");
+
+            // 수정 후 마이페이지 메인이나 리로드
+            navigate('/mypage');
+        } catch (error) {
+            console.error("정보 수정 실패:", error);
+            toast.error("정보 수정에 실패했습니다.");
+        }
+    };
 
     return (
         <div className="w-full bg-white p-4">
@@ -24,12 +127,16 @@ const EditProfileForm = () => {
                             <div className="relative w-full">
                                 <input
                                     type="text"
-                                    value={nickname}
-                                    onChange={(e) => setNickname(e.target.value)}
+                                    name="nickname"
+                                    value={formData.nickname}
+                                    onChange={handleChange}
                                     className="w-full border border-gray-300 rounded px-4 py-3 focus:outline-none focus:border-gray-500 text-gray-700 font-bold"
                                 />
-                                <button className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-[#A3B18A] text-white text-xs px-3 py-1.5 rounded-full hover:bg-[#8F9E75] transition-colors">
-                                    중복 확인
+                                <button
+                                    onClick={handleNicknameCheck}
+                                    className={`absolute right-2 top-1/2 transform -translate-y-1/2 text-white text-xs px-3 py-1.5 rounded-full transition-colors ${isNicknameChecked ? 'bg-green-500 hover:bg-green-600' : 'bg-[#A3B18A] hover:bg-[#8F9E75]'}`}
+                                >
+                                    {isNicknameChecked ? '확인 완료' : '중복 확인'}
                                 </button>
                             </div>
                         </div>
@@ -40,8 +147,9 @@ const EditProfileForm = () => {
                         <label className="w-32 text-gray-500 font-medium">소속 <span className="text-orange-400">*</span></label>
                         <input
                             type="text"
-                            value={affiliation}
-                            onChange={(e) => setAffiliation(e.target.value)}
+                            name="affiliation"
+                            value={formData.affiliation}
+                            onChange={handleChange}
                             className="flex-1 border border-gray-300 rounded px-4 py-3 focus:outline-none focus:border-gray-500 text-gray-600"
                         />
                     </div>
@@ -51,8 +159,9 @@ const EditProfileForm = () => {
                         <label className="w-32 text-gray-500 font-medium">소개 <span className="text-orange-400">*</span></label>
                         <input
                             type="text"
-                            value={intro}
-                            onChange={(e) => setIntro(e.target.value)}
+                            name="intro"
+                            value={formData.intro}
+                            onChange={handleChange}
                             className="flex-1 border border-gray-300 rounded px-4 py-3 focus:outline-none focus:border-gray-500 text-gray-600"
                         />
                     </div>
@@ -75,9 +184,9 @@ const EditProfileForm = () => {
                             <label className="w-32 text-gray-500 font-medium">이메일 <span className="text-orange-400">*</span></label>
                             <input
                                 type="text"
-                                value={email}
+                                value={formData.email}
                                 readOnly
-                                className="flex-1 border border-gray-300 rounded px-4 py-3 bg-gray-50 text-gray-500 underline decoration-gray-400 underline-offset-4"
+                                className="flex-1 border border-gray-300 rounded px-4 py-3 bg-gray-50 text-gray-500 underline decoration-gray-400 underline-offset-4 cursor-not-allowed"
                             />
                         </div>
 
@@ -87,16 +196,25 @@ const EditProfileForm = () => {
                             <div className="flex-1 flex gap-2 relative">
                                 <input
                                     type="password"
-                                    value="password1234"
-                                    readOnly
-                                    className="w-full border border-gray-300 rounded px-4 py-3 focus:outline-none text-gray-600"
+                                    name="password"
+                                    value={isPasswordEditable ? formData.password : "********"}
+                                    onChange={handleChange}
+                                    readOnly={!isPasswordEditable}
+                                    className={`w-full border border-gray-300 rounded px-4 py-3 focus:outline-none text-gray-600 ${!isPasswordEditable ? 'bg-gray-50' : ''}`}
+                                    placeholder={isPasswordEditable ? "새 비밀번호를 입력하세요" : ""}
                                 />
                                 <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
-                                    <button className="text-gray-400 p-1 hover:text-gray-600">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
-                                    </button>
-                                    <button className="bg-gray-100 text-gray-600 text-xs px-3 py-1.5 rounded hover:bg-gray-200 transition-colors">
-                                        변경
+                                    <button
+                                        onClick={() => {
+                                            if (isPasswordEditable) {
+                                                // 취소 시 초기화
+                                                setFormData({ ...formData, password: '' });
+                                            }
+                                            setIsPasswordEditable(!isPasswordEditable);
+                                        }}
+                                        className="bg-gray-100 text-gray-600 text-xs px-3 py-1.5 rounded hover:bg-gray-200 transition-colors"
+                                    >
+                                        {isPasswordEditable ? '취소' : '변경'}
                                     </button>
                                 </div>
                             </div>
@@ -107,9 +225,9 @@ const EditProfileForm = () => {
                             <label className="w-32 text-gray-500 font-medium">git 연동 확인 <span className="text-orange-400">*</span></label>
                             <input
                                 type="text"
-                                value={gitUrl}
+                                value={formData.gitUrl}
                                 readOnly
-                                className="flex-1 border border-gray-300 rounded px-4 py-3 bg-gray-100 text-gray-400"
+                                className="flex-1 border border-gray-300 rounded px-4 py-3 bg-gray-100 text-gray-400 cursor-not-allowed"
                             />
                         </div>
 
@@ -118,8 +236,9 @@ const EditProfileForm = () => {
                             <label className="w-32 text-gray-500 font-medium">휴대폰번호 <span className="text-orange-400">*</span></label>
                             <input
                                 type="text"
-                                value={phone}
-                                onChange={(e) => setPhone(e.target.value)}
+                                name="phone"
+                                value={formData.phone}
+                                onChange={handleChange}
                                 className="flex-1 border border-gray-300 rounded px-4 py-3 focus:outline-none focus:border-gray-500 text-gray-600"
                             />
                         </div>
@@ -129,7 +248,10 @@ const EditProfileForm = () => {
 
             {/* 하단 버튼 */}
             <div className="flex justify-center mt-12 mb-12">
-                <button className="bg-[#C8C2BC] text-white px-12 py-3 rounded-full hover:bg-[#B0AAA4] transition-colors flex items-center gap-2 font-medium">
+                <button
+                    onClick={handleSubmit}
+                    className="bg-[#C8C2BC] text-white px-12 py-3 rounded-full hover:bg-[#B0AAA4] transition-colors flex items-center gap-2 font-medium"
+                >
                     저장하기
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h13M12 5l7 7-7 7" /></svg>
                 </button>
