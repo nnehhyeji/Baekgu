@@ -39,12 +39,7 @@ const GithubCallback = () => {
 
             if (accessToken && localLoginResponseDto) {
                 // 3. 상태 관리 스토어에 유저 정보와 토큰 저장
-                login(localLoginResponseDto, accessToken);
-
-                // 4. (선택) 리프레시 토큰 저장 - 로컬 스토리지
-                if (refreshToken) {
-                    localStorage.setItem('refreshToken', refreshToken);
-                }
+                login(localLoginResponseDto, accessToken, refreshToken);
 
                 toast.success("GitHub 로그인에 성공했습니다!");
                 navigate('/'); // 홈으로 이동
