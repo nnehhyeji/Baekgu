@@ -25,7 +25,7 @@ const ChatRoomList = ({ rooms, activeRoomId, onSelectRoom }) => {
                         <div
                             key={room.chatRoomId}
                             onClick={() => onSelectRoom(room.chatRoomId)}
-                            className={`p - 4 cursor - pointer hover: bg - gray - 50 transition - colors flex items - center gap - 3 border - b border - gray - 50 ${isActive ? 'bg-purple-50 hover:bg-purple-50' : ''} `}
+                            className={`p-4 cursor-pointer hover:bg-gray-50 transition-colors flex items-center gap-3 border-b border-gray-50 ${isActive ? 'bg-purple-50 hover:bg-purple-50' : ''}`}
                         >
                             {/* 회사 이미지 또는 기본 아이콘 */}
                             <div className="w-12 h-12 rounded-full bg-gray-200 flex-shrink-0 overflow-hidden flex items-center justify-center">

@@ -27,9 +27,9 @@ const ChatPage = () => {
     // 1. 방 목록 로드 (마운트 시)
     useEffect(() => {
         loadRooms();
-    }, []);
+    }, [loadRooms]);
 
-    const loadRooms = async () => {
+    const loadRooms = useCallback(async () => {
         try {
             const res = await getChatRooms();
             console.log("Chat Rooms API Response:", res);
@@ -42,7 +42,7 @@ const ChatPage = () => {
         } catch (error) {
             console.error("채팅방 목록 로드 실패", error);
         }
-    };
+    }, []);
 
     // 2. 소켓 연결 함수 (토큰 의존성 추가)
     const connectSocket = useCallback(() => {
@@ -74,7 +74,7 @@ const ChatPage = () => {
 
         client.activate();
         clientRef.current = client;
-    }, [token]);
+    }, [token, loadRooms]);
 
     const disconnectSocket = useCallback(() => {
         if (clientRef.current) {
