@@ -24,6 +24,7 @@ import ssafy.project.baekgu.user.dto.response.*;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
+import ssafy.project.baekgu.user.repository.BlackListUserRepository;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 import ssafy.project.baekgu.user.service.UserService;
@@ -47,6 +48,7 @@ public class UserServiceImpl implements UserService {
     private final JobBookmarkRepository jobBookmarkRepository;
     private final CoverLetterRepository coverLetterRepository;
     private final CustomUserReportRepository customUserReportRepository;
+    private final BlackListUserRepository blackListUserRepository;
 
     private final StringRedisTemplate redisTemplate;
     private final JavaMailSender mailSender;
@@ -58,6 +60,10 @@ public class UserServiceImpl implements UserService {
 
         String email = signupRequestDto.getEmail();
         String isVerified = redisTemplate.opsForValue().get(VERIFIED_PREFIX + email);
+
+        if(blackListUserRepository.existsByEmail(signupRequestDto.getEmail())){
+            throw new CustomException("해당 이메일은 차단된 사용자 이메일입니다.", ErrorCode.FORBIDDEN);
+        }
 
         if (isVerified == null || !isVerified.equals("true")) {
             throw new CustomException("이메일 인증이 완료되지 않았습니다.", ErrorCode.INVALID_PARAMETER);

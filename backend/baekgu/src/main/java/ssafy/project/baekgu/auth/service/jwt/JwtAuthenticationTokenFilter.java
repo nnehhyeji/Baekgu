@@ -14,6 +14,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import ssafy.project.baekgu.auth.security.CookieUtils;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
+import ssafy.project.baekgu.auth.service.AuthService;
+import ssafy.project.baekgu.auth.service.BlackListService;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 
@@ -27,8 +29,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
 
-    private final JwtTokenProvider jwtTokenProvider;
+    private final BlackListService blackListService;
     private final RedisJwtService redisJwtService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
@@ -74,11 +77,11 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
 
         Long userId = Long.valueOf(token.get("subject"));
 
-//        if (securityService.isBlacklistedUser(userId, currentIp)) {
-//            log.warn("🚫 [FILTER BLOCKED] Blacklisted user attempted access - UserId: {}, IP: {}, URI: {}",
-//                    userId, currentIp, request.getRequestURI());
-//            throw new CustomException("해당 계정은 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
-//        }
+        if (blackListService.isBlocked(userId, currentIp)) {
+            log.warn("🚫 [FILTER BLOCKED] 블랙리스트 유저가 접근에 시도했습니다. - UserId: {}, IP: {}, URI: {}",
+                    userId, currentIp, request.getRequestURI());
+            throw new CustomException("해당 계정은 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
 
         String role = token.get("role");
         Collection<? extends GrantedAuthority> authorities = (role != null && !role.isEmpty())
@@ -113,12 +116,11 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
             throw new CustomException("IP 불일치", ErrorCode.ACCESS_DENIED);
         }
 
-//        if (securityService.isBlacklistedUser(userId, currentIp)) {
-//            log.warn("🚫 [FILTER BLOCKED] Blacklisted user attempted token reissue - UserId: {}, IP: {}, URI: {}",
-//                    userId, currentIp, request.getRequestURI());
-//            throw new CustomException("해당 계정은 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
-//        }
-
+        if (blackListService.isBlocked(userId, currentIp)) {
+            log.warn("🚫 [FILTER BLOCKED] 블랙리스트 유저가 접근에 시도했습니다. - UserId: {}, IP: {}, URI: {}",
+                    userId, currentIp, request.getRequestURI());
+            throw new CustomException("해당 계정은 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
         // Redis에서 저장된 RT와 비교 검증
         if (!redisJwtService.validate(userId, refreshToken, currentIp)) {
             log.warn("Invalid Refresh Token in Redis - User: {}", userId);
