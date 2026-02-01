@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { checkNickname, updateMyPage, getUserInfo } from '../../../api/userApi';
+import { checkNickname, updateMyPage } from '../../../api/userApi';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../../../store/useAuthStore';
 
 const EditProfileForm = ({ initialData }) => {
     const navigate = useNavigate();
-    const { login, token } = useAuthStore();
+    const { login, token, user } = useAuthStore();
 
     // 입력 상태 관리
     const [formData, setFormData] = useState({
@@ -103,13 +103,15 @@ const EditProfileForm = ({ initialData }) => {
                 delete updateData.password;
             }
 
-            // 1. 정보 수정 요청
-            await updateMyPage(updateData);
+            // 1. 정보 수정 요청 (응답으로 수정된 정보 받기)
+            const updatedResponse = await updateMyPage(updateData);
 
-            // 2. 수정된 최신 유저 정보 조회 및 스토어 업데이트 (Navbar 반영)
-            const updatedUserInfo = await getUserInfo();
-            if (updatedUserInfo && token) {
-                login(updatedUserInfo, token);
+            // 2. 스토어 업데이트 (불필요한 getUserInfo 호출 제거)
+            if (updatedResponse && token) {
+                // 기존 유저 정보와 수정된 정보를 병합하여 저장
+                // (응답에 없는 필드가 있어도 기존 정보 유지)
+                const newUserInfo = { ...user, ...updatedResponse };
+                login(newUserInfo, token);
             }
 
             toast.success("회원 정보가 수정되었습니다.");
