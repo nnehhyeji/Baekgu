@@ -8,12 +8,18 @@ import { createFolder, addBookmark, removeBookmark, getFoldersWithBookmarkStatus
 import { joinChatRoom, getChatRooms, getChatMessages } from '../../../api/chatApi';
 import { getJobPostingDetail, getJobPostingRecommendation } from '../../../api/jobApi';
 import { formatMessageTime } from '../../../utils/dateUtils';
+import { toast } from 'react-toastify';
 import { convertCompanyType, convertCareerType } from '../../../utils/jobUtils';
 
 const JobDetailModal = ({ job, onClose }) => {
     // 상세 정보 상태 (초기값은 목록에서 받은 job, 조회 후 업데이트됨)
     const [detailJob, setDetailJob] = useState(job);
     const [recommendationInfo, setRecommendationInfo] = useState(null); // 추천 정보 상태
+
+    // 목록 정보(job prop) 변경 시 상태 동기화
+    useEffect(() => {
+        setDetailJob(job);
+    }, [job]);
 
     // 북마크 관련 상태
     const [selectedFolderIds, setSelectedFolderIds] = useState([]); // 선택된 폴더 ID 목록
@@ -135,23 +141,20 @@ const JobDetailModal = ({ job, onClose }) => {
         if (!endDateString) return null;
         const today = new Date();
         const end = new Date(endDateString);
-        const diffTime = end - today;
 
-        // 시간이 지났으면 무조건 마감됨
-        if (diffTime < 0) return '마감';
-
-        // 날짜 차이 계산 (올림 처리)
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-        if (diffDays === 0) return '오늘 마감'; // diffTime > 0 이지만 매우 임박한 경우 (실제로는 ceil 때문에 1이 나옴)
-        // ceil(0.1) = 1. ceil(1.1) = 2.
-        // 오늘 마감 로직 재조정:
-        // 같은 날짜인지 확인하는 것이 더 정확함
+        // 1. 오늘 마감 확인 (시간 제외 날짜만 비교)
         const isSameDay = today.getFullYear() === end.getFullYear() &&
             today.getMonth() === end.getMonth() &&
             today.getDate() === end.getDate();
 
         if (isSameDay) return '오늘 마감';
+
+        // 2. 마감 여부 확인
+        if (end < today) return '마감';
+
+        // 3. 남은 일수 계산
+        const diffTime = end - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
         return `${diffDays}일 남음`;
     };
@@ -179,6 +182,7 @@ const JobDetailModal = ({ job, onClose }) => {
                 }
             } catch (err) {
                 console.error("상세 정보 조회 실패:", err);
+                toast.error("공고 상세 정보를 불러오는 데 실패했습니다.");
             }
 
             // B. 해당 공고의 북마크 상태를 포함한 폴더 목록 가져오기
