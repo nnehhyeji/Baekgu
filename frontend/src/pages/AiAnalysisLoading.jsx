@@ -6,13 +6,13 @@ import { Dog } from 'lucide-react';
 // 2. 아래 import 문을 주석 해제하고, Dog 컴포넌트 대신 img 태그를 사용하시면 됩니다.
 // import dogImg from '../assets/loading-dog.png';
 
+// 애니메이션 설정 상수 (유지보수성 향상)
+const ANIMATION_DURATION = 10000; // 목표 지속 시간 (ms, 10초)
+const INTERVAL_MS = 50;           // 업데이트 간격 (ms)
+const TARGET_PERCENT = 98;        // 최대 도달 퍼센트
+
 const AiAnalysisLoading = () => {
     const [progress, setProgress] = useState(0);
-
-    // 애니메이션 설정 상수 (유지보수성 향상)
-    const ANIMATION_DURATION = 10000; // 목표 지속 시간 (ms, 10초)
-    const INTERVAL_MS = 50;           // 업데이트 간격 (ms)
-    const TARGET_PERCENT = 98;        // 최대 도달 퍼센트
 
     useEffect(() => {
         // 목표 시간 동안 TARGET_PERCENT까지 도달하기 위한 스텝당 증가량 계산
@@ -32,6 +32,8 @@ const AiAnalysisLoading = () => {
         return () => clearInterval(interval);
     }, []);
 
+    const displayProgress = Math.round(progress);
+
     return (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white">
             {/* 로딩 컨텐츠 박스 */}
@@ -41,7 +43,7 @@ const AiAnalysisLoading = () => {
                 <div
                     className="absolute -top-14 transition-all duration-100 ease-linear"
                     style={{
-                        left: `${progress}%`,
+                        left: `${displayProgress}%`,
                         transform: `translateX(-50%)`
                     }}
                 >
@@ -66,7 +68,7 @@ const AiAnalysisLoading = () => {
                 <div className="w-full h-4 bg-gray-100 rounded-full overflow-hidden relative shadow-inner">
                     <div
                         className="h-full bg-[#9FAA7C] rounded-full transition-all duration-100 ease-linear"
-                        style={{ width: `${progress}%` }}
+                        style={{ width: `${displayProgress}%` }}
                     ></div>
                 </div>
 
