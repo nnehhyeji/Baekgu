@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.coverLetter.dto.request.AnswerContentUpdateRequestDto;
+import ssafy.project.baekgu.coverLetter.dto.response.AnswerContentResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionDetailResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionResponseDto;
@@ -185,5 +187,33 @@ public class CoverLetterServiceImpl implements CoverLetterService {
 
         return postingQuestionVersionRepository.findAnswerVersionDetail(userId, coverLetterId, questionId, versionId)
             .orElseThrow(() -> new CustomException("해당 버전을 찾을 수 없습니다.", ErrorCode.VERSION_NOT_FOUND));
+    }
+
+    @Override
+    public AnswerContentResponseDto updateAnswerContent(Long userId, Long coverLetterId,
+        Long questionId, Long versionId, AnswerContentUpdateRequestDto contentUpdateRequest) {
+
+        PostingQuestionVersion version = postingQuestionVersionRepository.findById(versionId)
+            .orElseThrow(() -> new CustomException("해당 버전을 찾을 수 없습니다.", ErrorCode.VERSION_NOT_FOUND));
+
+        if (!version.getCoverLetterQuestion().getId().equals(questionId)) {
+            throw new CustomException("해당 질문에 속하지 않는 버전입니다.", ErrorCode.VERSION_MISMATCH);
+        }
+
+        if (!version.getCoverLetterQuestion().getCoverLetter().getId().equals(coverLetterId)) {
+            throw new CustomException("해당 자소서에 속하지 않는 질문입니다.", ErrorCode.QUESTION_MISMATCH);
+        }
+
+        if (!version.getCoverLetterQuestion().getCoverLetter().getUser().getId().equals(userId)) {
+            throw new CustomException("해당 자소서에 대한 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN);
+        }
+
+        version.updateContent(contentUpdateRequest.getContent());
+
+        return new AnswerContentResponseDto(
+            version.getQuestionContent(),
+            version.getCurrentChars(),
+            version.getModifiedAt()
+        );
     }
 }

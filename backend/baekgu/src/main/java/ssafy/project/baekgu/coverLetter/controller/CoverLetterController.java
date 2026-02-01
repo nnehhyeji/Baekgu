@@ -19,8 +19,10 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
+import ssafy.project.baekgu.coverLetter.dto.request.AnswerContentUpdateRequestDto;
 import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterNameUpdateRequestDto;
 import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterStatusUpdateRequestDto;
+import ssafy.project.baekgu.coverLetter.dto.response.AnswerContentResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionDetailResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
@@ -134,6 +136,22 @@ public class CoverLetterController {
             .getAnswerVersionDetail(customUserDetails.getUserId(), coverLetterId, questionId, versionId);
 
         return new SuccessResponse("자소서 문항 내용 조회를 성공했습니다.", answerVersionDetail);
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @PutMapping("/{coverLetterId}/questions/{questionId}/answer/{versionId}")
+    public SuccessResponse updateAnswerContent(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("coverLetterId") Long coverLetterId,
+        @PathVariable("questionId") Long questionId,
+        @PathVariable("versionId") Long versionId,
+        @Valid @RequestBody AnswerContentUpdateRequestDto contentUpdateRequest
+    ) {
+
+        AnswerContentResponseDto answerContentResponseDto = coverLetterService
+            .updateAnswerContent(customUserDetails.getUserId(), coverLetterId, questionId, versionId, contentUpdateRequest);
+
+        return new SuccessResponse("자소서 문항 내용 유저 수정을 성공했습니다.", answerContentResponseDto);
     }
 
 }
