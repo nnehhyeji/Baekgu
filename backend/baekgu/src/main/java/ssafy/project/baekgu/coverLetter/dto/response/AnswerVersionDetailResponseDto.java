@@ -16,9 +16,4 @@ public record AnswerVersionDetailResponseDto(
 ) {
 
 
-    public AnswerVersionDetailResponseDto {
-        if (content != null) {
-            currentChars = (long) content.replace(" ", "").length();
-        }
-    }
 }

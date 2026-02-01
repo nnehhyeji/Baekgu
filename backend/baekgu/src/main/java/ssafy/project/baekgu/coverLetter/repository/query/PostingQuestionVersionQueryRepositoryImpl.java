@@ -12,6 +12,8 @@ import org.springframework.stereotype.Repository;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionDetailResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.QuestionDetailResponseDto;
 
+import com.querydsl.core.types.dsl.Expressions;
+
 import static ssafy.project.baekgu.coverLetter.entity.QCoverLetter.coverLetter;
 
 @Repository
@@ -36,7 +38,7 @@ public class PostingQuestionVersionQueryRepositoryImpl implements PostingQuestio
                     postingQuestionVersion.versionName,
                     postingQuestionVersion.questionContent,
                     postingQuestionVersion.appealPoints,
-                    postingQuestionVersion.currentChars,
+                    Expressions.numberTemplate(Long.class, "function('length', function('replace', {0}, ' ', ''))", postingQuestionVersion.questionContent),
                     postingQuestionVersion.createdAt,
                     postingQuestionVersion.modifiedAt
                 ))
