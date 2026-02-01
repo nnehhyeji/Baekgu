@@ -82,17 +82,12 @@ const CoverLetterWrite = () => {
                 }
                 // Case 2: 자소서 없이 질문만 보러 온 경우
                 else if (job) {
-                    console.log("[DEBUG] job 객체:", job);
                     const jobId = job.id || job.postingId;
-                    console.log("[DEBUG] jobId:", jobId);
                     if (jobId) {
                         try {
                             const jobRes = await getJobPostingDetail(jobId);
-                            console.log("[DEBUG] jobRes:", jobRes);
                             const jobDetail = jobRes.data?.data || jobRes.data;
-                            console.log("[DEBUG] jobDetail:", jobDetail);
                             const jobQuestions = jobDetail?.postingQuestions || [];
-                            console.log("[DEBUG] jobQuestions:", jobQuestions);
 
                             const initialQuestions = jobQuestions.map((jobQ, index) => ({
                                 id: jobQ.id || index,  // 임시 ID
