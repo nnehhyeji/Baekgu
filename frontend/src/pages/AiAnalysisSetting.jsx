@@ -34,12 +34,12 @@ const AiAnalysisSetting = () => {
     // ... (옵션 정의, 핸들러 등 기존 코드 유지) ...
 
     const handleNext = async () => {
-        // 유효성 검사 (선택된 레포에 대해서만)
-        const ownerList = [];
-        const repoList = [];
-        const userInputList = [];
-        const positionList = [];
-        const frameworkList = [];
+        // 유효성 검사 및 데이터 수집
+        const formData = new FormData();
+
+        // 임시 배열에 먼저 담고 나중에 FormData에 추가 (디버깅 용이성)
+        // 혹은 바로 append 해도 됨. 여기서는 바로 append 방식 사용.
+        // 주의: 백엔드가 List<String>을 받으려면 같은 키로 여러 번 append 해야 함.
 
         for (const repo of selectedRepos) {
             const config = configs[repo.id];
@@ -52,35 +52,41 @@ const AiAnalysisSetting = () => {
                 return;
             }
 
-            // 데이터 수집
-            // repo.name format assumed: "owner/repoName"
-            const [owner, repoName] = repo.name.split('/');
-            ownerList.push(owner);
-            repoList.push(repoName || repo.name); // 만약 split 실패하면 그대로 보냄
-            userInputList.push(config.description || ''); // 설명 없으면 빈 문자열
-            positionList.push(config.position);
-            frameworkList.push(config.framework || 'none'); // AI 등 framework 없을 때 처리
+            // 데이터 수집 및 안전한 파싱
+            let owner = '';
+            let repoName = repo.name;
+
+            if (repo.name.includes('/')) {
+                const parts = repo.name.split('/');
+                if (parts.length >= 2) {
+                    owner = parts[0];
+                    repoName = parts[1];
+                }
+            }
+
+            // FormData에 추가 (백엔드 @RequestParam List<String> ... 대응)
+            formData.append('owner_list', owner);
+            formData.append('repo_list', repoName);
+            formData.append('user_input_list', config.description || '');
+            formData.append('position_list', config.position);
+            formData.append('framework_list', config.framework || 'none');
+        }
+
+        // 파일 첨부
+        if (attachedFile) {
+            formData.append('file', attachedFile);
         }
 
         setIsSubmitting(true);
         try {
-            const requestData = {
-                ownerList,
-                repoList,
-                userInputList,
-                positionList,
-                frameworkList
-            };
-
-            await requestAiAnalysis(requestData);
+            await requestAiAnalysis(formData);
 
             toast.success("분석 요청이 완료되었습니다. 목록 화면으로 이동합니다.");
-            // 분석이 완료되는 데 시간이 걸릴 수 있으므로 일단 목록으로 이동
-            // 백엔드가 ID를 리턴해주지 않으므로 상세 페이지로 바로 못 감
             navigate('/ai-reports');
 
         } catch (error) {
             console.error("분석 요청 실패:", error);
+            // 415 Error (Media Type) 발생 시 백엔드가 JSON만 받을 수도 있음
             toast.error("분석 요청 중 오류가 발생했습니다.");
         } finally {
             setIsSubmitting(false);

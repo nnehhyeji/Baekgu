@@ -2,19 +2,15 @@ import api from './axios';
 import { API_URLS } from '../constants/apiUrls';
 
 // 1. 맞춤 공고 리포트 분석 요청 (POST)
-// Request Body가 Snake Case여야 함에 유의
-export const requestAiAnalysis = async (data) => {
-    // CamelCase -> snake_case 변환
-    const requestBody = {
-        owner_list: data.ownerList || [],
-        repo_list: data.repoList || [],
-        user_input_list: data.userInputList || [],
-        position_list: data.positionList || [],
-        framework_list: data.frameworkList || []
-    };
-
+// 파일 첨부가 가능하도록 FormData 사용
+export const requestAiAnalysis = async (formData) => {
     try {
-        const response = await api.post(API_URLS.AI_REPORT.ANALYSIS, requestBody);
+        // formData는 이미 호출하는 쪽에서 다 구성해서 옴
+        const response = await api.post(API_URLS.AI_REPORT.ANALYSIS, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
         return response.data;
     } catch (error) {
         throw error;
