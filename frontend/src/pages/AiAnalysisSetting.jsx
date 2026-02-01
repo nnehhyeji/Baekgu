@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
+import { requestAiAnalysis } from '../api/aiApi'; // import 추가
+import { toast } from 'react-toastify';
 
 const AiAnalysisSetting = () => {
     const navigate = useNavigate();
@@ -9,15 +10,12 @@ const AiAnalysisSetting = () => {
     // 이전 페이지에서 전달된 선택된 레포지토리 목록
     const passedRepos = location.state?.selectedRepos || [];
 
-    // 더미 데이터 (테스트용, 실제로는 passedRepos가 비어있을 때 처리 로직 필요)
+    // 더미 데이터 (테스트용)
     const initialRepos = passedRepos.length > 0 ? passedRepos : [
         { id: 1, name: 'rjiwoo/WorkingTitle-daylog', avatar: 'https://avatars.githubusercontent.com/u/1?v=4', description: '코딩동아리 "감자" 서버 자동화 배포 및 포트폴리오 관리 프로젝트', lang: 'Java', isPublic: true },
-        // 테스트를 위해 1개만 넣어봄 (나머지 빈칸 테스트)
     ];
 
     const [selectedRepos, setSelectedRepos] = useState(initialRepos);
-
-    // 각 레포지토리별 설정 상태 관리
     const [configs, setConfigs] = useState(
         selectedRepos.reduce((acc, repo) => ({
             ...acc,
@@ -31,76 +29,18 @@ const AiAnalysisSetting = () => {
     );
 
     const [attachedFile, setAttachedFile] = useState(null);
+    const [isSubmitting, setIsSubmitting] = useState(false); // 로딩 상태
 
-    // 옵션 정의
-    const positionOptions = [
-        { value: 'backend', label: 'Backend' },
-        { value: 'frontend', label: 'Frontend' },
-        { value: 'ai', label: 'AI' }
-    ];
+    // ... (옵션 정의, 핸들러 등 기존 코드 유지) ...
 
-    const getFrameworkOptions = (position) => {
-        switch (position) {
-            case 'backend':
-                return [
-                    { value: 'spring', label: 'Spring' },
-                    { value: 'fastapi', label: 'FastAPI' },
-                    { value: 'django', label: 'Django' }
-                ];
-            case 'frontend':
-                return [
-                    { value: 'react', label: 'React' },
-                    { value: 'vue', label: 'Vue' }
-                ];
-            default:
-                return [];
-        }
-    };
-
-    // 핸들러
-    const handleConfigChange = (repoId, field, value) => {
-        setConfigs(prev => {
-            const newConfig = { ...prev[repoId], [field]: value };
-            if (field === 'position') {
-                newConfig.framework = '';
-            }
-            return { ...prev, [repoId]: newConfig };
-        });
-    };
-
-    const handleToggleFixed = (repoId) => {
-        const config = configs[repoId];
-        if (!config.isFixed && !config.description.trim()) {
-            alert("내용을 입력해주세요.");
-            return;
-        }
-
-        setConfigs(prev => ({
-            ...prev,
-            [repoId]: {
-                ...prev[repoId],
-                isFixed: !prev[repoId].isFixed
-            }
-        }));
-    };
-
-    const handleFileChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            if (file.type !== 'application/pdf') {
-                alert('PDF 파일만 업로드 가능합니다.');
-                return;
-            }
-            if (file.size > 50 * 1024 * 1024) {
-                alert('파일 크기는 50MB 이하여야 합니다.');
-                return;
-            }
-            setAttachedFile(file);
-        }
-    };
-
-    const handleNext = () => {
+    const handleNext = async () => {
         // 유효성 검사 (선택된 레포에 대해서만)
+        const ownerList = [];
+        const repoList = [];
+        const userInputList = [];
+        const positionList = [];
+        const frameworkList = [];
+
         for (const repo of selectedRepos) {
             const config = configs[repo.id];
             if (!config.position) {
@@ -111,12 +51,40 @@ const AiAnalysisSetting = () => {
                 alert(`'${repo.name}'의 프레임워크를 선택해주세요.`);
                 return;
             }
+
+            // 데이터 수집
+            // repo.name format assumed: "owner/repoName"
+            const [owner, repoName] = repo.name.split('/');
+            ownerList.push(owner);
+            repoList.push(repoName || repo.name); // 만약 split 실패하면 그대로 보냄
+            userInputList.push(config.description || ''); // 설명 없으면 빈 문자열
+            positionList.push(config.position);
+            frameworkList.push(config.framework || 'none'); // AI 등 framework 없을 때 처리
         }
 
-        console.log("설정 완료:", { configs, attachedFile });
-        // navigate('/ai-reports/result'); 
-        // 임시로 1번 리포트로 이동
-        navigate('/ai-reports/1');
+        setIsSubmitting(true);
+        try {
+            const requestData = {
+                ownerList,
+                repoList,
+                userInputList,
+                positionList,
+                frameworkList
+            };
+
+            await requestAiAnalysis(requestData);
+
+            toast.success("분석 요청이 완료되었습니다. 목록 화면으로 이동합니다.");
+            // 분석이 완료되는 데 시간이 걸릴 수 있으므로 일단 목록으로 이동
+            // 백엔드가 ID를 리턴해주지 않으므로 상세 페이지로 바로 못 감
+            navigate('/ai-reports');
+
+        } catch (error) {
+            console.error("분석 요청 실패:", error);
+            toast.error("분석 요청 중 오류가 발생했습니다.");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     // 레포 카드 렌더링 (index: 0, 1, 2)

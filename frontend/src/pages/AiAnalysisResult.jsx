@@ -5,68 +5,15 @@ import Button from '../components/common/Button';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
 import RepositoryCard from '../components/features/ai-analysis/RepositoryCard';
 import AnalysisSection from '../components/features/ai-analysis/AnalysisSection';
+import { getAiAnalysisDetail } from '../api/aiApi';
 
-// 더미 데이터 (디자인 시안 내용 반영)
-const MOCK_REPORT = {
-    id: 1,
-    date: '2025.01.29',
-    repos: [
-        {
-            id: 'A',
-            name: 'A repository',
-            description: '회원의 재무 관리 및 목표 저축을 지원하는 서비스'
-        },
-        {
-            id: 'B',
-            name: 'B repository',
-            description: '학습자의 학업 성취도 관리 및 개인별 맞춤형 학습 목표 달성을 지원하는 서비스'
-        },
-        {
-            id: 'C',
-            name: 'C repository',
-            description: '숙박 시설의 운영 자산 관리 및 객실 점유율 최적화를 지원하는 서비스'
-        }
-    ],
-    reason: '해당 개발자는 Spring Boot와 Spring Data JPA를 활용하여 회원의 재무 관리 및 목표 저축 서비스 개발에 참여했습니다. RESTful API 설계 및 구현, 데이터베이스 연동을 통한 비즈니스 로직 구현, 트랜잭션 관리에 대한 기본적인 이해를 갖추고 있으며, 코드 가독성 및 재사용성 향상을 위한 개선점에 대한 인식을 보여줍니다. 명확한 커밋 메시지 작성 시도를 통해 협업을 위한 기본 소통 방식을 이해하고 있으나, 일관성 있는 개발 프로세스 구축을 위한 추가적인 경험이 요구됩니다.',
-    recommendedJobs: [
-        {
-            id: 1,
-            company: '빗썸',
-            companyName: '빗썸',
-            title: '백엔드 개발자',
-            image: 'https://placehold.co/400x300/orange/white?text=Bithumb',
-            tags: ['서울 강남구', '경력'],
-            startDate: '2025-01-20T09:00:00',
-            endDate: '2025-02-28T18:00:00',
-            viewCount: 1234,
-            bookmarkCount: 56,
-        },
-        {
-            id: 2,
-            company: '룩핀',
-            companyName: '룩핀',
-            title: '백엔드 개발자',
-            image: 'https://placehold.co/400x300/blue/white?text=LOOKPIN',
-            tags: ['서울 강남구', '신입'],
-            startDate: '2025-01-25T09:00:00',
-            endDate: '2025-02-15T18:00:00',
-            viewCount: 890,
-            bookmarkCount: 32,
-        },
-        {
-            id: 3,
-            company: '무신사페이먼츠',
-            companyName: '무신사페이먼츠',
-            title: 'DevOps Engineer',
-            image: 'https://placehold.co/400x300/black/white?text=Musinsa',
-            tags: ['서울 성동구', '경력'],
-            startDate: '2025-01-10T09:00:00',
-            endDate: '2025-02-10T18:00:00',
-            viewCount: 2341,
-            bookmarkCount: 89,
-        },
-    ]
-};
+// 더미 데이터 (백엔드 API 미완성 부분 채용)
+const MOCK_REPOS = [
+    { id: 'mock1', name: 'Repository Info Missing', description: '레포지토리 정보를 불러올 수 없습니다 (API 미구현)' }
+];
+const MOCK_JOBS = [
+    // 추천 공고 API 연결 전까지 비워두거나 더미 보여줌
+];
 
 const AiAnalysisResult = () => {
     const { id } = useParams();
@@ -76,13 +23,37 @@ const AiAnalysisResult = () => {
     const [selectedJob, setSelectedJob] = useState(null);
 
     useEffect(() => {
-        // 실제로는 API 호출이 들어갈 곳
-        const timer = setTimeout(() => {
-            setReport(MOCK_REPORT);
-            setLoading(false);
-        }, 500);
+        const fetchReport = async () => {
+            try {
+                // 1. 리포트 본문(추천 이유) 조회
+                const detailData = await getAiAnalysisDetail(id);
+                // API Response: { message, data: { userIdentity: "..." } }
 
-        return () => clearTimeout(timer);
+                // 2. 리포트 데이터 구성
+                if (detailData?.data) {
+                    setReport({
+                        id: id,
+                        // date, repos, recommendedJobs는 현재 API에서 주지 않음 -> 더미/공백 처리
+                        date: new Date().toLocaleDateString().replace(/\./g, '').split(' ').join('.'), // 임시 오늘 날짜
+                        repos: MOCK_REPOS,
+                        reason: detailData.data.userIdentity || "분석 내용이 없습니다.",
+                        recommendedJobs: MOCK_JOBS
+                    });
+                } else {
+                    setReport(null); // 데이터 없음
+                }
+            } catch (error) {
+                console.error("리포트 상세 조회 실패:", error);
+                // setReport(null); // 에러 시 처리
+                // 데모를 위해 더미라도 보여줄지, 에러 화면 보여줄지 결정 -> 에러 화면
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (id) {
+            fetchReport();
+        }
     }, [id]);
 
     if (loading) {
@@ -95,8 +66,9 @@ const AiAnalysisResult = () => {
 
     if (!report) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-white">
+            <div className="min-h-screen flex items-center justify-center bg-white flex-col gap-4">
                 <p>리포트를 찾을 수 없습니다.</p>
+                <Button onClick={() => navigate('/ai-reports')}>목록으로</Button>
             </div>
         );
     }
