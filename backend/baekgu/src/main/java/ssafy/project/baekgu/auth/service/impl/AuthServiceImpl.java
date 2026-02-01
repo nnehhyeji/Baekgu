@@ -3,7 +3,9 @@ package ssafy.project.baekgu.auth.service.impl;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.*;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -25,16 +27,22 @@ import ssafy.project.baekgu.auth.service.jwt.JwtTokenProvider;
 import ssafy.project.baekgu.auth.service.jwt.RedisJwtService;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.common.utils.Commons;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
 import ssafy.project.baekgu.job.repository.JobBookmarkFolderRepository;
+import ssafy.project.baekgu.user.entity.BlackListUser;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
+import ssafy.project.baekgu.user.repository.BlackListUserRepository;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 
+import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
+@Slf4j
 @Transactional
 @RestController
 @RequiredArgsConstructor
@@ -47,13 +55,16 @@ public class AuthServiceImpl implements AuthService {
     private String clientSecret;
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final AuthenticationManager authenticationManager;
-    private final JwtTokenProvider jwtTokenProvider;
-    private final RedisJwtService redisJwtService;
-    private final SocialAccountRepository socialAccountRepository; // SocialAccount 조작용
+    private final BlackListUserRepository blackListUserRepository;
+    private final SocialAccountRepository socialAccountRepository;
     private final JobBookmarkFolderRepository jobBookmarkFolderRepository;
-    private final RestTemplate restTemplate; // GitHub API 호출용
+
+    private final RestTemplate restTemplate;
+    private final RedisTemplate<String, String> redisTemplate;
+    private final RedisJwtService redisJwtService;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final AuthenticationManager authenticationManager;
 
     @Override
     public AuthResultDto login(LocalLoginRequestDto localLoginRequestDto, HttpServletRequest request, HttpServletResponse response) {
@@ -99,6 +110,22 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void logout(Long userId) {
         redisJwtService.delete(userId);
+    }
+
+    @Override
+    public void reportInvalidAccess(Long userId, String email, String ip) {
+        String key = Commons.VIOLATION_PREFIX + (userId != null ? userId : email);
+
+        Long count = redisTemplate.opsForValue().increment(key);
+        if (count != null && count == 1) {
+            redisTemplate.expire(key, Commons.BAN_WINDOW_MINUTES, TimeUnit.MINUTES);
+        }
+
+        log.warn("⚠️ 위반 감지 [{}]: {}회 위반", (userId != null ? userId : email), count);
+
+        if (count != null && count >= Commons.MAX_ATTEMPTS) {
+            executeBlacklist(userId, email, ip);
+        }
     }
 
     @Transactional
@@ -242,6 +269,30 @@ public class AuthServiceImpl implements AuthService {
         );
         CustomUserDetails customUserDetails = new CustomUserDetails(user.getId(), user.getEmail(), "", authorities);
         return new UsernamePasswordAuthenticationToken(customUserDetails, null, authorities);
+    }
+
+    private void executeBlacklist(Long userId, String email, String ip) {
+        BlackListUser blackListUser = BlackListUser.builder()
+                .userId(userId)
+                .email(email)
+                .userIp(ip)
+                .blockedAt(LocalDateTime.now())
+                .build();
+
+        blackListUserRepository.save(blackListUser);
+
+        // 현재 로그인 중이라면 강제 로그아웃 (RT 삭제)
+        if (userId != null) {
+            redisJwtService.delete(userId);
+        }
+
+        log.warn("🚫 블랙리스트 등록 완료: UserID={}, Email={}", userId, email);
+    }
+
+    public boolean isBlocked(Long userId, String email) {
+        if (email != null && blackListUserRepository.existsByEmail(email)) return true;
+        if (userId != null && blackListUserRepository.existsByUserId(userId)) return true;
+        return false;
     }
 
 

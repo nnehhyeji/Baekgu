@@ -13,4 +13,6 @@ public interface AuthService {
 
     void logout(Long userId);
 
+    void reportInvalidAccess(Long userId, String email, String ip);
+
 }
