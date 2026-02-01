@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import { requestAiAnalysis } from '../api/aiApi'; // import 추가
@@ -32,15 +33,71 @@ const AiAnalysisSetting = () => {
     const [attachedFile, setAttachedFile] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false); // 로딩 상태
 
-    // ... (옵션 정의, 핸들러 등 기존 코드 유지) ...
+    // 옵션 정의
+    const positionOptions = [
+        { value: 'backend', label: 'Backend' },
+        { value: 'frontend', label: 'Frontend' },
+        { value: 'ai', label: 'AI' }
+    ];
+
+    const getFrameworkOptions = (position) => {
+        switch (position) {
+            case 'backend':
+                return [
+                    { value: 'spring', label: 'Spring' },
+                    { value: 'fastapi', label: 'FastAPI' },
+                    { value: 'django', label: 'Django' }
+                ];
+            case 'frontend':
+                return [
+                    { value: 'react', label: 'React' },
+                    { value: 'vue', label: 'Vue' }
+                ];
+            default:
+                return [];
+        }
+    };
+
+    const handleConfigChange = (repoId, field, value) => {
+        setConfigs(prev => {
+            const newConfig = { ...prev[repoId], [field]: value };
+
+            // 포지션 변경 시 프레임워크 초기화
+            if (field === 'position') {
+                newConfig.framework = '';
+            }
+
+            return { ...prev, [repoId]: newConfig };
+        });
+    };
+
+    const handleToggleFixed = (repoId) => {
+        setConfigs(prev => ({
+            ...prev,
+            [repoId]: {
+                ...prev[repoId],
+                isFixed: !prev[repoId].isFixed
+            }
+        }));
+    };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setAttachedFile(file);
+        }
+    };
 
     const handleNext = async () => {
         // 유효성 검사 및 데이터 수집
-        const formData = new FormData();
-
-        // 임시 배열에 먼저 담고 나중에 FormData에 추가 (디버깅 용이성)
-        // 혹은 바로 append 해도 됨. 여기서는 바로 append 방식 사용.
-        // 주의: 백엔드가 List<String>을 받으려면 같은 키로 여러 번 append 해야 함.
+        // User 명세에 따라 JSON Body로 전송
+        const requestBody = {
+            owner_list: [],
+            repo_list: [],
+            user_input_list: [],
+            position_list: [],
+            framework_list: []
+        };
 
         for (const repo of selectedRepos) {
             const config = configs[repo.id];
@@ -65,22 +122,20 @@ const AiAnalysisSetting = () => {
                 }
             }
 
-            // FormData에 추가 (백엔드 @RequestParam List<String> ... 대응)
-            formData.append('owner_list', owner);
-            formData.append('repo_list', repoName);
-            formData.append('user_input_list', config.description || '');
-            formData.append('position_list', config.position);
-            formData.append('framework_list', config.framework || 'none');
+            // JSON 배열에 추가
+            requestBody.owner_list.push(owner);
+            requestBody.repo_list.push(repoName);
+            requestBody.user_input_list.push(config.description || '');
+            requestBody.position_list.push(config.position);
+            requestBody.framework_list.push(config.framework || 'none');
         }
 
-        // 파일 첨부
-        if (attachedFile) {
-            formData.append('file', attachedFile);
-        }
+        // 파일 첨부는 현재 JSON 명세에 없으므로 제외 (백엔드 스펙 확인 불명확)
+        // if (attachedFile) { ... } 
 
         setIsSubmitting(true);
         try {
-            await requestAiAnalysis(formData);
+            await requestAiAnalysis(requestBody);
 
             toast.success("분석 요청이 완료되었습니다. 목록 화면으로 이동합니다.");
             navigate('/ai-reports');
@@ -88,17 +143,8 @@ const AiAnalysisSetting = () => {
         } catch (error) {
             console.error("분석 요청 실패:", error);
 
-            // 백엔드에서 내려준 구체적인 에러 메시지가 있다면 사용자에게 표시
             const errorMessage = error.response?.data?.message || "분석 요청 중 오류가 발생했습니다.";
-
-            // 파일 관련 에러 힌트 (415, 413 등)
-            if (error.response?.status === 413) {
-                toast.error("파일 크기가 너무 큽니다. (50MB 이하)");
-            } else if (error.response?.status === 415) {
-                toast.error("지원하지 않는 파일 형식입니다. (또는 서버 설정 확인 필요)");
-            } else {
-                toast.error(errorMessage);
-            }
+            toast.error(errorMessage);
         } finally {
             setIsSubmitting(false);
         }
