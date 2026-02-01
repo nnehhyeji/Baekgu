@@ -1,0 +1,115 @@
+stages:
+  - build
+  - deploy
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+
+variables:
+  TAG: "$CI_COMMIT_SHORT_SHA"
+
+.docker_job: &docker_job
+  tags: [docker]
+  image: docker:27
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+
+.build_template: &build_template
+  <<: *docker_job
+  stage: build
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE/$IMAGE_NAME:$TAG" "$BUILD_CONTEXT"
+    - docker push "$CI_REGISTRY_IMAGE/$IMAGE_NAME:$TAG"
+    # 초기/편의용: develop 태그도 함께 유지
+    - docker tag "$CI_REGISTRY_IMAGE/$IMAGE_NAME:$TAG" "$CI_REGISTRY_IMAGE/$IMAGE_NAME:develop"
+    - docker push "$CI_REGISTRY_IMAGE/$IMAGE_NAME:develop"
+
+build-backend:
+  <<: *build_template
+  variables:
+    IMAGE_NAME: "backend"
+    BUILD_CONTEXT: "backend/baekgu"
+  rules:
+    - changes:
+        - backend/**/*
+        - .gitlab-ci.yml
+
+build-fastapi:
+  <<: *build_template
+  variables:
+    IMAGE_NAME: "fastapi"
+    BUILD_CONTEXT: "fastapi"
+  rules:
+    - changes:
+        - fastapi/**/*
+        - .gitlab-ci.yml
+
+build-frontend:
+  <<: *build_template
+  variables:
+    IMAGE_NAME: "frontend"
+    BUILD_CONTEXT: "frontend"
+  rules:
+    - changes:
+        - frontend/**/*
+        - .gitlab-ci.yml
+
+build-ai-worker:
+  <<: *build_template
+  variables:
+    IMAGE_NAME: "ai-worker"
+    BUILD_CONTEXT: "AI"
+  rules:
+    - changes:
+        - AI/**/*
+        - .gitlab-ci.yml
+
+deploy-develop:
+  stage: deploy
+  tags: [docker]
+  image: alpine:3.20
+  needs:
+    - job: build-backend
+      optional: true
+    - job: build-fastapi
+      optional: true
+    - job: build-frontend
+      optional: true
+    - job: build-ai-worker
+      optional: true
+  before_script:
+    - apk add --no-cache openssh-client bash
+    - eval "$(ssh-agent -s)"
+    - echo "$EC2_SSH_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+  script:
+    - |
+      ssh "$EC2_USER@$EC2_HOST" bash -lc "
+        set -euo pipefail
+        cd '$DEPLOY_PATH'
+
+        # EC2에서 Registry 로그인 후 pull
+        echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin '$CI_REGISTRY'
+
+        # 커밋 SHA로 태그 갱신 (실무 표준)
+        sed -i 's/^BACKEND_TAG=.*/BACKEND_TAG=$TAG/' .env || echo 'BACKEND_TAG=$TAG' >> .env
+        sed -i 's/^FASTAPI_TAG=.*/FASTAPI_TAG=$TAG/' .env || echo 'FASTAPI_TAG=$TAG' >> .env
+        sed -i 's/^FRONTEND_TAG=.*/FRONTEND_TAG=$TAG/' .env || echo 'FRONTEND_TAG=$TAG' >> .env
+        sed -i 's/^AI_WORKER_TAG=.*/AI_WORKER_TAG=$TAG/' .env || echo 'AI_WORKER_TAG=$TAG' >> .env
+
+        docker compose -f docker-compose.prod.yml pull
+        docker compose -f docker-compose.prod.yml up -d --remove-orphans
+        docker image prune -f
+      "
+
+print-registry-path:
+  stage: build
+  tags: [docker]
+  image: alpine:3.20
+  script:
+    - echo "CI_REGISTRY=$CI_REGISTRY"
+    - echo "CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
