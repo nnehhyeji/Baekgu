@@ -2,69 +2,114 @@ stages:
   - build
   - deploy
 
-variables:
-  DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: ""
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
 
-# Template for building Docker images
-.build_template: &build_definition
-  stage: build
-  image: docker:stable
-  services:
-    - docker:dind
+variables:
+  TAG: "$CI_COMMIT_SHORT_SHA"
+
+.docker_job: &docker_job
+  tags: [docker]
+  image: docker:27
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+
+.build_template: &build_template
+  <<: *docker_job
+  stage: build
   script:
-    - docker build -t "$CI_REGISTRY_IMAGE/$SERVICE_NAME:latest" $BUILD_CONTEXT
-    - docker push "$CI_REGISTRY_IMAGE/$SERVICE_NAME:latest"
+    - docker build -t "$CI_REGISTRY_IMAGE/$IMAGE_NAME:$TAG" "$BUILD_CONTEXT"
+    - docker push "$CI_REGISTRY_IMAGE/$IMAGE_NAME:$TAG"
+    # 초기/편의용: develop 태그도 함께 유지
+    - docker tag "$CI_REGISTRY_IMAGE/$IMAGE_NAME:$TAG" "$CI_REGISTRY_IMAGE/$IMAGE_NAME:develop"
+    - docker push "$CI_REGISTRY_IMAGE/$IMAGE_NAME:develop"
 
 build-backend:
-  <<: *build_definition
+  <<: *build_template
   variables:
-    SERVICE_NAME: backend
-    BUILD_CONTEXT: ./backend/baekgu
+    IMAGE_NAME: "backend"
+    BUILD_CONTEXT: "backend/baekgu"
+  rules:
+    - changes:
+        - backend/**/*
+        - .gitlab-ci.yml
 
 build-fastapi:
-  <<: *build_definition
+  <<: *build_template
   variables:
-    SERVICE_NAME: fastapi
-    BUILD_CONTEXT: ./fastapi
+    IMAGE_NAME: "fastapi"
+    BUILD_CONTEXT: "fastapi"
+  rules:
+    - changes:
+        - fastapi/**/*
+        - .gitlab-ci.yml
 
 build-frontend:
-  <<: *build_definition
+  <<: *build_template
   variables:
-    SERVICE_NAME: frontend
-    BUILD_CONTEXT: ./frontend
+    IMAGE_NAME: "frontend"
+    BUILD_CONTEXT: "frontend"
+  rules:
+    - changes:
+        - frontend/**/*
+        - .gitlab-ci.yml
 
 build-ai-worker:
-  <<: *build_definition
+  <<: *build_template
   variables:
-    SERVICE_NAME: ai-worker
-    BUILD_CONTEXT: ./AI
+    IMAGE_NAME: "ai-worker"
+    BUILD_CONTEXT: "AI"
+  rules:
+    - changes:
+        - AI/**/*
+        - .gitlab-ci.yml
 
-deploy-to-ec2:
+deploy-develop:
   stage: deploy
-  image: ubuntu:latest
+  tags: [docker]
+  image: alpine:3.20
+  needs:
+    - job: build-backend
+      optional: true
+    - job: build-fastapi
+      optional: true
+    - job: build-frontend
+      optional: true
+    - job: build-ai-worker
+      optional: true
   before_script:
-    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
-    - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - ssh-keyscan -H $EC2_IP >> ~/.ssh/known_hosts
+    - apk add --no-cache openssh-client bash
+    - eval "$(ssh-agent -s)"
+    - echo "$EC2_SSH_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
   script:
-    # Copy the docker-compose.yml to the server
-    - scp docker-compose.yml $SSH_USER@$EC2_IP:/home/$SSH_USER/docker-compose.yml
-    
-    # Connect and Deploy
     - |
-      ssh $SSH_USER@$EC2_IP "
-        export CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE
-        export GMS_API_KEY=$GMS_API_KEY
-        echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin $CI_REGISTRY
-        docker-compose pull
-        docker-compose up -d --remove-orphans
+      ssh "$EC2_USER@$EC2_HOST" bash -lc "
+        set -euo pipefail
+        cd '$DEPLOY_PATH'
+
+        # EC2에서 Registry 로그인 후 pull
+        echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin '$CI_REGISTRY'
+
+        # 커밋 SHA로 태그 갱신 (실무 표준)
+        sed -i 's/^BACKEND_TAG=.*/BACKEND_TAG=$TAG/' .env || echo 'BACKEND_TAG=$TAG' >> .env
+        sed -i 's/^FASTAPI_TAG=.*/FASTAPI_TAG=$TAG/' .env || echo 'FASTAPI_TAG=$TAG' >> .env
+        sed -i 's/^FRONTEND_TAG=.*/FRONTEND_TAG=$TAG/' .env || echo 'FRONTEND_TAG=$TAG' >> .env
+        sed -i 's/^AI_WORKER_TAG=.*/AI_WORKER_TAG=$TAG/' .env || echo 'AI_WORKER_TAG=$TAG' >> .env
+
+        docker compose -f docker-compose.prod.yml pull
+        docker compose -f docker-compose.prod.yml up -d --remove-orphans
         docker image prune -f
       "
-  only:
-    - develop
+
+print-registry-path:
+  stage: build
+  tags: [docker]
+  image: alpine:3.20
+  script:
+    - echo "CI_REGISTRY=$CI_REGISTRY"
+    - echo "CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
