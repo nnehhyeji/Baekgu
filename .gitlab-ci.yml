@@ -4,7 +4,7 @@ stages:
 
 variables:
   REGISTRY: "registry.lab.ssafy.com"
-  REGISTRY_IMAGE: "registry.lab.ssafy.com/s14-webmobile2-sub1/S14P11B111"
+  REGISTRY_IMAGE: "registry.lab.ssafy.com/s14-webmobile2-sub1/s14p11b111"
 
 runner-docker-smoke-test:
   stage: build
