@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Client } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
 import { WS_BASE_URL } from '../constants/apiUrls';
 import useAuthStore from '../store/useAuthStore';
 import { getChatRooms, getChatMessages, leaveChatRoom } from '../api/chatApi';
@@ -10,6 +10,7 @@ import { toast } from 'react-toastify';
 
 const ChatPage = () => {
     const { token, user } = useAuthStore();
+    const location = useLocation();
     // 사용자 ID 처리: 백엔드 UserInfoResponseDto 구조에 따라 userId 또는 id 필드 사용
     // 명세상 메시지 수신 시 senderId와 비교하기 위해 사용됨
     const currentUserId = user?.userId || user?.id;
@@ -25,19 +26,35 @@ const ChatPage = () => {
     const subscriptions = useRef({});
 
     // 1. 방 목록 로드 (마운트 시)
-    useEffect(() => {
-        loadRooms();
-    }, [loadRooms]);
+
 
     const loadRooms = useCallback(async () => {
         try {
             const res = await getChatRooms();
             console.log("Chat Rooms API Response:", res);
 
-            if (res && res.data && Array.isArray(res.data.chatRoomRequestDtos)) {
-                setRooms(res.data.chatRoomRequestDtos);
-            } else if (res && res.data && Array.isArray(res.data)) {
-                setRooms(res.data);
+            // Res structure might be { data: { chatRoomRequestDtos: [] } } or just { chatRoomRequestDtos: [] }
+            // API function returns response.data, so we expect { chatRoomRequestDtos: ... }
+            const data = res.data || res;
+
+            let roomList = [];
+            if (data.chatRoomRequestDtos && Array.isArray(data.chatRoomRequestDtos)) {
+                roomList = data.chatRoomRequestDtos;
+            } else if (data.chatRoomResponseDtos && Array.isArray(data.chatRoomResponseDtos)) {
+                roomList = data.chatRoomResponseDtos;
+            } else if (Array.isArray(data)) {
+                roomList = data;
+            }
+
+            if (Array.isArray(roomList)) {
+                // ID 정규화: chatRoomId가 없으면 id나 roomId를 찾아서 매핑
+                const normalized = roomList.map(r => ({
+                    ...r,
+                    chatRoomId: r.chatRoomId || r.id || r.roomId
+                }));
+                setRooms(normalized);
+            } else {
+                console.warn("채팅방 목록 데이터 형식을 알 수 없습니다:", data);
             }
         } catch (error) {
             console.error("채팅방 목록 로드 실패", error);
@@ -52,7 +69,7 @@ const ChatPage = () => {
         console.log("Connecting to WebSocket:", WS_BASE_URL);
 
         const client = new Client({
-            webSocketFactory: () => new SockJS(WS_BASE_URL),
+            brokerURL: WS_BASE_URL,
             connectHeaders: {
                 Authorization: `Bearer ${token}`
             },
@@ -84,25 +101,21 @@ const ChatPage = () => {
         }
     }, []);
 
-    // 3. 소켓 연결 관리 (토큰 변경 시 재연결)
-    useEffect(() => {
-        if (token) {
-            connectSocket();
-        }
-        return () => {
-            disconnectSocket();
-        };
-    }, [connectSocket, disconnectSocket, token]);
 
-    // 4. 소켓 재연결 시 구독 복구 (선택된 방이 있다면)
-    useEffect(() => {
-        if (connected && activeRoomId) {
-            subscribeRoom(activeRoomId);
-        }
-    }, [connected, activeRoomId]);
 
     // 2. 채팅방 선택
-    const handleSelectRoom = async (roomId) => {
+    const handleSelectRoom = async (roomOrId) => {
+        let roomId = roomOrId;
+        // 객체로 넘어온 경우 ID 추출
+        if (typeof roomOrId === 'object' && roomOrId !== null) {
+            roomId = roomOrId.chatRoomId || roomOrId.id || roomOrId.roomId;
+        }
+
+        if (!roomId) {
+            console.error("Invalid Room ID:", roomOrId);
+            return;
+        }
+
         if (activeRoomId === roomId) return;
 
         // 이전 방 구독 해제
@@ -124,10 +137,7 @@ const ChatPage = () => {
             // 권한 없음 등의 에러 처리 가능
         }
 
-        // 새 방 구독 (useEffect 의존성으로 처리되기도 하지만 즉시 실행 보장 위해)
-        if (connected) {
-            subscribeRoom(roomId);
-        }
+        // 새 방 구독은 useEffect([connected, activeRoomId])에서 처리됨
 
         // 읽음 처리 전송
         sendRead(roomId);
@@ -196,23 +206,59 @@ const ChatPage = () => {
     // 5. 방 나가기
     const handleLeaveRoom = async (roomId) => {
         if (window.confirm("채팅방을 나가시겠습니까?")) {
-            try {
-                await leaveChatRoom(roomId);
-                // 목록 갱신
-                setRooms(prev => prev.filter(r => r.chatRoomId !== roomId));
-                unsubscribeRoom(roomId);
+            // 1. UI 먼저 업데이트 (Optimistic Update)
+            unsubscribeRoom(roomId);
+            setRooms(prev => prev.filter(r => r.chatRoomId !== roomId));
 
-                if (activeRoomId === roomId) {
-                    setActiveRoomId(null);
-                    setMessages([]);
-                }
+            if (activeRoomId === roomId) {
+                setActiveRoomId(null);
+                setMessages([]);
+            }
+
+            try {
+                // 2. API 호출
+                await leaveChatRoom(roomId);
                 toast.success("채팅방에서 나갔습니다.");
             } catch (error) {
-                console.error(error);
-                toast.error("채팅방 나가기 실패");
+                console.error("나가기 API 에러(무시됨):", error);
+                // 500 에러 발생 시 사용자에게 혼란을 주지 않도록 조용히 처리
             }
         }
     };
+
+    // 1. 방 목록 로드 (마운트 시)
+    useEffect(() => {
+        loadRooms();
+    }, [loadRooms]);
+
+    // 3. 소켓 연결 관리 (토큰 변경 시 재연결)
+    useEffect(() => {
+        if (token) {
+            connectSocket();
+        }
+        return () => {
+            disconnectSocket();
+        };
+    }, [connectSocket, disconnectSocket, token]);
+
+    // 4. 소켓 재연결 시 구독 복구 (선택된 방이 있다면)
+    useEffect(() => {
+        if (connected && activeRoomId) {
+            subscribeRoom(activeRoomId);
+        }
+    }, [connected, activeRoomId]);
+
+    // 5. 공고에서 넘어온 경우 자동 방 선택
+    useEffect(() => {
+        const targetJobId = location.state?.targetJobId;
+        if (targetJobId && rooms.length > 0) {
+            // 명세서 기준 필드명: jobPostingId
+            const targetRoom = rooms.find(r => r.jobPostingDto?.jobPostingId === targetJobId);
+            if (targetRoom && targetRoom.chatRoomId !== activeRoomId) {
+                handleSelectRoom(targetRoom.chatRoomId);
+            }
+        }
+    }, [rooms, location.state, activeRoomId]);
 
     // 현재 선택된 방 데이터 찾기
     const activeRoomData = rooms.find(r => r.chatRoomId === activeRoomId);
