@@ -5,14 +5,14 @@ import ssafy.project.baekgu.coverLetter.entity.PostingQuestionVersion;
 
 public record AnswerVersionResponseDto(
     Long versionId,
-    String versionName,
+    Long versionName,
     LocalDateTime createdAt,
     LocalDateTime modifiedAt
 ) {
     public static AnswerVersionResponseDto from(PostingQuestionVersion postingQuestionVersion) {
         return new AnswerVersionResponseDto(
             postingQuestionVersion.getId(),
-            postingQuestionVersion.getVersionName().toString(),
+            postingQuestionVersion.getVersionName(),
             postingQuestionVersion.getCreatedAt(),
             postingQuestionVersion.getModifiedAt()
         );

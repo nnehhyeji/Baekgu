@@ -121,8 +121,7 @@ public class CoverLetterQueryRepositoryImpl implements CoverLetterQueryRepositor
             jpId,
             t.get(jobPosting.companyName),
             t.get(jobPosting.jobRole),
-            t.get(jobPosting.employmentEndDate),
-            questions
+            t.get(jobPosting.employmentEndDate)
         );
 
         return new CoverLetterResponseDto(
@@ -131,7 +130,8 @@ public class CoverLetterQueryRepositoryImpl implements CoverLetterQueryRepositor
             t.get(coverLetter.jobPostingCreatedAt),
             t.get(coverLetter.jobPostingModifiedAt),
             String.valueOf(t.get(coverLetter.coverLetterStatus)),
-            jobDto
+            jobDto,
+            questions
         );
     }
 

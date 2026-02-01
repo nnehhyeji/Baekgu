@@ -148,9 +148,6 @@ public class CoverLetterServiceImpl implements CoverLetterService {
     @Override
     public CoverLetterResponseDto getCoverLetterQuestions(Long userId, Long coverLetterId) {
 
-        User user = userRepository.findById(userId)
-            .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
-
         CoverLetter coverLetter = coverLetterRepository.findByIdAndUser_Id(coverLetterId, userId)
             .orElseThrow(() -> new CustomException("해당 자소서가 존재하지 않거나, 조회 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN));
 
@@ -168,13 +165,9 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         CoverLetter coverLetter = coverLetterRepository.findByIdAndUser_Id(coverLetterId, userId)
             .orElseThrow(() -> new CustomException("해당 자소서가 존재하지 않거나, 조회 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN));
 
-        // 해당 자소서에 속한 질문인지 확인
-        CoverLetterQuestion question = coverLetterQuestionRepository.findById(questionId)
-            .orElseThrow(() -> new CustomException("해당 질문이 존재하지 않습니다.", ErrorCode.QUESTION_NOT_FOUND));
-
-        if (!question.getCoverLetter().getId().equals(coverLetterId)) {
-            throw new CustomException("해당 자소서에 속하지 않는 질문입니다.", ErrorCode.QUESTION_NOT_FOUND);
-        }
+        // 해당 자소서에 속한 질문인지 확인 (Fetch Join or Optimized Query needed for optimization, but strict requirements asked for just this change)
+        coverLetterQuestionRepository.findByIdAndCoverLetter_Id(questionId, coverLetterId)
+            .orElseThrow(() -> new CustomException("해당 질문이 존재하지 않거나, 해당 자소서에 속하지 않습니다.", ErrorCode.QUESTION_NOT_FOUND));
 
         List<PostingQuestionVersion> versions = postingQuestionVersionRepository.findAllByCoverLetterQuestion_IdOrderByVersionNameAsc(questionId);
 
