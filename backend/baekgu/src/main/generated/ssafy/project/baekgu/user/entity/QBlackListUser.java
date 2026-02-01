@@ -27,8 +27,6 @@ public class QBlackListUser extends EntityPathBase<BlackListUser> {
 
     public final NumberPath<Long> userId = createNumber("userId", Long.class);
 
-    public final StringPath userIp = createString("userIp");
-
     public QBlackListUser(String variable) {
         super(BlackListUser.class, forVariable(variable));
     }

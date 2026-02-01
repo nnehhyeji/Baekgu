@@ -6,6 +6,6 @@ public interface BlackListService {
 
     void reportInvalidAccess(User user);
 
-    boolean isBlocked(Long userId, String email);
+    boolean isBlocked(Long userId);
 
 }

@@ -73,7 +73,7 @@ public class AuthServiceImpl implements AuthService {
         user = userRepository.findByEmail(localLoginRequestDto.getEmail())
                 .orElseThrow(() -> new CustomException("존재하는 이메일이 없습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS));
 
-        if (blackListService.isBlocked(user.getId(), user.getEmail())) {
+        if (blackListService.isBlocked(user.getId())) {
             throw new CustomException("차단된 계정입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
         }
 
@@ -131,7 +131,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseGet(() -> registerNewUser(githubInfo));
 
-        if (blackListService.isBlocked(user.getId(), email)) {
+        if (blackListService.isBlocked(user.getId())) {
             throw new CustomException("차단된 계정입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
         }
 

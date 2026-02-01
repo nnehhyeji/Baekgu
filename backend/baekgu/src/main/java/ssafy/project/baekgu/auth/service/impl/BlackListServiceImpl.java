@@ -4,6 +4,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -23,90 +25,57 @@ import java.time.format.DateTimeFormatter;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
-@Transactional
-@RestController
+@Service
 @RequiredArgsConstructor
 public class BlackListServiceImpl implements BlackListService {
 
     private final RedisJwtService redisJwtService;
-    private final JwtTokenProvider jwtTokenProvider;
+    private final BlackListManager blackListManager;
     private final RedisTemplate<String, String> redisTemplate;
     private final BlackListUserRepository blackListUserRepository;
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void reportInvalidAccess(User user) {
-        // 1. 현재 쓰레드의 Request 정보를 가져옴
-        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        if (attributes == null) return;
-        HttpServletRequest request = attributes.getRequest();
+        if (user == null || user.getId() == null) return;
 
-        // 2. IP 및 URI 자동 추출
-        String ip = jwtTokenProvider.getIpFromRequest(request);
-        String requestUri = request.getRequestURI();
-
-        // 3. 위반 카운트 키 설정 (User 객체가 null일 수 있는 상황 대비)
-        String identifier = (user != null && user.getId() != null) ? String.valueOf(user.getId()) : "GUEST_" + ip;
-        String key = Commons.VIOLATION_PREFIX + identifier;
-
-        // 4. Redis 카운트 증가 및 만료 시간 설정
+        // 1. ID 기반 위반 카운트 키 설정 (IP 사용 중단)
+        String key = Commons.VIOLATION_PREFIX + user.getId();
         Long count = redisTemplate.opsForValue().increment(key);
 
-        if (count != null && count >= Commons.MAX_ATTEMPTS) {
-            executeBlacklist(user != null ? user.getId() : null, user != null ? user.getEmail() : null, ip);
-            throw new CustomException("차단된 사용자입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
-        }
-
+        // 2. 만료 시간 설정 (최초 위반 시)
         if (count != null && count == 1) {
             redisTemplate.expire(key, Commons.BAN_WINDOW_MINUTES, TimeUnit.MINUTES);
         }
 
-        // 5. 로그 출력을 위한 정보 정리
-        String userPk = (user != null && user.getId() != null) ? String.valueOf(user.getId()) : "NONE";
-        String nickname = (user != null) ? user.getNickname() : "GUEST";
-        String email = (user != null) ? user.getEmail() : "N/A";
+        // 3. 로그 정보 준비
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        String requestUri = (attributes != null) ? attributes.getRequest().getRequestURI() : "UNKNOWN";
 
-        log.warn("""
-        🚨 [SECURITY VIOLATION DETECTED]
-        - Time     : {}
-        - API      : {}
-        - User PK  : {}
-        - Nickname : {}
-        - Email    : {}
-        - Client IP: {}
-        - Count    : {}/{}
-        """,
-                now, requestUri, userPk, nickname, email, ip, count, Commons.MAX_ATTEMPTS);
-
-        // 6. 블랙리스트 실행
+        // 4. 임계치 도달 시 즉시 차단 및 예외 발생
         if (count != null && count >= Commons.MAX_ATTEMPTS) {
-            executeBlacklist(user != null ? user.getId() : null, email, ip);
+            blackListManager.executeBlacklistSave(user.getId(), user.getEmail());
+            throw new CustomException("차단된 사용자입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
         }
+
+        // 5. 실시간 보안 로그 출력 (Slack 전송 대상)
+        log.warn("""
+                        🚨 [SECURITY VIOLATION DETECTED]
+                        - Time     : {}
+                        - API      : {}
+                        - User PK  : {}
+                        - Nickname : {}
+                        - Email    : {}
+                        - Count    : {}/{}
+                        """,
+                now, requestUri, user.getId(), user.getNickname(), user.getEmail(), count, Commons.MAX_ATTEMPTS);
     }
 
     @Override
-    public boolean isBlocked(Long userId, String email) {
-        if (email != null && blackListUserRepository.existsByEmail(email)) return true;
+    public boolean isBlocked(Long userId) {
         if (userId != null && blackListUserRepository.existsByUserId(userId)) return true;
         return false;
-    }
-
-    private void executeBlacklist(Long userId, String email, String ip) {
-        BlackListUser blackListUser = BlackListUser.builder()
-                .userId(userId)
-                .email(email)
-                .userIp(ip)
-                .blockedAt(LocalDateTime.now())
-                .build();
-
-        blackListUserRepository.save(blackListUser);
-
-        // 현재 로그인 중이라면 강제 로그아웃 (RT 삭제)
-        if (userId != null) {
-            redisJwtService.delete(userId);
-        }
-
-        log.warn("🚫 블랙리스트 등록 완료: UserID={}, Email={}", userId, email);
     }
 
 }
