@@ -5,8 +5,9 @@ import useAuthStore from '../../../store/useAuthStore';
 import jobDetailImg from '../../../assets/job_detail_example.png';
 import BookmarkPopover from './BookmarkPopover';
 import { createFolder, addBookmark, removeBookmark, getFoldersWithBookmarkStatus } from '../../../api/bookmarkApi';
-import { joinChatRoom, getChatMessages } from '../../../api/chatApi';
-import { getJobPostingDetail, getJobPostingRecommendation } from '../../../api/jobApi'; // Import added
+import { joinChatRoom, getChatRooms, getChatMessages } from '../../../api/chatApi';
+import { getJobPostingDetail, getJobPostingRecommendation } from '../../../api/jobApi';
+import { formatMessageTime } from '../../../utils/dateUtils';
 import { convertCompanyType, convertCareerType } from '../../../utils/jobUtils';
 
 const JobDetailModal = ({ job, onClose }) => {
@@ -20,6 +21,8 @@ const JobDetailModal = ({ job, onClose }) => {
 
     // 폴더 목록 상태
     const [folders, setFolders] = useState([]);
+    const [chatRoom, setChatRoom] = useState(null);
+    const [recentMessages, setRecentMessages] = useState([]);
 
     // 파생 상태: 하나라도 선택되어 있으면 북마크 된 것으로 간주
     const isBookmarked = selectedFolderIds.length > 0;
@@ -27,9 +30,43 @@ const JobDetailModal = ({ job, onClose }) => {
     const [showScrollTop, setShowScrollTop] = useState(false);
     const { user } = useAuthStore();
     const userName = user?.nickname || user?.name || 'Jerry';
-    const [chatMessages, setChatMessages] = useState([]); // 채팅 미리보기 데이터
     const modalContentRef = useRef(null);
     const navigate = useNavigate();
+
+    // 채팅방 정보 확인 및 로드
+    useEffect(() => {
+        const fetchChatInfo = async () => {
+            if (!user || !job) return;
+
+            try {
+                // 1. 내 채팅방 목록 조회
+                const res = await getChatRooms();
+                const data = res.data || res;
+                // chatRoomResponseDtos 대응
+                const rooms = data.chatRoomResponseDtos || data.chatRoomRequestDtos || data || [];
+
+                // 현재 공고에 해당하는 채팅방 찾기
+                const myRoom = Array.isArray(rooms)
+                    ? rooms.find(r => String(r.jobPostingDto?.jobPostingId) === String(job.id))
+                    : null;
+
+                setChatRoom(myRoom);
+
+                // 2. 채팅방이 있다면 최근 메시지 조회
+                if (myRoom) {
+                    const msgRes = await getChatMessages(myRoom.chatRoomId);
+                    const msgData = msgRes.data || msgRes;
+                    const msgs = msgData.chatMessageResponseDtos || [];
+                    // 최근 20개 가져와서 역순 (과거->최신)
+                    setRecentMessages(msgs.slice(0, 20).reverse());
+                }
+            } catch (error) {
+                console.error("채팅 정보 로드 실패:", error);
+            }
+        };
+
+        fetchChatInfo();
+    }, [user, job]);
 
     const handleSiteClick = () => {
         // 백엔드 DTO 확인 결과 필드명: careerSiteUrl
@@ -69,12 +106,12 @@ const JobDetailModal = ({ job, onClose }) => {
 
         try {
             await joinChatRoom(job.id);
-            navigate('/chat');
+            navigate('/chat', { state: { targetJobId: job.id } });
         } catch (error) {
             console.error("채팅방 참여 실패:", error);
             // 400 or 409: 이미 참여중일 가능성 -> 채팅 페이지로 이동
             if (error.response?.status === 400 || error.response?.status === 409) {
-                navigate('/chat');
+                navigate('/chat', { state: { targetJobId: job.id } });
             } else {
                 alert("채팅방 입장에 실패했습니다.");
             }
@@ -175,32 +212,7 @@ const JobDetailModal = ({ job, onClose }) => {
                 // console.log("추천 정보 조회 실패", recError);
             }
 
-            // C. 채팅 미리보기 가져오기 (참여 여부 상관없이 조회 가능)
-            try {
-                // job.id를 chatRoomId로 가정하고 메시지 조회 시도
-                const chatRes = await getChatMessages(job.id);
 
-                // API 응답 구조: SuccessResponse { data: { chatMessageResponseDtos: [...] } }
-                // chatApi.js에서 return response.data라고 했으므로
-                // chatRes가 SuccessResponse 객체(혹은 Payload)
-                // 따라서 chatRes.data.chatMessageResponseDtos가 실제 리스트일 가능성 높음
-
-                let msgs = [];
-                if (chatRes && chatRes.data) {
-                    if (Array.isArray(chatRes.data)) {
-                        msgs = chatRes.data;
-                    } else if (chatRes.data.chatMessageResponseDtos && Array.isArray(chatRes.data.chatMessageResponseDtos)) {
-                        msgs = chatRes.data.chatMessageResponseDtos;
-                    }
-                }
-
-                // 최신 3개
-                setChatMessages(msgs.slice(-3));
-
-            } catch (chatError) {
-                console.log("채팅 조회 실패 (채팅방이 없거나 에러)", chatError);
-                setChatMessages([]);
-            }
 
         } catch (error) {
             console.error("초기 데이터 로딩 실패:", error);
@@ -488,16 +500,16 @@ const JobDetailModal = ({ job, onClose }) => {
                                 <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
                                     <div className="font-sans font-normal text-[17px] leading-[26px] tracking-[0.03em] text-black space-y-4 h-full">
                                         {!user ? (
-                                            <div className="flex flex-col items-center justify-center h-full text-center space-y-3">
-                                                <p className="text-gray-400 text-sm">로그인 후 AI 분석을 통한</p>
-                                                <p className="text-gray-400 text-sm">맞춤 추천 정보를 받아보세요!</p>
+                                            <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
+                                                <p>로그인 후 AI 분석을 통한</p>
+                                                <p>맞춤 추천 정보를 받아보세요!</p>
                                             </div>
                                         ) : recommendationInfo?.recommendation ? (
                                             <p className="whitespace-pre-wrap">{recommendationInfo.recommendation}</p>
                                         ) : (
-                                            <div className="flex flex-col items-center justify-center h-full text-center space-y-3">
-                                                <p className="text-gray-400 text-sm">AI분석 결과를 바탕으로 분석된</p>
-                                                <p className="text-gray-400 text-sm">추천 정보가 아직 없습니다.</p>
+                                            <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
+                                                <p>AI분석 결과를 바탕으로 분석된</p>
+                                                <p>추천 정보가 아직 없습니다.</p>
                                             </div>
                                         )}
                                     </div>
@@ -516,10 +528,8 @@ const JobDetailModal = ({ job, onClose }) => {
                                         {job.companyAnalysis ? (
                                             <p>{job.companyAnalysis}</p>
                                         ) : (
-                                            <div className="flex flex-col items-center justify-center h-full text-center space-y-3">
-                                                <p className="text-gray-400 text-sm">
-                                                    기업 정보 요약이 없습니다.
-                                                </p>
+                                            <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
+                                                <p>기업 정보 요약이 없습니다.</p>
                                             </div>
                                         )}
                                     </div>
@@ -535,36 +545,46 @@ const JobDetailModal = ({ job, onClose }) => {
                                     </span>
                                 </div>
                                 <div className="flex-1 overflow-y-auto custom-scrollbar p-4 flex flex-col">
-                                    <div className="flex flex-col space-y-4 h-full">
-                                        {/* 채팅 메시지가 있는 경우 */}
-                                        {chatMessages.length > 0 ? (
-                                            chatMessages.map((msg, idx) => (
-                                                <div key={msg.id || idx} className="self-start">
-                                                    <div className="text-gray-500 text-xs mb-1 ml-1">{msg.senderName || '익명'}</div>
-                                                    <div className="bg-gray-100 p-3 rounded-xl rounded-tl-none text-sm text-gray-800 inline-block max-w-[200px] break-words text-left">
-                                                        {msg.content}
+                                    {recentMessages.length > 0 ? (
+                                        <div className="flex flex-col space-y-3">
+                                            {recentMessages.map((msg, idx) => {
+                                                const currentUserId = user?.userId || user?.id;
+                                                const isMyMessage = String(msg.senderId) === String(currentUserId);
+
+                                                return (
+                                                    <div key={idx} className={`flex flex-col ${isMyMessage ? 'items-end' : 'items-start'}`}>
+                                                        {!isMyMessage && (
+                                                            <div className="text-gray-500 text-xs mb-1 ml-1">{msg.senderNickname}</div>
+                                                        )}
+                                                        <div className={`
+                                                            p-2.5 rounded-xl text-sm max-w-[80%] break-words
+                                                            ${isMyMessage
+                                                                ? 'bg-[#6B46C1] text-white rounded-tr-none'
+                                                                : 'bg-gray-100 text-gray-800 rounded-tl-none'
+                                                            }
+                                                        `}>
+                                                            {msg.content}
+                                                        </div>
+                                                        <div className="text-[10px] text-gray-400 mt-1 mx-1">
+                                                            {formatMessageTime(msg.createdAt)}
+                                                        </div>
                                                     </div>
-                                                    <div className="text-[10px] text-gray-400 mt-1 ml-1 text-left">
-                                                        {msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false }) : ''}
-                                                    </div>
-                                                </div>
-                                            ))
-                                        ) : (
-                                            /* 채팅 메시지가 없는 경우 */
-                                            <div className="flex flex-col items-center justify-center h-full text-center space-y-3">
-                                                <p className="text-gray-400 text-sm">
-                                                    아직 대화가 없습니다.
-                                                </p>
-                                            </div>
-                                        )}
-                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : (
+                                        <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center">
+                                            <p>채팅방에 참여하여</p>
+                                            <p>궁금한 점을 물어보세요!</p>
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div className="p-4 pt-2 border-t border-gray-100 bg-white shrink-0">
                                     <button
                                         onClick={() => {
-                                            if (detailJob.isChatJoined) {
-                                                navigate('/chat');
+                                            if (chatRoom) {
+                                                navigate('/chat', { state: { targetJobId: job.id } });
                                             } else {
                                                 handleJoinChat();
                                             }

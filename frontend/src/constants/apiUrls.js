@@ -44,4 +44,4 @@ export const API_URLS = {
 
 // 웹소켓 URL: API_BASE_URL의 프로토콜/호스트만 가져와서 /ws 붙임
 // 예: http://localhost:8080/api/v1 -> http://localhost:8080/ws
-export const WS_BASE_URL = new URL(API_BASE_URL).origin + '/ws';
+export const WS_BASE_URL = new URL(API_BASE_URL).origin.replace(/^http/, 'ws') + '/ws';
