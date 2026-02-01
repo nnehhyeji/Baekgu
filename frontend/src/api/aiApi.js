@@ -6,11 +6,8 @@ import { API_URLS } from '../constants/apiUrls';
 export const requestAiAnalysis = async (formData) => {
     try {
         // formData는 이미 호출하는 쪽에서 다 구성해서 옴
-        const response = await api.post(API_URLS.AI_REPORT.ANALYSIS, formData, {
-            headers: {
-                'Content-Type': 'multipart/form-data',
-            },
-        });
+        // Content-Type 헤더를 제거하여 axios가 자동으로 boundary를 설정하도록 함
+        const response = await api.post(API_URLS.AI_REPORT.ANALYSIS, formData);
         return response.data;
     } catch (error) {
         throw error;

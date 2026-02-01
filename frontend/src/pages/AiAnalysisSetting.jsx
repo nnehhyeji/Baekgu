@@ -86,8 +86,18 @@ const AiAnalysisSetting = () => {
 
         } catch (error) {
             console.error("분석 요청 실패:", error);
-            // 415 Error (Media Type) 발생 시 백엔드가 JSON만 받을 수도 있음
-            toast.error("분석 요청 중 오류가 발생했습니다.");
+
+            // 백엔드에서 내려준 구체적인 에러 메시지가 있다면 사용자에게 표시
+            const errorMessage = error.response?.data?.message || "분석 요청 중 오류가 발생했습니다.";
+
+            // 파일 관련 에러 힌트 (415, 413 등)
+            if (error.response?.status === 413) {
+                toast.error("파일 크기가 너무 큽니다. (50MB 이하)");
+            } else if (error.response?.status === 415) {
+                toast.error("지원하지 않는 파일 형식입니다. (또는 서버 설정 확인 필요)");
+            } else {
+                toast.error(errorMessage);
+            }
         } finally {
             setIsSubmitting(false);
         }
