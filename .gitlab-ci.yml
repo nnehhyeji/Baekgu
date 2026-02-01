@@ -1,3 +1,22 @@
+runner-docker-smoke-test:
+  stage: build
+  image: docker:27
+  tags:
+    - docker
+  script:
+    - echo "=== whoami / uname ==="
+    - whoami || true
+    - uname -a || true
+    - echo "=== docker sock ==="
+    - ls -al /var/run/docker.sock || true
+    - echo "=== docker version ==="
+    - docker version
+    - echo "=== docker info ==="
+    - docker info
+  only:
+    - develop
+
+
 stages:
   - build
   - deploy
