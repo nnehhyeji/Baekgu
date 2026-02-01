@@ -36,8 +36,6 @@ public class GithubServiceImpl implements GithubService {
         SocialAccount socialAccount = socialAccountRepository.findByUserId(userId)
                 .orElseThrow(() -> new CustomException("소셜 로그인에 연동된 유저가 아닙니다.", ErrorCode.USER_NOT_FOUND));
 
-        log.info("소셜 로그인 접근 유저 PK: {} || 접근 토큰: {}", userId, socialAccount.getGithubAccessToken());
-
         return webClient.get()
                 .uri("https://api.github.com/user/repos?sort=updated&per_page=100")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + socialAccount.getGithubAccessToken())

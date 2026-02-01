@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ssafy.project.baekgu.auth.service.BlackListService;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.coverLetter.dto.request.AnswerContentUpdateRequestDto;
@@ -43,6 +44,7 @@ import ssafy.project.baekgu.user.repository.UserRepository;
 public class CoverLetterServiceImpl implements CoverLetterService {
 
     private final UserRepository userRepository;
+    private final BlackListService blackListService;
     private final CoverLetterRepository coverLetterRepository;
     private final CoverLetterQuestionRepository coverLetterQuestionRepository;
     private final SocialAccountRepository socialAccountRepository;
@@ -193,18 +195,24 @@ public class CoverLetterServiceImpl implements CoverLetterService {
     public AnswerContentResponseDto updateAnswerContent(Long userId, Long coverLetterId,
         Long questionId, Long versionId, AnswerContentUpdateRequestDto contentUpdateRequest) {
 
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
         PostingQuestionVersion version = postingQuestionVersionRepository.findById(versionId)
             .orElseThrow(() -> new CustomException("해당 버전을 찾을 수 없습니다.", ErrorCode.VERSION_NOT_FOUND));
 
         if (!version.getCoverLetterQuestion().getId().equals(questionId)) {
+            blackListService.reportInvalidAccess(user);
             throw new CustomException("해당 질문에 속하지 않는 버전입니다.", ErrorCode.VERSION_MISMATCH);
         }
 
         if (!version.getCoverLetterQuestion().getCoverLetter().getId().equals(coverLetterId)) {
+            blackListService.reportInvalidAccess(user);
             throw new CustomException("해당 자소서에 속하지 않는 질문입니다.", ErrorCode.QUESTION_MISMATCH);
         }
 
         if (!version.getCoverLetterQuestion().getCoverLetter().getUser().getId().equals(userId)) {
+            blackListService.reportInvalidAccess(user);
             throw new CustomException("해당 자소서에 대한 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN);
         }
 
