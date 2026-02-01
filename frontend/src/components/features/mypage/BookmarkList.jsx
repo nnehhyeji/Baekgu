@@ -1,20 +1,18 @@
-
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
-import { Bookmark, FolderPlus, MoreVertical, ArrowLeft, Trash2, Edit2, Calendar, Building2 } from 'lucide-react';
-// 1. API 함수들을 가져옵니다.
-import { getFolders, createFolder, updateFolder, deleteFolder, getJobPostingsInFolder } from '@/api/bookmarkApi';
+import { Bookmark, FolderPlus, Edit2, Trash2 } from 'lucide-react';
+import { getFolders, createFolder, updateFolder, deleteFolder } from '@/api/bookmarkApi';
 
 const BookmarkList = () => {
     const [folders, setFolders] = useState([]);
-    const [currentFolder, setCurrentFolder] = useState(null);
+    const navigate = useNavigate();
 
     // 2. [데이터 새로고침] 서버에서 최신 목록을 가져와 상태를 업데이트하는 함수
     const refreshFolders = async () => {
         try {
             const data = await getFolders();
-            // bookmarkApi.js에서 이미 data.data.bookmarkFolders를 반환함 (수정된 로직 반영)
+            // bookmarkApi.js에서 이미 data.data.bookmarkFolders를 반환함
             const list = data || [];
 
             // 서버 필드명(bookmarkFolderId)을 컴포넌트 내부의 id로 맞춰서 저장합니다.
@@ -82,10 +80,6 @@ const BookmarkList = () => {
         }
     };
 
-    if (currentFolder) {
-        return <FolderDetail folder={currentFolder} onBack={() => setCurrentFolder(null)} />;
-    }
-
     return (
         <div className="w-full mb-10">
             <div className="flex items-center justify-between mb-4 bg-gray-50 p-3 rounded-md">
@@ -100,7 +94,7 @@ const BookmarkList = () => {
                     <BookmarkFolder
                         key={folder.id}
                         folder={folder}
-                        onClick={() => setCurrentFolder(folder)}
+                        onClick={() => navigate(`/bookmarks/${folder.id}`, { state: { folderName: folder.name } })}
                         onDelete={handleDeleteFolder}
                         onEdit={handleEditFolder}
                     />
@@ -147,133 +141,6 @@ const BookmarkFolder = ({ folder, onClick, onDelete, onEdit }) => {
             <div>
                 <h4 className="font-bold text-gray-800 truncate">{folder.name}</h4>
                 <p className="text-xs text-gray-500">{folder.itemCount}개 공고</p>
-            </div>
-        </div>
-    );
-};
-
-// 📂 폴더 상세 보기 컴포넌트 (내부 목록용)
-const FolderDetail = ({ folder, onBack }) => {
-    const navigate = useNavigate();
-    const [bookmarks, setBookmarks] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
-
-    // 공고 목록 가져오기
-    useEffect(() => {
-        const fetchBookmarks = async () => {
-            setIsLoading(true);
-            try {
-                const data = await getJobPostingsInFolder(folder.id);
-                // DTO: BookmarkListPageResponseDto { bookmarks: [...] }
-                setBookmarks(data.bookmarks || []);
-            } catch (error) {
-                console.error("공고 목록 로딩 실패:", error);
-                toast.error("공고 목록을 불러오지 못했습니다.");
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchBookmarks();
-    }, [folder.id]);
-
-    const handleJobClick = (bookmarkId) => {
-        // 백엔드 명세상 bookmarkId를 주므로 이를 사용. 
-        // 쿼리 파라미터 방식으로 이동해야 JobPostings 페이지에서 모달을 띄울 수 있음
-        navigate(`/job-postings?jobId=${bookmarkId}`);
-    };
-
-    const formatDate = (dateString) => {
-        if (!dateString) return '';
-        const d = new Date(dateString);
-        return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-    };
-
-    return (
-        <div className="w-full">
-            {/* 헤더 */}
-            <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                    <button onClick={onBack} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                        <ArrowLeft size={24} className="text-gray-600" />
-                    </button>
-                    <h2 className="text-2xl font-bold text-gray-800">{folder.name}</h2>
-                    <span className="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                        {bookmarks.length}
-                    </span>
-                </div>
-            </div>
-
-            {/* 목록 */}
-            <div className="bg-white rounded-lg border border-gray-200 min-h-[300px]">
-                {isLoading ? (
-                    <div className="flex items-center justify-center h-[300px] text-gray-400">
-                        로딩 중...
-                    </div>
-                ) : bookmarks.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-[300px] text-gray-400 gap-4">
-                        <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center">
-                            <Bookmark size={32} className="text-gray-300" />
-                        </div>
-                        <p>보관된 채용 공고가 없습니다.</p>
-                        <button
-                            onClick={() => navigate('/job-postings')}
-                            className="text-blue-500 text-sm hover:underline"
-                        >
-                            채용공고 보러 가기
-                        </button>
-                    </div>
-                ) : (
-                    <div className="divide-y divide-gray-100">
-                        {bookmarks.map((item) => (
-                            <div
-                                key={item.bookmarkId}
-                                onClick={() => handleJobClick(item.bookmarkId)}
-                                className="p-5 hover:bg-gray-50 cursor-pointer transition-colors flex flex-col sm:flex-row sm:items-center gap-4 group"
-                            >
-                                {/* 썸네일 */}
-                                <div className="w-16 h-16 rounded border border-gray-200 flex items-center justify-center bg-white shrink-0 overflow-hidden">
-                                    {item.companyImage ? (
-                                        <img src={item.companyImage} alt={item.companyName} className="w-full h-full object-contain p-1" />
-                                    ) : (
-                                        <Building2 className="text-gray-300" size={24} />
-                                    )}
-                                </div>
-
-                                {/* 정보 */}
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <span className="text-sm font-bold text-gray-600">{item.companyName}</span>
-                                        {/* 고용 형태 등 뱃지 추가 가능 */}
-                                        {item.employmentType && (
-                                            <span className="text-[10px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">
-                                                {item.employmentType}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <h3 className="font-bold text-lg text-gray-800 truncate group-hover:text-blue-600 transition-colors">
-                                        {item.recruitTitle || item.jobTitle}
-                                    </h3>
-                                    <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
-                                        <div className="flex items-center gap-1">
-                                            <Calendar size={12} />
-                                            <span>
-                                                {formatDate(item.employmentStartDate)} ~ {formatDate(item.employmentEndDate)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* 화살표 (Hover 시 보임) */}
-                                <div className="hidden sm:block text-gray-300 group-hover:text-gray-400 group-hover:translate-x-1 transition-all">
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                                    </svg>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
             </div>
         </div>
     );
