@@ -5,5 +5,5 @@ import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionDetailResponse
 
 public interface PostingQuestionVersionQueryRepository {
 
-    Optional<AnswerVersionDetailResponseDto> findAnswerVersionDetail(Long questionId, Long versionId);
+    Optional<AnswerVersionDetailResponseDto> findAnswerVersionDetail(Long userId, Long coverLetterId, Long questionId, Long versionId);
 }

@@ -12,6 +12,8 @@ import org.springframework.stereotype.Repository;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionDetailResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.QuestionDetailResponseDto;
 
+import static ssafy.project.baekgu.coverLetter.entity.QCoverLetter.coverLetter;
+
 @Repository
 @RequiredArgsConstructor
 public class PostingQuestionVersionQueryRepositoryImpl implements PostingQuestionVersionQueryRepository {
@@ -19,7 +21,7 @@ public class PostingQuestionVersionQueryRepositoryImpl implements PostingQuestio
     private final JPAQueryFactory queryFactory;
 
     @Override
-    public Optional<AnswerVersionDetailResponseDto> findAnswerVersionDetail(Long questionId, Long versionId) {
+    public Optional<AnswerVersionDetailResponseDto> findAnswerVersionDetail(Long userId, Long coverLetterId, Long questionId, Long versionId) {
         return Optional.ofNullable(
             queryFactory
                 .select(Projections.constructor(AnswerVersionDetailResponseDto.class,
@@ -40,10 +42,13 @@ public class PostingQuestionVersionQueryRepositoryImpl implements PostingQuestio
                 ))
                 .from(postingQuestionVersion)
                 .join(postingQuestionVersion.coverLetterQuestion, coverLetterQuestion)
+                .join(coverLetterQuestion.coverLetter, coverLetter)
                 .leftJoin(githubRepository).on(postingQuestionVersion.gitRepo.eq(githubRepository.id))
                 .where(
-                    postingQuestionVersion.id.eq(versionId),
-                    postingQuestionVersion.coverLetterQuestion.id.eq(questionId)
+                    coverLetter.user.id.eq(userId),
+                    coverLetter.id.eq(coverLetterId),
+                    coverLetterQuestion.id.eq(questionId),
+                    postingQuestionVersion.id.eq(versionId)
                 )
                 .fetchOne()
         );
