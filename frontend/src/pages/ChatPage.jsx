@@ -147,102 +147,213 @@ const ChatPage = () => {
 
     // 2. 채팅방 선택
     const handleSelectRoom = async (roomOrId) => {
-        let roomId = roomOrId;
-        // 객체로 넘어온 경우 ID 추출
+        // [정합성 체크] roomId가 정확한지 확인
+        let inputId = null;
         if (typeof roomOrId === 'object' && roomOrId !== null) {
-            roomId = roomOrId.chatRoomId || roomOrId.id || roomOrId.roomId;
+            inputId = roomOrId.chatRoomId || roomOrId.id || roomOrId.roomId;
+        } else {
+            inputId = roomOrId;
         }
 
-        if (!roomId) {
+        if (!inputId) {
             console.error("Invalid Room ID:", roomOrId);
             return;
         }
 
+        // rooms 목록에서 실제 존재하는 방인지 확인 (ID 매칭)
+        let targetRoom = rooms.find(r =>
+            String(r.chatRoomId) === String(inputId) ||
+            String(r.id) === String(inputId)
+        );
+
+        // 만약 ID로 못 찾았다면, 혹시 jobPostingId로 넘어왔는지 확인 (Fallback)
+        if (!targetRoom) {
+            targetRoom = rooms.find(r => String(r.jobPostingDto?.jobPostingId) === String(inputId));
+            if (targetRoom) {
+                console.log(`[Chat] 매칭되는 방을 jobPostingId(${inputId})로 찾았습니다 -> chatRoomId: ${targetRoom.chatRoomId}`);
+            }
+        }
+
+        // 최종 사용할 ID 결정 (소켓용)
+        const roomId = targetRoom ? (targetRoom.chatRoomId || targetRoom.id) : inputId;
+        console.log(`[Chat] Selecting room. Input: ${inputId}, Resolved: ${roomId}`);
+
+        // [핵심 수정] API 조회용 ID 분리 (JobPostingId 사용)
+        // API 문서를 확인한 결과 /messages 엔드포인트는 PathVariable로 jobPostingId를 요구함.
+        // 따라서 방 정보가 있다면 jobPostingId를 우선 사용하고, 없다면 roomId를 그대로 사용(Fallback).
+        const apiTargetId = targetRoom?.jobPostingDto?.jobPostingId || inputId;
+        console.log(`[Chat] API Request ID: ${apiTargetId} (RoomID: ${roomId})`);
+
+        // [핵심 해결책 1] 상태 변경 전에 Ref 즉시 업데이트 (소켓 필터링 기준 변경 & Race Condition 기준점)
+        // 소켓은 RoomID 기준이므로 roomId 저장
+        activeRoomRef.current = roomId;
+
         // 이전 방 구독 해제
         unsubscribeRoom(activeRoomId);
 
-        setActiveRoomId(roomId);
-        setMessages([]); // 메시지창 비우기
+        setMessages([]); // 메시지창 비우기 (UI 깜빡임 방지 및 데이터 혼합 방지)
+        setActiveRoomId(roomId); // UI 상태는 RoomID 기준
 
-        // 히스토리 가져오기
+        // 히스토리 가져오기 (JobPostingId로 요청)
         try {
-            const res = await getChatMessages(roomId);
-            if (res && res.data && res.data.chatMessageResponseDtos) {
-                // API 응답 예시: 최신순(내림차순) -> 역순 정렬하여 시간순(오름차순)으로 변경
-                const history = [...res.data.chatMessageResponseDtos].reverse();
+            const res = await getChatMessages(apiTargetId);
+
+            // [Race Condition 방지] 
+            // 데이터를 받아온 시점에 사용자가 이미 다른 방으로 이동했다면 이 데이터는 버림
+            if (String(activeRoomRef.current) !== String(roomId)) {
+                console.warn(`[Chat] 데이터 수신 중 방이 변경되어 무시함. (요청: ${roomId}, 현재: ${activeRoomRef.current})`);
+                return;
+            }
+
+            console.log('[Chat] 메시지 히스토리 응답:', res);
+
+            // [수정: 데이터 구조 유연성 확보]
+            // API가 response.data만 반환하는지, 래퍼가 있는지 등 다양한 상황 고려
+            let msgList = [];
+            // Case 1: res가 바로 객체이고 내부에 chatMessageResponseDtos가 있음
+            if (res && res.chatMessageResponseDtos) {
+                msgList = res.chatMessageResponseDtos;
+            }
+            // Case 2: res.data 내부에 chatMessageResponseDtos가 있음 (API 래퍼)
+            else if (res && res.data && res.data.chatMessageResponseDtos) {
+                msgList = res.data.chatMessageResponseDtos;
+            }
+            // Case 3: res가 배열임
+            else if (Array.isArray(res)) {
+                msgList = res;
+            }
+            // Case 4: res.data가 배열임
+            else if (res && Array.isArray(res.data)) {
+                msgList = res.data;
+            }
+
+            if (msgList && Array.isArray(msgList)) {
+                // [수정] 데이터 정합성 보정 (chatRoomId 주입 및 senderId 누락 대응)
+                const history = msgList.map(msg => {
+                    let finalSenderId = msg.senderId;
+
+                    // senderId가 없는 경우 닉네임 비교로 추론 (백엔드 수정 전 임시 조치)
+                    // user 정보가 있을 때만 비교하되, user가 없을 수도 있으니 옵셔널 체이닝 주의
+                    if (!finalSenderId && user?.nickname && msg.senderNickname === user.nickname) {
+                        // console.log(`[Chat] senderId Missing -> Nickname Match(${msg.senderNickname}) -> Assigning currentUserId`);
+                        finalSenderId = currentUserId;
+                    }
+
+                    return {
+                        ...msg,
+                        chatRoomId: msg.chatRoomId || roomId, // ID 필터링 통과용 주입
+                        senderId: finalSenderId
+                    };
+                }).reverse();
+
                 setMessages(history);
+            } else {
+                console.warn('[Chat] 히스토리 데이터 없음 또는 구조 불일치', res);
+                setMessages([]);
             }
         } catch (error) {
-            console.error("메시지 로드 실패", error);
-            // 권한 없음 등의 에러 처리 가능
+            // 에러 발생 시에도 현재 방이 바뀌었는지 체크
+            if (String(activeRoomRef.current) === String(roomId)) {
+                console.error("메시지 로드 실패", error);
+                setMessages([]);
+            }
         }
 
-        // 새 방 구독은 useEffect([connected, activeRoomId])에서 처리됨
+        // 새 방 구독은 useEffect([connected, activeRoomId])에서 처리됨 (혹은 여기서 직접 호출 가능)
+        // 여기서는 useEffect 의존성에 activeRoomId가 있으므로 자동 호출됨.
 
-        // 읽음 처리 전송
+        // 읽음 처리 전송 (소켓은 RoomID 기준)
         sendRead(roomId);
     };
+
+    // activeRoomId를 콜백 내부에서 실시간으로 참조하기 위한 Ref
+    const activeRoomRef = useRef(null);
+    useEffect(() => {
+        activeRoomRef.current = activeRoomId;
+    }, [activeRoomId]);
 
     // 방 구독 로직
     const subscribeRoom = (roomId) => {
         if (!clientRef.current?.active || !roomId) return;
 
-        // 중복 구독 방지
-        unsubscribeRoom(roomId);
+        // 이미 구독 중인 방이면 재구독 하지 않음 (중복 방지)
+        if (subscriptions.current[roomId]) {
+            return; // 로그 과다 방지를 위해 리턴만
+        }
 
+        console.log(`[Chat] Subscribing new room: ${roomId}`);
         const subId = `sub-room-${roomId}`;
+
         const sub = clientRef.current.subscribe(`/topic/chat/room/${roomId}`, (message) => {
-            const payload = JSON.parse(message.body);
+            try {
+                const payload = JSON.parse(message.body);
+                // console.log('[Chat] 메시지 수신:', payload); // 로그 너무 많으면 주석
 
-            console.log('[Chat] 메시지 수신:', payload);
+                // [중복 방지 핵심 1] ID 타입 안전 비교
+                const messageRoomId = Number(payload.chatRoomId); // 메시지 방 ID
+                const currentActiveId = Number(activeRoomRef.current); // 현재 보는 방 ID
 
-            // ✅ 핵심: 자신이 보낸 메시지는 무시 (이미 Optimistic update로 표시했음)
-            if (String(payload.senderId) === String(currentUserId)) {
-                console.log('[Chat] 내가 보낸 메시지는 무시 (이미 표시됨)');
+                // 1. 현재 보고 있는 방의 메시지일 때만 화면 업데이트
+                if (messageRoomId === currentActiveId) {
+                    const senderIdNum = Number(payload.senderId);
+                    const currentUserIdNum = Number(currentUserId);
+                    const isMyMessage = senderIdNum === currentUserIdNum;
 
-                // 임시 메시지를 실제 메시지로 업데이트 (chatMessageId 반영)
-                setMessages(prev => {
-                    const tempMsgIndex = prev.findIndex(msg => {
-                        if (!msg.isTemp) return false;
-                        if (msg.content !== payload.content) return false;
-                        const now = new Date(payload.createdAt).getTime();
-                        const msgTime = new Date(msg.createdAt).getTime();
-                        return Math.abs(now - msgTime) < 5000; // 5초 이내
+                    setMessages(prev => {
+                        // 중복 체크
+                        if (payload.chatMessageId && prev.some(m => !m.isTemp && m.chatMessageId === payload.chatMessageId)) {
+                            return prev;
+                        }
+
+                        // 내 메시지 Optimistic UI 교체
+                        if (isMyMessage) {
+                            const tempIndex = prev.findIndex(m =>
+                                m.isTemp && m.content === payload.content
+                            );
+
+                            if (tempIndex !== -1) {
+                                console.log('[Chat] Optimistic match found -> Replacing temp message');
+                                const newMsgs = [...prev];
+                                newMsgs[tempIndex] = { ...payload, isTemp: false };
+                                return newMsgs;
+                            }
+                        }
+
+                        // 새 메시지 추가
+                        return [...prev, payload];
                     });
-
-                    if (tempMsgIndex !== -1) {
-                        console.log('[Chat] 임시 메시지 → 실제 메시지 업데이트');
-                        const newMessages = [...prev];
-                        newMessages[tempMsgIndex] = { ...payload, isTemp: false };
-                        return newMessages;
-                    }
-
-                    return prev; // 임시 메시지가 없으면 그대로 (이미 표시됨)
-                });
-
-                return; // 더 이상 처리하지 않음
-            }
-
-            // 상대방이 보낸 메시지만 추가
-            setMessages(prev => {
-                // 중복 체크
-                if (payload.chatMessageId) {
-                    const exists = prev.some(msg => msg.chatMessageId === payload.chatMessageId);
-                    if (exists) {
-                        console.log('[Chat] 중복 메시지 무시:', payload.chatMessageId);
-                        return prev;
-                    }
                 }
 
-                console.log('[Chat] 상대방 메시지 추가 (왼쪽)');
-                return [...prev, payload];
-            });
+                // 2. 채팅방 목록 실시간 업데이트 (썸네일, 읽음 수)
+                // 어떤 방에서 왔든 목록은 갱신해줘야 함
+                setRooms(prevRooms => {
+                    const roomIndex = prevRooms.findIndex(r =>
+                        Number(r.chatRoomId || r.id) === messageRoomId
+                    );
+                    if (roomIndex === -1) return prevRooms;
 
-            // 메시지 수신 시 방 목록 새로고침 (마지막 메시지 업데이트)
-            loadRooms();
+                    const isMyMessageForCount = Number(payload.senderId) === Number(currentUserId);
 
-            // 만약 메시지가 오면 읽음 처리? (옵션)
-            // sendRead(roomId); 
+                    const updatedRoom = {
+                        ...prevRooms[roomIndex],
+                        lastMessageDto: {
+                            content: payload.content,
+                            createAt: payload.createdAt
+                        },
+                        // 현재 보고 있는 방이거나 내가 보낸 메시지면 0 초기화(또는 유지), 아니면 +1
+                        unreadCount: (messageRoomId === currentActiveId || isMyMessageForCount)
+                            ? 0
+                            : (prevRooms[roomIndex].unreadCount || 0) + 1
+                    };
+
+                    // 최신 메시지가 온 방을 위로
+                    const otherRooms = prevRooms.filter((_, idx) => idx !== roomIndex);
+                    return [updatedRoom, ...otherRooms];
+                });
+
+            } catch (err) {
+                console.error('[Chat] Failed to process message:', err);
+            }
         }, { id: subId });
 
         subscriptions.current[roomId] = sub;
@@ -260,12 +371,14 @@ const ChatPage = () => {
     const handleSendMessage = (content) => {
         if (!activeRoomId || !clientRef.current?.active) return;
 
+        const sendingRoomId = activeRoomId; // 전송 시점의 방 ID 캡처
+
         // [사용자 피드백 반영] 옵티미스틱 UI(Optimistic UI) 업데이트 로직
         // 서버 응답을 기다리지 않고 즉시 화면에 메시지를 표시하여 사용자 경험(UX) 향상
         const tempId = `temp-${Date.now()}-${Math.random()}`;
         const tempMessage = {
             chatMessageId: tempId,
-            chatRoomId: activeRoomId,
+            chatRoomId: sendingRoomId,
             content: content,
             senderId: currentUserId, // 현재 사용자 ID 사용
             senderNickname: user?.nickname || '나', // 닉네임이 없으면 기본값
@@ -274,14 +387,19 @@ const ChatPage = () => {
             isTemp: true // 임시 메시지 플래그 (이후 실제 메시지로 교체됨)
         };
 
-        console.log('[Chat] Optimistic Update: 임시 메시지 추가', tempMessage);
-
-        // 화면 즉시 갱신
-        setMessages(prev => [...prev, tempMessage]);
+        // 화면 갱신: 현재 내가 보고 있는 방이 여전히 전송하려던 방과 같을 때만 추가
+        setMessages(prev => {
+            if (String(activeRoomRef.current) === String(sendingRoomId)) {
+                console.log('[Chat] Optimistic Update: 임시 메시지 추가', tempMessage);
+                return [...prev, tempMessage];
+            }
+            console.log('[Chat] Optimistic Update: 방이 변경되어 임시 메시지 추가 건너뜀');
+            return prev;
+        });
 
         // 서버로 실제 메시지 전송
         const payload = {
-            chatRoomId: activeRoomId,
+            chatRoomId: sendingRoomId,
             content: content
         };
 
@@ -300,14 +418,18 @@ const ChatPage = () => {
 
         const payload = {
             chatRoomId: roomId,
-            readAt: new Date().toISOString() // 포맷 중요. 백엔드가 ISO 파싱 가능한지 확인 (일반적으로 가능)
+            readAt: new Date().toISOString()
         };
 
-        clientRef.current.publish({
-            destination: '/app/chat/read',
-            body: JSON.stringify(payload),
-            headers: { Authorization: `Bearer ${token}` }
-        });
+        try {
+            clientRef.current.publish({
+                destination: '/app/chat/read',
+                body: JSON.stringify(payload),
+                headers: { Authorization: `Bearer ${token}` }
+            });
+        } catch (error) {
+            console.warn('[Chat] 읽음 처리 전송 실패 (소켓 연결 불안정):', error);
+        }
     };
 
     // 5. 방 나가기
@@ -388,9 +510,17 @@ const ChatPage = () => {
                 />
 
                 {/* 우측 채팅창 */}
+                {/* key를 부여하여 방이 바뀔 때마다 컴포넌트를 새로 그려서 입력창 내용(state) 등이 초기화되도록 함 */}
+                {/* [핵심 해결책 2] 렌더링 시점에 ID 필터링하여 혼입 원천 차단 */}
                 <ChatWindow
+                    key={activeRoomId}
                     activeRoom={activeRoomData}
-                    messages={messages}
+                    messages={messages.filter(msg => {
+                        // tempMessage 등의 chatRoomId가 숫자일수도, 문자일수도 있으므로 String 변환 비교
+                        // chatRoomId가 없는 메시지(시스템 등)는 일단 통과시킬지 고민 필요하나,
+                        // 현재 로직상 모든 메시지에 chatRoomId가 있으므로 필터링 적용
+                        return String(msg.chatRoomId) === String(activeRoomId);
+                    })}
                     currentUserId={currentUserId}
                     onSendMessage={handleSendMessage}
                     onLeaveRoom={handleLeaveRoom}
