@@ -53,7 +53,7 @@ async def notify_spring(report_id: int, progress: int, status: str, result: dict
 # ==========================
 async def handle_analysis_orchestration(
     user_id: int,
-    report_id: int, # (주의) 이 값은 사용되지 않고 내부에서 새로 생성된 ID를 사용함
+    report_id: int, 
     owner_list: list, 
     repo_list: list, 
     user_input_list: list,
@@ -65,24 +65,8 @@ async def handle_analysis_orchestration(
 ):
     db = SessionLocal()
     try:
-        # 1. [중요] 리포트 껍데기(번호표) 먼저 생성
-        # analysis_id_1=0 은 NOT NULL 제약을 피하기 위한 임시값입니다.
-        # 만약 DB에 외래키 제약조건이 있다면 0번 ID가 single_analysis 테이블에 있어야 합니다.
-        new_report = CustomUserReport(
-            user_id=user_id, 
-            build_status="PROCESSING", 
-            progress=0, 
-            analysis_id_1=0,
-            user_identity="분석 중입니다..."
-        )
-        db.add(new_report)
-        db.commit()      # 여기서 DB에 확실히 저장됨
-        db.refresh(new_report) # 생성된 ID 가져오기
-        
-        real_report_id = new_report.id
-        print(f"🆕 리포트 생성 완료 (ID: {real_report_id}) - 분석 시작")
-
         missing_tasks = []
+        # 1. 상태 확인 (DB 조회) - zip에 신규 리스트 2종 추가
         for owner, repo, user_input, position, framework in zip(
             owner_list, repo_list, user_input_list, position_list, framework_list
         ):
@@ -94,23 +78,18 @@ async def handle_analysis_orchestration(
             if not existing:                
                 missing_tasks.append((owner, repo, user_input, position, framework))
 
-        # 2. 백그라운드 워커 호출 (생성된 real_report_id 전달)
+        # 2. 백그라운드 워커 호출 (인자 전달 순서 확인)
         background_tasks.add_task(
             _analysis_pipeline_worker, 
-            user_id, real_report_id, owner_list, repo_list, user_input_list, access_token, missing_tasks, portfolio_path
+            user_id, report_id, owner_list, repo_list, user_input_list, access_token, missing_tasks, portfolio_path
         )
 
-        status_msg = f"{len(missing_tasks)}개의 신규 분석 시작" if missing_tasks else "기존 데이터 기반 분석 시작"
+        status_msg = f"{len(missing_tasks)}개의 신규 레포 분석 및 리포트 생성을 시작합니다." if missing_tasks else "기존 분석 데이터를 기반으로 리포트 생성을 시작합니다."
         
         return {
             "status": "processing",
-            "report_id": real_report_id, # 클라이언트에게 진짜 ID 반환
             "message": status_msg
         }
-    except Exception as e:
-        print(f"❌ Orchestrator 에러: {e}")
-        # 리포트 생성 자체가 실패했다면 클라이언트에게 에러를 알려야 함
-        raise HTTPException(status_code=500, detail=f"리포트 생성 실패: {str(e)}")
     finally:
         db.close()
 
@@ -197,7 +176,7 @@ async def _analysis_pipeline_worker(
             target_roles_str = ", ".join(target_roles_data) if isinstance(target_roles_data, list) else str(target_roles_data)
 
             report.progress = 95
-            report.build_status = "SCORING" # 상태 변경
+            report.build_status = "PROCESSING" # 상태 변경
             report.target_roles = target_roles_str
             report.core_skills = json.dumps(final_result.get('core_skills', []))
             report.project_experience_summary = json.dumps(final_result.get('project_experience_summary', []))

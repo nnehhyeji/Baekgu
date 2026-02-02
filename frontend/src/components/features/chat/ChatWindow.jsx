@@ -89,28 +89,17 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
                     // senderId 타입 체크 (String으로 변환하여 비교)
                     const isMyMessage = String(msg.senderId) === String(currentUserId);
 
-                    // 프로필 이미지 필드명 정규화
-                    const profileImage = msg.senderProfileImageUrl || msg.profileImage || msg.senderProfileImage;
-
-                    // 디버깅 로그 (첫 메시지만)
-                    if (index === 0) {
-                        console.log('[Chat] Message senderId:', msg.senderId, typeof msg.senderId);
-                        console.log('[Chat] Current userId:', currentUserId, typeof currentUserId);
-                        console.log('[Chat] Is my message?:', isMyMessage);
-                        console.log('[Chat] Profile Image:', profileImage);
-                    }
-
                     // 이전 메시지와 같은 사람이면 프로필 숨기기 (선택사항, 일단은 항상 표시하되 디자인적 요소 고려)
                     // const isSameSender = index > 0 && String(messages[index-1].senderId) === String(msg.senderId);
 
                     return (
-                        <div key={msg.chatMessageId ? `msg-${msg.chatMessageId}` : `temp-${index}-${msg.createdAt || Date.now()}`} className={`flex w-full ${isMyMessage ? 'justify-end' : 'justify-start'}`}>
+                        <div key={msg.chatMessageId || index} className={`flex w-full ${isMyMessage ? 'justify-end' : 'justify-start'}`}>
                             {/* 상대방 프로필 */}
                             {!isMyMessage && (
                                 <div className="w-10 h-10 rounded-full bg-gray-200 mr-3 overflow-hidden flex-shrink-0 mt-1">
-                                    {profileImage ? (
+                                    {msg.senderProfileImageUrl ? (
                                         <img
-                                            src={profileImage}
+                                            src={msg.senderProfileImageUrl}
                                             alt="profile"
                                             className="w-full h-full object-cover"
                                             onError={(e) => e.target.style.display = 'none'}
