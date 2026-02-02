@@ -268,6 +268,8 @@ const ChatPage = () => {
         activeRoomRef.current = activeRoomId;
     }, [activeRoomId]);
 
+
+
     // 방 구독 로직
     const subscribeRoom = (roomId) => {
         if (!clientRef.current?.active || !roomId) return;
@@ -283,26 +285,27 @@ const ChatPage = () => {
         const sub = clientRef.current.subscribe(`/topic/chat/room/${roomId}`, (message) => {
             try {
                 const payload = JSON.parse(message.body);
-                // console.log('[Chat] 메시지 수신:', payload); // 로그 너무 많으면 주석
+                // console.log('[Chat] 메시지 수신:', payload);
 
-                // [중복 방지 핵심 1] ID 타입 안전 비교
-                const messageRoomId = Number(payload.chatRoomId); // 메시지 방 ID
-                const currentActiveId = Number(activeRoomRef.current); // 현재 보는 방 ID
+                // 1. 방 번호 체크 (다른 방 메시지 무시)
+                const messageRoomId = Number(payload.chatRoomId);
+                const currentActiveId = Number(activeRoomRef.current);
 
-                // 1. 현재 보고 있는 방의 메시지일 때만 화면 업데이트
-                if (messageRoomId === currentActiveId) {
-                    const senderIdNum = Number(payload.senderId);
-                    const currentUserIdNum = Number(currentUserId);
-                    const isMyMessage = senderIdNum === currentUserIdNum;
-
+                // 현재 보고 있는 방의 메시지가 아니면 무시 (단, 목록 갱신은 아래에서 처리)
+                if (messageRoomId !== currentActiveId) {
+                    // 목록 갱신 로직으로 이동
+                } else {
                     setMessages(prev => {
-                        // 중복 체크
+                        // 2. 이미 있는 메시지인지 ID로 확인 (중복 방지)
                         if (payload.chatMessageId && prev.some(m => !m.isTemp && m.chatMessageId === payload.chatMessageId)) {
                             return prev;
                         }
 
-                        // 내 메시지 Optimistic UI 교체
+                        // 3. [핵심] 내가 보낸 메시지인지 확인 (API 수정으로 senderId 보장됨)
+                        const isMyMessage = Number(payload.senderId) === Number(currentUserId);
+
                         if (isMyMessage) {
+                            // 내가 보낸 거라면, 임시 메시지(isTemp=true)를 찾아 교체
                             const tempIndex = prev.findIndex(m =>
                                 m.isTemp && m.content === payload.content
                             );
@@ -315,13 +318,12 @@ const ChatPage = () => {
                             }
                         }
 
-                        // 새 메시지 추가
+                        // 4. 남이 보낸 거거나, 내 거지만 임시 메시지를 못 찾았으면 추가
                         return [...prev, payload];
                     });
                 }
 
                 // 2. 채팅방 목록 실시간 업데이트 (썸네일, 읽음 수)
-                // 어떤 방에서 왔든 목록은 갱신해줘야 함
                 setRooms(prevRooms => {
                     const roomIndex = prevRooms.findIndex(r =>
                         Number(r.chatRoomId || r.id) === messageRoomId
@@ -342,7 +344,6 @@ const ChatPage = () => {
                             : (prevRooms[roomIndex].unreadCount || 0) + 1
                     };
 
-                    // 최신 메시지가 온 방을 위로
                     const otherRooms = prevRooms.filter((_, idx) => idx !== roomIndex);
                     return [updatedRoom, ...otherRooms];
                 });

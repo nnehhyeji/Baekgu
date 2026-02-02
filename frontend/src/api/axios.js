@@ -41,9 +41,12 @@ api.interceptors.response.use(
       }
     }
 
-    // 401 에러(인증 실패) 처리 예시
+    // 401 에러(인증 실패) 처리
     if (error.response && error.response.status === 401) {
       console.error('인증이 만료되었습니다.');
+      useAuthStore.getState().logout();
+      window.alert('세션이 만료되었습니다. 다시 로그인해주세요.');
+      window.location.href = '/login';
     }
     return Promise.reject(error);
   }
