@@ -15,7 +15,7 @@ from app.services.ocr.ocr_service import process_portfolio_file
 from app.services.job_fit.job_fit_service import evaluate_fit_score
 
 BASE_REPO_DIR = os.getenv("GITHUB_REPO_BASE_DIR")
-SPRING_API_URL = os.getenv("SPRING_API_URL", "http://backend:8080/api/v1/ai/recommendations/callback")
+SPRING_API_URL = os.getenv("SPRING_API_URL", "http://baekgu-backend:8080/api/v1/ai/recommendations/callback")
 # SPRING_API_URL = "http://localhost:8080/api/v1/ai/recommendations/callback"
 
 def remove_readonly(func, path, excinfo):
@@ -88,7 +88,7 @@ async def handle_analysis_orchestration(
         status_msg = f"{len(missing_tasks)}개의 신규 레포 분석 및 리포트 생성을 시작합니다." if missing_tasks else "기존 분석 데이터를 기반으로 리포트 생성을 시작합니다."
         
         return {
-            "status": "processing",
+            "status": "PROCESSING",
             "message": status_msg
         }
     finally:
@@ -152,7 +152,16 @@ async def _analysis_pipeline_worker(
             repo_data_prepared[f"repo{i}"] = {
                 "project_subject": ana.project_subject,
                 "frameworks": ana.frameworks,
-                "core_features": [{"feature_name": f.feature_name, "feature_description": f.feature_description} for f in ana.features]
+                "improvement_suggestions": ana.improvement_suggestions,
+                "collaboration_style": ana.collaboration_style,
+                "core_features": [
+                    {
+                        "feature_name": f.feature_name, 
+                        "feature_description": f.feature_description,
+                        "implementation_method": f.implementation_method,
+                        "job_value": f.job_value
+                    } for f in ana.features
+                ]
             }
 
         # [Step 4] AI 통합 분석
@@ -175,14 +184,14 @@ async def _analysis_pipeline_worker(
         if report:
             target_roles_data = final_result.get('target_roles', [])
             target_roles_str = ", ".join(target_roles_data) if isinstance(target_roles_data, list) else str(target_roles_data)
-
+            report.report_id = report_id
             report.progress = 95
             report.build_status = "PROCESSING" # 상태 변경
             report.target_roles = target_roles_str
-            report.core_skills = json.dumps(final_result.get('core_skills', []), ensure_ascii=False)
-            report.project_experience_summary = json.dumps(final_result.get('project_experience_summary', []), ensure_ascii=False)
-            report.strength_keywords = json.dumps(final_result.get('strength_keywords', []), ensure_ascii=False)
-            report.collaboration_skills = json.dumps(final_result.get('collaboration_skills', []), ensure_ascii=False)
+            report.core_skills = json.dumps(final_result.get('core_skills', []))
+            report.project_experience_summary = json.dumps(final_result.get('project_experience_summary', []))
+            report.strength_keywords = json.dumps(final_result.get('strength_keywords', []))
+            report.collaboration_skills = json.dumps(final_result.get('collaboration_skills', []))
             report.user_identity = user_identity_result
             
             # 분석 ID 업데이트 (0 -> 실제 ID)
