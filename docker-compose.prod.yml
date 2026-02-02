@@ -65,8 +65,6 @@ services:
   frontend:
     image: goring12/frontend:${FRONTEND_TAG:-latest}
     container_name: baekgu-frontend
-    ports:
-      - "80:80"
     depends_on:
       - backend
     networks:
