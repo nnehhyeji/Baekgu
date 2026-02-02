@@ -232,6 +232,16 @@ public enum ErrorCode {
     COVER_LETTER_FORBIDDEN(HttpStatus.FORBIDDEN, "COVER_LETTER_FORBIDDEN"),
 
     /**
+     * 버전이 해당 질문에 속하지 않을 때
+     */
+    VERSION_MISMATCH(HttpStatus.BAD_REQUEST, "VERSION_MISMATCH"),
+
+    /**
+     * 질문이 해당 자소서에 속하지 않을 때
+     */
+    QUESTION_MISMATCH(HttpStatus.BAD_REQUEST, "QUESTION_MISMATCH"),
+
+    /**
      * AI 분석 리포트를 찾을 수 없을 때
      */
     ANALYSIS_NOT_FOUND(HttpStatus.NOT_FOUND, "ANALYSIS_NOT_FOUND"),

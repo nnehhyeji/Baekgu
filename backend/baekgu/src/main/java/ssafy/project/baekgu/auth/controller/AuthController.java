@@ -56,16 +56,37 @@ public class AuthController {
     }
 
     @GetMapping("/oauth/github/callback")
+<<<<<<< HEAD
     public SuccessResponse githubLogin(@RequestParam("code") String code, HttpServletRequest request, HttpServletResponse response) {
         // 서비스에서 GitHub 정보를 가져와 로그인/연동 처리
         AuthResultDto authResultDto = authService.oauthLogin("github", code, request, response);
+=======
+    public SuccessResponse githubLogin(@RequestParam("code") String code,
+                                       HttpServletRequest request,
+                                       HttpServletResponse response) {
 
-        // 기존 로그인과 동일하게 토큰 설정
+        AuthResultDto authResultDto = authService.oauthLogin(
+                "github", code, request, response, null);
+>>>>>>> develop
+
         response.setHeader("Authorization", authResultDto.getAccessToken());
         CookieUtils.deleteTokenCookie(response);
-        CookieUtils.addTokenCookie(response, "refreshToken", authResultDto.getRefreshToken(), jwtTokenProvider.getRefreshTokenValidTime());
+        CookieUtils.addTokenCookie(response, "refreshToken",
+                authResultDto.getRefreshToken(), jwtTokenProvider.getRefreshTokenValidTime());
 
-        return SuccessResponse.success("GitHub 로그인 및 연동에 성공했습니다.", authResultDto);
+        return SuccessResponse.success("GitHub 로그인에 성공했습니다.", authResultDto);
+    }
+
+    @GetMapping("/oauth/github/link")
+    public SuccessResponse linkGithub(@RequestParam("code") String code,
+                                      @AuthenticationPrincipal CustomUserDetails userDetails,
+                                      HttpServletRequest request,
+                                      HttpServletResponse response) {
+
+        AuthResultDto authResultDto = authService.oauthLogin(
+                "github", code, request, response, userDetails.getUserId());
+
+        return SuccessResponse.success("GitHub 계정 연동에 성공했습니다.", authResultDto);
     }
 
 }

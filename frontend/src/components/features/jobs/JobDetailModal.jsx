@@ -1,19 +1,35 @@
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../../../store/useAuthStore';
 import jobDetailImg from '../../../assets/job_detail_example.png';
 import BookmarkPopover from './BookmarkPopover';
-import { getFolders, createFolder, addBookmark, removeBookmark } from '../../../api/bookmarkApi';
+import { createFolder, addBookmark, removeBookmark, getFoldersWithBookmarkStatus } from '../../../api/bookmarkApi';
+import { joinChatRoom, getChatRooms, getChatMessages } from '../../../api/chatApi';
+import { getJobPostingDetail, getJobPostingRecommendation } from '../../../api/jobApi';
+import { createCoverLetter } from '../../../api/coverLetterApi';
+import { formatMessageTime } from '../../../utils/dateUtils';
+import { toast } from 'react-toastify';
 import { convertCompanyType, convertCareerType } from '../../../utils/jobUtils';
 
 const JobDetailModal = ({ job, onClose }) => {
+    // 상세 정보 상태 (초기값은 목록에서 받은 job, 조회 후 업데이트됨)
+    const [detailJob, setDetailJob] = useState(job);
+    const [recommendationInfo, setRecommendationInfo] = useState(null); // 추천 정보 상태
+
+    // 목록 정보(job prop) 변경 시 상태 동기화
+    useEffect(() => {
+        setDetailJob(job);
+    }, [job]);
+
     // 북마크 관련 상태
     const [selectedFolderIds, setSelectedFolderIds] = useState([]); // 선택된 폴더 ID 목록
     const [isFolderSelectOpen, setIsFolderSelectOpen] = useState(false); // 팝오버 열림/닫힘 상태
 
-    // 폴더 목록 상태 (초기값: 가짜 데이터)
+    // 폴더 목록 상태
     const [folders, setFolders] = useState([]);
+    const [chatRoom, setChatRoom] = useState(null);
+    const [recentMessages, setRecentMessages] = useState([]);
 
     // 파생 상태: 하나라도 선택되어 있으면 북마크 된 것으로 간주
     const isBookmarked = selectedFolderIds.length > 0;
@@ -23,6 +39,42 @@ const JobDetailModal = ({ job, onClose }) => {
     const userName = user?.nickname || user?.name || 'Jerry';
     const modalContentRef = useRef(null);
     const navigate = useNavigate();
+
+    // 채팅방 정보 확인 및 로드
+    useEffect(() => {
+        const fetchChatInfo = async () => {
+            if (!user || !job) return;
+
+            try {
+                // 1. 내 채팅방 목록 조회
+                const res = await getChatRooms();
+                const data = res.data || res;
+                // chatRoomResponseDtos 대응
+                const rooms = data.chatRoomResponseDtos || data.chatRoomRequestDtos || data || [];
+
+                // 현재 공고에 해당하는 채팅방 찾기
+                const myRoom = Array.isArray(rooms)
+                    ? rooms.find(r => String(r.jobPostingDto?.jobPostingId) === String(job.id))
+                    : null;
+
+                setChatRoom(myRoom);
+
+                // 2. 채팅방이 있다면 최근 메시지 조회 (공고 ID 기준)
+                if (myRoom) {
+                    console.log(`[Modal] Fetching messages for JobID: ${job.id}`);
+                    const msgRes = await getChatMessages(job.id);
+                    const msgData = msgRes.data || msgRes;
+                    const msgs = msgData.chatMessageResponseDtos || [];
+                    // 최근 20개 가져와서 역순 (과거->최신)
+                    setRecentMessages(msgs.slice(0, 20).reverse());
+                }
+            } catch (error) {
+                console.error("채팅 정보 로드 실패:", error);
+            }
+        };
+
+        fetchChatInfo();
+    }, [user?.userId, user?.id, job?.id]);
 
     const handleSiteClick = () => {
         // 백엔드 DTO 확인 결과 필드명: careerSiteUrl
@@ -34,8 +86,87 @@ const JobDetailModal = ({ job, onClose }) => {
         }
     };
 
-    const handleResumeClick = () => {
-        navigate('/cover-letter/write', { state: { job } });
+    const handleResumeClick = async () => {
+        if (!user) {
+            if (window.confirm('로그인이 필요한 서비스입니다. 로그인 페이지로 이동하시겠습니까?')) {
+                navigate('/login');
+            }
+            return;
+        }
+
+        try {
+            let coverLetterId;
+
+            // 이미 작성중인 자소서가 있으면 바로 이동
+            if (detailJob.myCoverLetterId) {
+                coverLetterId = detailJob.myCoverLetterId;
+                console.log('기존 자소서로 이동:', coverLetterId);
+            } else {
+                // 없으면 새로 생성
+                const response = await createCoverLetter(job.id);
+                coverLetterId = response.data?.coverLetterId || response.coverLetterId;
+                console.log('자소서 새로 생성:', coverLetterId);
+            }
+
+            // 자소서 작성 페이지로 이동
+            navigate(`/cover-letter/write`, {
+                state: {
+                    job: job || detailJob,
+                    coverLetterId: coverLetterId
+                }
+            });
+        } catch (error) {
+            console.error("자소서 생성 실패:", error);
+
+            // 깃허브 계정 연동 필요 에러 처리
+            const errorCode = error.response?.data?.errorCode;
+            if (errorCode === 'IS_NOT_GITHUB_USER') {
+                if (window.confirm('자기소개서 작성을 위해서는 GitHub 계정 연동이 필요합니다.\n마이페이지로 이동하여 연동하시겠습니까?')) {
+                    navigate('/mypage');
+                }
+            }
+            // 409: 이미 존재하는 자소서 - 에러 응답에서 coverLetterId 추출
+            else if (error.response?.status === 409) {
+                const existingId = error.response?.data?.data?.coverLetterId;
+                if (existingId) {
+                    console.log('409 에러, 기존 자소서로 이동:', existingId);
+                    navigate(`/cover-letter/write`, {
+                        state: {
+                            job: job || detailJob,
+                            coverLetterId: existingId
+                        }
+                    });
+                } else {
+                    toast.error("이미 작성중인 자소서가 있습니다. 목록에서 확인해주세요.");
+                }
+            }
+            else {
+                toast.error("자소서 생성에 실패했습니다.");
+            }
+        }
+    };
+
+    // 채팅 참여 핸들러
+    const handleJoinChat = async () => {
+        if (!user) {
+            if (window.confirm('로그인이 필요합니다. 로그인 페이지로 이동하시겠습니까?')) {
+                navigate('/login');
+            }
+            return;
+        }
+
+        try {
+            await joinChatRoom(job.id);
+            navigate('/chat', { state: { targetJobId: job.id } });
+        } catch (error) {
+            console.error("채팅방 참여 실패:", error);
+            // 400 or 409: 이미 참여중일 가능성 -> 채팅 페이지로 이동
+            if (error.response?.status === 400 || error.response?.status === 409) {
+                navigate('/chat', { state: { targetJobId: job.id } });
+            } else {
+                alert("채팅방 입장에 실패했습니다.");
+            }
+        }
     };
 
     // 날짜 포맷팅 함수 (예: 2026년 1월 23일 00:00)
@@ -55,55 +186,106 @@ const JobDetailModal = ({ job, onClose }) => {
         if (!endDateString) return null;
         const today = new Date();
         const end = new Date(endDateString);
+
+        // 1. 오늘 마감 확인 (시간 제외 날짜만 비교)
+        const isSameDay = today.getFullYear() === end.getFullYear() &&
+            today.getMonth() === end.getMonth() &&
+            today.getDate() === end.getDate();
+
+        if (isSameDay) return '오늘 마감';
+
+        // 2. 마감 여부 확인
+        if (end < today) return '마감';
+
+        // 3. 남은 일수 계산
         const diffTime = end - today;
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-        if (diffDays < 0) return '마감됨';
-        if (diffDays === 0) return '오늘 마감';
         return `${diffDays}일 남음`;
     };
 
+    // 1. 초기 데이터 로딩 (상세 조회 + 폴더 목록)
+    const fetchedRef = useRef(false); // Double fetch prevention (Strict Mode)
 
-    // 1. 초기 데이터 로딩 (폴더 목록)
-    useEffect(() => {
-        const fetchInitialData = async () => {
+    const fetchInitialData = useCallback(async () => {
+        if (!user || !job.id) return;
+        if (fetchedRef.current) return; // 이미 호출했으면 스킵
+        fetchedRef.current = true;
+
+        try {
+            // A. 상세 정보 조회 (조회수 증가 및 최신 북마크 카운트 확인용)
             try {
-                // 폴더 목록 가져오기
-                const folderData = await getFolders();
-
-                // 데이터 유효성 검사 (배열인지 확인)
-                if (Array.isArray(folderData)) {
-                    // UI 컴포넌트 호환을 위해 bookmarkFolderId -> id로 매핑 (필요시)
-                    const mappedFolders = folderData.map(f => ({
-                        id: f.bookmarkFolderId,
-                        name: f.name
+                const detailResponse = await getJobPostingDetail(job.id);
+                if (detailResponse && detailResponse.data && detailResponse.data.data) {
+                    setDetailJob(prev => ({
+                        ...prev,
+                        ...detailResponse.data.data,
+                        // DTO 필드명이 다를 수 있으므로 안전하게 병합
+                        viewCount: detailResponse.data.data.viewCount,
+                        bookmarkCount: detailResponse.data.data.bookmarkCount
                     }));
-                    setFolders(mappedFolders);
-                } else {
-                    console.warn("폴더 데이터 형식이 올바르지 않습니다:", folderData);
-                    setFolders([]);
                 }
-
-                // TODO: 이 공고가 현재 어떤 폴더에 담겨있는지 확인하는 API 호출 필요
-                // 현재 API 명세에는 '공고 상세 조회'에서 확인 가능할 것으로 추정됨
-                // const jobDetail = await getJobDetail(job.id);
-                // if (jobDetail.bookmarkFolderIds) setSelectedFolderIds(jobDetail.bookmarkFolderIds);
-
-            } catch (error) {
-                console.error("데이터 로딩 실패:", error);
-                // 실패 시 기본값(빈 배열) 유지 또는 에러 처리
+            } catch (err) {
+                console.error("상세 정보 조회 실패:", err);
+                toast.error("공고 상세 정보를 불러오는 데 실패했습니다.");
             }
-        };
 
-        if (user) { // 로그인한 유저만
-            fetchInitialData();
+            // B. 해당 공고의 북마크 상태를 포함한 폴더 목록 가져오기
+            const folderList = await getFoldersWithBookmarkStatus(job.id);
+
+            if (Array.isArray(folderList)) {
+                // UI용 데이터 매핑
+                const mappedFolders = folderList.map(folder => ({
+                    id: folder.folderId,
+                    name: folder.folderName,
+                    checked: folder.isBookmarked
+                }));
+                setFolders(mappedFolders);
+
+                // 현재 북마크된 폴더 ID들 추출
+                const bookmarkedIds = folderList
+                    .filter(f => f.isBookmarked)
+                    .map(f => f.folderId);
+                setSelectedFolderIds(bookmarkedIds);
+            }
+
+            // D. 추천 정보 가져오기
+            try {
+                const recRes = await getJobPostingRecommendation(job.id);
+                // recRes: SuccessResponse { data: { recommendation: "...", score: 67 } }
+                if (recRes && recRes.data) {
+                    setRecommendationInfo(recRes.data);
+                }
+            } catch (recError) {
+                // 추천 정보 없을 수 있음 (404/Null) -> 조용히 무시 (기본 문구 표시됨)
+                // console.log("추천 정보 조회 실패", recError);
+            }
+
+
+
+        } catch (error) {
+            console.error("초기 데이터 로딩 실패:", error);
         }
-    }, [user, job.id]);
+    }, [job.id, user]);
+
+    useEffect(() => {
+        fetchInitialData();
+    }, [fetchInitialData]);
 
     // 폴더 토글 핸들러 (API 연동)
     const handleToggleFolder = async (folderId) => {
         // Optimistic UI Update (화면 먼저 갱신)
         const isSelected = selectedFolderIds.includes(folderId);
+
+        // 북마크 카운트 즉시 반영 로직
+        // 1. 만약 현재 선택된 폴더가 0개인데 하나 추가하는 경우 -> 카운트 +1
+        if (!isSelected && selectedFolderIds.length === 0) {
+            setDetailJob(prev => ({ ...prev, bookmarkCount: (prev.bookmarkCount || 0) + 1 }));
+        }
+        // 2. 만약 현재 선택된 폴더가 1개인데 그 하나를 제거하는 경우 -> 카운트 -1
+        else if (isSelected && selectedFolderIds.length === 1) {
+            setDetailJob(prev => ({ ...prev, bookmarkCount: Math.max(0, (prev.bookmarkCount || 0) - 1) }));
+        }
 
         setSelectedFolderIds(prev =>
             isSelected
@@ -114,42 +296,69 @@ const JobDetailModal = ({ job, onClose }) => {
         try {
             if (isSelected) {
                 // 이미 선택됨 -> 해제 요청 (DELETE)
-                await removeBookmark(folderId, job.id); // job.id가 jobPostingId라고 가정
+                await removeBookmark(folderId, job.id);
             } else {
                 // 선택 안됨 -> 추가 요청 (POST)
                 await addBookmark(folderId, job.id);
             }
         } catch (error) {
             console.error("북마크 변경 실패:", error);
-            // 에러 발생 시 롤백 로직이 필요할 수 있음
-            // alert("북마크 변경을 서버에 반영하지 못했습니다.");
+            // 에러 발생 시 롤백
             setSelectedFolderIds(prev =>
                 isSelected
-                    ? [...prev, folderId] // 원래대로 복구 (다시 추가)
-                    : prev.filter(id => id !== folderId) // 원래대로 복구 (다시 제거)
+                    ? [...prev, folderId]
+                    : prev.filter(id => id !== folderId)
             );
+            // 카운트 롤백
+            if (!isSelected && selectedFolderIds.length === 0) {
+                setDetailJob(prev => ({ ...prev, bookmarkCount: Math.max(0, (prev.bookmarkCount || 0) - 1) }));
+            }
+            else if (isSelected && selectedFolderIds.length === 1) {
+                setDetailJob(prev => ({ ...prev, bookmarkCount: (prev.bookmarkCount || 0) + 1 }));
+            }
+            alert("북마크 상태 변경에 실패했습니다.");
         }
     };
 
     // 새 폴더 생성 핸들러 (API 연동)
     const handleCreateFolder = async (name) => {
         try {
-            const newFolderData = await createFolder(name);
-            // 서버 응답이 { bookmarkFolderId: 123, name: '...' } 형태라고 가정
-            const newFolder = {
-                id: newFolderData.bookmarkFolderId,
-                name: newFolderData.name
-            };
+            // 폴더 생성 요청
+            await createFolder(name);
 
-            setFolders(prev => [...prev, newFolder]);
+            // 생성된 폴더 ID를 알 수 없으므로 전체 목록을 다시 불러와서 찾는다.
+            const folderList = await getFoldersWithBookmarkStatus(job.id);
 
-            // 폴더 생성 후 자동으로 해당 폴더에 공고 북마크 추가
-            await addBookmark(newFolder.id, job.id);
-            setSelectedFolderIds(prev => [...prev, newFolder.id]);
+            // 목록 갱신
+            if (Array.isArray(folderList)) {
+                const mappedFolders = folderList.map(f => ({
+                    id: f.folderId,
+                    name: f.folderName
+                }));
+                setFolders(mappedFolders);
 
+                // 방금 만든 폴더(이름으로 매칭)를 찾아서 자동으로 북마크 추가
+                const newFolder = folderList.find(f => f.folderName === name);
+                if (newFolder) {
+                    await addBookmark(newFolder.folderId, job.id);
+
+                    // 카운트 증가 (만약 기존에 선택된 폴더가 없었다면)
+                    if (selectedFolderIds.length === 0) {
+                        setDetailJob(prev => ({ ...prev, bookmarkCount: (prev.bookmarkCount || 0) + 1 }));
+                    }
+
+                    // UI에 반영
+                    setSelectedFolderIds(prev => [...prev, newFolder.folderId]);
+                }
+            }
         } catch (error) {
             console.error("폴더 생성 실패:", error);
-            alert("폴더 생성 중 오류가 발생했습니다.");
+            // 409 Conflict 등의 에러 처리
+            if (error.response?.status === 409) {
+                alert("이미 존재하는 폴더 이름입니다.");
+            } else {
+                alert("폴더 생성 중 오류가 발생했습니다.");
+            }
         }
     };
 
@@ -248,12 +457,12 @@ const JobDetailModal = ({ job, onClose }) => {
                                 </div>
                                 <div className="flex-1 h-[36px] flex items-center justify-center border-r-[0.5px] border-[rgba(127,127,127,0.32)] last:border-0">
                                     <span className="text-[#7F7F7F] text-[13px] leading-[20px] font-normal font-sans">
-                                        공고 조회 {job.viewCount || 0}회
+                                        공고 조회 {detailJob.viewCount || 0}회
                                     </span>
                                 </div>
                                 <div className="flex-1 h-[36px] flex items-center justify-center">
                                     <span className="text-[#7F7F7F] text-[13px] leading-[20px] font-normal font-sans">
-                                        북마크 {job.bookmarkCount || 0}회
+                                        북마크 {detailJob.bookmarkCount || 0}회
                                     </span>
 
                                 </div>
@@ -272,7 +481,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                 onClick={handleResumeClick}
                                 className="bg-white border-[0.8px] border-[#C7C7C7] text-[#7A7777] text-[13px] font-normal h-[48px] box-border hover:bg-gray-50 transition-colors flex items-center justify-center leading-[20px]"
                             >
-                                자기소개서 작성하러 가기
+                                {detailJob.myCoverLetterId ? '자기소개서 수정하러 가기' : '자기소개서 작성하러 가기'}
                             </button>
 
                             {/* 북마크 버튼 및 팝오버 */}
@@ -280,15 +489,30 @@ const JobDetailModal = ({ job, onClose }) => {
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
+
+                                        if (!user) {
+                                            if (window.confirm('로그인이 필요한 서비스입니다. 로그인 페이지로 이동하시겠습니까?')) {
+                                                navigate('/login');
+                                            }
+                                            return;
+                                        }
+
                                         if (isBookmarked) {
                                             if (window.confirm('북마크를 해제하시겠습니까? (모든 폴더에서 제거됩니다)')) {
-                                                setSelectedFolderIds([]);
+                                                // 모든 선택된 폴더에서 제거
+                                                Promise.all(selectedFolderIds.map(id => removeBookmark(id, job.id)))
+                                                    .then(() => {
+                                                        setSelectedFolderIds([]);
+                                                        // 카운트 감소
+                                                        setDetailJob(prev => ({ ...prev, bookmarkCount: Math.max(0, (prev.bookmarkCount || 0) - 1) }));
+                                                    })
+                                                    .catch(err => console.error("일괄 삭제 실패", err));
                                             }
                                         } else {
                                             setIsFolderSelectOpen(!isFolderSelectOpen);
                                         }
                                     }}
-                                    className={`w - full h - full bg - white border - [0.8px] border - [#C7C7C7] text - [#7A7777] text - [13px] font - normal box - border hover: bg - gray - 50 transition - colors flex items - center justify - center gap - 2 leading - [20px] ${isBookmarked ? 'bg-yellow-50 border-yellow-400 text-yellow-700' : ''} `}
+                                    className={`w-full h-full bg-white border-[0.8px] border-[#C7C7C7] text-[#7A7777] text-[13px] font-normal box-border hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 leading-[20px] ${isBookmarked ? 'bg-yellow-50 border-yellow-400 text-yellow-700' : ''}`}
                                 >
                                     <svg
                                         width="18"
@@ -319,15 +543,24 @@ const JobDetailModal = ({ job, onClose }) => {
                             <div className="flex flex-col w-full h-[320px] border border-[#C7C7C7] bg-white">
                                 <div className="h-[59px] bg-[#CCD08F] flex items-center justify-center shrink-0">
                                     <span className="font-bold text-[17px] text-black leading-[23px]">
-                                        {userName}님을 위한 추천 정보
+                                        {user ? `${userName}님을 위한 추천 정보` : 'AI 추천 정보'}
                                     </span>
                                 </div>
                                 <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
-                                    <div className="font-sans font-normal text-[17px] leading-[26px] tracking-[0.03em] text-black space-y-4">
-                                        <p>[*] RESTful API 설계 및 구현 경험이 있어, 채용 공고에서 요구하는 REST API 기반 서비스 구축에 대한 이해와 관련이 있습니다.</p>
-                                        <p>[*] core skills 중 Java가 포함되어 있어, 채용 공고에서 요구하는 Java 개발 역량과 직접적으로 연결됩니다.</p>
-                                        <p>[*] 데이터베이스 쿼리 및 트랜잭션 관리에 대한 경험이 있어, ERP 개발 및 운영과 관련된 기술적 요구에 부합할 가능성이 있습니다.</p>
-                                        <p>[*] 대규모 트래픽 처리 경험을 우대하므로 실제 프로젝트에서의 성능 최적화 사례를 강조하면 좋습니다.</p>
+                                    <div className="font-sans font-normal text-[17px] leading-[26px] tracking-[0.03em] text-black space-y-4 h-full">
+                                        {!user ? (
+                                            <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
+                                                <p>로그인 후 AI 분석을 통한</p>
+                                                <p>맞춤 추천 정보를 받아보세요!</p>
+                                            </div>
+                                        ) : recommendationInfo?.recommendation ? (
+                                            <p className="whitespace-pre-wrap">{recommendationInfo.recommendation}</p>
+                                        ) : (
+                                            <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
+                                                <p>AI분석 결과를 바탕으로 분석된</p>
+                                                <p>추천 정보가 아직 없습니다.</p>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -340,22 +573,17 @@ const JobDetailModal = ({ job, onClose }) => {
                                     </span>
                                 </div>
                                 <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
-                                    <div className="font-sans font-normal text-[16px] leading-[26px] tracking-[0.03em] text-gray-700 space-y-4">
+                                    <div className="font-sans font-normal text-[16px] leading-[26px] tracking-[0.03em] text-gray-700 space-y-4 h-full">
                                         {job.companyAnalysis ? (
                                             <p>{job.companyAnalysis}</p>
                                         ) : (
-                                            <>
-                                                <p>
-                                                    다우데이타는 1992년 설립된 코스닥 상장사로, 글로벌 SW 총판 및 다양한 IT 솔루션을 제공합니다.
-                                                </p>
-                                                <p>
-                                                    주요 사업영역: 글로벌 SW 총판(어도비, 오토데스크), 가상화/보안 솔루션, 결제(VAN, PG) 사업 등.
-                                                </p>
-                                            </>
+                                            <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
+                                                <p>기업 정보 요약이 없습니다.</p>
+                                            </div>
                                         )}
-
                                     </div>
                                 </div>
+
                             </div>
 
                             {/* 열 3: 채팅 미리보기 모형 */}
@@ -366,52 +594,76 @@ const JobDetailModal = ({ job, onClose }) => {
                                     </span>
                                 </div>
                                 <div className="flex-1 overflow-y-auto custom-scrollbar p-4 flex flex-col">
-                                    <div className="flex flex-col space-y-4">
-                                        <div className="self-start">
-                                            <div className="text-gray-500 text-xs mb-1 ml-1">불안한 모통시</div>
-                                            <div className="bg-gray-100 p-3 rounded-xl rounded-tl-none text-sm text-gray-800 inline-block max-w-[200px]">
-                                                데이터엔지니어 직무 관련해서 질문드려도 될까요?
-                                            </div>
-                                            <div className="text-[10px] text-gray-400 mt-1 ml-1">10:41</div>
+                                    {recentMessages.length > 0 ? (
+                                        <div className="flex flex-col space-y-3">
+                                            {recentMessages.map((msg, idx) => {
+                                                const currentUserId = user?.userId || user?.id;
+                                                // [수정] senderId가 없으면 닉네임으로 판단 (백엔드 버그 대응)
+                                                let isMyMessage = false;
+                                                if (msg.senderId) {
+                                                    isMyMessage = String(msg.senderId) === String(currentUserId);
+                                                } else if (userName && msg.senderNickname) {
+                                                    isMyMessage = msg.senderNickname === userName;
+                                                }
+
+                                                return (
+                                                    <div key={idx} className={`flex flex-col ${isMyMessage ? 'items-end' : 'items-start'}`}>
+                                                        {!isMyMessage && (
+                                                            <div className="text-gray-500 text-xs mb-1 ml-1">{msg.senderNickname}</div>
+                                                        )}
+                                                        <div className={`
+                                                            p-2.5 rounded-xl text-sm max-w-[80%] break-words
+                                                            ${isMyMessage
+                                                                ? 'bg-[#6B46C1] text-white rounded-tr-none'
+                                                                : 'bg-gray-100 text-gray-800 rounded-tl-none'
+                                                            }
+                                                        `}>
+                                                            {msg.content}
+                                                        </div>
+                                                        <div className="text-[10px] text-gray-400 mt-1 mx-1">
+                                                            {formatMessageTime(msg.createdAt)}
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
-                                        <div className="self-start">
-                                            <div className="text-gray-500 text-xs mb-1 ml-1">쉬운 프렌즈폴더</div>
-                                            <div className="bg-gray-100 p-3 rounded-xl rounded-tl-none text-sm text-gray-800 inline-block max-w-[200px]">
-                                                네, 편하게 물어보세요!
-                                            </div>
-                                            <div className="text-[10px] text-gray-400 mt-1 ml-1">10:45</div>
+                                    ) : (
+                                        <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center">
+                                            <p>채팅방에 참여하여</p>
+                                            <p>궁금한 점을 물어보세요!</p>
                                         </div>
-                                        <div className="self-start">
-                                            <div className="text-gray-500 text-xs mb-1 ml-1">불안한 모통시</div>
-                                            <div className="bg-gray-100 p-3 rounded-xl rounded-tl-none text-sm text-gray-800 inline-block max-w-[200px]">
-                                                야근은 잦은 편인가요?
-                                            </div>
-                                            <div className="text-[10px] text-gray-400 mt-1 ml-1">10:46</div>
-                                        </div>
-                                    </div>
+                                    )}
                                 </div>
 
                                 <div className="p-4 pt-2 border-t border-gray-100 bg-white shrink-0">
-                                    <button className="w-full py-2 bg-gray-50 hover:bg-gray-100 rounded text-gray-500 text-sm transition-colors">
+                                    <button
+                                        onClick={() => {
+                                            if (chatRoom) {
+                                                navigate('/chat', { state: { targetJobId: job.id } });
+                                            } else {
+                                                handleJoinChat();
+                                            }
+                                        }}
+                                        className="w-full py-2 bg-gray-50 hover:bg-gray-100 rounded text-gray-500 text-sm transition-colors"
+                                    >
                                         채팅 더 보기
                                     </button>
                                 </div>
                             </div>
                         </div>
 
-                        {/* 4. 긴 이미지 섹션 - 패딩 래퍼 내부로 이동됨 */}
+
+
+                        {/* 4. 긴 이미지 섹션 */}
                         <div className="w-full bg-gray-100 flex items-center justify-center">
                             <img
-                                src={job.recruitImage || jobDetailImg}
-
+                                src={detailJob.recruitImage || jobDetailImg}
                                 alt="Job Detail Description"
                                 className="w-full h-auto"
                             />
                         </div>
 
-                    </div>{/* 패딩 래퍼 종료 */}
-
-
+                    </div>
                 </div>
 
                 {showScrollTop && (

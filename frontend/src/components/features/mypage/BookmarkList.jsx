@@ -1,20 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
-import { Bookmark, FolderPlus, MoreVertical, ArrowLeft, Trash2, Edit2 } from 'lucide-react';
-// 1. API 함수들을 가져옵니다.
+import { useNavigate } from 'react-router-dom';
+import { Bookmark, FolderPlus, Edit2, Trash2 } from 'lucide-react';
 import { getFolders, createFolder, updateFolder, deleteFolder } from '@/api/bookmarkApi';
-
-// ... BookmarkFolder, FolderDetail 컴포넌트는 그대로 두시면 됩니다 ...
 
 const BookmarkList = () => {
     const [folders, setFolders] = useState([]);
-    const [currentFolder, setCurrentFolder] = useState(null);
+    const navigate = useNavigate();
 
     // 2. [데이터 새로고침] 서버에서 최신 목록을 가져와 상태를 업데이트하는 함수
     const refreshFolders = async () => {
         try {
             const data = await getFolders();
-            const list = data.bookmarkFolders || [];  // 서버에서 받은 북마크 폴더 목록
+            // bookmarkApi.js에서 이미 data.data.bookmarkFolders를 반환함
+            const list = data || [];
+
             // 서버 필드명(bookmarkFolderId)을 컴포넌트 내부의 id로 맞춰서 저장합니다.
             const mappedData = list.map(folder => ({
                 id: folder.bookmarkFolderId,
@@ -32,7 +32,7 @@ const BookmarkList = () => {
         refreshFolders();
     }, []);
 
-    // 4. [폴더 생성] 피드백 반영: 여기서 try...catch로 에러를 잡습니다.
+    // 4. [폴더 생성]
     const handleCreateFolder = async () => {
         const name = prompt("새 폴더 이름을 입력하세요");
         if (!name) return;
@@ -43,13 +43,17 @@ const BookmarkList = () => {
             refreshFolders(); // 성공하면 목록 새로고침
         } catch (error) {
             console.error("폴더 생성 실패:", error);
-            toast.error("폴더 생성 실패!");
+            if (error.response?.status === 409) {
+                toast.error("이미 존재하는 폴더 이름입니다.");
+            } else {
+                toast.error("폴더 생성 실패!");
+            }
         }
     };
 
     // 5. [폴더 삭제]
     const handleDeleteFolder = async (id) => {
-        if (!window.confirm("정말 이 폴더를 삭제하시겠습니까?")) return;
+        if (!window.confirm("정말 이 폴더를 삭제하시겠습니까? (내부 북마크도 삭제될 수 있습니다)")) return;
 
         try {
             await deleteFolder(id); // API 호출
@@ -76,10 +80,6 @@ const BookmarkList = () => {
         }
     };
 
-    if (currentFolder) {
-        return <FolderDetail folder={currentFolder} onBack={() => setCurrentFolder(null)} />;
-    }
-
     return (
         <div className="w-full mb-10">
             <div className="flex items-center justify-between mb-4 bg-gray-50 p-3 rounded-md">
@@ -94,7 +94,7 @@ const BookmarkList = () => {
                     <BookmarkFolder
                         key={folder.id}
                         folder={folder}
-                        onClick={() => setCurrentFolder(folder)}
+                        onClick={() => navigate(`/bookmarks/${folder.id}`, { state: { folderName: folder.name } })}
                         onDelete={handleDeleteFolder}
                         onEdit={handleEditFolder}
                     />
@@ -141,25 +141,6 @@ const BookmarkFolder = ({ folder, onClick, onDelete, onEdit }) => {
             <div>
                 <h4 className="font-bold text-gray-800 truncate">{folder.name}</h4>
                 <p className="text-xs text-gray-500">{folder.itemCount}개 공고</p>
-            </div>
-        </div>
-    );
-};
-// 폴더 상세 보기 컴포넌트 (내부 목록용)
-const FolderDetail = ({ folder, onBack }) => {
-    return (
-        <div className="w-full">
-            <div className="flex items-center gap-3 mb-6">
-                <button onClick={onBack} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                    <ArrowLeft size={24} className="text-gray-600" />
-                </button>
-                <h2 className="text-2xl font-bold text-gray-800">{folder.name}</h2>
-            </div>
-
-            <div className="bg-white rounded-lg border border-gray-200 p-10 text-center text-gray-500">
-                {/* 추후 공고 목록 API 연결 필요 */}
-                <Bookmark size={48} className="mx-auto mb-4 text-gray-300" />
-                <p>보관된 채용 공고를 불러올 준비가 되었습니다.</p>
             </div>
         </div>
     );

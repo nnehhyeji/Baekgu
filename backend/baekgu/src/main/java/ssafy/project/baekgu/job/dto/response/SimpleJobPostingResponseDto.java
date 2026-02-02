@@ -8,16 +8,14 @@ public record SimpleJobPostingResponseDto(
     Long jobPostingId,
     String companyName,
     String jobRole,
-    LocalDateTime endDate,
-    List<Long> questionIds
+    LocalDateTime endDate
 ) {
-    public static SimpleJobPostingResponseDto from(JobPosting jobPosting, List<Long> questionIds) {
+    public static SimpleJobPostingResponseDto from(JobPosting jobPosting) {
         return new SimpleJobPostingResponseDto(
             jobPosting.getId(),
             jobPosting.getCompanyName(),
             jobPosting.getJobRole(),
-            jobPosting.getEmploymentEndDate(),
-            questionIds
+            jobPosting.getEmploymentEndDate()
         );
     }
 }

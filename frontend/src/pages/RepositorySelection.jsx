@@ -1,23 +1,105 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Button from '../components/common/Button';
+import { getAllRepositories, getAnalyzedRepositories } from '../api/gitApi';
+import { toast } from 'react-toastify';
 
 const RepositorySelection = () => {
     const navigate = useNavigate();
 
-    // 더미 데이터: 실제로는 API로 받아와야 함
-    const dummyRepos = Array.from({ length: 20 }, (_, i) => ({
-        id: i + 1,
-        name: `user-repo/project-${i + 1}-example`,
-        avatar: `https://avatars.githubusercontent.com/u/${(i % 10) + 1}?v=4`
-    }));
-
+    const [repos, setRepos] = useState([]);
     const [selectedRepos, setSelectedRepos] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [analyzedRepoNames, setAnalyzedRepoNames] = useState(new Set());
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                setLoading(true);
+
+                // 두 API 요청을 독립적으로 처리 (하나가 실패해도 다른 하나는 성공하도록)
+                const [allReposResult, analyzedReposResult] = await Promise.allSettled([
+                    getAllRepositories(),
+                    getAnalyzedRepositories()
+                ]);
+
+                // 1. 전체 레포지토리 매핑
+                if (allReposResult.status === 'fulfilled') {
+                    // 피드백 반영: 데이터 파싱 우선순위 조정 (value.data -> value)
+                    const payload = allReposResult.value;
+                    let allReposData = [];
+
+                    if (payload?.data && Array.isArray(payload.data)) {
+                        // Axios Response 구조 또는 { data: [...] } 구조 대응
+                        allReposData = payload.data;
+                    } else if (Array.isArray(payload)) {
+                        // 바로 배열이 반환된 경우 대응
+                        allReposData = payload;
+                    } else {
+                        if (process.env.NODE_ENV === 'development') {
+                            console.warn("전체 레포지토리 데이터 구조가 예상과 다릅니다:", payload);
+                        }
+                    }
+
+                    const mappedRepos = allReposData.map((repo) => ({
+                        id: repo.full_name,
+                        name: repo.full_name,
+                        owner: repo.owner?.login || repo.owner, // owner가 객체일 수도, 문자열일 수도 있음
+                        avatar: repo.owner?.avatar_url || `https://avatars.githubusercontent.com/${repo.owner}`,
+                        htmlUrl: repo.html_url
+                    }));
+                    setRepos(mappedRepos);
+                } else {
+                    console.error("전체 레포지토리 목록 조회 실패:", allReposResult.reason);
+                    toast.error("레포지토리 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.");
+                }
+
+                // 2. 이미 분석된 레포지토리 이름 Set 생성
+                if (analyzedReposResult.status === 'fulfilled') {
+                    const payload = analyzedReposResult.value;
+                    let analyzedList = [];
+
+                    // 피드백 반영: payload.data 내부 우선 확인
+                    if (payload?.data?.analysisGithubRepositoryList) {
+                        analyzedList = payload.data.analysisGithubRepositoryList;
+                    } else if (payload?.analysisGithubRepositoryList) {
+                        analyzedList = payload.analysisGithubRepositoryList;
+                    } else {
+                        if (process.env.NODE_ENV === 'development') {
+                            console.warn("분석된 레포지토리 데이터 구조가 예상과 다릅니다:", payload);
+                        }
+                    }
+
+                    const analyzedSet = new Set(analyzedList.map(item => item.repoFullName));
+                    setAnalyzedRepoNames(analyzedSet);
+                } else {
+                    if (process.env.NODE_ENV === 'development') {
+                        console.warn("분석된 레포지토리 목록 조회 실패:", analyzedReposResult.reason);
+                    }
+                    // 기능 제한 안내
+                    toast.warn("분석 완료 상태를 확인할 수 없어 일부 기능이 제한됩니다.");
+                }
+
+            } catch (error) {
+                console.error("데이터 로딩 중 치명적 오류:", error);
+                toast.error("데이터 로딩 중 오류가 발생했습니다.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, []);
 
     // 체크박스 토글 핸들러
     const toggleRepo = (repo) => {
+        if (analyzedRepoNames.has(repo.id)) {
+            toast.info("이미 분석이 완료된 레포지토리입니다.");
+            return;
+        }
+
         const isSelected = selectedRepos.some((r) => r.id === repo.id);
 
         if (isSelected) {
@@ -26,7 +108,7 @@ const RepositorySelection = () => {
         } else {
             // 선택되지 않은 경우 추가 (최대 3개 제한)
             if (selectedRepos.length >= 3) {
-                alert("최대 3개까지만 선택할 수 있습니다.");
+                toast.warn("최대 3개까지만 선택할 수 있습니다.");
                 return;
             }
             setSelectedRepos([...selectedRepos, repo]);
@@ -36,7 +118,7 @@ const RepositorySelection = () => {
     // 다음 버튼 핸들러
     const handleNext = () => {
         if (selectedRepos.length === 0) {
-            alert("최소 1개의 레포지토리를 선택해주세요.");
+            toast.warn("최소 1개의 레포지토리를 선택해주세요.");
             return;
         }
         setIsModalOpen(true);
@@ -50,14 +132,11 @@ const RepositorySelection = () => {
 
     return (
         <div className="h-[calc(100vh-64px)] bg-white flex flex-col items-center overflow-hidden">
-            {/* 상단 nav spacer (Navbar 높이만큼) */}
-            {/* Navbar는 App.jsx에서 공통으로 렌더링되므로 여기서는 여백만 고려하면 됨. 
-                만약 Navbar가 fixed라면 pt-16 필요. App.jsx 구조상 Navbar가 위에 배치되므로 별도 처리 불필요. 
-            */}
+            {/* 상단 nav spacer */}
 
             <div className="w-full max-w-[1000px] h-full px-4 py-8 flex flex-col items-center">
 
-                {/* 메인 컨텐츠 영역 (2 Columns) - flex-1로 남은 공간 채움 */}
+                {/* 메인 컨텐츠 영역 (2 Columns) */}
                 <div className="flex flex-col md:flex-row gap-4 md:gap-8 items-center w-full justify-center flex-1 min-h-0">
 
                     {/* 좌측: 분석할 레포 선택 */}
@@ -70,34 +149,46 @@ const RepositorySelection = () => {
                                 * 최대 3개까지 선택할 수 있습니다
                             </div>
                             <div className="flex flex-col gap-2">
-                                {dummyRepos.map((repo) => {
-                                    const isChecked = selectedRepos.some(r => r.id === repo.id);
-                                    return (
-                                        <div
-                                            key={repo.id}
-                                            className="flex items-center justify-between p-3 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-colors duration-200"
-                                            onClick={() => toggleRepo(repo)}
-                                        >
-                                            <div className="flex items-center gap-3 overflow-hidden">
-                                                <img
-                                                    src={repo.avatar}
-                                                    alt="avatar"
-                                                    className="w-8 h-8 rounded-full bg-gray-200 object-cover shrink-0"
-                                                />
-                                                <span className="text-gray-700 text-base truncate font-medium">{repo.name}</span>
-                                            </div>
-                                            {/* 커스텀 체크박스 스타일 */}
-                                            <div className={`w-6 h-6 border-2 rounded-none flex items-center justify-center transition-colors shrink-0 ${isChecked ? 'bg-black border-black' : 'border-gray-300 bg-white'
-                                                }`}>
-                                                {isChecked && (
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-white" viewBox="0 0 20 20" fill="currentColor">
-                                                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                                    </svg>
+                                {loading ? (
+                                    <div className="text-center py-10 text-gray-400">Loading...</div>
+                                ) : (
+                                    repos.map((repo) => {
+                                        const isChecked = selectedRepos.some(r => r.id === repo.id);
+                                        const isAnalyzed = analyzedRepoNames.has(repo.id);
+
+                                        return (
+                                            <div
+                                                key={repo.id}
+                                                className={`flex items-center justify-between p-3 border-b border-gray-50 last:border-0 transition-colors duration-200 ${isAnalyzed ? 'bg-gray-100 opacity-70 cursor-not-allowed' : 'hover:bg-gray-50 cursor-pointer'
+                                                    }`}
+                                                onClick={() => toggleRepo(repo)}
+                                            >
+                                                <div className="flex items-center gap-3 overflow-hidden">
+                                                    <img
+                                                        src={repo.avatar}
+                                                        alt="avatar"
+                                                        className="w-8 h-8 rounded-full bg-gray-200 object-cover shrink-0"
+                                                    />
+                                                    <div className="flex flex-col min-w-0">
+                                                        <span className="text-gray-700 text-base truncate font-medium">{repo.name}</span>
+                                                        {isAnalyzed && <span className="text-[10px] text-green-600 font-bold">분석 완료</span>}
+                                                    </div>
+                                                </div>
+                                                {/* 커스텀 체크박스 스타일 */}
+                                                {!isAnalyzed && (
+                                                    <div className={`w-6 h-6 border-2 rounded-none flex items-center justify-center transition-colors shrink-0 ${isChecked ? 'bg-black border-black' : 'border-gray-300 bg-white'
+                                                        }`}>
+                                                        {isChecked && (
+                                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-white" viewBox="0 0 20 20" fill="currentColor">
+                                                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                                            </svg>
+                                                        )}
+                                                    </div>
                                                 )}
                                             </div>
-                                        </div>
-                                    );
-                                })}
+                                        );
+                                    })
+                                )}
                             </div>
                         </div>
                     </div>

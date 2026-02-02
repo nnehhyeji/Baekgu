@@ -113,7 +113,7 @@ class CustomUserReport(Base):
     created_at = Column(DateTime, nullable=False, default=func.now(), server_default=func.now())
     
     # 단일 분석 ID 참조 필드
-    analysis_id_1 = Column(BigInteger, nullable=False)
+    analysis_id_1 = Column(BigInteger, nullable=True)
     analysis_id_2 = Column(BigInteger, nullable=True)
     analysis_id_3 = Column(BigInteger, nullable=True)
 

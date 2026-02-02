@@ -16,6 +16,8 @@ import AiAnalysisSetting from './pages/AiAnalysisSetting';
 import AiAnalysisResult from './pages/AiAnalysisResult';
 import GithubCallback from './pages/GithubCallback';
 
+import ChatPage from './pages/ChatPage';
+import BookmarkFolderPage from './pages/BookmarkFolderPage';
 
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -44,6 +46,7 @@ function App() {
         pauseOnHover={false}
         theme="light"
         limit={1}
+        style={{ zIndex: 10001 }}
       />
       <Navbar />
       <Routes>
@@ -53,6 +56,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/mypage" element={<MyPage />} />
         <Route path="/mypage/edit" element={<EditProfilePage />} />
+        <Route path="/bookmarks/:folderId" element={<BookmarkFolderPage />} />
         <Route path="/job-postings" element={<JobPostings />} />
         <Route path="/ai-reports" element={<AiAnalysisList />} />
         <Route path="/ai-reports/select-repo" element={<RepositorySelection />} />
@@ -61,6 +65,7 @@ function App() {
         <Route path="/ai-reports/:id/repo/:repoId" element={<AiRepoAnalysisResult />} />
         <Route path="/cover-letters" element={<CoverLetterList />} />
         <Route path="/cover-letter/write" element={<CoverLetterWrite />} />
+        <Route path="/chat" element={<ChatPage />} />
         <Route path="/login/callback" element={<GithubCallback />} />
       </Routes>
     </BrowserRouter>

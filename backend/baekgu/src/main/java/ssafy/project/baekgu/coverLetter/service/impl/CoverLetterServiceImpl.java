@@ -9,9 +9,18 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ssafy.project.baekgu.auth.service.BlackListService;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterAiGenerateRequestDto;
+import ssafy.project.baekgu.coverLetter.dto.request.AnswerContentUpdateRequestDto;
+import ssafy.project.baekgu.coverLetter.dto.response.AnswerContentResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionDetailResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionListResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.QuestionDetailResponseDto;
+import ssafy.project.baekgu.coverLetter.repository.PostingQuestionVersionRepository;
+import ssafy.project.baekgu.coverLetter.entity.PostingQuestionVersion;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterNameUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
@@ -21,7 +30,6 @@ import ssafy.project.baekgu.ai.repository.GithubRepositoryRepo;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterAiResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.PythonAiResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.PythonResponseWrapper;
-import ssafy.project.baekgu.coverLetter.dto.response.QuestionResponseDto;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetter;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetterQuestion;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetterStatus;
@@ -36,8 +44,6 @@ import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 import org.springframework.web.reactive.function.client.WebClient;
-import ssafy.project.baekgu.coverLetter.entity.PostingQuestionVersion;
-import ssafy.project.baekgu.coverLetter.repository.PostingQuestionVersionRepository;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,6 +55,7 @@ import java.util.Map;
 public class CoverLetterServiceImpl implements CoverLetterService {
 
     private final UserRepository userRepository;
+    private final BlackListService blackListService;
     private final CoverLetterRepository coverLetterRepository;
     private final CoverLetterQuestionRepository coverLetterQuestionRepository;
     private final SocialAccountRepository socialAccountRepository;
@@ -57,6 +64,7 @@ public class CoverLetterServiceImpl implements CoverLetterService {
     private final PostingQuestionVersionRepository postingQuestionVersionRepository;
     private final GithubRepositoryRepo githubRepositoryRepo;
     private final WebClient webClient;
+
 
     @Override
     public CoverLetterListResponseDto getMyCoverLetters(Long userId, String status, Pageable pageable) {
@@ -232,7 +240,96 @@ public class CoverLetterServiceImpl implements CoverLetterService {
             return "Unknown Repo";
         }
         return githubRepositoryRepo.findById(repoId)
-                .map(repo -> repo.getRepoFullName())
-                .orElse("Unknown Repo");
+            .map(repo -> repo.getRepoFullName())
+            .orElse("Unknown Repo");
+    }
+
+    public CoverLetterResponseDto getCoverLetterQuestions(Long userId, Long coverLetterId) {
+
+        CoverLetter coverLetter = coverLetterRepository.findByIdAndUser_Id(coverLetterId, userId)
+            .orElseThrow(() -> new CustomException("해당 자소서가 존재하지 않거나, 조회 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN));
+
+        List<Long> questionIds = coverLetterQuestionRepository.findAllIdsByCoverLetterId(coverLetterId);
+
+        return CoverLetterResponseDto.from(coverLetter, questionIds);
+    }
+
+    @Override
+    public QuestionDetailResponseDto getQuestionDetail(Long userId, Long coverLetterId,
+        Long questionId) {
+
+        CoverLetterQuestion question = coverLetterQuestionRepository.findQuestionDetail(userId, coverLetterId, questionId)
+            .orElseThrow(() -> new CustomException("해당 질문을 찾을 수 없거나 권한이 없습니다.", ErrorCode.QUESTION_NOT_FOUND));
+
+        return new QuestionDetailResponseDto(
+            question.getId(),
+            question.getQuestionNumber(),
+            question.getQuestionText(),
+            question.getMaxChars()
+        );
+    }
+
+    @Override
+    public AnswerVersionListResponseDto getAnswerVersions(Long userId, Long coverLetterId, Long questionId) {
+
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        CoverLetter coverLetter = coverLetterRepository.findByIdAndUser_Id(coverLetterId, userId)
+            .orElseThrow(() -> new CustomException("해당 자소서가 존재하지 않거나, 조회 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN));
+
+        // 해당 자소서에 속한 질문인지 확인 (Fetch Join or Optimized Query needed for optimization, but strict requirements asked for just this change)
+        coverLetterQuestionRepository.findByIdAndCoverLetter_Id(questionId, coverLetterId)
+            .orElseThrow(() -> new CustomException("해당 질문이 존재하지 않거나, 해당 자소서에 속하지 않습니다.", ErrorCode.QUESTION_NOT_FOUND));
+
+        List<PostingQuestionVersion> versions = postingQuestionVersionRepository.findAllByCoverLetterQuestion_IdOrderByVersionNameAsc(questionId);
+
+        List<AnswerVersionResponseDto> versionDtos = versions.stream()
+            .map(AnswerVersionResponseDto::from)
+            .toList();
+
+        return AnswerVersionListResponseDto.from(versionDtos);
+    }
+
+    @Override
+    public AnswerVersionDetailResponseDto getAnswerVersionDetail(Long userId, Long coverLetterId,
+        Long questionId, Long versionId) {
+
+        return postingQuestionVersionRepository.findAnswerVersionDetail(userId, coverLetterId, questionId, versionId)
+            .orElseThrow(() -> new CustomException("해당 버전을 찾을 수 없습니다.", ErrorCode.VERSION_NOT_FOUND));
+    }
+
+    @Override
+    public AnswerContentResponseDto updateAnswerContent(Long userId, Long coverLetterId,
+        Long questionId, Long versionId, AnswerContentUpdateRequestDto contentUpdateRequest) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        PostingQuestionVersion version = postingQuestionVersionRepository.findById(versionId)
+            .orElseThrow(() -> new CustomException("해당 버전을 찾을 수 없습니다.", ErrorCode.VERSION_NOT_FOUND));
+
+        if (!version.getCoverLetterQuestion().getId().equals(questionId)) {
+            blackListService.reportInvalidAccess(user);
+            throw new CustomException("해당 질문에 속하지 않는 버전입니다.", ErrorCode.VERSION_MISMATCH);
+        }
+
+        if (!version.getCoverLetterQuestion().getCoverLetter().getId().equals(coverLetterId)) {
+            blackListService.reportInvalidAccess(user);
+            throw new CustomException("해당 자소서에 속하지 않는 질문입니다.", ErrorCode.QUESTION_MISMATCH);
+        }
+
+        if (!version.getCoverLetterQuestion().getCoverLetter().getUser().getId().equals(userId)) {
+            blackListService.reportInvalidAccess(user);
+            throw new CustomException("해당 자소서에 대한 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN);
+        }
+
+        version.updateContent(contentUpdateRequest.getContent());
+
+        return new AnswerContentResponseDto(
+            version.getQuestionContent(),
+            version.getCurrentChars(),
+            version.getModifiedAt()
+        );
     }
 }

@@ -35,4 +35,5 @@ async def process_portfolio_file(file_path: str):
         final_json = await structure_portfolio_data(ocr_result_dict)
 
         print("✨ 포트폴리오 분석 완료")
+        print(f'{final_json}')
         return final_json

@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
+import { requestAiAnalysis } from '../api/aiApi'; // import 추가
+import { toast } from 'react-toastify';
+import AiAnalysisLoading from './AiAnalysisLoading';
 
 const AiAnalysisSetting = () => {
     const navigate = useNavigate();
@@ -9,15 +12,12 @@ const AiAnalysisSetting = () => {
     // 이전 페이지에서 전달된 선택된 레포지토리 목록
     const passedRepos = location.state?.selectedRepos || [];
 
-    // 더미 데이터 (테스트용, 실제로는 passedRepos가 비어있을 때 처리 로직 필요)
+    // 더미 데이터 (테스트용)
     const initialRepos = passedRepos.length > 0 ? passedRepos : [
         { id: 1, name: 'rjiwoo/WorkingTitle-daylog', avatar: 'https://avatars.githubusercontent.com/u/1?v=4', description: '코딩동아리 "감자" 서버 자동화 배포 및 포트폴리오 관리 프로젝트', lang: 'Java', isPublic: true },
-        // 테스트를 위해 1개만 넣어봄 (나머지 빈칸 테스트)
     ];
 
     const [selectedRepos, setSelectedRepos] = useState(initialRepos);
-
-    // 각 레포지토리별 설정 상태 관리
     const [configs, setConfigs] = useState(
         selectedRepos.reduce((acc, repo) => ({
             ...acc,
@@ -30,7 +30,7 @@ const AiAnalysisSetting = () => {
         }), {})
     );
 
-    const [attachedFile, setAttachedFile] = useState(null);
+    const [isSubmitting, setIsSubmitting] = useState(false); // 로딩 상태
 
     // 옵션 정의
     const positionOptions = [
@@ -57,24 +57,24 @@ const AiAnalysisSetting = () => {
         }
     };
 
-    // 핸들러
     const handleConfigChange = (repoId, field, value) => {
         setConfigs(prev => {
             const newConfig = { ...prev[repoId], [field]: value };
+
+            // 포지션 변경 시 프레임워크 초기화 및 값 설정
             if (field === 'position') {
-                newConfig.framework = '';
+                if (value === 'ai') {
+                    newConfig.framework = 'none'; // AI는 프레임워크 없음(none) 명시
+                } else {
+                    newConfig.framework = ''; // 그 외는 다시 선택하도록 초기화
+                }
             }
+
             return { ...prev, [repoId]: newConfig };
         });
     };
 
     const handleToggleFixed = (repoId) => {
-        const config = configs[repoId];
-        if (!config.isFixed && !config.description.trim()) {
-            alert("내용을 입력해주세요.");
-            return;
-        }
-
         setConfigs(prev => ({
             ...prev,
             [repoId]: {
@@ -84,23 +84,19 @@ const AiAnalysisSetting = () => {
         }));
     };
 
-    const handleFileChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            if (file.type !== 'application/pdf') {
-                alert('PDF 파일만 업로드 가능합니다.');
-                return;
-            }
-            if (file.size > 50 * 1024 * 1024) {
-                alert('파일 크기는 50MB 이하여야 합니다.');
-                return;
-            }
-            setAttachedFile(file);
-        }
-    };
 
-    const handleNext = () => {
-        // 유효성 검사 (선택된 레포에 대해서만)
+
+    const handleNext = async () => {
+        // 유효성 검사 및 데이터 수집
+        // User 명세에 따라 JSON Body로 전송
+        const requestBody = {
+            owner_list: [],
+            repo_list: [],
+            user_input_list: [],
+            position_list: [],
+            framework_list: []
+        };
+
         for (const repo of selectedRepos) {
             const config = configs[repo.id];
             if (!config.position) {
@@ -111,12 +107,50 @@ const AiAnalysisSetting = () => {
                 alert(`'${repo.name}'의 프레임워크를 선택해주세요.`);
                 return;
             }
+
+            // 데이터 수집 및 안전한 파싱
+            let owner = '';
+            let repoName = repo.name;
+
+            if (repo.name.includes('/')) {
+                const parts = repo.name.split('/');
+                if (parts.length >= 2) {
+                    owner = parts[0];
+                    repoName = parts[1];
+                }
+            }
+
+            // JSON 배열에 추가
+            requestBody.owner_list.push(owner);
+            requestBody.repo_list.push(repoName);
+            requestBody.user_input_list.push(config.description || '');
+            requestBody.position_list.push(config.position);
+            requestBody.framework_list.push(config.framework);
         }
 
-        console.log("설정 완료:", { configs, attachedFile });
-        // navigate('/ai-reports/result'); 
-        // 임시로 1번 리포트로 이동
-        navigate('/ai-reports/1');
+        setIsSubmitting(true);
+        try {
+            await requestAiAnalysis(requestBody);
+
+            toast.success("분석 요청이 완료되었습니다. 목록 화면으로 이동합니다.");
+            navigate('/ai-reports');
+
+        } catch (error) {
+            console.error("분석 요청 실패:", error);
+
+            const errorMessage = error.response?.data?.message || "분석 요청 중 오류가 발생했습니다.";
+
+            // 상세 에러 핸들링
+            if (error.response?.status === 400) {
+                toast.error(`입력 정보를 다시 확인해주세요.`);
+            } else if (error.response?.status === 500) {
+                toast.error("서버 내부 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+            } else {
+                toast.error(errorMessage);
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     // 레포 카드 렌더링 (index: 0, 1, 2)
@@ -282,6 +316,10 @@ const AiAnalysisSetting = () => {
         );
     };
 
+    if (isSubmitting) {
+        return <AiAnalysisLoading />;
+    }
+
     return (
         <div className="min-h-screen bg-white flex flex-col items-center pb-20">
             {/* 상단 nav spacer */}
@@ -292,39 +330,7 @@ const AiAnalysisSetting = () => {
                     {[0, 1, 2].map(index => renderRepoCard(index))}
                 </div>
 
-                {/* 추가 포트폴리오 첨부 영역 (모서리 각지게) */}
-                <div className="w-full border border-gray-300 p-6 flex flex-col items-center justify-center gap-4 h-[150px] bg-white rounded-none">
-                    <p className="font-bold text-gray-700">추가 포트폴리오 첨부</p>
 
-                    <div className="flex flex-col items-center gap-2">
-                        {attachedFile ? (
-                            <div className="flex items-center gap-2 text-green-600 bg-green-50 px-4 py-2 rounded-none border border-green-100">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                                </svg>
-                                <span className="text-sm font-medium">{attachedFile.name} ({(attachedFile.size / 1024 / 1024).toFixed(2)} MB)</span>
-                                <button onClick={() => setAttachedFile(null)} className="text-red-500 ml-4 hover:underline text-xs font-bold">삭제</button>
-                            </div>
-                        ) : (
-                            <>
-                                <p className="text-sm text-gray-500">PDF 형식의 파일만 첨부 가능합니다. (최대 50MB / 1개)</p>
-                                <label
-                                    htmlFor="portfolio-upload"
-                                    className="cursor-pointer px-6 py-2 bg-gray-800 text-white text-sm font-medium hover:bg-gray-700 transition-colors rounded-none"
-                                >
-                                    파일 선택
-                                </label>
-                                <input
-                                    id="portfolio-upload"
-                                    type="file"
-                                    accept=".pdf"
-                                    className="hidden"
-                                    onChange={handleFileChange}
-                                />
-                            </>
-                        )}
-                    </div>
-                </div>
 
                 {/* 하단 버튼 */}
                 <div className="mt-8 mb-4 w-full flex justify-center">

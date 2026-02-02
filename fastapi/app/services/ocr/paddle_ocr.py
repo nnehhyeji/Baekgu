@@ -6,14 +6,13 @@ from paddleocr import PaddleOCR
 try:
     print("🔄 PaddleOCR 모델 로딩 중...")
     ocr_engine = PaddleOCR(
-        lang="korean",
-        use_gpu=False,
-        det=True,
-        rec=True,
-        cls=False,
-        enable_mkldnn=False,
-        cpu_threads=2, 
-        show_log=False
+        lang="korean",        
+        use_gpu=False,      
+        det=True,            
+        rec=True,           
+        cls=False,          
+        enable_mkldnn=False, 
+        show_log=False       
     )
     print("✅ PaddleOCR 모델 로딩 완료")
 except Exception as e:

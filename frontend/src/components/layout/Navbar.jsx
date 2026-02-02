@@ -51,7 +51,7 @@ const Navbar = () => {
         <Link to="/job-postings" className="hover:text-black transition-colors">공고</Link>
         <Link to="/ai-reports" className="hover:text-black transition-colors">AI 분석 리포트</Link>
         <Link to="/cover-letters" className="hover:text-black transition-colors">AI 자기소개서</Link>
-        <Link to="/chat-rooms" className="hover:text-black transition-colors">채팅</Link>
+        <Link to="/chat" className="hover:text-black transition-colors">채팅</Link>
         <Link to="/mypage" className="hover:text-black transition-colors">마이페이지</Link>
       </div>
 
@@ -60,7 +60,7 @@ const Navbar = () => {
         {user ? (
           <div className="flex items-center gap-3">
             <Link to="/mypage" className="text-sm text-gray-800 hover:text-black transition-colors font-medium">
-              {user.nickname}님
+              {user.nickname || user.email?.split('@')[0] || '사용자'}님
             </Link>
             <button
               onClick={handleLogout}
@@ -84,7 +84,7 @@ const Navbar = () => {
           <Link to="/job-postings" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>공고</Link>
           <Link to="/ai-reports" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>AI 분석 리포트</Link>
           <Link to="/cover-letters" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>AI 자기소개서</Link>
-          <Link to="/chat-rooms" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>채팅</Link>
+          <Link to="/chat" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>채팅</Link>
           <Link to="/mypage" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>마이페이지</Link>
           <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
             {user ? (

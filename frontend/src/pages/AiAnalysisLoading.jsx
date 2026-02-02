@@ -1,0 +1,86 @@
+import React, { useEffect, useState } from 'react';
+import { Dog } from 'lucide-react';
+
+// [안내] 실제 디자인 시안의 강아지 이미지를 사용하려면:
+// 1. frontend/src/assets 폴더에 'loading-dog.png' 파일을 넣어주세요.
+// 2. 아래 import 문을 주석 해제하고, Dog 컴포넌트 대신 img 태그를 사용하시면 됩니다.
+// import dogImg from '../assets/loading-dog.png';
+
+// 애니메이션 설정 상수 (유지보수성 향상)
+const ANIMATION_DURATION = 10000; // 목표 지속 시간 (ms, 10초)
+const INTERVAL_MS = 50;           // 업데이트 간격 (ms)
+const TARGET_PERCENT = 98;        // 최대 도달 퍼센트
+
+const AiAnalysisLoading = () => {
+    const [progress, setProgress] = useState(0);
+
+    useEffect(() => {
+        // 목표 시간 동안 TARGET_PERCENT까지 도달하기 위한 스텝당 증가량 계산
+        const totalSteps = ANIMATION_DURATION / INTERVAL_MS;
+        const increment = TARGET_PERCENT / totalSteps;
+
+        const interval = setInterval(() => {
+            setProgress((prev) => {
+                if (prev >= TARGET_PERCENT) {
+                    return TARGET_PERCENT;
+                }
+                const next = prev + increment;
+                return next > TARGET_PERCENT ? TARGET_PERCENT : next;
+            });
+        }, INTERVAL_MS);
+
+        return () => clearInterval(interval);
+    }, []);
+
+    const displayProgress = Math.round(progress);
+
+    return (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white">
+            {/* 로딩 컨텐츠 박스 */}
+            <div className="w-[80vw] max-w-[600px] relative">
+
+                {/* 1. 이동하는 강아지 영역 (게이지 바 바로 위) */}
+                <div
+                    className="absolute -top-14 transition-all duration-100 ease-linear"
+                    style={{
+                        left: `${displayProgress}%`,
+                        transform: `translateX(-50%)`
+                    }}
+                >
+                    <div className="relative flex flex-col items-center">
+                        {/* 말풍선 아이콘 (생각하는 모습) */}
+                        <div className="absolute -top-5 -right-3 animate-bounce">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="gray" strokeWidth="2" fill="white" />
+                                <text x="12" y="16" fontSize="12" textAnchor="middle" fill="gray">?</text>
+                            </svg>
+                        </div>
+
+                        {/* 강아지 아이콘 (이미지로 교체 시 img 태그 사용) */}
+                        <Dog size={48} className="text-gray-800" strokeWidth={1.5} />
+
+                        {/* 이미지 사용 시 아래 코드 사용 */}
+                        {/* <img src={dogImg} alt="analyzing dog" className="w-16 h-16 object-contain" /> */}
+                    </div>
+                </div>
+
+                {/* 2. 게이지 바 */}
+                <div className="w-full h-4 bg-gray-100 rounded-full overflow-hidden relative shadow-inner">
+                    <div
+                        className="h-full bg-[#9FAA7C] rounded-full transition-all duration-100 ease-linear"
+                        style={{ width: `${displayProgress}%` }}
+                    ></div>
+                </div>
+
+                {/* 3. 안내 문구 */}
+                <div className="mt-12 text-center">
+                    <h2 className="text-2xl font-medium text-gray-800">
+                        선택한 레포지토리를 분석중입니다.
+                    </h2>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default AiAnalysisLoading;

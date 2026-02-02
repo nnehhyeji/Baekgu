@@ -8,6 +8,7 @@ from app.routers.single_analysis import router as single_analysis_router
 from app.routers.recommandation import router as recommandation_analysis_router
 from app.routers.coverletter import router as coverletter_router
 from app.routers.job_fit import router as job_fit_router
+from app.routers.ocr import router as ocr_router
 from sqlalchemy import inspect
 from .database import engine
 
@@ -24,6 +25,7 @@ app.include_router(single_analysis_router)
 app.include_router(recommandation_analysis_router)
 app.include_router(coverletter_router)
 app.include_router(job_fit_router)
+app.include_router(ocr_router)
 
 @app.get("/")
 def root():

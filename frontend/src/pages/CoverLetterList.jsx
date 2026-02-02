@@ -3,50 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import Dropdown from '../components/common/Dropdown';
 import Pagination from '../components/common/Pagination';
 import CoverLetterListItem from '../components/features/coverLetters/CoverLetterListItem';
-import { getCoverLetters, updateCoverLetterName, deleteCoverLetter } from '../api/coverLetterApi';
+import { getCoverLetters, updateCoverLetterName, deleteCoverLetter, updateCoverLetterStatus } from '../api/coverLetterApi';
+import { toast } from 'react-toastify';
 
-const MOCK_COVER_LETTERS = [
-    {
-        id: 1,
-        title: '신세계 프라퍼티 - MD/Leasing',
-        company: '신세계 프라퍼티',
-        status: 'WRITING',
-        lastModified: '2시간 전',
-        endDate: '2026-02-15'
-    },
-    {
-        id: 2,
-        title: '네이버클라우드 - 클라우드 지원사업',
-        company: '네이버클라우드',
-        status: 'COMPLETED',
-        lastModified: '1일 전',
-        endDate: '2026-02-20'
-    },
-    {
-        id: 3,
-        title: '한국조폐공사(KOMSCO) - ICT_ICT',
-        company: '한국조폐공사',
-        status: 'PASSED',
-        lastModified: '1일 전',
-        endDate: '2026-03-01'
-    },
-    {
-        id: 4,
-        title: '네이버클라우드 - 클라우드 지원사업',
-        company: '네이버클라우드',
-        status: 'FAILED',
-        lastModified: '3일 전',
-        endDate: '2026-01-20'
-    },
-    {
-        id: 5,
-        title: '한국조폐공사(KOMSCO) - ICT_ICT',
-        company: '한국조폐공사',
-        status: 'WRITING',
-        lastModified: '5일 전',
-        endDate: '2026-02-10'
-    },
-];
+
 
 const CoverLetterList = () => {
     const navigate = useNavigate();
@@ -56,7 +16,7 @@ const CoverLetterList = () => {
     const [statusFilter, setStatusFilter] = useState('전체 상태');
     const [openDropdown, setOpenDropdown] = useState(null); // 'sort' | 'status' | 'item-{id}'
 
-    const [coverLetters, setCoverLetters] = useState(MOCK_COVER_LETTERS);
+    const [coverLetters, setCoverLetters] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
 
     // Edit State
@@ -93,31 +53,41 @@ const CoverLetterList = () => {
                 '마감일순': 'endDateAt',
                 '수정일순': 'modifiedAt'
             };
+            const statusMap = {
+                '작성 중': 'WRITING',
+                '작성 완료': 'COMPLETED',
+                '합격': 'PASSED',
+                '불합격': 'FAILED'
+            };
+
             const params = {
                 page: page,
                 size: SIZE,
                 sortBy: sortMap[sortOrder] || 'endDateAt',
-                sortDirection: 'desc'
+                sortDirection: sortOrder === '마감일순' ? 'asc' : 'desc',
+                status: statusMap[statusFilter] || undefined
             };
 
             const data = await getCoverLetters(params);
             if (data && data.data && data.data.coverLetters) {
                 const mappedData = data.data.coverLetters.map(item => {
+                    // name: "회사명 - 직무" 형태인 경우 직무만 title로 추출
                     const prefix = `${item.jobPosting.companyName} - `;
                     const titleSuffix = item.name.startsWith(prefix) ? item.name.substring(prefix.length) : item.name;
 
                     return {
-                        id: item.id,
+                        id: item.coverLetterId,
                         title: titleSuffix,
                         fullTitle: item.name,
                         company: item.jobPosting.companyName,
                         status: item.status || 'WRITING',
                         lastModified: getRelativeTime(item.modifiedAt),
-                        endDate: item.jobPosting.endDate
+                        endDate: item.jobPosting.endDate,
+                        jobPosting: item.jobPosting // Full object for navigation state
                     };
                 });
                 setCoverLetters(mappedData);
-                // setTotalPages(data.data.totalPages || 1); // Enable when backend sends totalPages
+                setTotalPages(data.data.page?.totalPages || 1);
             }
         } catch (error) {
             console.error("Failed to fetch cover letters:", error);
@@ -129,7 +99,7 @@ const CoverLetterList = () => {
 
     useEffect(() => {
         fetchCoverLetters();
-    }, [page, sortOrder]);
+    }, [page, sortOrder, statusFilter]);
 
     // Rename Handlers
     const startEditing = (e, item) => {
@@ -178,37 +148,7 @@ const CoverLetterList = () => {
     };
 
     // Filter Logic
-    const getFilteredAndSortedLetters = () => {
-        let result = [...coverLetters];
-
-        // 1. Status Filter
-        if (statusFilter !== '전체 상태') {
-            const statusMap = {
-                '작성 중': 'WRITING',
-                '작성 완료': 'COMPLETED',
-                '합격': 'PASSED',
-                '불합격': 'FAILED'
-            };
-            const targetStatus = statusMap[statusFilter];
-            if (targetStatus) {
-                result = result.filter(item => item.status === targetStatus);
-            }
-        }
-
-        // 2. Sorting
-        result.sort((a, b) => {
-            if (sortOrder === '마감일순') {
-                return 0; // Mock data logic
-            } else if (sortOrder === '수정일순') {
-                return 0; // Mock data logic
-            }
-            return 0;
-        });
-
-        return result;
-    };
-
-    const displayCoverLetters = getFilteredAndSortedLetters();
+    const displayCoverLetters = coverLetters;
 
     const handleSortChange = (name, value) => {
         setSortOrder(value);
@@ -224,16 +164,23 @@ const CoverLetterList = () => {
         setOpenDropdown(prev => prev === name ? null : name);
     };
 
-    const handleStatusChange = (e, id, newStatus) => {
-        setCoverLetters(prev => prev.map(item =>
-            item.id === id ? { ...item, status: newStatus } : item
-        ));
-        setOpenDropdown(null);
+    const handleStatusChange = async (e, id, newStatus) => {
+        try {
+            await updateCoverLetterStatus(id, newStatus);
+            setCoverLetters(prev => prev.map(item =>
+                item.id === id ? { ...item, status: newStatus } : item
+            ));
+            setOpenDropdown(null);
+            toast.success("자소서 상태가 변경되었습니다.");
+        } catch (error) {
+            console.error("Failed to update status:", error);
+            toast.error("상태 변경에 실패했습니다.");
+        }
     };
 
-    const handleCardClick = (id) => {
+    const handleCardClick = (id, item) => {
         if (editingId === id) return;
-        navigate(`/cover-letter/write`, { state: { id } });
+        navigate(`/cover-letter/write`, { state: { job: item.jobPosting, coverLetterId: id } });
     };
 
     return (

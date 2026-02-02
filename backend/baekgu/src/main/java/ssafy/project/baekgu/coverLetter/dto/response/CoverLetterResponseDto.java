@@ -11,16 +11,22 @@ public record CoverLetterResponseDto(
     LocalDateTime createdAt,
     LocalDateTime modifiedAt,
     String status,
-    SimpleJobPostingResponseDto jobPosting
+    SimpleJobPostingResponseDto jobPosting,
+    List<Long> questionIds
 ) {
     public static CoverLetterResponseDto from(CoverLetter coverLetter) {
+        return from(coverLetter, List.of());
+    }
+
+    public static CoverLetterResponseDto from(CoverLetter coverLetter, List<Long> questionIds) {
         return new CoverLetterResponseDto(
             coverLetter.getId(),
             coverLetter.getCoverLetterName(),
             coverLetter.getJobPostingCreatedAt(),
             coverLetter.getJobPostingModifiedAt(),
             coverLetter.getCoverLetterStatus().toString(),
-            SimpleJobPostingResponseDto.from(coverLetter.getJobPosting(), List.of())
+            SimpleJobPostingResponseDto.from(coverLetter.getJobPosting()),
+            questionIds
         );
     }
 }

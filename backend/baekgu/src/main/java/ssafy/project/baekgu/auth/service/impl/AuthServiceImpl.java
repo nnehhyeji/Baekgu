@@ -3,7 +3,9 @@ package ssafy.project.baekgu.auth.service.impl;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.*;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -21,20 +23,27 @@ import ssafy.project.baekgu.auth.dto.response.LocalLoginResponseDto;
 import ssafy.project.baekgu.auth.dto.response.SocialAccountResponseDto;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.auth.service.AuthService;
+import ssafy.project.baekgu.auth.service.BlackListService;
 import ssafy.project.baekgu.auth.service.jwt.JwtTokenProvider;
 import ssafy.project.baekgu.auth.service.jwt.RedisJwtService;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.common.utils.Commons;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
 import ssafy.project.baekgu.job.repository.JobBookmarkFolderRepository;
+import ssafy.project.baekgu.user.entity.BlackListUser;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
+import ssafy.project.baekgu.user.repository.BlackListUserRepository;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 
+import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
+@Slf4j
 @Transactional
 @RestController
 @RequiredArgsConstructor
@@ -47,13 +56,15 @@ public class AuthServiceImpl implements AuthService {
     private String clientSecret;
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final AuthenticationManager authenticationManager;
-    private final JwtTokenProvider jwtTokenProvider;
-    private final RedisJwtService redisJwtService;
-    private final SocialAccountRepository socialAccountRepository; // SocialAccount 조작용
+    private final SocialAccountRepository socialAccountRepository;
     private final JobBookmarkFolderRepository jobBookmarkFolderRepository;
-    private final RestTemplate restTemplate; // GitHub API 호출용
+
+    private final RestTemplate restTemplate;
+    private final RedisJwtService redisJwtService;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final BlackListService blackListService;
+    private final AuthenticationManager authenticationManager;
 
     @Override
     public AuthResultDto login(LocalLoginRequestDto localLoginRequestDto, HttpServletRequest request, HttpServletResponse response) {
@@ -61,6 +72,10 @@ public class AuthServiceImpl implements AuthService {
 
         user = userRepository.findByEmail(localLoginRequestDto.getEmail())
                 .orElseThrow(() -> new CustomException("존재하는 이메일이 없습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS));
+
+        if (blackListService.isBlocked(user.getId())) {
+            throw new CustomException("차단된 계정입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
 
         if (!passwordEncoder.matches(localLoginRequestDto.getPassword(), user.getPassword())) {
             throw new CustomException("비밀번호가 일치하지 않습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS);
@@ -101,45 +116,86 @@ public class AuthServiceImpl implements AuthService {
         redisJwtService.delete(userId);
     }
 
+    // 1. OAuth 로그인 로직 수정
     @Transactional
     @Override
-    public AuthResultDto oauthLogin(String provider, String code, HttpServletRequest request, HttpServletResponse response) {
-        // 1. GitHub으로부터 토큰 및 유저 정보 가져오기 (이메일 확보 포함)
+    public AuthResultDto oauthLogin(String provider, String code,
+                                    HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    Long currentUserId) {
 
         String githubAccessToken = fetchGithubToken(code);
-
         GithubUserResponseDto githubInfo = fetchGithubUserInfo(githubAccessToken);
+        String githubEmail = githubInfo.getEmail();
 
-        String email = githubInfo.getEmail();
 
-        // 2. 이메일로 기존 유저 검색 및 계정 연동
-        User user = userRepository.findByEmail(email)
-                .orElseGet(() -> registerNewUser(githubInfo));
+        if (currentUserId != null) {
+            User currentUser = userRepository.findById(currentUserId)
+                    .orElseThrow(() -> new CustomException("유저를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
 
-        // 3. SocialAccount 정보 업데이트 또는 생성 (필드 매핑 수정)
-        user.updateUserToGithubUser(UserRole.GIT_USER);
+            Optional<SocialAccount> existingSocial = socialAccountRepository
+                    .findByProviderAndProviderUser("GITHUB", githubInfo.getId());
 
-        SocialAccount socialAccount = linkSocialAccount(user, githubInfo, githubAccessToken);
+            if (existingSocial.isPresent() && !existingSocial.get().getUser().getId().equals(currentUserId)) {
+                throw new CustomException("이미 다른 계정에 연동된 GitHub 계정입니다.", ErrorCode.ACCESS_DENIED);
+            }
 
-        // 4. Spring Security 인증 객체 생성
+            // 현재 유저에 깃허브 계정 연동
+            SocialAccount socialAccount = linkSocialAccount(currentUser, githubInfo, githubAccessToken);
+            currentUser.updateUserToGithubUser(UserRole.GIT_USER);
+
+            // 기존 토큰 유지 (재로그인 불필요)
+            return AuthResultDto.builder()
+                    .localLoginResponseDto(LocalLoginResponseDto.from(currentUser))
+                    .socialAccountResponseDto(SocialAccountResponseDto.from(socialAccount))
+                    .accessToken(null) // 토큰 재발급 안 함
+                    .refreshToken(null)
+                    .build();
+        }
+
+        // Case 2: 로그인 안 된 상태에서 OAuth 로그인
+        // 2-1: 깃허브 계정이 이미 연동된 유저가 있는지 확인
+        Optional<SocialAccount> existingSocialAccount = socialAccountRepository
+                .findByProviderAndProviderUser("GITHUB", githubInfo.getId());
+
+        User user;
+        if (existingSocialAccount.isPresent()) {
+            // 이미 연동된 유저로 로그인
+            user = existingSocialAccount.get().getUser();
+        } else {
+            // 2-2: 깃허브 이메일로 가입된 유저가 있는지 확인
+            user = userRepository.findByEmail(githubEmail)
+                    .orElseGet(() -> registerNewUser(githubInfo));
+
+            // 소셜 계정 연동
+            linkSocialAccount(user, githubInfo, githubAccessToken);
+            user.updateUserToGithubUser(UserRole.GIT_USER);
+        }
+
+        if (blackListService.isBlocked(user.getId())) {
+            throw new CustomException("차단된 계정입니다.", ErrorCode.FORBIDDEN);
+        }
+
+        // JWT 발급
         Authentication auth = createAuthentication(user);
-
-        // 5. JWT 발급 및 Redis 저장
         String ip = jwtTokenProvider.getIpFromRequest(request);
         String accessToken = jwtTokenProvider.createAccessToken(auth, ip);
         String refreshToken = jwtTokenProvider.createRefreshToken(auth, ip);
 
         redisJwtService.save(user.getId(), refreshToken, ip);
 
-        // 6. 확장된 AuthResultDto 반환
+        SocialAccountResponseDto socialAccountResponseDto = socialAccountRepository
+                .findByUserId(user.getId())
+                .map(SocialAccountResponseDto::from)
+                .orElse(null);
+
         return AuthResultDto.builder()
                 .localLoginResponseDto(LocalLoginResponseDto.from(user))
-                .socialAccountResponseDto(SocialAccountResponseDto.from(socialAccount))
+                .socialAccountResponseDto(socialAccountResponseDto)
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .build();
     }
-
     // 1. GitHub Access Token 획득
     private String fetchGithubToken(String code) {
         String url = "https://github.com/login/oauth/access_token";
@@ -243,6 +299,5 @@ public class AuthServiceImpl implements AuthService {
         CustomUserDetails customUserDetails = new CustomUserDetails(user.getId(), user.getEmail(), "", authorities);
         return new UsernamePasswordAuthenticationToken(customUserDetails, null, authorities);
     }
-
 
 }

@@ -5,63 +5,49 @@ import stat
 import httpx 
 import traceback
 from pathlib import Path
-from fastapi import BackgroundTasks
+from fastapi import BackgroundTasks, HTTPException
 from app.database import SessionLocal 
-from app.models import SingleAnalysis, CoreFeature, CustomUserReport 
+from app.models import SingleAnalysis, CustomUserReport, JobPosting
 from app.services.single_analysis.single_analysis import run_github_single_analysis
 from app.services.recommandation.user_identity import run_multi_repo_identity_analysis
 from app.services.recommandation.multi_analysis import multi_analysis
+from app.services.ocr.ocr_service import process_portfolio_file
+from app.services.job_fit.job_fit_service import evaluate_fit_score
 
 BASE_REPO_DIR = os.getenv("GITHUB_REPO_BASE_DIR")
-SPRING_API_URL = "http://localhost:8080/api/v1/ai/recommendations/callback"
+SPRING_API_URL = os.getenv("SPRING_API_URL", "http://backend:8080/api/v1/ai/recommendations/callback")
+# SPRING_API_URL = "http://localhost:8080/api/v1/ai/recommendations/callback"
 
 def remove_readonly(func, path, excinfo):
-    """윈도우 .git 파일 권한 거부 해결 핸들러"""
     os.chmod(path, stat.S_IWRITE)
     func(path)
 
 def safe_remove_repo(repo_path: str):
-    """레포지토리 삭제 후, 유저 폴더가 비었으면 유저 폴더까지 삭제"""
     try:
         if os.path.exists(repo_path):
-            # 1. 레포지토리 폴더 삭제 (예: .../github/HTTP501/idk)
             shutil.rmtree(repo_path, onerror=remove_readonly)
-            print(f"🗑️ 레포지토리 삭제 완료: {repo_path}")
-
-            # 2. 부모 폴더(유저 폴더) 확인 (예: .../github/HTTP501)
+            # 부모 폴더가 비었으면 삭제
             parent_dir = os.path.dirname(repo_path)
-            
-            # 부모 폴더가 존재하고, 안에 아무것도 없다면(비어있다면) 삭제
             if os.path.exists(parent_dir) and not os.listdir(parent_dir):
                 os.rmdir(parent_dir)
-                print(f"🧹 비어있는 유저 폴더 정리 완료: {parent_dir}")
-                
     except Exception as e:
         print(f"⚠️ 파일 정리 중 오류 발생: {e}")
 
-
-# 0. Spring 알림 유틸리티 수정
 async def notify_spring(report_id: int, progress: int, status: str, result: dict = None):
-    """Spring의 AnalysisCallbackDto 구조에 정확히 맞춰서 보냅니다."""
-    # 1. 기본 필드 구성 (Spring 필드명과 일치시킴)
     payload = {
         "reportId": report_id,
         "progress": progress,
-        "buildStatus": status # FastAPI의 status를 buildStatus로 매핑
+        "buildStatus": status
     }
-    
-    # 2. 결과 데이터가 있다면 payload에 합쳐서 평면 구조로 만듦
     if result:
         payload.update(result)
 
     try:
         async with httpx.AsyncClient() as client:
-            # URL 확인: 컨트롤러의 @RequestMapping과 @PostMapping 경로 확인 필요
-            # 예: http://localhost:8080/api/v1/reports/analysis/callback
-            response = await client.post(SPRING_API_URL, json=payload, timeout=15.0)
-            print(f"🚀 Spring Callback 응답 상태: {response.status_code}")
-    except Exception as e:
-        print(f"⚠️ Spring 알림 실패: {e}")
+            # Spring 서버가 꺼져있어도 FastAPI 로직에 영향을 주지 않도록 예외처리됨
+            await client.post(SPRING_API_URL, json=payload, timeout=5.0)
+    except Exception:
+        pass # Spring 연결 실패는 로그를 너무 많이 남기지 않도록 pass 처리
 
 # ==========================
 # 1. Orchestrator (상태 확인 및 작업 할당)
@@ -75,7 +61,8 @@ async def handle_analysis_orchestration(
     position_list: list, 
     framework_list: list,
     access_token: str,
-    background_tasks: BackgroundTasks
+    background_tasks: BackgroundTasks,
+    portfolio_path: str = None
 ):
     db = SessionLocal()
     try:
@@ -95,7 +82,7 @@ async def handle_analysis_orchestration(
         # 2. 백그라운드 워커 호출 (인자 전달 순서 확인)
         background_tasks.add_task(
             _analysis_pipeline_worker, 
-            user_id, report_id, owner_list, repo_list, user_input_list, access_token, missing_tasks
+            user_id, report_id, owner_list, repo_list, user_input_list, access_token, missing_tasks, portfolio_path
         )
 
         status_msg = f"{len(missing_tasks)}개의 신규 레포 분석 및 리포트 생성을 시작합니다." if missing_tasks else "기존 분석 데이터를 기반으로 리포트 생성을 시작합니다."
@@ -106,15 +93,20 @@ async def handle_analysis_orchestration(
         }
     finally:
         db.close()
-
+        
 # ==========================
 # 2. Worker (실제 분석 수행)
 # ==========================
-async def _analysis_pipeline_worker(user_id, report_id, owner_list, repo_list, user_input_list, access_token, missing_tasks):
+async def _analysis_pipeline_worker(
+    user_id, report_id, owner_list, repo_list, user_input_list, 
+    access_token, missing_tasks, portfolio_path
+):
     db = SessionLocal()
     repo_paths = [os.path.join(BASE_REPO_DIR, o, r) for o, r in zip(owner_list, repo_list)]
+    portfolio_data_str = "(제공되지 않음)"
+
     try:
-        # 1. 단일 분석 수행 (0~40%)
+        # [Step 1] Github 레포지토리 단일 분석
         if missing_tasks:
             total_missing = len(missing_tasks)
             for i, (owner, repo_name, user_input, position, framework) in enumerate(missing_tasks):
@@ -127,13 +119,30 @@ async def _analysis_pipeline_worker(user_id, report_id, owner_list, repo_list, u
         else:
             await notify_spring(report_id, 40, "PROCESSING")
 
-        # 2. 데이터 준비 (40~50%)
+        # [Step 2] 포트폴리오 OCR
+        if portfolio_path and os.path.exists(portfolio_path):
+            print(f"📄 [Worker] 포트폴리오 분석 시도: {portfolio_path}")
+            await notify_spring(report_id, 45, "PROCESSING")
+            try:
+                portfolio_json = await process_portfolio_file(portfolio_path)
+                if "error" not in portfolio_json:
+                    portfolio_data_str = json.dumps(portfolio_json, ensure_ascii=False, indent=2)
+            except Exception as e:
+                print(f"❌ 포트폴리오 에러(무시): {e}")
+            finally:
+                try:
+                    if os.path.exists(portfolio_path): os.remove(portfolio_path)
+                except: pass
+        
+        await notify_spring(report_id, 60, "PROCESSING")
+
+        # [Step 3] Github 데이터 로드
         analyses = []
         for o, r in zip(owner_list, repo_list):
             ana = db.query(SingleAnalysis).filter(SingleAnalysis.owner == o, SingleAnalysis.repo == r).first()
             if ana: analyses.append(ana)
         
-        if not analyses:
+        if not analyses and portfolio_data_str == "(제공되지 않음)":
             await notify_spring(report_id, 0, "FAILED")
             return
 
@@ -143,92 +152,94 @@ async def _analysis_pipeline_worker(user_id, report_id, owner_list, repo_list, u
             repo_data_prepared[f"repo{i}"] = {
                 "project_subject": ana.project_subject,
                 "frameworks": ana.frameworks,
-                "core_features": [
-                    {
-                        "feature_name": f.feature_name,
-                        "feature_description": f.feature_description,
-                        "implementation_method": f.implementation_method,
-                        "job_value": f.job_value
-                    } for f in ana.features
-                ]
+                "core_features": [{"feature_name": f.feature_name, "feature_description": f.feature_description} for f in ana.features]
             }
-        await notify_spring(report_id, 50, "PROCESSING")
 
-        # 3. AI 통합 분석 수행 (50~95%)
-        print(f"📊 [Worker] 다중 레포 통합 분석 시작...")
+        # [Step 4] AI 통합 분석
+        print(f"📊 [Worker] 통합 분석 시작...")
         user_identity_result = await run_multi_repo_identity_analysis(owner_list, repo_list, user_input_list)
-        await notify_spring(report_id, 75, "PROCESSING")
+        await notify_spring(report_id, 80, "PROCESSING")
         
-        final_result = await multi_analysis(str(user_id), repo_data_prepared)
+        final_result = await multi_analysis(
+            user_id=str(user_id), 
+            repo_data=repo_data_prepared, 
+            portfolio_data=portfolio_data_str 
+        )
         await notify_spring(report_id, 95, "PROCESSING")
 
-        # ✨ [핵심 수정 1] 데이터 형식 변환 (리스트 -> 문자열)
-        target_roles_data = final_result.get('target_roles', [])
-        target_roles_str = ", ".join(target_roles_data) if isinstance(target_roles_data, list) else str(target_roles_data)
-
-        # 4. 최종 결과 빌드 (Spring 전송용)
-        analysis_result_for_spring = {
-            "targetRoles": target_roles_str,
-            "coreSkills": json.dumps(final_result.get('core_skills', [])),
-            "projectExperienceSummary": json.dumps(final_result.get('project_experience_summary', [])),
-            "strengthKeywords": json.dumps(final_result.get('strength_keywords', [])),
-            "collaborationSkills": json.dumps(final_result.get('collaboration_skills', [])),
-            "userIdentity": user_identity_result,
-            "analysisId1": analysis_ids[0] if len(analysis_ids) > 0 else None,
-            "analysisId2": analysis_ids[1] if len(analysis_ids) > 1 else None,
-            "analysisId3": analysis_ids[2] if len(analysis_ids) > 2 else None
-        }
-
-        # ✨ [핵심 수정 2] 기존 DB 데이터 업데이트 (중복 생성 방지)
-        # Spring이 생성한 report_id로 기존 행을 찾습니다.
+        # ---------------------------------------------------
+        # [Step 5] 결과 저장 (중간 확정) - 여기가 제일 중요!
+        # ---------------------------------------------------
         report = db.query(CustomUserReport).filter(CustomUserReport.id == report_id).first()
 
         if report:
-            # 기존 객체의 필드 값만 변경 (Update)
-            report.progress = 100
-            report.build_status = "COMPLETED"
-            report.target_roles = target_roles_str
-            report.core_skills = final_result.get('core_skills', [])
-            report.project_experience_summary = final_result.get('project_experience_summary', [])
-            report.strength_keywords = final_result.get('strength_keywords', [])
-            report.collaboration_skills = final_result.get('collaboration_skills', [])
-            report.user_identity = user_identity_result
-            report.analysis_id_1 = analysis_ids[0] if len(analysis_ids) > 0 else None
-            report.analysis_id_2 = analysis_ids[1] if len(analysis_ids) > 1 else None
-            report.analysis_id_3 = analysis_ids[2] if len(analysis_ids) > 2 else None
-            
-            db.commit()
-            print(f"💾 [Worker] 기존 리포트(ID: {report_id}) 업데이트 완료")
-        else:
-            # 혹시나 찾지 못했을 경우를 대비한 대체 로직 (Insert)
-            new_multi = CustomUserReport(
-                id=report_id, # ID 강제 지정
-                user_id=user_id,
-                progress=100,
-                build_status="COMPLETED",
-                target_roles=target_roles_str,
-                core_skills=final_result.get('core_skills', []),
-                project_experience_summary=final_result.get('project_experience_summary', []),
-                strength_keywords=final_result.get('strength_keywords', []),
-                collaboration_skills=final_result.get('collaboration_skills', []),
-                user_identity=user_identity_result,
-                analysis_id_1=analysis_ids[0] if len(analysis_ids) > 0 else None,
-                analysis_id_2=analysis_ids[1] if len(analysis_ids) > 1 else None,
-                analysis_id_3=analysis_ids[2] if len(analysis_ids) > 2 else None
-            )
-            db.add(new_multi)
-            db.commit()
-            print(f"💾 [Worker] 리포트 신규 생성 완료 (ID: {report_id})")
+            target_roles_data = final_result.get('target_roles', [])
+            target_roles_str = ", ".join(target_roles_data) if isinstance(target_roles_data, list) else str(target_roles_data)
 
-        # 6. Spring에게 최종 완료 보고 (100%)
+            report.progress = 95
+            report.build_status = "SCORING" # 상태 변경
+            report.target_roles = target_roles_str
+            report.core_skills = json.dumps(final_result.get('core_skills', []))
+            report.project_experience_summary = json.dumps(final_result.get('project_experience_summary', []))
+            report.strength_keywords = json.dumps(final_result.get('strength_keywords', []))
+            report.collaboration_skills = json.dumps(final_result.get('collaboration_skills', []))
+            report.user_identity = user_identity_result
+            
+            # 분석 ID 업데이트 (0 -> 실제 ID)
+            if len(analysis_ids) > 0: report.analysis_id_1 = analysis_ids[0]
+            if len(analysis_ids) > 1: report.analysis_id_2 = analysis_ids[1]
+            if len(analysis_ids) > 2: report.analysis_id_3 = analysis_ids[2]
+            
+            db.commit() # 👈 [핵심] 여기서 커밋해야 Step 6에서 읽을 수 있음
+            db.refresh(report) # 최신 상태 반영
+            print(f"💾 [Worker] 리포트 결과 저장 완료 (ID: {report_id})")
+        else:
+            # 리포트가 없으면 에러를 띄워서 로그에 남겨야 함 (pass 금지)
+            raise Exception(f"리포트 ID {report_id}를 DB에서 찾을 수 없습니다. Orchestrator 저장 실패 의심.")
+
+        # ---------------------------------------------------
+        # [Step 6] 모든 채용 공고 Fit Score 계산
+        # ---------------------------------------------------
+        print(f"🎯 [Worker] 점수 계산 시작 (Report ID: {report_id})")
+        
+        # 전체 공고 ID 가져오기
+        posting_ids = db.query(JobPosting.id).all()
+        total_postings = len(posting_ids)
+        
+        if total_postings > 0:
+            for idx, (p_id,) in enumerate(posting_ids):
+                try:
+                    # report_id가 확실히 DB에 있으므로 404 안 남
+                    evaluate_fit_score(db, report_id, p_id) 
+                except Exception as e:
+                    # 개별 공고 에러는 무시하고 진행
+                    continue
+            
+            # (옵션) evaluate_fit_score가 내부 커밋을 안 한다면 여기서 한 번 더 커밋
+            # db.commit() 
+            print(f"✅ [Scoring] {total_postings}개 공고 점수 계산 완료")
+        
+        # ---------------------------------------------------
+        # [Step 7] 최종 완료 처리
+        # ---------------------------------------------------
+        report.progress = 100
+        report.build_status = "COMPLETED"
+        db.commit() # 최종 상태 저장
+
+        analysis_result_for_spring = {
+            "targetRoles": target_roles_str,
+            "coreSkills": report.core_skills,
+            "userIdentity": user_identity_result,
+            "analysisId1": report.analysis_id_1
+        }
         await notify_spring(report_id, 100, "COMPLETED", result=analysis_result_for_spring)
-        print("✨ [Worker] 모든 프로세스 종료 및 Spring 보고 완료")
+        print("✨ [Worker] 모든 프로세스 정상 종료")
 
     except Exception as e:
         if db: db.rollback()
-        await notify_spring(report_id, 0, "FAILED")
         print(f"❌ [Worker Error] 발생: {str(e)}")
         traceback.print_exc()
+        await notify_spring(report_id, 0, "FAILED")
     finally:
         db.close()
         for path in repo_paths:
