@@ -10,6 +10,7 @@ import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterNameUpdateResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterStatusUpdateResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.QuestionDetailResponseDto;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetterStatus;
 
 public interface CoverLetterService {
@@ -23,6 +24,8 @@ public interface CoverLetterService {
     CoverLetterStatusUpdateResponseDto updateCoverLetterStatus(Long userId, Long coverLetterId, CoverLetterStatus status);
 
     CoverLetterResponseDto getCoverLetterQuestions(Long userId, Long coverLetterId);
+
+    QuestionDetailResponseDto getQuestionDetail(Long userId, Long coverLetterId, Long questionId);
 
     AnswerVersionListResponseDto getAnswerVersions(Long userId, Long coverLetterId, Long questionId);
 
