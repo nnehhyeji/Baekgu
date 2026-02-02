@@ -79,6 +79,24 @@ services:
     profiles:
       - tools
 
+  # Crawling Container
+  crawling-worker:
+    image: goring12/fastapi:${FASTAPI_TAG:-latest}
+    container_name: baekgu-scheduler
+    command: python -m app.worker
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: baekgu
+      DB_PASSWORD: baekgu1234!
+      DB_NAME: baekgu
+    depends_on:
+      - db
+    networks:
+      - app-network
+    restart: always
+
+
 networks:
   app-network:
     driver: bridge
