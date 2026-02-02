@@ -23,7 +23,12 @@ import ssafy.project.baekgu.job.repository.JobPostingRepository;
 import ssafy.project.baekgu.job.repository.RecommendationReasonRepository;
 import ssafy.project.baekgu.job.service.JobService;
 import ssafy.project.baekgu.user.entity.User;
+
 import ssafy.project.baekgu.user.repository.UserRepository;
+import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
+import org.springframework.web.reactive.function.client.WebClient;
+import ssafy.project.baekgu.job.dto.request.FastApiReasonRequestDto;
+import ssafy.project.baekgu.job.dto.response.FastApiReasonResponseDto;
 
 @Slf4j
 @Service
@@ -37,6 +42,8 @@ public class JobServiceImpl implements JobService {
     private final RecommendationReasonRepository recommendationReasonRepository;
     private final ChatMemberRepository chatMemberRepository;
     private final CoverLetterRepository coverLetterRepository;
+    private final CustomUserReportRepository customUserReportRepository;
+    private final WebClient webClient;
 
 
     @Override
@@ -86,11 +93,32 @@ public class JobServiceImpl implements JobService {
             .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
 
         RecommendationReason recommendationReason = recommendationReasonRepository.findByUser_IdAndJobPosting_Id(userId, jobPostingId)
-            .orElse(null);
+            .orElseThrow(() -> new CustomException("추천 정보를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
 
         // 추천 이유가 db에 없으므로 AI를 돌림
-        if(recommendationReason == null) {
-            
+        if(recommendationReason != null && recommendationReason.getRecommendationReason() == null) {
+            Long reportId = customUserReportRepository.findFirstByUserIdOrderByCreatedAtDesc(userId)
+                .orElse(null);
+
+            if (reportId != null) {
+                try {
+                    FastApiReasonRequestDto requestDto = new FastApiReasonRequestDto(reportId, jobPostingId);
+                    
+                    FastApiReasonResponseDto responseDto = webClient.post()
+                        .uri("/fastapi/v1/reason/")
+                        .bodyValue(requestDto)
+                        .retrieve()
+                        .bodyToMono(FastApiReasonResponseDto.class)
+                        .block();
+
+                    if (responseDto != null && responseDto.reason() != null) {
+                        recommendationReason.updateRecommendationReason(responseDto.reason());
+                        recommendationReasonRepository.save(recommendationReason);
+                    }
+                } catch (Exception e) {
+                   log.error("Failed to fetch recommendation reason from FastAPI", e);
+                }
+            }
         }
 
         return new RecommendationReasonResponseDto(recommendationReason.getScore(), recommendationReason.getRecommendationReason());
