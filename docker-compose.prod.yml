@@ -48,6 +48,8 @@ services:
   fastapi:
     image: goring12/fastapi:${FASTAPI_TAG:-latest}
     container_name: baekgu-fastapi
+    env_file:
+      - /home/ubuntu/app/fastapi.env
     ports:
       - "8000:8000"
     environment:
@@ -86,6 +88,8 @@ services:
   crawling-worker:
     image: goring12/fastapi:${FASTAPI_TAG:-latest}
     container_name: baekgu-scheduler
+    env_file:
+      - /home/ubuntu/app/fastapi.env
     command: python -m app.worker
     environment:
       DB_HOST: db
