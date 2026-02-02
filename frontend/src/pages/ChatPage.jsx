@@ -12,19 +12,25 @@ const ChatPage = () => {
     const { token, user } = useAuthStore();
     const location = useLocation();
 
-    // 사용자 ID 처리: 다양한 소스에서 ID 추출
+    // 사용자 ID 처리: 다양한 소스에서 ID 추출 (피드백 반영: 안전한 ID 확보)
     const getCurrentUserId = () => {
-        // 1. Zustand store의 user 객체에서 추출
+        // [사용자 피드백 반영] currentUserId 로직 강화
+        // user?.userId || user?.id로 단순화하지 않고, localStorage 등 다양한 소스를 확인하여
+        // 데이터 구조 변경이나 초기화 시점 문제에 대비합니다.
+
+        // 1. Zustand store의 user 객체에서 추출 (우선순위 1)
         if (user) {
+            // 백엔드 응답 형태에 따라 userId, id, user_id 등 다양한 필드 확인
             const id = user.userId || user.id || user.user_id;
             if (id) return id;
         }
 
-        // 2. localStorage에서 직접 읽기 (fallback)
+        // 2. localStorage에서 직접 읽기 (Fallback: 새로고침 직후 등 store 초기화 전 대비)
         try {
             const storedUser = localStorage.getItem('user');
             if (storedUser) {
                 const parsedUser = JSON.parse(storedUser);
+                // 여기서도 동일하게 여러 필드 확인
                 return parsedUser.userId || parsedUser.id || parsedUser.user_id;
             }
         } catch (e) {
@@ -254,21 +260,26 @@ const ChatPage = () => {
     const handleSendMessage = (content) => {
         if (!activeRoomId || !clientRef.current?.active) return;
 
-        // Optimistic update: 내 메시지를 즉시 오른쪽에 표시
+        // [사용자 피드백 반영] 옵티미스틱 UI(Optimistic UI) 업데이트 로직
+        // 서버 응답을 기다리지 않고 즉시 화면에 메시지를 표시하여 사용자 경험(UX) 향상
         const tempId = `temp-${Date.now()}-${Math.random()}`;
         const tempMessage = {
             chatMessageId: tempId,
             chatRoomId: activeRoomId,
             content: content,
-            senderId: currentUserId, // 내 ID로 설정
-            senderNickname: user?.nickname || '나',
+            senderId: currentUserId, // 현재 사용자 ID 사용
+            senderNickname: user?.nickname || '나', // 닉네임이 없으면 기본값
+            senderProfileImageUrl: user?.profileImageUrl, // 내 프로필 이미지 (있다면)
             createdAt: new Date().toISOString(),
-            isTemp: true // 임시 메시지 표시
+            isTemp: true // 임시 메시지 플래그 (이후 실제 메시지로 교체됨)
         };
 
-        console.log('[Chat] 임시 메시지 추가:', tempMessage);
+        console.log('[Chat] Optimistic Update: 임시 메시지 추가', tempMessage);
+
+        // 화면 즉시 갱신
         setMessages(prev => [...prev, tempMessage]);
 
+        // 서버로 실제 메시지 전송
         const payload = {
             chatRoomId: activeRoomId,
             content: content
@@ -280,7 +291,7 @@ const ChatPage = () => {
             headers: { Authorization: `Bearer ${token}` }
         });
 
-        console.log('[Chat] 메시지 전송:', payload);
+        console.log('[Chat] 서버로 메시지 전송됨:', payload);
     };
 
     // 4. 읽음 처리

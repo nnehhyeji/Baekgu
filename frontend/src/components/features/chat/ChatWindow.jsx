@@ -89,8 +89,17 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
                     // senderId 타입 체크 (String으로 변환하여 비교)
                     const isMyMessage = String(msg.senderId) === String(currentUserId);
 
-                    // 프로필 이미지 필드명 정규화
-                    const profileImage = msg.senderProfileImageUrl || msg.profileImage || msg.senderProfileImage;
+                    // 사용자 피드백 반영: 프로필 이미지 URL 필드 유연성 확보 (Fallback 로직 강화)
+                    // 백엔드 응답 구조 변화에 대비하여 여러 필드명을 순차적으로 확인합니다.
+                    const getProfileImage = (message) => {
+                        return message.senderProfileImageUrl ||
+                            message.profileImage ||
+                            message.senderProfileImage ||
+                            message.userProfileImage || // 추가적인 가능성 대비
+                            null;
+                    };
+
+                    const profileImage = getProfileImage(msg);
 
                     // 디버깅 로그 (첫 메시지만)
                     if (index === 0) {
@@ -99,9 +108,6 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
                         console.log('[Chat] Is my message?:', isMyMessage);
                         console.log('[Chat] Profile Image:', profileImage);
                     }
-
-                    // 이전 메시지와 같은 사람이면 프로필 숨기기 (선택사항, 일단은 항상 표시하되 디자인적 요소 고려)
-                    // const isSameSender = index > 0 && String(messages[index-1].senderId) === String(msg.senderId);
 
                     return (
                         <div key={msg.chatMessageId ? `msg-${msg.chatMessageId}` : `temp-${index}-${msg.createdAt || Date.now()}`} className={`flex w-full ${isMyMessage ? 'justify-end' : 'justify-start'}`}>
@@ -116,7 +122,9 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
                                             onError={(e) => e.target.style.display = 'none'}
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">IMG</div>
+                                        <div className="w-full h-full flex items-center justify-center text-white bg-gray-400 text-xs font-bold">
+                                            {msg.senderNickname ? msg.senderNickname[0] : 'U'}
+                                        </div>
                                     )}
                                 </div>
                             )}
