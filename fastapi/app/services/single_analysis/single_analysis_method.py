@@ -37,19 +37,22 @@ def safe_json_loads(text: str) -> dict:
     json_str = cleaned[start:end+1]
     
     try:
-        # 정상적인 경우 바로 로드
-        return json.loads(json_str)
+        # 정상적인 경우 바로 로드 (strict=False로 제어 문자 허용)
+        return json.loads(json_str, strict=False)
     except json.JSONDecodeError:
-        # 3. 실패 시: 제어 문자(줄바꿈, 탭 등) 처리 및 이스케이프 보정 시도
+        # 3. 실패 시: 일반적인 오류 수정 시도
         try:
-            # 문자열 내부의 실제 줄바꿈을 \n 문자열로 치환
-            # (JSON 값 안에서 실제 엔터가 쳐져 있으면 파싱 에러가 납니다)
-            json_str_fixed = json_str.replace('\n', '\\n').replace('\r', '\\r')
+            # Case A: 후행 쉼표 (Trailing Comma) 제거
+            # , } -> } / , ] -> ]
+            json_str_fixed = re.sub(r",\s*([\]}])", r"\1", json_str)
             
-            # 불필요한 제어 문자 제거 (ASCII 0~31번)
-            json_str_fixed = re.sub(r"[\x00-\x1F\x7F]", "", json_str_fixed)
-            
-            return json.loads(json_str_fixed)
+            # Case B: 제어 문자(줄바꿈 등)가 문자열 안에 포함되어 깨지는 경우
+            # 여기서는 '구조적 줄바꿈'과 '문자열 내 줄바꿈'을 구분하기 어려우므로
+            # strict=False로 해결되지 않은 제어 문자만 제거 (탭/엔터 제외)
+            # ASCII 0-31 중 \t(9), \n(10), \r(13) 제외
+            json_str_fixed = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]", "", json_str_fixed)
+
+            return json.loads(json_str_fixed, strict=False)
         except Exception as second_err:
             print(f"DEBUG: 파싱 실패한 원문 일부 -> {json_str[:100]}...")
             raise ValueError(f"JSON 최종 파싱 실패: {str(second_err)}")
