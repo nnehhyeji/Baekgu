@@ -94,21 +94,54 @@ const JobDetailModal = ({ job, onClose }) => {
         }
 
         try {
-            const coverLetterId = detailJob.myCoverLetterId;
-            const targetJob = job || detailJob;
+            let coverLetterId;
 
+            // 이미 작성중인 자소서가 있으면 바로 이동
+            if (detailJob.myCoverLetterId) {
+                coverLetterId = detailJob.myCoverLetterId;
+                console.log('기존 자소서로 이동:', coverLetterId);
+            } else {
+                // 없으면 새로 생성
+                const response = await createCoverLetter(job.id);
+                coverLetterId = response.data?.coverLetterId || response.coverLetterId;
+                console.log('자소서 새로 생성:', coverLetterId);
+            }
 
-            // 이미 작성중인 자소서가 있으면 해당 자소서로 이동
-            // 없으면 jobPosting 정보만 전달하여 질문 항목만 조회 가능하도록
+            // 자소서 작성 페이지로 이동
             navigate(`/cover-letter/write`, {
                 state: {
-                    job: targetJob,
-                    coverLetterId: coverLetterId || null
+                    job: job || detailJob,
+                    coverLetterId: coverLetterId
                 }
             });
         } catch (error) {
-            console.error("페이지 이동 실패:", error);
-            toast.error("페이지 이동에 실패했습니다.");
+            console.error("자소서 생성 실패:", error);
+
+            // 깃허브 계정 연동 필요 에러 처리
+            const errorCode = error.response?.data?.errorCode;
+            if (errorCode === 'IS_NOT_GITHUB_USER') {
+                if (window.confirm('자기소개서 작성을 위해서는 GitHub 계정 연동이 필요합니다.\n마이페이지로 이동하여 연동하시겠습니까?')) {
+                    navigate('/mypage');
+                }
+            }
+            // 409: 이미 존재하는 자소서 - 에러 응답에서 coverLetterId 추출
+            else if (error.response?.status === 409) {
+                const existingId = error.response?.data?.data?.coverLetterId;
+                if (existingId) {
+                    console.log('409 에러, 기존 자소서로 이동:', existingId);
+                    navigate(`/cover-letter/write`, {
+                        state: {
+                            job: job || detailJob,
+                            coverLetterId: existingId
+                        }
+                    });
+                } else {
+                    toast.error("이미 작성중인 자소서가 있습니다. 목록에서 확인해주세요.");
+                }
+            }
+            else {
+                toast.error("자소서 생성에 실패했습니다.");
+            }
         }
     };
 

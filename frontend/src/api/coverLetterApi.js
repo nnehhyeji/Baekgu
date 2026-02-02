@@ -32,6 +32,11 @@ export const getCoverLetterQuestions = async (coverLetterId) => {
     return response.data;
 };
 
+export const getQuestionDetail = async (coverLetterId, questionId) => {
+    const response = await api.get(API_URLS.COVER_LETTER.QUESTION_DETAIL(coverLetterId, questionId));
+    return response.data;
+};
+
 export const getAnswerVersions = async (coverLetterId, questionId) => {
     const response = await api.get(API_URLS.COVER_LETTER.ANSWERS(coverLetterId, questionId));
     return response.data;

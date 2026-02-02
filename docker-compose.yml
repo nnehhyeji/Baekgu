@@ -15,7 +15,6 @@ services:
       - app-network
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
 
-
   redis:
     image: redis:alpine
     container_name: common-redis
@@ -95,7 +94,6 @@ services:
     networks:
       - app-network
     restart: always
-
 
 networks:
   app-network:
