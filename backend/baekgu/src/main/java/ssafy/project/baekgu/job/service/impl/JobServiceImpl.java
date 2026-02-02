@@ -93,7 +93,7 @@ public class JobServiceImpl implements JobService {
             
         }
 
-        return new RecommendationReasonResponseDto(recommendationReason.getRecommendationReason());
+        return new RecommendationReasonResponseDto(recommendationReason.getScore(), recommendationReason.getRecommendationReason());
     }
 
 
