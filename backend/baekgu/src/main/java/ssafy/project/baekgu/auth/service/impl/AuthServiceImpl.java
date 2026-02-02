@@ -122,9 +122,7 @@ public class AuthServiceImpl implements AuthService {
         // 1. GitHub으로부터 토큰 및 유저 정보 가져오기 (이메일 확보 포함)
 
         String githubAccessToken = fetchGithubToken(code);
-
         GithubUserResponseDto githubInfo = fetchGithubUserInfo(githubAccessToken);
-
         String email = githubInfo.getEmail();
 
         User user = userRepository.findByEmail(email)
