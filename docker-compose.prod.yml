@@ -89,7 +89,7 @@ services:
     container_name: baekgu-scheduler
     env_file:
       - /home/ubuntu/app/fastapi.env
-    command: python app.worker
+    command: python worker.py
     environment:
       DB_HOST: db
       DB_PORT: 3306
