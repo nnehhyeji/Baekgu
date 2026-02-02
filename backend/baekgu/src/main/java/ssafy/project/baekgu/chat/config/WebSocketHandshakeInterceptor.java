@@ -26,6 +26,7 @@ public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
         WebSocketHandler wsHandler,
         Map<String, Object> attributes
     ) throws Exception {
+        log.info("[WS-Handshake] Starting handshake from {}", request.getRemoteAddress());
 
         // ServletRequest로 변환
         if (request instanceof ServletServerHttpRequest) {
@@ -48,6 +49,12 @@ public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
                 }
             }
 
+            if (token != null) {
+                log.info("[WS-Handshake] Token found in request.");
+            } else {
+                log.warn("[WS-Handshake] No token found in Handshake request (Header/Query).");
+            }
+
             // HTTP 헤더에서 토큰이 있으면 userId 추출해서 sessionAttributes에 저장
             // (참고: @stomp/stompjs는 WebSocket handshake 시 HTTP 헤더를 설정하지 않으므로,
             //  대부분의 경우 이 부분은 실행되지 않음. 실제 인증은 JwtChannelInterceptor에서 처리)
@@ -64,8 +71,10 @@ public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
 
                         // sessionAttributes에 userId 저장
                         attributes.put("userId", userId);
+                        log.info("[WS-Handshake] UserId {} extracted and added to attributes.", userId);
                     }
                 } catch (Exception e) {
+                    log.error("[WS-Handshake] Token validation failed during handshake: {}", e.getMessage());
                     // HTTP 헤더 토큰 검증 실패는 정상 (CONNECT 프레임에서 처리됨)
                 }
             }
@@ -86,7 +95,9 @@ public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
     ) {
         // Handshake 완료 후 처리 (필요시)
         if (exception != null) {
-            log.error("WebSocket Handshake 완료 후 오류: {}", exception.getMessage());
+            log.error("[WS-Handshake] Completed with errors: {}", exception.getMessage());
+        } else {
+            log.info("[WS-Handshake] Completed successfully.");
         }
     }
 

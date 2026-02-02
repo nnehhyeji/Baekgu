@@ -20,14 +20,8 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
-        StompHeaderAccessor accessor = org.springframework.messaging.support.MessageHeaderAccessor
-                .getAccessor(message, StompHeaderAccessor.class);
+        StompHeaderAccessor accessor = StompHeaderAccessor.wrap(message);
         
-        if (accessor == null) {
-            // Accessor가 없는 경우 wrap (방어 코드)
-             accessor = StompHeaderAccessor.wrap(message);
-        }
-
         if (accessor.getCommand() == null)
             return message;
 
@@ -36,32 +30,30 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
         // CONNECT 프레임에서 토큰 추출 및 userId 저장
         if (command == StompCommand.CONNECT) {
             String authHeader = accessor.getFirstNativeHeader("Authorization");
+            
+            log.info("[WS-CONNECT] Attempting connection. AuthHeader Present: {}", (authHeader != null));
 
-            // 헤더가 없거나, “Bearer …” 형태가 아니면 => 즉시 차단
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                log.error("[WS-CONNECT] Failed: Authorization header missing or invalid format. Header: {}", authHeader);
                 throw new AccessDeniedException("WS CONNECT: Authorization header missing");
             }
 
-            // "Bearer "는 7글자라서 앞을 잘라 토큰만 남김
             String token = authHeader.substring(7);
 
             try {
-                // 토큰 검증
-                // 서명/만료 등을 검사 → 토큰이 정상인지 확인
                 jwtTokenProvider.isValidateToken(token);
-                // JWT 안의 payload(사용자 정보)를 꺼냄
                 var claims = jwtTokenProvider.getClaims(token);
 
-                // Access Token이 아니면 WebSocket 연결 인증에 쓰지 못하게 차단
                 String tokenType = claims.get("tokenType", String.class);
                 if (!"access".equals(tokenType)) {
+                    log.error("[WS-CONNECT] Failed: TokenType is not 'access'. Type: {}", tokenType);
                     throw new AccessDeniedException("WS CONNECT: tokenType is not access");
                 }
 
                 Long userId = Long.parseLong(claims.getSubject());
-
                 Map<String, Object> sessionAttrs = accessor.getSessionAttributes();
                 if (sessionAttrs == null) {
+                    log.error("[WS-CONNECT] Failed: SessionAttributes is null");
                     throw new AccessDeniedException("WS CONNECT: sessionAttributes is null");
                 }
                 sessionAttrs.put("userId", userId);
@@ -76,10 +68,12 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
                     );
                 accessor.setUser(authentication);
 
-                log.debug("WS CONNECT OK userId={}", userId);
+                log.info("[WS-CONNECT] Success: User connected. userId={}", userId);
             } catch (AccessDeniedException e) {
+                log.error("[WS-CONNECT] AccessDenied: {}", e.getMessage());
                 throw e;
             } catch (Exception e) {
+                log.error("[WS-CONNECT] Token validation failed: {}", e.getMessage(), e);
                 throw new AccessDeniedException("WS CONNECT: invalid token", e);
             }
         }
