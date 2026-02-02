@@ -89,23 +89,42 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
                     // senderId 타입 체크 (String으로 변환하여 비교)
                     const isMyMessage = String(msg.senderId) === String(currentUserId);
 
-                    // 이전 메시지와 같은 사람이면 프로필 숨기기 (선택사항, 일단은 항상 표시하되 디자인적 요소 고려)
-                    // const isSameSender = index > 0 && String(messages[index-1].senderId) === String(msg.senderId);
+                    // 사용자 피드백 반영: 프로필 이미지 URL 필드 유연성 확보 (Fallback 로직 강화)
+                    // 백엔드 응답 구조 변화에 대비하여 여러 필드명을 순차적으로 확인합니다.
+                    const getProfileImage = (message) => {
+                        return message.senderProfileImageUrl ||
+                            message.profileImage ||
+                            message.senderProfileImage ||
+                            message.userProfileImage || // 추가적인 가능성 대비
+                            null;
+                    };
+
+                    const profileImage = getProfileImage(msg);
+
+                    // 디버깅 로그 (첫 메시지만)
+                    if (index === 0) {
+                        console.log('[Chat] Message senderId:', msg.senderId, typeof msg.senderId);
+                        console.log('[Chat] Current userId:', currentUserId, typeof currentUserId);
+                        console.log('[Chat] Is my message?:', isMyMessage);
+                        console.log('[Chat] Profile Image:', profileImage);
+                    }
 
                     return (
                         <div key={msg.chatMessageId || index} className={`flex w-full ${isMyMessage ? 'justify-end' : 'justify-start'}`}>
                             {/* 상대방 프로필 */}
                             {!isMyMessage && (
                                 <div className="w-10 h-10 rounded-full bg-gray-200 mr-3 overflow-hidden flex-shrink-0 mt-1">
-                                    {msg.senderProfileImageUrl ? (
+                                    {profileImage ? (
                                         <img
-                                            src={msg.senderProfileImageUrl}
+                                            src={profileImage}
                                             alt="profile"
                                             className="w-full h-full object-cover"
                                             onError={(e) => e.target.style.display = 'none'}
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">IMG</div>
+                                        <div className="w-full h-full flex items-center justify-center text-white bg-gray-400 text-xs font-bold">
+                                            {msg.senderNickname ? msg.senderNickname[0] : 'U'}
+                                        </div>
                                     )}
                                 </div>
                             )}

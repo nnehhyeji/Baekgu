@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 public record ChatMessageResponseDto(
         Long chatMessageId,
         Long chatRoomId,
+        Long senderId,
         String content,
         String senderNickname,
         String profileImage,
@@ -18,6 +19,7 @@ public record ChatMessageResponseDto(
         return new ChatMessageResponseDto(
                 message.getId(),
                 chatRoomId,
+                message.getSender().getId(),
                 message.getContent(),
                 message.getSender().getNickname(),
                 message.getSender().getProfileImage(),

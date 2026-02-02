@@ -59,9 +59,10 @@ const JobDetailModal = ({ job, onClose }) => {
 
                 setChatRoom(myRoom);
 
-                // 2. 채팅방이 있다면 최근 메시지 조회
+                // 2. 채팅방이 있다면 최근 메시지 조회 (공고 ID 기준)
                 if (myRoom) {
-                    const msgRes = await getChatMessages(myRoom.chatRoomId);
+                    console.log(`[Modal] Fetching messages for JobID: ${job.id}`);
+                    const msgRes = await getChatMessages(job.id);
                     const msgData = msgRes.data || msgRes;
                     const msgs = msgData.chatMessageResponseDtos || [];
                     // 최근 20개 가져와서 역순 (과거->최신)
@@ -597,7 +598,13 @@ const JobDetailModal = ({ job, onClose }) => {
                                         <div className="flex flex-col space-y-3">
                                             {recentMessages.map((msg, idx) => {
                                                 const currentUserId = user?.userId || user?.id;
-                                                const isMyMessage = String(msg.senderId) === String(currentUserId);
+                                                // [수정] senderId가 없으면 닉네임으로 판단 (백엔드 버그 대응)
+                                                let isMyMessage = false;
+                                                if (msg.senderId) {
+                                                    isMyMessage = String(msg.senderId) === String(currentUserId);
+                                                } else if (userName && msg.senderNickname) {
+                                                    isMyMessage = msg.senderNickname === userName;
+                                                }
 
                                                 return (
                                                     <div key={idx} className={`flex flex-col ${isMyMessage ? 'items-end' : 'items-start'}`}>

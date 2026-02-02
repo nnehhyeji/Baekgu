@@ -28,13 +28,17 @@ services:
     container_name: baekgu-backend
     ports:
       - "8080:8080"
+    volumes:
+      - /home/ubuntu/app/application.yaml:/app/application.yaml
     environment:
+      SPRING_CONFIG_LOCATION: file:/app/application.yaml
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/baekgu?useSSL=false&serverTimezone=Asia/Seoul&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: baekgu
       SPRING_DATASOURCE_PASSWORD: baekgu1234!
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       FASTAPI_URL: http://fastapi:8000
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
     depends_on:
       - db
       - redis
@@ -44,6 +48,8 @@ services:
   fastapi:
     image: goring12/fastapi:${FASTAPI_TAG:-latest}
     container_name: baekgu-fastapi
+    env_file:
+      - /home/ubuntu/app/fastapi.env
     ports:
       - "8000:8000"
     environment:
@@ -82,6 +88,8 @@ services:
   crawling-worker:
     image: goring12/fastapi:${FASTAPI_TAG:-latest}
     container_name: baekgu-scheduler
+    env_file:
+      - /home/ubuntu/app/fastapi.env
     command: python -m app.worker
     environment:
       DB_HOST: db
@@ -101,3 +109,5 @@ networks:
 
 volumes:
   db_data:
+    external: true
+    name: ubuntu_db_data

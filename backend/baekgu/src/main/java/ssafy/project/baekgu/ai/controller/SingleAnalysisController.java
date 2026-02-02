@@ -6,7 +6,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.ai.dto.response.SingleAnalysisDetailResponseDto;
 import ssafy.project.baekgu.ai.dto.response.SingleAnalysisSummaryListResponseDto;
-import ssafy.project.baekgu.ai.dto.response.SingleAnalysisSummaryResponseDto;
 import ssafy.project.baekgu.ai.service.SingleAnalysisService;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
