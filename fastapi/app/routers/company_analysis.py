@@ -9,9 +9,9 @@ router = APIRouter(
 class AnalysisRequest(BaseModel): company: str
 
 @router.get("/")
-def analyze(company: str):
+async def analyze(company: str):
     try:
-        result = run_company_analysis(company)
+        result = await run_company_analysis(company)
         return {
             "message": "기업 분석 성공",
             "data": result
