@@ -54,7 +54,9 @@ deploy-to-ec2:
     - chmod 700 ~/.ssh
     - ssh-keyscan -H $EC2_IP >> ~/.ssh/known_hosts
   script:
+    - ssh $SSH_USER@$EC2_IP "mkdir -p /home/$SSH_USER/app"
     - scp $ENV_FILE $SSH_USER@$EC2_IP:/home/$SSH_USER/app/.env
+    - scp "$APPLICATION_YAML" $SSH_USER@$EC2_IP:/home/$SSH_USER/app/application.yaml
     - scp docker-compose.prod.yml $SSH_USER@$EC2_IP:/home/$SSH_USER/docker-compose.prod.yml
     - |
       ssh $SSH_USER@$EC2_IP "
