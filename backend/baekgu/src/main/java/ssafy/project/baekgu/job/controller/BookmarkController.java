@@ -14,8 +14,6 @@ import ssafy.project.baekgu.job.dto.request.UpdateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.response.*;
 import ssafy.project.baekgu.job.service.BookmarkService;
 
-import java.util.List;
-
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/bookmarks")

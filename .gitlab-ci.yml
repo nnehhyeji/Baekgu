@@ -35,7 +35,11 @@ build-frontend:
     SERVICE_NAME: frontend
     BUILD_CONTEXT: ./frontend
   before_script:
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin "$DOCKERHUB_REGISTRY"
     - echo "$FRONTEND_ENV" > ./frontend/.env
+  script:
+    - docker build -t "$DOCKERHUB_NAMESPACE/$SERVICE_NAME:latest" $BUILD_CONTEXT
+    - docker push "$DOCKERHUB_NAMESPACE/$SERVICE_NAME:latest"
 
 build-ai-worker:
   <<: *build_definition
