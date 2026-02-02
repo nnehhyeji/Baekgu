@@ -34,6 +34,8 @@ build-frontend:
   variables:
     SERVICE_NAME: frontend
     BUILD_CONTEXT: ./frontend
+  before_script:
+    - echo "$FRONTEND_ENV" > ./frontend/.env
 
 build-ai-worker:
   <<: *build_definition
