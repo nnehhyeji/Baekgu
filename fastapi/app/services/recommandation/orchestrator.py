@@ -184,14 +184,21 @@ async def _analysis_pipeline_worker(
         if report:
             target_roles_data = final_result.get('target_roles', [])
             target_roles_str = ", ".join(target_roles_data) if isinstance(target_roles_data, list) else str(target_roles_data)
+            
+            # [Fix] 입력받은 user_id로 리포트 소유자 강제 동기화
+            if report.user_id != user_id:
+                print(f"⚠️ [Worker] 리포트 User ID 불일치 수정: {report.user_id} -> {user_id}")
+                report.user_id = user_id
+            
             report.report_id = report_id
             report.progress = 95
             report.build_status = "PROCESSING" # 상태 변경
             report.target_roles = target_roles_str
-            report.core_skills = json.dumps(final_result.get('core_skills', []))
-            report.project_experience_summary = json.dumps(final_result.get('project_experience_summary', []))
-            report.strength_keywords = json.dumps(final_result.get('strength_keywords', []))
-            report.collaboration_skills = json.dumps(final_result.get('collaboration_skills', []))
+            # JSON 컬럼은 Python 객체(리스트/딕셔너리)를 그대로 전달해야 함 (SQLAlchemy가 자동 직렬화)
+            report.core_skills = final_result.get('core_skills', [])
+            report.project_experience_summary = final_result.get('project_experience_summary', [])
+            report.strength_keywords = final_result.get('strength_keywords', [])
+            report.collaboration_skills = final_result.get('collaboration_skills', [])
             report.user_identity = user_identity_result
             
             # 분석 ID 업데이트 (0 -> 실제 ID)
