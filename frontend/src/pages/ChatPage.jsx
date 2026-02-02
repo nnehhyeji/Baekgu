@@ -11,45 +11,9 @@ import { toast } from 'react-toastify';
 const ChatPage = () => {
     const { token, user } = useAuthStore();
     const location = useLocation();
-
-    // 사용자 ID 처리: 다양한 소스에서 ID 추출
-    const getCurrentUserId = () => {
-        // 1. Zustand store의 user 객체에서 추출
-        if (user) {
-            const id = user.userId || user.id || user.user_id;
-            if (id) return id;
-        }
-
-        // 2. localStorage에서 직접 읽기 (fallback)
-        try {
-            const storedUser = localStorage.getItem('user');
-            if (storedUser) {
-                const parsedUser = JSON.parse(storedUser);
-                return parsedUser.userId || parsedUser.id || parsedUser.user_id;
-            }
-        } catch (e) {
-            console.error('[Chat] localStorage 읽기 실패:', e);
-        }
-
-        return null;
-    };
-
-    const currentUserId = getCurrentUserId();
-
-    // 디버깅: currentUserId 확인
-    useEffect(() => {
-        console.log('=== [Chat] User Info Debug ===');
-        console.log('[Chat] Current User 전체:', user);
-        console.log('[Chat] user.userId:', user?.userId);
-        console.log('[Chat] user.id:', user?.id);
-        console.log('[Chat] user.user_id:', user?.user_id);
-        console.log('[Chat] Computed currentUserId:', currentUserId);
-        if (!currentUserId) {
-            console.warn('[Chat] ⚠️ currentUserId가 null입니다! 메시지 방향이 잘못 표시될 수 있습니다.');
-            console.log('[Chat] localStorage user:', localStorage.getItem('user'));
-        }
-        console.log('==============================');
-    }, [user, currentUserId]);
+    // 사용자 ID 처리: 백엔드 UserInfoResponseDto 구조에 따라 userId 또는 id 필드 사용
+    // 명세상 메시지 수신 시 senderId와 비교하기 위해 사용됨
+    const currentUserId = user?.userId || user?.id;
 
     // 상태 관리
     const [rooms, setRooms] = useState([]);
@@ -152,6 +116,8 @@ const ChatPage = () => {
             return;
         }
 
+        if (activeRoomId === roomId) return;
+
         // 이전 방 구독 해제
         unsubscribeRoom(activeRoomId);
 
@@ -171,7 +137,10 @@ const ChatPage = () => {
             // 권한 없음 등의 에러 처리 가능
         }
 
-        // 새 방 구독은 useEffect([connected, activeRoomId])에서 처리됨
+        // 새 방 구독 (즉시 실행 보장)
+        if (connected) {
+            subscribeRoom(roomId);
+        }
 
         // 읽음 처리 전송
         sendRead(roomId);
@@ -187,53 +156,8 @@ const ChatPage = () => {
         const subId = `sub-room-${roomId}`;
         const sub = clientRef.current.subscribe(`/topic/chat/room/${roomId}`, (message) => {
             const payload = JSON.parse(message.body);
-
-            console.log('[Chat] 메시지 수신:', payload);
-
-            // ✅ 핵심: 자신이 보낸 메시지는 무시 (이미 Optimistic update로 표시했음)
-            if (String(payload.senderId) === String(currentUserId)) {
-                console.log('[Chat] 내가 보낸 메시지는 무시 (이미 표시됨)');
-
-                // 임시 메시지를 실제 메시지로 업데이트 (chatMessageId 반영)
-                setMessages(prev => {
-                    const tempMsgIndex = prev.findIndex(msg => {
-                        if (!msg.isTemp) return false;
-                        if (msg.content !== payload.content) return false;
-                        const now = new Date(payload.createdAt).getTime();
-                        const msgTime = new Date(msg.createdAt).getTime();
-                        return Math.abs(now - msgTime) < 5000; // 5초 이내
-                    });
-
-                    if (tempMsgIndex !== -1) {
-                        console.log('[Chat] 임시 메시지 → 실제 메시지 업데이트');
-                        const newMessages = [...prev];
-                        newMessages[tempMsgIndex] = { ...payload, isTemp: false };
-                        return newMessages;
-                    }
-
-                    return prev; // 임시 메시지가 없으면 그대로 (이미 표시됨)
-                });
-
-                return; // 더 이상 처리하지 않음
-            }
-
-            // 상대방이 보낸 메시지만 추가
-            setMessages(prev => {
-                // 중복 체크
-                if (payload.chatMessageId) {
-                    const exists = prev.some(msg => msg.chatMessageId === payload.chatMessageId);
-                    if (exists) {
-                        console.log('[Chat] 중복 메시지 무시:', payload.chatMessageId);
-                        return prev;
-                    }
-                }
-
-                console.log('[Chat] 상대방 메시지 추가 (왼쪽)');
-                return [...prev, payload];
-            });
-
-            // 메시지 수신 시 방 목록 새로고침 (마지막 메시지 업데이트)
-            loadRooms();
+            // 실시간 메시지 수신: 메시지 리스트 끝에 추가
+            setMessages(prev => [...prev, payload]);
 
             // 만약 메시지가 오면 읽음 처리? (옵션)
             // sendRead(roomId); 
@@ -254,21 +178,6 @@ const ChatPage = () => {
     const handleSendMessage = (content) => {
         if (!activeRoomId || !clientRef.current?.active) return;
 
-        // Optimistic update: 내 메시지를 즉시 오른쪽에 표시
-        const tempId = `temp-${Date.now()}-${Math.random()}`;
-        const tempMessage = {
-            chatMessageId: tempId,
-            chatRoomId: activeRoomId,
-            content: content,
-            senderId: currentUserId, // 내 ID로 설정
-            senderNickname: user?.nickname || '나',
-            createdAt: new Date().toISOString(),
-            isTemp: true // 임시 메시지 표시
-        };
-
-        console.log('[Chat] 임시 메시지 추가:', tempMessage);
-        setMessages(prev => [...prev, tempMessage]);
-
         const payload = {
             chatRoomId: activeRoomId,
             content: content
@@ -279,8 +188,6 @@ const ChatPage = () => {
             body: JSON.stringify(payload),
             headers: { Authorization: `Bearer ${token}` }
         });
-
-        console.log('[Chat] 메시지 전송:', payload);
     };
 
     // 4. 읽음 처리
@@ -338,8 +245,7 @@ const ChatPage = () => {
         return () => {
             disconnectSocket();
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [token]);
+    }, [connectSocket, disconnectSocket, token]);
 
     // 4. 소켓 재연결 시 구독 복구 (선택된 방이 있다면)
     useEffect(() => {
@@ -348,20 +254,17 @@ const ChatPage = () => {
         }
     }, [connected, activeRoomId]);
 
-    // 5. 공고에서 넘어온 경우 자동 방 선택 (한 번만 실행)
-    const autoSelectedRef = useRef(false);
+    // 5. 공고에서 넘어온 경우 자동 방 선택
     useEffect(() => {
         const targetJobId = location.state?.targetJobId;
-        if (targetJobId && rooms.length > 0 && !autoSelectedRef.current) {
+        if (targetJobId && rooms.length > 0) {
             // 명세서 기준 필드명: jobPostingId
             const targetRoom = rooms.find(r => r.jobPostingDto?.jobPostingId === targetJobId);
-            if (targetRoom) {
-                autoSelectedRef.current = true; // 자동 선택 완료 표시
+            if (targetRoom && targetRoom.chatRoomId !== activeRoomId) {
                 handleSelectRoom(targetRoom.chatRoomId);
             }
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [rooms, location.state?.targetJobId]);
+    }, [rooms, location.state, activeRoomId]);
 
     // 현재 선택된 방 데이터 찾기
     const activeRoomData = rooms.find(r => r.chatRoomId === activeRoomId);
