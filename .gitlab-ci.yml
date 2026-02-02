@@ -55,6 +55,7 @@ deploy-to-ec2:
     - ssh-keyscan -H $EC2_IP >> ~/.ssh/known_hosts
   script:
     - scp docker-compose.prod.yml $SSH_USER@$EC2_IP:/home/$SSH_USER/docker-compose.prod.yml
+    - scp .env $SSH_USER@$EC2_IP:/home/$SSH_USER/app/.env
     - |
       ssh $SSH_USER@$EC2_IP "
         set -euo pipefail
