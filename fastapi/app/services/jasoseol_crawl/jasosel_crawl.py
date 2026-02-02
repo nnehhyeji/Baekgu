@@ -54,7 +54,7 @@ async def download_recruit_image(client: httpx.AsyncClient, url: str, rid: str) 
             res.raise_for_status()
             with open(save_path, "wb") as f:
                 f.write(res.content)
-        return file_name
+        return save_path
     except Exception as e:
         print(f"⚠️ 이미지 다운로드 실패 ({rid}: {e})")
         return ""
@@ -203,7 +203,7 @@ def save_posting(item: Dict[str, Any]):
             career_type=career_val,
             detail_url=item["detail_url"],
             career_site_url=item["career_site_url"] or item["detail_url"],
-            recruit_image=item["recruit_image"] or "",
+            recruit_image=item["recruit_image_url"] or "",
             employment_type=item["employment_type"],
             employment_start_date=start_dt,
             employment_end_date=end_dt,
@@ -424,7 +424,7 @@ async def run_recruit_crawl() -> str:
                     
                     # 4. OCR 처리 (텍스트 공고 확인 -> 이미지 다운 -> 분석)
                     ocr_res = None
-                    saved_file_name = ""
+                    temp_image_path = ""
 
                     is_text_posting = await has_meaningful_text_in_html_container(page)
 
@@ -434,28 +434,29 @@ async def run_recruit_crawl() -> str:
                     
                     else:              
                         if rid in ocr_cache:
-                            print(f"[OCR] 캐시 사용: {rid}")
-                            saved_file_name = ocr_cache[rid]["file_name"]
+                            print(f"[OCR] 캐시 사용: {rid}")                            
                             ocr_res = ocr_cache[rid]["result"]
                         elif recruit_image_url:
-                            print(f"🔍 [OCR] 이미지 다운로드 및 분석: {rid}")
-                            temp_file = await download_recruit_image(http_client, recruit_image_url, rid)
-                            
-                            if temp_file:
-                                full_path = os.path.join(RECRUIT_IMG_DIR, temp_file)
-                                print(full_path)                            
-                                saved_file_name = temp_file
-                                # OCR 함수 호출 
-                                try:
+                            try:
+                                # 이미지 임시 다운로드
+                                temp_image_path = await download_recruit_image(http_client, recruit_image_url, rid)
+                                
+                                if temp_image_path and os.path.exists(temp_image_path):
+                                    # OCR 분석 수행
                                     ocr_res = await process_ocr_analysis(
-                                        image_path=full_path,
+                                        image_path=temp_image_path,
                                         company_name=base["company_name"],
                                         job_roles=job_roles_list
                                     )
-                                except Exception as e:
-                                    print(f"❌ OCR 함수 에러: {e}")
-                                
-                                ocr_cache[rid] = {"file_name": saved_file_name, "result": ocr_res}
+                                    ocr_cache[rid] = {"result": ocr_res}
+                            except Exception as e:
+                                print(f"❌ OCR 처리 중 에러: {e}")
+                            finally:
+                                # [핵심] 분석이 끝난 후 파일 삭제
+                                if temp_image_path and os.path.exists(temp_image_path):
+                                    os.remove(temp_image_path)
+                                    print(f"🗑️ 임시 이미지 삭제 완료: {temp_image_path}")
+
 
                     # 5. [저장] 직무(Question Set) 별로 데이터 구성 후 즉시 저장
                     for q_set in questions:
@@ -463,7 +464,7 @@ async def run_recruit_crawl() -> str:
                             **base,
                             "jasoseol_id": rid,
                             "career_site_url": career_site_url,
-                            "recruit_image": saved_file_name,
+                            "recruit_image_url": recruit_image_url,
                             "ocr_result": ocr_res, 
                             "employment_type": employment_type,
                             "employment_start_date": to_iso(start_date),

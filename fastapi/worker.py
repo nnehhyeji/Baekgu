@@ -63,7 +63,7 @@ async def main():
     scheduler.start()
     print("🚀 비동기 크롤링 워커 시작됨 (Ctrl+C로 종료)")
 
-    # # 💡 스케줄러에 등록하지 말고 '직접' 호출해서 즉시 실행 확인
+    # # # 💡 스케줄러에 등록하지 말고 '직접' 호출해서 즉시 실행 확인
     # print("--- [DEBUG] 3. 테스트 작업을 직접 호출합니다 ---", flush=True)
     # try:
     #     await scheduled_job() 
