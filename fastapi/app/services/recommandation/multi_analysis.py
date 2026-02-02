@@ -11,6 +11,17 @@ async def multi_analysis(user_id: str, repo_data: dict, portfolio_data: str = "(
     내부용: 여러 레포의 데이터를 종합하여 채용 관점의 역량 데이터(JSON) 추출
     """
     
+    # Prepare data for prompt injection
+    def format_repo_data(data):
+        if not data:
+            return "(제공되지 않음)"
+        return json.dumps(data, ensure_ascii=False, indent=2)
+
+    repo1_analysis_text = format_repo_data(repo_data.get("repo1"))
+    repo2_analysis_text = format_repo_data(repo_data.get("repo2"))
+    repo3_analysis_text = format_repo_data(repo_data.get("repo3"))
+    portfolio_text = portfolio_data
+
     # 프롬프트 구성: 각 레포 데이터에 포함된 user_intent(사용자 요청)를 AI가 인지하도록 설계
     prompt = f"""
 너는 여러 프로젝트 분석 결과와 포트폴리오 정보를 종합하여,
