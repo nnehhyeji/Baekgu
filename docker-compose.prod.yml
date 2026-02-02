@@ -65,6 +65,8 @@ services:
   frontend:
     image: goring12/frontend:${FRONTEND_TAG:-latest}
     container_name: baekgu-frontend
+    env_file:
+      - /home/ubuntu/app/frontend.env
     depends_on:
       - backend
     networks:
