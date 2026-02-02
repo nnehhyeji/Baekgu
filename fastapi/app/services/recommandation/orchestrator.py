@@ -179,10 +179,10 @@ async def _analysis_pipeline_worker(
             report.progress = 95
             report.build_status = "PROCESSING" # 상태 변경
             report.target_roles = target_roles_str
-            report.core_skills = json.dumps(final_result.get('core_skills', []))
-            report.project_experience_summary = json.dumps(final_result.get('project_experience_summary', []))
-            report.strength_keywords = json.dumps(final_result.get('strength_keywords', []))
-            report.collaboration_skills = json.dumps(final_result.get('collaboration_skills', []))
+            report.core_skills = json.dumps(final_result.get('core_skills', []), ensure_ascii=False)
+            report.project_experience_summary = json.dumps(final_result.get('project_experience_summary', []), ensure_ascii=False)
+            report.strength_keywords = json.dumps(final_result.get('strength_keywords', []), ensure_ascii=False)
+            report.collaboration_skills = json.dumps(final_result.get('collaboration_skills', []), ensure_ascii=False)
             report.user_identity = user_identity_result
             
             # 분석 ID 업데이트 (0 -> 실제 ID)
