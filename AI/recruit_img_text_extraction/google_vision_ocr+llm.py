@@ -24,12 +24,11 @@ if not cred_path or not os.path.exists(cred_path):
 # =========================
 # 1. 경로 설정
 # =========================
-company = "디와이"
+company = "애경케미칼"
 
 ################# 자소설닷컴 크롤링에서, 해당 회사의 job_role들 get해와서 리스트로 프롬프트에 추가해주기 ######################
 # job_roles_from_crawling.py 참고
-job_roles = ['[DY]공시', '[DY]IR 및 지배구조', '[DY INNOVATE]특장 해외 CS', '[DY INNOVATE]EV 해외 (일본) CS', '[DY INNOVATE]EV 자율주행 설계', '[DY INNOVATE]세차기 제어 설계']
-
+job_roles = ['구매', '기술영업', '무역사무', '분석연구', '전기/계장', '조직문화', '품질검사', '화장품 원료평가/제형개발', '환경관리']
 IMAGE_PATH = rf"C:\Users\SSAFY\Desktop\S14P11B111\AI\recruit_img_text_extraction\recruit_img\{company}.png"
 
 OUTPUT_DIR = r"C:\Users\SSAFY\Desktop\S14P11B111\AI\recruit_img_text_extraction\output"
@@ -95,10 +94,10 @@ def build_prompt(ocr_text: str) -> str:
 ❗규칙:
 - 회사는 반드시 1개
 - 각 job_role마다 job_info 배열 생성
-- 다음 내용은 모두 job_info에 포함:
-  - 담당업무, 주요업무
-  - 자격요건, 지원자격, 기본사항, 필요역량
-  - 우대사항
+- 아래 항목들과 관련된 내용은 모두 job_info에 포함:
+  - 담당업무, 주요업무, 업무내용, ...
+  - 자격요건, 지원자격, 기본사항, 필요역량, 필수사항, ...
+  - 우대사항, 우대역량, ...
 - OCR 텍스트에 명시된 정보만 사용 (추측 금지)
 - 정보가 없으면 빈 배열 []
 - 반드시 JSON만 출력
@@ -133,16 +132,6 @@ response = openai_client.chat.completions.create(
 
 structured_text = response.choices[0].message.content
 structured_data = json.loads(structured_text)
-
-# =========================
-# 6. 안전 필터
-# =========================
-INVALID_ROLE_KEYWORDS = ["신입", "경력", "계약직", "인턴"]
-
-structured_data["jobs"] = [
-    job for job in structured_data.get("jobs", [])
-    if not any(x in job.get("job_role", "") for x in INVALID_ROLE_KEYWORDS)
-]
 
 # =========================
 # 7. 저장
