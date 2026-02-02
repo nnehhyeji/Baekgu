@@ -8,6 +8,9 @@ class AnalysisRequest(BaseModel):
     repo: str
     user_input: str
     access_token: str
+    user_id: int        
+    position: str      
+    framework: str = None 
     
 
 router = APIRouter(
@@ -25,7 +28,10 @@ def analyze_single(
         request.owner,
         request.repo,
         request.user_input,
-        request.access_token
+        request.user_id,
+        request.position,
+        request.access_token,
+        request.framework
     )
 
     return {

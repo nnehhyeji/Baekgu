@@ -15,7 +15,8 @@ from app.services.ocr.ocr_service import process_portfolio_file
 from app.services.job_fit.job_fit_service import evaluate_fit_score
 
 BASE_REPO_DIR = os.getenv("GITHUB_REPO_BASE_DIR")
-SPRING_API_URL = "http://localhost:8080/api/v1/ai/recommendations/callback"
+SPRING_API_URL = os.getenv("SPRING_API_URL", "http://backend:8080/api/v1/ai/recommendations/callback")
+# SPRING_API_URL = "http://localhost:8080/api/v1/ai/recommendations/callback"
 
 def remove_readonly(func, path, excinfo):
     os.chmod(path, stat.S_IWRITE)
@@ -49,7 +50,7 @@ async def notify_spring(report_id: int, progress: int, status: str, result: dict
         pass # Spring 연결 실패는 로그를 너무 많이 남기지 않도록 pass 처리
 
 # ==========================
-# 1. Orchestrator (리포트 선 생성 및 작업 할당)
+# 1. Orchestrator (상태 확인 및 작업 할당)
 # ==========================
 async def handle_analysis_orchestration(
     user_id: int,
@@ -92,7 +93,7 @@ async def handle_analysis_orchestration(
         }
     finally:
         db.close()
-
+        
 # ==========================
 # 2. Worker (실제 분석 수행)
 # ==========================
@@ -176,7 +177,7 @@ async def _analysis_pipeline_worker(
             target_roles_str = ", ".join(target_roles_data) if isinstance(target_roles_data, list) else str(target_roles_data)
 
             report.progress = 95
-            report.build_status = "PROCESSING" # 상태 변경
+            report.build_status = "SCORING" # 상태 변경
             report.target_roles = target_roles_str
             report.core_skills = json.dumps(final_result.get('core_skills', []))
             report.project_experience_summary = json.dumps(final_result.get('project_experience_summary', []))

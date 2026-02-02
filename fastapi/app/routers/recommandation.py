@@ -14,6 +14,7 @@ class RecommandRequest(BaseModel):
     position_list: list
     framework_list: list
     access_token: str
+    portfolio_path: Optional[str] = None
 
 router = APIRouter(
     prefix="/fastapi/v1/recommandation",
@@ -32,6 +33,7 @@ async def start_analysis(request: RecommandRequest, background_tasks: Background
         position_list=request.position_list,
         framework_list=request.framework_list,
         access_token=request.access_token,
-        background_tasks=background_tasks
+        background_tasks=background_tasks,
+        portfolio_path=request.portfolio_path
     )
     return result
