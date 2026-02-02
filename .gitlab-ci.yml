@@ -3,26 +3,8 @@ stages:
   - deploy
 
 variables:
-  REGISTRY: "registry.lab.ssafy.com"
-  REGISTRY_IMAGE: "registry.lab.ssafy.com/s14-webmobile2-sub1/s14p11b111"
-
-runner-docker-smoke-test:
-  stage: build
-  image: docker:27
-  tags:
-    - docker
-  script:
-    - echo "=== whoami / uname ==="
-    - whoami || true
-    - uname -a || true
-    - echo "=== docker sock ==="
-    - ls -al /var/run/docker.sock || true
-    - echo "=== docker version ==="
-    - docker version
-    - echo "=== docker info ==="
-    - docker info
-  only:
-    - develop
+  DOCKERHUB_REGISTRY: "docker.io"
+  DOCKERHUB_NAMESPACE: "goring12"
 
 .build_template: &build_definition
   stage: build
@@ -30,10 +12,10 @@ runner-docker-smoke-test:
   tags:
     - docker
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$REGISTRY"
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin "$DOCKERHUB_REGISTRY"
   script:
-    - docker build -t "$REGISTRY_IMAGE/$SERVICE_NAME:latest" $BUILD_CONTEXT
-    - docker push "$REGISTRY_IMAGE/$SERVICE_NAME:latest"
+    - docker build -t "$DOCKERHUB_NAMESPACE/$SERVICE_NAME:latest" $BUILD_CONTEXT
+    - docker push "$DOCKERHUB_NAMESPACE/$SERVICE_NAME:latest"
 
 build-backend:
   <<: *build_definition
@@ -75,8 +57,7 @@ deploy-to-ec2:
     - scp docker-compose.prod.yml $SSH_USER@$EC2_IP:/home/$SSH_USER/docker-compose.prod.yml
     - |
       ssh $SSH_USER@$EC2_IP "
-        # ✅ 여기도 GitLab Registry로 로그인 고정
-        echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin registry.lab.ssafy.com
+        echo '$DOCKERHUB_TOKEN' | docker login -u '$DOCKERHUB_USER' --password-stdin docker.io
         docker compose -f /home/$SSH_USER/docker-compose.prod.yml pull
         docker compose -f /home/$SSH_USER/docker-compose.prod.yml up -d --remove-orphans
         docker image prune -f

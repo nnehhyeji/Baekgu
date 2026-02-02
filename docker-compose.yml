@@ -1,5 +1,4 @@
 services:
-  # Database Service (MySQL)
   db:
     image: mysql:8.0
     container_name: mysql-db
@@ -16,7 +15,6 @@ services:
       - app-network
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
 
-  # Redis Service
   redis:
     image: redis:alpine
     container_name: common-redis
@@ -25,12 +23,8 @@ services:
     networks:
       - app-network
 
-  # Backend Service (Spring Boot)
   backend:
-    image: ${CI_REGISTRY_IMAGE}/backend:latest
-    build:
-      context: ./backend/baekgu
-      dockerfile: Dockerfile
+    image: goring12/backend:${BACKEND_TAG:-latest}
     container_name: baekgu-backend
     ports:
       - "8080:8080"
@@ -47,12 +41,8 @@ services:
     networks:
       - app-network
 
-  # FastAPI Service (AI Interface)
   fastapi:
-    image: ${CI_REGISTRY_IMAGE}/fastapi:latest
-    build:
-      context: ./fastapi
-      dockerfile: Dockerfile
+    image: goring12/fastapi:${FASTAPI_TAG:-latest}
     container_name: baekgu-fastapi
     ports:
       - "8000:8000"
@@ -67,12 +57,8 @@ services:
     networks:
       - app-network
 
-  # Frontend Service (React/Nginx)
   frontend:
-    image: ${CI_REGISTRY_IMAGE}/frontend:latest
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: goring12/frontend:${FRONTEND_TAG:-latest}
     container_name: baekgu-frontend
     ports:
       - "80:80"
@@ -81,22 +67,16 @@ services:
     networks:
       - app-network
 
-  # AI Utility Container (Scripts)
   ai-worker:
-    image: ${CI_REGISTRY_IMAGE}/ai-worker:latest
-    build:
-      context: ./AI
-      dockerfile: Dockerfile
+    image: goring12/ai-worker:${AI_WORKER_TAG:-latest}
     container_name: baekgu-ai
-    # No ports exposed as it's a script runner/worker
     environment:
-      # Add necessary env vars for AI scripts here
       GMS_API_KEY: ${GMS_API_KEY}
       GMS_GPT_BASE_URL: ${GMS_GPT_BASE_URL}
     networks:
       - app-network
     profiles:
-      - tools  # Won't start by default with 'docker-compose up' unless '--profile tools' is used
+      - tools
 
 networks:
   app-network:
