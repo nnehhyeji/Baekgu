@@ -109,9 +109,11 @@ const ChatPage = () => {
         console.log("Connecting to WebSocket:", WS_BASE_URL);
 
         const client = new Client({
-            brokerURL: WS_BASE_URL,
+            // [수정] Handshake 인증을 위해 쿼리 파라미터로 토큰 전달
+            brokerURL: `${WS_BASE_URL}?token=${token}`,
             connectHeaders: {
-                Authorization: `Bearer ${token}`
+                Authorization: `Bearer ${token}`,
+                token: token // [추가] 백엔드 호환성: Authorization 헤더 외에 token 헤더도 전송
             },
             onConnect: () => {
                 setConnected(true);
@@ -395,9 +397,11 @@ const ChatPage = () => {
         });
 
         // 서버로 실제 메시지 전송
+        // 서버로 실제 메시지 전송
         const payload = {
             chatRoomId: sendingRoomId,
             content: content
+            // senderId 제거: 백엔드는 토큰에서 유저 식별 (DTO 불일치 에러 방지)
         };
 
         clientRef.current.publish({
