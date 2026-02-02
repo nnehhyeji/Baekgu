@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import Dropdown from '../components/common/Dropdown';
 import {
     getCoverLetterQuestions,
+    getQuestionDetail,
     getAnswerVersions,
     getAnswerVersionDetail,
     updateAnswerContent
@@ -23,6 +24,7 @@ const CoverLetterWrite = () => {
     const [history, setHistory] = useState({}); // { [questionId]: { items: [], nextVersion: 1 } }
     const [currentVersionId, setCurrentVersionId] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [coverLetterName, setCoverLetterName] = useState(''); // 자소서 이름
 
     // AI & Git State
     const [analyzedRepos, setAnalyzedRepos] = useState([]); // [{ id, name, url, singleAnalysisId }]
@@ -41,47 +43,53 @@ const CoverLetterWrite = () => {
             try {
                 setIsLoading(true);
 
+                console.log('=== fetchInitialData 시작 ===');
+                console.log('coverLetterId:', coverLetterId);
+                console.log('job:', job);
+
                 // Case 1: 이미 작성중인 자소서가 있는 경우
                 if (coverLetterId) {
+                    console.log('Case 1: coverLetterId 있음, API 호출 시작');
                     const qResponse = await getCoverLetterQuestions(coverLetterId);
+                    console.log('getCoverLetterQuestions 응답:', qResponse);
+
                     const qData = qResponse.data || qResponse;
+                    console.log('qData:', qData);
 
                     if (qData && qData.questionIds) {
                         const qIds = qData.questionIds;
-                        const jobId = qData.jobPosting?.jobPostingId || job?.id;
+                        console.log('questionIds:', qIds);
 
-                        // 질문 상세 정보는 백엔드 수정 대기중이므로 fallback 사용
-                        let jobQuestions = [];
-                        if (jobId) {
-                            try {
-                                const jobRes = await getJobPostingDetail(jobId);
-                                const jobDetail = jobRes.data?.data || jobRes.data;
-                                jobQuestions = jobDetail?.postingQuestions || [];
-                            } catch (err) {
-                                console.warn("Failed to fetch job details for questions:", err);
-                            }
+                        // 자소서 이름 저장
+                        if (qData.name) {
+                            console.log('자소서 이름 설정:', qData.name);
+                            setCoverLetterName(qData.name);
                         }
 
-                        const initialQuestions = qIds.map((id, index) => {
-                            const jobQ = jobQuestions[index];
-                            return {
-                                id,
-                                question: jobQ?.questionText || `질문 ${index + 1}`,
-                                answer: '',
-                                limit: jobQ?.maxChars || 1000,
-                                keywords: [],
-                                isAnalyzing: false
-                            };
-                        });
+                        // 질문 ID만으로 초기 탭 생성 (상세는 탭 클릭 시 로드)
+                        const initialQuestions = qIds.map((id) => ({
+                            id,
+                            question: '',  // 비어있음 - 탭 클릭 시 로드
+                            answer: '',
+                            limit: 0,
+                            keywords: [],
+                            isAnalyzing: false
+                        }));
 
+                        console.log('초기 questions 배열:', initialQuestions);
                         setQuestions(initialQuestions);
+
                         if (qIds.length > 0 && !activeTab) {
+                            console.log('첫 번째 탭 활성화:', qIds[0]);
                             setActiveTab(qIds[0]);
                         }
+                    } else {
+                        console.error('qData에 questionIds 없음!', qData);
                     }
                 }
                 // Case 2: 자소서 없이 질문만 보러 온 경우
                 else if (job) {
+                    console.log('Case 2: coverLetterId 없음, job만 있음');
                     const jobId = job.id || job.postingId;
                     if (jobId) {
                         try {
@@ -107,6 +115,8 @@ const CoverLetterWrite = () => {
                             toast.error("공고 정보를 불러오는데 실패했습니다.");
                         }
                     }
+                } else {
+                    console.warn('coverLetterId도 없고 job도 없음!');
                 }
 
                 // Fetch Analyzed Repos (optional - failure is non-blocking)
@@ -132,19 +142,50 @@ const CoverLetterWrite = () => {
                 }
             } finally {
                 setIsLoading(false);
+                console.log('=== fetchInitialData 종료 ===');
             }
         };
         fetchInitialData();
     }, [coverLetterId]);
 
-    // 2. Tab Change: Fetch Versions and Detail
+    // 2. Tab Change: Fetch Question Detail and Versions
     useEffect(() => {
-        const fetchVersionsForQuestion = async () => {
+        const fetchQuestionData = async () => {
             if (!coverLetterId || !activeTab) return;
+
             try {
+                // 질문 상세 정보 가져오기 (탭 변경 시마다)
+                const questionDetail = await getQuestionDetail(coverLetterId, activeTab);
+                if (questionDetail.data) {
+                    setQuestions(prev => prev.map(q =>
+                        q.id === activeTab ? {
+                            ...q,
+                            question: questionDetail.data.questionText,
+                            limit: questionDetail.data.maxChars
+                        } : q
+                    ));
+                }
+            } catch (error) {
+                console.error("Failed to fetch question detail:", error);
+                // 404 등 에러 발생 시 기본 텍스트 설정
+                const questionIndex = questions.findIndex(q => q.id === activeTab);
+                if (questionIndex !== -1) {
+                    setQuestions(prev => prev.map(q =>
+                        q.id === activeTab ? {
+                            ...q,
+                            question: `문항 ${questionIndex + 1}`,
+                            limit: 1000
+                        } : q
+                    ));
+                    toast.warning(`문항 정보를 불러올 수 없습니다. (questionId: ${activeTab})`);
+                }
+            }
+
+            try {
+                // 답변 버전 목록 가져오기
                 const data = await getAnswerVersions(coverLetterId, activeTab);
-                if (data.data && data.data.versions) {
-                    const versions = data.data.versions.map(v => ({
+                if (data.data && data.data.answerVersions) {
+                    const versions = data.data.answerVersions.map(v => ({
                         id: v.versionId,
                         version: `version ${v.versionName}`,
                         date: new Date(v.modifiedAt).toLocaleString(),
@@ -163,7 +204,7 @@ const CoverLetterWrite = () => {
                     if (versions.length > 0) {
                         loadVersionDetail(versions[versions.length - 1].id);
                     } else {
-                        // No versions yet - keep the fallback question text, clear answer
+                        // No versions yet - clear answer
                         setCurrentVersionId(null);
                         setQuestions(prev => prev.map(q => q.id === activeTab ? {
                             ...q,
@@ -175,7 +216,7 @@ const CoverLetterWrite = () => {
                 console.error("Failed to fetch versions:", error);
             }
         };
-        fetchVersionsForQuestion();
+        fetchQuestionData();
     }, [coverLetterId, activeTab]);
 
     const loadVersionDetail = async (versionId) => {
@@ -258,6 +299,9 @@ const CoverLetterWrite = () => {
             await updateAnswerContent(coverLetterId, activeTab, currentVersionId, activeQ.answer);
             toast.success("성공적으로 저장되었습니다.");
 
+            // 마지막 수정 시간 업데이트
+            setModifiedAt(new Date().toISOString());
+
             setHistory(prev => {
                 const qHistory = prev[activeTab];
                 if (!qHistory) return prev;
@@ -284,7 +328,7 @@ const CoverLetterWrite = () => {
             <div className="max-w-[1600px] mx-auto">
                 <div className="flex justify-between items-center mb-6">
                     <h1 className="text-2xl font-bold text-gray-900">
-                        {job?.companyName || job?.company || '자기소개서'} - {job?.recruitTitle || job?.title || '작성'}
+                        {coverLetterName || `${job?.companyName || '자기소개서'} - ${job?.recruitTitle || '작성'}`}
                     </h1>
                 </div>
 

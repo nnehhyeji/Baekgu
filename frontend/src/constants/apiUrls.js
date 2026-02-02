@@ -51,6 +51,7 @@ export const API_URLS = {
         NAME: (id) => `cover-letters/${id}/name`,
         STATUS: (id) => `cover-letters/${id}/status`,
         QUESTIONS: (id) => `cover-letters/${id}/questions`,
+        QUESTION_DETAIL: (clId, qId) => `cover-letters/${clId}/questions/${qId}`,
         ANSWERS: (clId, qId) => `cover-letters/${clId}/questions/${qId}/answers`,
         ANSWER_DETAIL: (clId, qId, vId) => `cover-letters/${clId}/questions/${qId}/answers/${vId}`,
         UPDATE_ANSWER: (clId, qId, vId) => `cover-letters/${clId}/questions/${qId}/answer/${vId}`,
