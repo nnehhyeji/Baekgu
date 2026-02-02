@@ -138,12 +138,18 @@ public class AuthServiceImpl implements AuthService {
             SocialAccount socialAccount = linkSocialAccount(currentUser, githubInfo, githubAccessToken);
             currentUser.updateUserToGithubUser(UserRole.GIT_USER);
 
-            // 기존 토큰 유지 (재로그인 불필요)
+            Authentication auth = createAuthentication(currentUser);
+            String ip = jwtTokenProvider.getIpFromRequest(request);
+            String accessToken = jwtTokenProvider.createAccessToken(auth, ip);
+            String refreshToken = jwtTokenProvider.createRefreshToken(auth, ip);
+
+            redisJwtService.save(currentUser.getId(), refreshToken, ip);
+
             return AuthResultDto.builder()
                     .localLoginResponseDto(LocalLoginResponseDto.from(currentUser))
                     .socialAccountResponseDto(SocialAccountResponseDto.from(socialAccount))
-                    .accessToken(null) // 토큰 재발급 안 함
-                    .refreshToken(null)
+                    .accessToken(accessToken)
+                    .refreshToken(refreshToken)
                     .build();
         }
 
