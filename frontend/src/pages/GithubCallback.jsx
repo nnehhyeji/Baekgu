@@ -1,24 +1,23 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { githubLogin } from '../api/authApi';
+import { githubLogin, githubLink } from '../api/authApi';
 import useAuthStore from '../store/useAuthStore';
 import { toast } from 'react-toastify';
 
 const GithubCallback = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const { login } = useAuthStore(); // Zustand store login action
-    const isCalled = useRef(false); // Strict Mode 중복 호출 방지
+    const { login, token: currentToken, refreshToken: currentRefreshToken } = useAuthStore(); // 기존 토큰 가져오기
+    const isCalled = useRef(false);
 
     useEffect(() => {
         const code = searchParams.get('code');
 
         if (code) {
-            // 이미 호출되었다면 중단 (중복 로그인 시도 방지)
             if (isCalled.current) return;
             isCalled.current = true;
 
-            handleGithubLogin(code);
+            handleAuthProcess(code);
         } else {
             console.error("인증 코드가 URL에 없습니다.");
             toast.error("잘못된 접근입니다.");
@@ -27,48 +26,75 @@ const GithubCallback = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams]);
 
-    const handleGithubLogin = async (code) => {
+    const handleAuthProcess = async (code) => {
+        const origin = localStorage.getItem('oauth_origin');
+        localStorage.removeItem('oauth_origin'); // 사용 후 즉시 제거
+
         try {
-            // 1. 백엔드에 code를 전달하여 로그인 시도 (토큰 발급 요청)
-            // Backend Path: GET /api/v1/auth/oauth/github/callback?code=...
-            const response = await githubLogin(code);
-
-            // 2. 응답 데이터 추출
-            // 명세: { message, data: { accessToken, refreshToken, localLoginResponseDto, socialAccountResponseDto } }
-            const { accessToken, refreshToken, localLoginResponseDto, socialAccountResponseDto } = response.data.data;
-
-            if (accessToken && localLoginResponseDto) {
-                // 3. 소셜 계정 정보를 사용자 정보에 병합
-                const mergedUserInfo = {
-                    ...localLoginResponseDto,
-                    ...(socialAccountResponseDto && {
-                        githubUrl: socialAccountResponseDto.githubUrl,
-                        provider: socialAccountResponseDto.provider,
-                        providerUserId: socialAccountResponseDto.providerUserId
-                    })
-                };
-
-                // 4. 상태 관리 스토어에 유저 정보와 토큰 저장
-                login(mergedUserInfo, accessToken, refreshToken);
-
-                toast.success("GitHub 로그인에 성공했습니다!");
-
-                const origin = localStorage.getItem('oauth_origin');
-                localStorage.removeItem('oauth_origin');
-                navigate(origin || '/'); // 원래 위치 혹은 홈으로 이동
-            } else {
-                throw new Error("로그인 데이터가 올바르지 않습니다.");
+            // [시나리오 1] 마이페이지에서 '계정 연동'을 시도한 경우
+            if (origin === '/mypage') {
+                await handleLinkAccount(code);
+                navigate('/mypage'); // 연동 후 마이페이지로 복귀
+            }
+            // [시나리오 2] 로그인 페이지에서 '소셜 로그인'을 시도한 경우
+            else {
+                await handleSocialLogin(code);
+                navigate(origin || '/'); // 홈이나 원래 가려던 곳으로 이동
             }
 
         } catch (error) {
-            console.error("GitHub Login Failed:", error);
-            // 백엔드 에러 메시지 표시
-            const errorMessage = error.response?.data?.message || "GitHub 연동에 실패했습니다.";
+            console.error("GitHub Auth Failed:", error);
+            const errorMessage = error.response?.data?.message || "인증에 실패했습니다.";
             toast.error(errorMessage);
+            navigate(origin === '/mypage' ? '/mypage' : '/login');
+        }
+    };
 
-            const origin = localStorage.getItem('oauth_origin');
-            localStorage.removeItem('oauth_origin');
-            navigate(origin || '/login'); // 실패 시 원래 위치(마이페이지) 혹은 로그인으로 이동
+    // 계정 연동 로직
+    const handleLinkAccount = async (code) => {
+        // Backend: GET /api/v1/auth/oauth/github/link?code=...
+        const response = await githubLink(code);
+        const { localLoginResponseDto, socialAccountResponseDto } = response.data.data;
+
+        // 사용자 정보 병합 및 스토어 업데이트
+        // 연동 API는 토큰을 반환하지 않을 수 있음(null). 기존 토큰 유지.
+        if (localLoginResponseDto) {
+            const mergedUserInfo = {
+                ...localLoginResponseDto,
+                ...(socialAccountResponseDto && {
+                    githubUrl: socialAccountResponseDto.githubUrl,
+                    provider: socialAccountResponseDto.provider,
+                    providerUserId: socialAccountResponseDto.providerUserId
+                })
+            };
+
+            // 기존 토큰을 유지하며 유저 정보만 업데이트
+            login(mergedUserInfo, currentToken, currentRefreshToken);
+            toast.success("GitHub 계정이 성공적으로 연동되었습니다.");
+        }
+    };
+
+    // 소셜 로그인 로직 (기존)
+    const handleSocialLogin = async (code) => {
+        // Backend: GET /api/v1/auth/oauth/github/callback?code=...
+        const response = await githubLogin(code);
+        const { accessToken, refreshToken, localLoginResponseDto, socialAccountResponseDto } = response.data.data;
+
+        if (accessToken && localLoginResponseDto) {
+            const mergedUserInfo = {
+                ...localLoginResponseDto,
+                ...(socialAccountResponseDto && {
+                    githubUrl: socialAccountResponseDto.githubUrl,
+                    provider: socialAccountResponseDto.provider,
+                    providerUserId: socialAccountResponseDto.providerUserId
+                })
+            };
+
+            // 새 토큰과 유저 정보 저장
+            login(mergedUserInfo, accessToken, refreshToken);
+            toast.success("GitHub 로그인에 성공했습니다!");
+        } else {
+            throw new Error("로그인 데이터가 올바르지 않습니다.");
         }
     };
 
