@@ -17,6 +17,7 @@ import ssafy.project.baekgu.coverLetter.dto.response.AnswerContentResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionDetailResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionListResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.QuestionDetailResponseDto;
 import ssafy.project.baekgu.coverLetter.repository.PostingQuestionVersionRepository;
 import ssafy.project.baekgu.coverLetter.entity.PostingQuestionVersion;
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterListResponseDto;
@@ -159,6 +160,21 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         List<Long> questionIds = coverLetterQuestionRepository.findAllIdsByCoverLetterId(coverLetterId);
 
         return CoverLetterResponseDto.from(coverLetter, questionIds);
+    }
+
+    @Override
+    public QuestionDetailResponseDto getQuestionDetail(Long userId, Long coverLetterId,
+        Long questionId) {
+
+        CoverLetterQuestion question = coverLetterQuestionRepository.findQuestionDetail(userId, coverLetterId, questionId)
+            .orElseThrow(() -> new CustomException("해당 질문을 찾을 수 없거나 권한이 없습니다.", ErrorCode.QUESTION_NOT_FOUND));
+
+        return new QuestionDetailResponseDto(
+            question.getId(),
+            question.getQuestionNumber(),
+            question.getQuestionText(),
+            question.getMaxChars()
+        );
     }
 
     @Override

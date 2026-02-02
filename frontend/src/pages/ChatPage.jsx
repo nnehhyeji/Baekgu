@@ -68,8 +68,6 @@ const ChatPage = () => {
     const subscriptions = useRef({});
 
     // 1. 방 목록 로드 (마운트 시)
-
-
     const loadRooms = useCallback(async () => {
         try {
             const res = await getChatRooms();
@@ -142,8 +140,6 @@ const ChatPage = () => {
             setConnected(false);
         }
     }, []);
-
-
 
     // 2. 채팅방 선택
     const handleSelectRoom = async (roomOrId) => {
@@ -471,8 +467,7 @@ const ChatPage = () => {
         return () => {
             disconnectSocket();
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [token]);
+    }, [connectSocket, disconnectSocket, token]);
 
     // 4. 소켓 재연결 시 구독 복구 (선택된 방이 있다면)
     useEffect(() => {
@@ -481,20 +476,17 @@ const ChatPage = () => {
         }
     }, [connected, activeRoomId]);
 
-    // 5. 공고에서 넘어온 경우 자동 방 선택 (한 번만 실행)
-    const autoSelectedRef = useRef(false);
+    // 5. 공고에서 넘어온 경우 자동 방 선택
     useEffect(() => {
         const targetJobId = location.state?.targetJobId;
-        if (targetJobId && rooms.length > 0 && !autoSelectedRef.current) {
+        if (targetJobId && rooms.length > 0) {
             // 명세서 기준 필드명: jobPostingId
             const targetRoom = rooms.find(r => r.jobPostingDto?.jobPostingId === targetJobId);
-            if (targetRoom) {
-                autoSelectedRef.current = true; // 자동 선택 완료 표시
+            if (targetRoom && targetRoom.chatRoomId !== activeRoomId) {
                 handleSelectRoom(targetRoom.chatRoomId);
             }
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [rooms, location.state?.targetJobId]);
+    }, [rooms, location.state, activeRoomId]);
 
     // 현재 선택된 방 데이터 찾기
     const activeRoomData = rooms.find(r => r.chatRoomId === activeRoomId);

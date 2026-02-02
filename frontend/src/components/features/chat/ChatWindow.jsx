@@ -110,7 +110,7 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
                     }
 
                     return (
-                        <div key={msg.chatMessageId ? `msg-${msg.chatMessageId}` : `temp-${index}-${msg.createdAt || Date.now()}`} className={`flex w-full ${isMyMessage ? 'justify-end' : 'justify-start'}`}>
+                        <div key={msg.chatMessageId || index} className={`flex w-full ${isMyMessage ? 'justify-end' : 'justify-start'}`}>
                             {/* 상대방 프로필 */}
                             {!isMyMessage && (
                                 <div className="w-10 h-10 rounded-full bg-gray-200 mr-3 overflow-hidden flex-shrink-0 mt-1">
