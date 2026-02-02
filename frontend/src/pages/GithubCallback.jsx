@@ -54,7 +54,8 @@ const GithubCallback = () => {
     const handleLinkAccount = async (code) => {
         // Backend: GET /api/v1/auth/oauth/github/link?code=...
         const response = await githubLink(code);
-        const { localLoginResponseDto, socialAccountResponseDto } = response.data.data;
+        // [수정] 응답에서 accessToken, refreshToken도 함께 추출
+        const { localLoginResponseDto, socialAccountResponseDto, accessToken, refreshToken } = response.data.data;
 
         // 사용자 정보 병합 및 스토어 업데이트
         // 연동 API는 토큰을 반환하지 않을 수 있음(null). 기존 토큰 유지.
@@ -68,8 +69,11 @@ const GithubCallback = () => {
                 })
             };
 
-            // 기존 토큰을 유지하며 유저 정보만 업데이트
-            login(mergedUserInfo, currentToken, currentRefreshToken);
+            // [수정] 새 토큰이 있으면 교체하고, 없으면 기존 토큰 유지
+            const newAccessToken = accessToken || currentToken;
+            const newRefreshToken = refreshToken || currentRefreshToken;
+
+            login(mergedUserInfo, newAccessToken, newRefreshToken);
             toast.success("GitHub 계정이 성공적으로 연동되었습니다.");
         }
     };
