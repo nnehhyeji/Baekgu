@@ -175,7 +175,7 @@ async def _analysis_pipeline_worker(
         if report:
             target_roles_data = final_result.get('target_roles', [])
             target_roles_str = ", ".join(target_roles_data) if isinstance(target_roles_data, list) else str(target_roles_data)
-
+            report.user_id = user_id
             report.progress = 95
             report.build_status = "PROCESSING" # 상태 변경
             report.target_roles = target_roles_str
