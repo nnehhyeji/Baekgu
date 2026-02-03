@@ -136,7 +136,7 @@ public class AuthServiceImpl implements AuthService {
 
             // 현재 유저에 깃허브 계정 연동
             SocialAccount socialAccount = linkSocialAccount(currentUser, githubInfo, githubAccessToken);
-            currentUser.updateUserToGithubUser(UserRole.GIT_USER);
+            currentUser.updateUserToGithubUser(UserRole.GIT_USER, githubAccessToken);
 
             Authentication auth = createAuthentication(currentUser);
             String ip = jwtTokenProvider.getIpFromRequest(request);
@@ -169,7 +169,7 @@ public class AuthServiceImpl implements AuthService {
 
             // 소셜 계정 연동
             linkSocialAccount(user, githubInfo, githubAccessToken);
-            user.updateUserToGithubUser(UserRole.GIT_USER);
+            user.updateUserToGithubUser(UserRole.GIT_USER, githubAccessToken);
         }
 
         if (blackListService.isBlocked(user.getId())) {
