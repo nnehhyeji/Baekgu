@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import ProtectedRoute from './components/common/ProtectedRoute';
 import Navbar from './components/layout/Navbar';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -54,19 +55,30 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/find-password" element={<FindPassword />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/mypage" element={<MyPage />} />
-        <Route path="/mypage/edit" element={<EditProfilePage />} />
-        <Route path="/bookmarks/:folderId" element={<BookmarkFolderPage />} />
         <Route path="/job-postings" element={<JobPostings />} />
-        <Route path="/ai-reports" element={<AiAnalysisList />} />
-        <Route path="/ai-reports/select-repo" element={<RepositorySelection />} />
-        <Route path="/ai-reports/setting" element={<AiAnalysisSetting />} />
-        <Route path="/ai-reports/:id" element={<AiAnalysisResult />} />
-        <Route path="/ai-reports/:id/repo/:repoId" element={<AiRepoAnalysisResult />} />
-        <Route path="/cover-letters" element={<CoverLetterList />} />
-        <Route path="/cover-letter/write" element={<CoverLetterWrite />} />
-        <Route path="/chat" element={<ChatPage />} />
         <Route path="/login/callback" element={<GithubCallback />} />
+
+        {/* Protected Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/mypage" element={<MyPage />} />
+          <Route path="/mypage/edit" element={<EditProfilePage />} />
+          <Route path="/bookmarks/:folderId" element={<BookmarkFolderPage />} />
+
+          {/* AI Analysis */}
+          <Route path="/ai-reports" element={<AiAnalysisList />} />
+          <Route path="/ai-reports/select-repo" element={<RepositorySelection />} />
+          <Route path="/ai-reports/setting" element={<AiAnalysisSetting />} />
+          <Route path="/ai-reports/:id" element={<AiAnalysisResult />} />
+          <Route path="/ai-reports/:id/repo/:repoId" element={<AiRepoAnalysisResult />} />
+
+          {/* Cover Letters */}
+          <Route path="/cover-letters" element={<CoverLetterList />} />
+          <Route path="/cover-letter/write" element={<CoverLetterWrite />} />
+
+          {/* Chat */}
+          <Route path="/chat" element={<ChatPage />} />
+        </Route>
+
       </Routes>
     </BrowserRouter>
   );
