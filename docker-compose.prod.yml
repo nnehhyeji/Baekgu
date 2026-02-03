@@ -159,9 +159,9 @@ services:
       - "5601:5601"
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - SERVER_BASEPATH=/kibana
-      - SERVER_REWRITEBASEPATH=true
-      - SERVER_PUBLICBASEURL=https://i14b111.p.ssafy.io/kibana
+      # - SERVER_BASEPATH=/kibana
+      - xpack.fleet.enabled=true
+      # - SERVER_PUBLICBASEURL=https://i14b111.p.ssafy.io/kibana
       - xpack.security.enabled=false
     depends_on:
       elasticsearch:
