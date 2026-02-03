@@ -272,12 +272,10 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     }
 
     private void addListPart(MultipartBodyBuilder builder, String key, List<String> list) {
-        if (list != null && !list.isEmpty()) {
-            list.forEach(value -> {
-                if (value != null) {
-                    builder.part(key, value);
-                }
-            });
+        if (list == null || list.isEmpty()) {
+            builder.part(key, "");
+        } else {
+            list.forEach(value -> builder.part(key, value != null ? value : ""));
         }
     }
 

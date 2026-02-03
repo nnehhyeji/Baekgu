@@ -187,15 +187,17 @@ services:
   apm-server:
     image: docker.elastic.co/apm/apm-server:8.11.0
     container_name: apm-server
+    user: root
     ports:
       - "8200:8200"
-    environment:
-      - output.elasticsearch.hosts=["http://elasticsearch:9200"]
-      - apm-server.host=0.0.0.0:8200
-      - apm-server.auth.anonymous.enabled=true
-      - apm-server.kibana.enabled=true
-      - apm-server.kibana.host=http://kibana:5601
-      - setup.template.settings.index.number_of_replicas=0
+    volumes:
+      # 설정 파일을 컨테이너 내부로 마운트
+      - /home/ubuntu/app/apm-server.yml:/usr/share/apm-server/apm-server.yml:ro
+    # 설정 파일을 사용하도록 command 수정
+    command: >
+      apm-server -e
+      --strict.perms=false
+      -c /usr/share/apm-server/apm-server.yml
     networks:
       - app-network
     depends_on:
