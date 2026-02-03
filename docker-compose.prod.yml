@@ -192,6 +192,14 @@ services:
     environment:
       - output.elasticsearch.hosts=["http://elasticsearch:9200"]
       - apm-server.host=0.0.0.0:8200
+      - apm-server.kibana.enabled=true              # 추가
+      - apm-server.kibana.host=http://kibana:5601   # 추가
+      - setup.template.settings.index.number_of_replicas=0  # 추가
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - app-network
 
 
 networks:
