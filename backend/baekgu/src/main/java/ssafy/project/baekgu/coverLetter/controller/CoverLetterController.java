@@ -101,18 +101,33 @@ public class CoverLetterController {
     }
 
     @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping("/{coverLetterId}/questions/{questionId}/answer")
-    public SuccessResponse generateCoverLetterAnswerByAi(
+    @PostMapping("/{coverLetterId}/questions/{questionId}/first")
+    public SuccessResponse generateCoverLetterFirstByAi(
         @AuthenticationPrincipal CustomUserDetails customUserDetails,
         @PathVariable("coverLetterId") Long coverLetterId,
         @PathVariable("questionId") Long questionId,
         @Valid @RequestBody CoverLetterAiGenerateRequestDto aiRequestDto
     ) {
 
-        CoverLetterAiResponseDto coverLetterAiResponseDto = coverLetterService.generateCoverLetterAnswerByAi(
+        CoverLetterAiResponseDto coverLetterAiResponseDto = coverLetterService.generateCoverLetterFirstByAi(
             customUserDetails.getUserId(), coverLetterId, questionId, aiRequestDto);
 
-        return new SuccessResponse("자소서 문항 내용 AI 작성을 성공했습니다.", coverLetterAiResponseDto);
+        return new SuccessResponse("자소서 문항 내용 AI 초안 생성을 성공했습니다.", coverLetterAiResponseDto);
+    }
+
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping("/{coverLetterId}/questions/{questionId}/revise")
+    public SuccessResponse generateCoverLetterReviseByAi(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("coverLetterId") Long coverLetterId,
+        @PathVariable("questionId") Long questionId,
+        @Valid @RequestBody CoverLetterAiGenerateRequestDto aiRequestDto
+    ) {
+
+        CoverLetterAiResponseDto coverLetterAiResponseDto = coverLetterService.generateCoverLetterFirstByAi(
+            customUserDetails.getUserId(), coverLetterId, questionId, aiRequestDto);
+
+        return new SuccessResponse("자소서 문항 내용 AI 수정을 성공했습니다.", coverLetterAiResponseDto);
     }
 
     @ResponseStatus(HttpStatus.OK)

@@ -28,8 +28,6 @@ import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterStatusUpdateResp
 import ssafy.project.baekgu.ai.repository.GithubRepositoryRepo;
 
 import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterAiResponseDto;
-import ssafy.project.baekgu.coverLetter.dto.response.PythonAiResponseDto;
-import ssafy.project.baekgu.coverLetter.dto.response.PythonResponseWrapper;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetter;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetterQuestion;
 import ssafy.project.baekgu.coverLetter.entity.CoverLetterStatus;
@@ -43,10 +41,11 @@ import ssafy.project.baekgu.job.repository.PostingQuestionRepository;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
+import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
+import ssafy.project.baekgu.coverLetter.dto.request.FastApiCoverLetterRequestDto;
+import ssafy.project.baekgu.coverLetter.dto.response.FastApiCoverLetterFirstResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.FastApiCoverLetterResponseWrapper;
 import org.springframework.web.reactive.function.client.WebClient;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @Slf4j
 @Service
@@ -63,6 +62,7 @@ public class CoverLetterServiceImpl implements CoverLetterService {
     private final PostingQuestionRepository postingQuestionRepository;
     private final PostingQuestionVersionRepository postingQuestionVersionRepository;
     private final GithubRepositoryRepo githubRepositoryRepo;
+    private final CustomUserReportRepository customUserReportRepository;
     private final WebClient webClient;
 
 
@@ -165,13 +165,13 @@ public class CoverLetterServiceImpl implements CoverLetterService {
     }
 
     @Override
-    public CoverLetterAiResponseDto generateCoverLetterAnswerByAi(Long userId, Long coverLetterId,
+    public CoverLetterAiResponseDto generateCoverLetterFirstByAi(Long userId, Long coverLetterId,
                                                                    Long questionId, CoverLetterAiGenerateRequestDto aiGenerate) {
         // 1. User Validation
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
 
-        // 2. GitHub Check
+        // 2. GitHub Check (Optional verification, but good to have)
         socialAccountRepository.findByUserId(userId)
                 .orElseThrow(() -> new CustomException("연동된 깃허브 계정이 없습니다.", ErrorCode.IS_NOT_GITHUB_USER));
 
@@ -194,45 +194,49 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         PostingQuestion postingQuestion = postingQuestionRepository.findByJobPosting_IdAndQuestionText(jobPosting.getId(), clQuestion.getQuestionText())
                 .orElseThrow(() -> new CustomException("원본 공고 문항을 찾을 수 없습니다.", ErrorCode.QUESTION_NOT_FOUND));
 
-        // 5. External Python AI Call
-        Map<String, Object> requestBody = new HashMap<>();
-        requestBody.put("user_id", userId);
-        requestBody.put("posting_id", jobPosting.getId());
-        requestBody.put("question_id", postingQuestion.getId());
-        requestBody.put("git_repo_id", aiGenerate.getGitRepoId());
-        requestBody.put("content", aiGenerate.getContent());
-        requestBody.put("user_prompt", aiGenerate.getUserPrompt());
+        // 5. Fetch Repo Info using SingleAnalysisId (for Response Data)
+        Long analysisId = aiGenerate.getSingleAnalysisId();
+        ssafy.project.baekgu.ai.entity.GithubRepository githubRepo = githubRepositoryRepo.findBySingleAnalysis_Id(analysisId)
+            .orElseThrow(() -> new CustomException("해당 분석 결과와 연결된 깃허브 레포지토리를 찾을 수 없습니다.", ErrorCode.INVALID_PARAMETER));
 
-        PythonResponseWrapper responseWrapper = webClient.post()
-                .uri("http://localhost:8000/fastapi/v1/coverletter/first")
-                .bodyValue(requestBody)
+        // 6. External Python AI Call (/first)
+        String uri = "/fastapi/v1/coverletter/first";
+        FastApiCoverLetterRequestDto requestDto = new FastApiCoverLetterRequestDto(
+            userId,
+            jobPosting.getId(),
+            postingQuestion.getId(),
+            analysisId
+        );
+
+        FastApiCoverLetterResponseWrapper responseWrapper = webClient.post()
+                .uri(uri)
+                .bodyValue(requestDto)
                 .retrieve()
-                .bodyToMono(PythonResponseWrapper.class)
+                .bodyToMono(FastApiCoverLetterResponseWrapper.class)
                 .block();
 
         if (responseWrapper == null || responseWrapper.data() == null) {
             throw new CustomException("AI 응답이 비어있습니다.", ErrorCode.EXTERNAL_API_ERROR);
         }
 
-        PythonAiResponseDto aiResult = responseWrapper.data();
+        FastApiCoverLetterFirstResponseDto aiResult = responseWrapper.data();
 
-        // 6. Persistence (Save Version)
+        // 7. Persistence (Save Version)
         long nextVersion = postingQuestionVersionRepository.countByCoverLetterQuestion_Id(clQuestion.getId()) + 1;
 
         PostingQuestionVersion newVersion = PostingQuestionVersion.builder()
                 .coverLetterQuestion(clQuestion)
-                .gitRepo(aiGenerate.getGitRepoId())
+                .gitRepo(githubRepo.getId()) // Save Repo ID
                 .versionName(nextVersion)
                 .questionContent(aiResult.content())
-                .appealPoints(aiResult.keywords())
-                .currentChars((long) aiResult.charCount())
+                .appealPoints(aiResult.keywords() != null ? aiResult.keywords() : List.of())
+                .currentChars((long) (aiResult.charCount() != null ? aiResult.charCount() : 0))
                 .build();
 
         PostingQuestionVersion savedVersion = postingQuestionVersionRepository.save(newVersion);
         
-        // 7. Map to Response DTO
-        return CoverLetterAiResponseDto.from(clQuestion, savedVersion, getRepoName(
-            aiGenerate.getGitRepoId()));
+        // 8. Map to Response DTO
+        return CoverLetterAiResponseDto.from(clQuestion, savedVersion, githubRepo.getRepoFullName());
     }
 
     private String getRepoName(Long repoId) {

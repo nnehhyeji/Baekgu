@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor
 public class CoverLetterAiGenerateRequestDto {
-    @NotNull(message = "gitRepoId는 필수입니다.")
-    private Long gitRepoId;
+    @NotNull(message = "singleAnalysisId는 필수입니다.")
+    private Long singleAnalysisId;
 
     // 기존 내용이 없을 수도 있으므로 null 허용
     private String content;
