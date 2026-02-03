@@ -29,6 +29,9 @@ export const API_URLS = {
         ANALYSIS: 'ai/recommendations/reports/analysis',
         DETAIL: (id) => `ai/recommendations/reports/${id}`,
         LIST: 'ai/recommendations/reports',
+        LIST: 'ai/recommendations/reports',
+        RECOMMENDED_JOBS: 'ai/recommendations/reports/job-postings',
+        STATUS: (id) => `ai/recommendations/reports/${id}/status`,
     },
     SINGLE_ANALYSIS: {
         DETAIL: (id) => `ai/analysis/detail/${id}`,

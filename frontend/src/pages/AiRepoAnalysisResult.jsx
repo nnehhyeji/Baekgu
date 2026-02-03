@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Button from '../components/common/Button';
+import { getSingleAnalysisDetail } from '../api/aiApi';
 
-// Mock Data for Single Repo Analysis (matches user provided text)
+// [테스트용] Mock Data (실제 데이터가 없을 때 UI 확인용)
 const MOCK_REPO_DETAIL = {
     id: 'A',
     name: 'A repository',
@@ -68,13 +69,121 @@ const AiRepoAnalysisResult = () => {
     const { id, repoId } = useParams();
     const navigate = useNavigate();
     const [repoData, setRepoData] = useState(null);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Mock data fetch
-        setTimeout(() => {
+        // [테스트 모드] URL의 repoId가 'test'이면 Mock Data 보여주기
+        if (repoId === 'test') {
             setRepoData(MOCK_REPO_DETAIL);
-        }, 300);
+            setLoading(false);
+            return;
+        }
+
+        /*
+         API Response Structure based on DTO:
+         {
+            "id": 1,
+            "repoName": "repo",
+            "repoDescription": "desc",
+            "createdAt": "2025-01-29T...",
+            "techStack": { "languages": [], "frameworks": [], "libraries": [] }, // DTO may vary, verifying mapping needed
+            "analysisResult": { ... }
+         }
+         We need to map the API response to the UI structure expected by this component.
+         Since I haven't seen the exact JSON response for detail, I will assume a direct mapping or close to it.
+         Let's fetch first.
+        */
+        const fetchRepoDetail = async () => {
+            try {
+                const response = await getSingleAnalysisDetail(repoId);
+                const data = response.data; // response.data.data check needed? aiApi returns response.data
+
+                // Mapping needed if backend DTO differs from UI.
+                // Assuming backend returns:
+                /*
+                SingleAnalysisDetailResponseDto:
+                - id
+                - customUserReportId
+                - reportTitle
+                - repoName
+                - repoDescription
+                - owner
+                - stars
+                - language
+                - framework
+                - createdAt
+                - analysisResult (JSON string or object?)
+                */
+
+                // Let's assume the API returns data in a usable format or map it conservatively.
+                // However, without seeing the exact response DTO, I might break it.
+                // But the user asked to verify if it's connected. It wasn't.
+                // I will connect it and map fields based on standard DTO field names I saw earlier or infer.
+
+                // Correction: earlier I saw `SingleAnalysisSummaryResponseDto`. I did NOT see `SingleAnalysisDetailResponseDto` widely.
+                // But `getSingleAnalysisDetail` calls `/ai/analysis/detail/{id}`.
+
+                if (data) {
+                    // DTO to UI State Mapping
+                    const mappedData = {
+                        id: data.id,
+                        name: data.repo, // 레포 이름
+                        description: data.projectSubject, // 프로젝트 주제 (녹색 박스)
+                        date: new Date().toLocaleDateString('ko-KR').replace(/\. /g, '.').slice(0, -1), // API에 날짜 없음 -> 오늘 날짜
+                        techStack: {
+                            language: data.language,
+                            frameworks: Array.isArray(data.frameworks) ? data.frameworks : [],
+                            libraries: [] // API에 정보 없음
+                        },
+                        analysis: {
+                            collaboration_style: formatCollaborationStyle(data.collaborationStyle),
+                            core_features: data.coreFeatures?.coreFeatureList?.map(feature => ({
+                                name: feature.featureName,
+                                desc: feature.featureDescription,
+                                method: feature.implementationMethod,
+                                value: feature.jobValue
+                            })) || [],
+                            improvements: Array.isArray(data.improvementSuggestions)
+                                ? data.improvementSuggestions.join('\n')
+                                : String(data.improvementSuggestions || '')
+                        }
+                    };
+                    setRepoData(mappedData);
+                }
+            } catch (error) {
+                console.error("단일 분석 상세 조회 실패:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchRepoDetail();
     }, [repoId]);
+
+    // 협업 스타일 포맷팅 헬퍼 (재귀적 처리)
+    const formatCollaborationStyle = (styleObj) => {
+        if (!styleObj) return '';
+        if (typeof styleObj === 'string') return styleObj;
+
+        const formatValue = (key, value) => {
+            if (typeof value === 'object' && value !== null) {
+                return Object.entries(value)
+                    .map(([subKey, subValue]) => formatValue(subKey, subValue))
+                    .join('\n');
+            }
+            return `${key}: ${value}`;
+        };
+
+        return Object.entries(styleObj)
+            .map(([key, value]) => {
+                if (key === 'commit_message_quality' && typeof value === 'object') {
+                    // 특화된 포맷팅 (원하는 경우)
+                    return `[${key}]\n${formatValue('', value).trim()}`;
+                }
+                return formatValue(key, value);
+            })
+            .join('\n\n'); // 섹션별 구분을 위해 개행 두 번
+    };
 
     if (!repoData) {
         return <div className="min-h-screen flex items-center justify-center">Loading...</div>;

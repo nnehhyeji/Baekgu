@@ -47,10 +47,40 @@ export const deleteAiAnalysis = async (reportId) => {
         throw error;
     }
 };
-// 5. 단일 분석 카드 상세 조회 (GET) - 레포 키워드 등 추출용
+// 5. 단일 분석 카드 요약 리스트 조회 (GET)
+export const getAiAnalysisSummaryList = async (reportId) => {
+    try {
+        const response = await api.get(API_URLS.SINGLE_ANALYSIS.SUMMARY(reportId));
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+};
+
+// 6. 맞춤 공고 조회 (GET)
+export const getRecommendedJobs = async () => {
+    try {
+        const response = await api.get(API_URLS.AI_REPORT.RECOMMENDED_JOBS);
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+};
+
+// 7. 단일 분석 카드 상세 조회 (GET) - 레포 키워드 등 추출용
 export const getSingleAnalysisDetail = async (singleAnalysisId) => {
     try {
         const response = await api.get(API_URLS.SINGLE_ANALYSIS.DETAIL(singleAnalysisId));
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+};
+
+// 8. 리포트 생성 상태 조회 (GET)
+export const getReportStatus = async (reportId) => {
+    try {
+        const response = await api.get(API_URLS.AI_REPORT.STATUS(reportId));
         return response.data;
     } catch (error) {
         throw error;
