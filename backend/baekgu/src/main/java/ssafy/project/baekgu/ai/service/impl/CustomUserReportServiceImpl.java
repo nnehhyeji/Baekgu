@@ -1,7 +1,5 @@
 package ssafy.project.baekgu.ai.service.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -125,26 +123,13 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         builder.part("report_id", report.getId());
         builder.part("access_token", socialAccount.getGithubAccessToken());
 
-        log.info(requestDto.getUserInputList().get(0) + " 인풋 입력값 로그 찍기 ");
+        addListPart(builder, "owner_list", requestDto.getOwnerList());
+        addListPart(builder, "repo_list", requestDto.getRepoList());
+        addListPart(builder, "user_input_list", requestDto.getUserInputList());
+        addListPart(builder, "position_list", requestDto.getPositionList());
+        addListPart(builder, "framework_list", requestDto.getFrameworkList());
 
-        ObjectMapper objectMapper = new ObjectMapper();
-        try {
-            builder.part("owner_list", objectMapper.writeValueAsString(requestDto.getOwnerList()));
-            builder.part("repo_list", objectMapper.writeValueAsString(requestDto.getRepoList()));
-            builder.part("user_input_list", objectMapper.writeValueAsString(requestDto.getUserInputList()));
-            builder.part("position_list", objectMapper.writeValueAsString(requestDto.getPositionList()));
-            builder.part("framework_list", objectMapper.writeValueAsString(requestDto.getFrameworkList()));
-        } catch (JsonProcessingException e) {
-            log.error("JSON 변환 에러", e);
-        }
-
-//        addListPart(builder, "owner_list", requestDto.getOwnerList());
-//        addListPart(builder, "repo_list", requestDto.getRepoList());
-//        addListPart(builder, "user_input_list", requestDto.getUserInputList());
-//        addListPart(builder, "position_list", requestDto.getPositionList());
-//        addListPart(builder, "framework_list", requestDto.getFrameworkList());
-
-
+        log.info(requestDto.getUserInputList().toString());
         // [수정] 파일 필드: 파일이 없을 때 ""를 보내면 FastAPI에서 타입 에러 발생함
         if (portfolio != null && !portfolio.isEmpty()) {
             builder.part("portfolio", portfolio.getResource())

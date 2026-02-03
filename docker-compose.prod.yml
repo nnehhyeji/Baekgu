@@ -136,7 +136,8 @@ services:
     container_name: elasticsearch
     environment:
       - discovery.type=single-node
-      - xpack.security.enabled=false
+      - xpack.security.enabled=true  # true로 변경
+      - ELASTIC_PASSWORD=baekgu1234  # 사용할 비밀번호 설정
       - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
     ports:
       - "9200:9200"
@@ -158,6 +159,8 @@ services:
       - "5601:5601"
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=elastic
+      - ELASTICSEARCH_PASSWORD=baekgu1234
       - SERVER_NAME=i14b111.p.ssafy.io
       - SERVER_HOST=0.0.0.0
       - SERVER_BASEPATH=/kibana
@@ -198,6 +201,10 @@ services:
       apm-server -e
       --strict.perms=false
       -c /usr/share/apm-server/apm-server.yml
+    environment:
+      - output.elasticsearch.hosts=["http://elasticsearch:9200"]
+      - output.elasticsearch.username=elastic
+      - output.elasticsearch.password=baekgu1234
     networks:
       - app-network
     depends_on:
