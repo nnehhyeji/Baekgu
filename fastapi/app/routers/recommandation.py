@@ -1,6 +1,5 @@
 import os
 import shutil
-import json
 from typing import List, Optional
 from fastapi import APIRouter, BackgroundTasks, UploadFile, File, Form, HTTPException
 from app.services.recommandation.orchestrator import handle_analysis_orchestration
@@ -19,33 +18,19 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 @router.post("/")
 async def start_analysis(
     background_tasks: BackgroundTasks,    
-    user_id: int = Form(...),    
-    report_id: int = Form(...),    
-    access_token: str = Form(...), 
+    user_id: int = Form(...),      # 필수
+    report_id: int = Form(...),    # 필수
+    access_token: str = Form(...), # 필수
     
-    # [수정] 타입은 str로 받고, 기본값을 "[]" 문자열로 설정
-    owner_list: str = Form(default="[]"),
-    repo_list: str = Form(default="[]"),
-    user_input_list: str = Form(default="[]"),
-    position_list: str = Form(default="[]"),
-    framework_list: str = Form(default="[]"),
+    # [수정] 데이터가 안 오면 빈 리스트([])가 기본값이 되도록 설정
+    owner_list: List[str] = Form(default=[]),
+    repo_list: List[str] = Form(default=[]),
+    user_input_list: List[str] = Form(default=[]),
+    position_list: List[str] = Form(default=[]),
+    framework_list: List[str] = Form(default=[]),
     
     portfolio: Optional[UploadFile] = File(None)
 ):
-    
-    print(f"DEBUG: owner_list raw string = {owner_list}")
-
-    try:
-        # [수정] JSON 문자열을 실제 파이썬 리스트로 변환
-        owners = json.loads(owner_list)
-        repos = json.loads(repo_list)
-        inputs = json.loads(user_input_list)
-        positions = json.loads(position_list)
-        frameworks = json.loads(framework_list)
-    except Exception as e:
-        print(f"❌ JSON 파싱 에러: {e}")
-        raise HTTPException(status_code=400, detail="Invalid list format (JSON parse error)")
-    
     portfolio_path = None
 
     # 4. 파일이 업로드되었다면 서버에 임시 저장 후 경로 추출
@@ -66,11 +51,11 @@ async def start_analysis(
     result = await handle_analysis_orchestration(
         user_id=user_id,
         report_id=report_id,
-        owner_list=owners, # 파싱된 리스트
-        repo_list=repos,
-        user_input_list=inputs,
-        position_list=positions,
-        framework_list=frameworks,
+        owner_list=owner_list,
+        repo_list=repo_list,
+        user_input_list=user_input_list,
+        position_list=position_list,
+        framework_list=framework_list,
         access_token=access_token,
         background_tasks=background_tasks,
         portfolio_path=portfolio_path
