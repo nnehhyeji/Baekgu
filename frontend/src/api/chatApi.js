@@ -29,12 +29,17 @@ export const leaveChatRoom = async (chatRoomId) => {
     }
 };
 
-export const getChatMessages = async (chatRoomId, cursor = null) => {
+export const getChatMessages = async (chatRoomId, requestParams = {}) => {
     try {
-        const params = { size: 40 };
-        if (cursor) {
-            params.cursor = cursor;
+        let params = { size: 40 };
+
+        if (requestParams && typeof requestParams === 'object') {
+            params = { ...params, ...requestParams };
+        } else if (requestParams) {
+            // 예전 방식으로 cursor 값만 넘어온 경우
+            params.cursor = requestParams;
         }
+
         const response = await api.get(API_URLS.CHAT.MESSAGES(chatRoomId), { params });
         return response.data;
     } catch (error) {
