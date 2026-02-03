@@ -158,6 +158,8 @@ services:
       - "5601:5601"
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - SERVER_BASEPATH=/kibana  # 서브패스 설정
+      - SERVER_REWRITEBASEPATH=true  # 자동 리다이렉트
     depends_on:
       elasticsearch:
         condition: service_healthy
