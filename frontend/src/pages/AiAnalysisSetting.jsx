@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import { requestAiAnalysis } from '../api/aiApi'; // import 추가
@@ -34,20 +34,35 @@ const AiAnalysisSetting = () => {
 
     // 1. 사라졌던 파일 상태 복구
     const [attachedFile, setAttachedFile] = useState(null);
+    const fileInputRef = useRef(null);
 
+    // 2. 파일 선택 핸들러 복구
     // 2. 파일 선택 핸들러 복구
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (file) {
             if (file.type !== 'application/pdf') {
                 toast.error('PDF 파일만 업로드 가능합니다.');
+                e.target.value = ''; // 입력 초기화
                 return;
             }
             if (file.size > 50 * 1024 * 1024) {
                 toast.error('파일 크기는 50MB 이하여야 합니다.');
+                e.target.value = ''; // 입력 초기화
                 return;
             }
             setAttachedFile(file);
+        }
+    };
+
+    const handleRemoveFile = (e) => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        setAttachedFile(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
         }
     };
 
@@ -106,6 +121,8 @@ const AiAnalysisSetting = () => {
 
 
     const handleNext = async () => {
+        if (isSubmitting) return;
+
         // 유효성 검사 로직
         for (const repo of selectedRepos) {
             const config = configs[repo.id];
@@ -348,18 +365,30 @@ const AiAnalysisSetting = () => {
                     <div className="border border-dashed border-gray-300 p-6 flex flex-col items-center justify-center bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer relative">
                         <input
                             type="file"
-                            className="absolute inset-0 opacity-0 cursor-pointer"
+                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-0"
                             accept=".pdf"
                             onChange={handleFileChange}
+                            ref={fileInputRef}
                         />
                         <div className="text-gray-400 mb-2">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
                             </svg>
                         </div>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-gray-500 z-10 relative">
                             {attachedFile ? (
-                                <span className="text-blue-600 font-medium">{attachedFile.name}</span>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-blue-600 font-medium">{attachedFile.name}</span>
+                                    <button
+                                        onClick={handleRemoveFile}
+                                        className="text-gray-400 hover:text-red-500 transition-colors p-1 rounded-full hover:bg-gray-200"
+                                        title="파일 삭제"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
                             ) : (
                                 "분석에 참고할 기획서나 추가 문서(PDF)를 업로드하세요."
                             )}
