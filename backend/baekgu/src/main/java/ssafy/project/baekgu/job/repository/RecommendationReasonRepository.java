@@ -7,5 +7,7 @@ import ssafy.project.baekgu.job.entity.RecommendationReason;
 
 public interface RecommendationReasonRepository extends JpaRepository<RecommendationReason, Long> {
 
-    Optional<RecommendationReason> findByUser_IdAndJobPosting_Id(Long userId, Long jobPostingId);
+    Optional<RecommendationReason> findFirstByUser_IdAndJobPosting_IdOrderByIdDesc(Long userId, Long jobPostingId);
+
+
 }

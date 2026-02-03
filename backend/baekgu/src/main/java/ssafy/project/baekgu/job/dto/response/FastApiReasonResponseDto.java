@@ -1,5 +1,7 @@
 package ssafy.project.baekgu.job.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public record FastApiReasonResponseDto(
-    String reason
+    @JsonProperty("reason") String reason
 ) {}
