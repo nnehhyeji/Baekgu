@@ -26,6 +26,8 @@ public interface CoverLetterService {
 
     CoverLetterAiResponseDto generateCoverLetterFirstByAi(Long userId, Long coverLetterId, Long questionId, CoverLetterAiGenerateRequestDto aiGenerate);
 
+    CoverLetterAiResponseDto generateCoverLetterReviseByAi(Long userId, Long coverLetterId, Long questionId, CoverLetterAiGenerateRequestDto aiGenerate);
+
     CoverLetterResponseDto getCoverLetterQuestions(Long userId, Long coverLetterId);
 
     QuestionDetailResponseDto getQuestionDetail(Long userId, Long coverLetterId, Long questionId);

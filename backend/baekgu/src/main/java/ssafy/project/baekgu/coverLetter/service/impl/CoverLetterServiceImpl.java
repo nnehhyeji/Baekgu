@@ -43,7 +43,10 @@ import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
 import ssafy.project.baekgu.coverLetter.dto.request.FastApiCoverLetterRequestDto;
+import ssafy.project.baekgu.coverLetter.dto.request.FastApiCoverLetterReviseRequestDto;
 import ssafy.project.baekgu.coverLetter.dto.response.FastApiCoverLetterFirstResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.FastApiCoverLetterReviseResponseDto;
+import ssafy.project.baekgu.coverLetter.dto.response.FastApiCoverLetterReviseResponseWrapper;
 import ssafy.project.baekgu.coverLetter.dto.response.FastApiCoverLetterResponseWrapper;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -236,6 +239,90 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         PostingQuestionVersion savedVersion = postingQuestionVersionRepository.save(newVersion);
         
         // 8. Map to Response DTO
+        return CoverLetterAiResponseDto.from(clQuestion, savedVersion, githubRepo.getRepoFullName());
+    }
+
+    @Override
+    public CoverLetterAiResponseDto generateCoverLetterReviseByAi(Long userId, Long coverLetterId,
+        Long questionId, CoverLetterAiGenerateRequestDto aiGenerate) {
+
+        // 1. User Validation
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        // 2. GitHub Check
+        socialAccountRepository.findByUserId(userId)
+                .orElseThrow(() -> new CustomException("연동된 깃허브 계정이 없습니다.", ErrorCode.IS_NOT_GITHUB_USER));
+
+        // 3. Question & CoverLetter Validation
+        CoverLetterQuestion clQuestion = coverLetterQuestionRepository.findById(questionId)
+                .orElseThrow(() -> new CustomException("해당 자소서 문항이 존재하지 않습니다.", ErrorCode.QUESTION_NOT_FOUND));
+
+        CoverLetter coverLetter = clQuestion.getCoverLetter();
+
+        if (!coverLetter.getUser().getId().equals(userId)) {
+            throw new CustomException("해당 자소서에 접근할 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN);
+        }
+
+        if (!coverLetter.getId().equals(coverLetterId)) {
+            throw new CustomException("문항이 요청된 자소서에 속하지 않습니다.", ErrorCode.INVALID_PARAMETER);
+        }
+
+        // 4. JobPosting & PostingQuestion Logic
+        JobPosting jobPosting = coverLetter.getJobPosting();
+        PostingQuestion postingQuestion = postingQuestionRepository.findByJobPosting_IdAndQuestionText(jobPosting.getId(), clQuestion.getQuestionText())
+                .orElseThrow(() -> new CustomException("원본 공고 문항을 찾을 수 없습니다.", ErrorCode.QUESTION_NOT_FOUND));
+
+        // 5. Fetch Repo Info using SingleAnalysisId
+        Long analysisId = aiGenerate.getSingleAnalysisId();
+        ssafy.project.baekgu.ai.entity.GithubRepository githubRepo = githubRepositoryRepo.findBySingleAnalysis_Id(analysisId)
+            .orElseThrow(() -> new CustomException("해당 분석 결과와 연결된 깃허브 레포지토리를 찾을 수 없습니다.", ErrorCode.INVALID_PARAMETER));
+
+        // 6. Request Body Logic
+        if (aiGenerate.getContent() == null || aiGenerate.getUserPrompt() == null) {
+             throw new CustomException("첨삭 요청 시 내용과 프롬프트는 필수입니다.", ErrorCode.INVALID_PARAMETER);
+        }
+
+        // DTO 분리에 따른 Revise 전용 DTO 사용
+        String uri = "/fastapi/v1/coverletter/revise";
+        FastApiCoverLetterReviseRequestDto requestDto = new FastApiCoverLetterReviseRequestDto(
+            userId,
+            jobPosting.getId(),
+            postingQuestion.getId(),
+            analysisId,
+            aiGenerate.getContent(), // current_content
+            aiGenerate.getUserPrompt() // user_feedback에 매핑
+        );
+        
+        // 7. External Python AI Call
+        FastApiCoverLetterReviseResponseWrapper responseWrapper = webClient.post()
+                .uri(uri)
+                .bodyValue(requestDto)
+                .retrieve()
+                .bodyToMono(FastApiCoverLetterReviseResponseWrapper.class)
+                .block();
+
+        if (responseWrapper == null || responseWrapper.data() == null) {
+            throw new CustomException("AI 응답이 비어있습니다.", ErrorCode.EXTERNAL_API_ERROR);
+        }
+
+        FastApiCoverLetterReviseResponseDto aiResult = responseWrapper.data();
+
+        // 8. Persistence (Save Version)
+        long nextVersion = postingQuestionVersionRepository.countByCoverLetterQuestion_Id(clQuestion.getId()) + 1;
+
+        PostingQuestionVersion newVersion = PostingQuestionVersion.builder()
+                .coverLetterQuestion(clQuestion)
+                .gitRepo(githubRepo.getId())
+                .versionName(nextVersion)
+                .questionContent(aiResult.content())
+                .appealPoints(List.of()) // Revise API 응답에는 appealPoint가 없으므로 빈 리스트 (또는 기존 값 유지? User Spec에는 없음)
+                .currentChars((long) (aiResult.charCount() != null ? aiResult.charCount() : 0))
+                .build();
+
+        PostingQuestionVersion savedVersion = postingQuestionVersionRepository.save(newVersion);
+
+        // 9. Map to Response DTO
         return CoverLetterAiResponseDto.from(clQuestion, savedVersion, githubRepo.getRepoFullName());
     }
 
