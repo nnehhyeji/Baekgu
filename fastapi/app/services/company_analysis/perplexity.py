@@ -57,7 +57,8 @@ async def run_perplexity_analysis(company: str) -> dict | None:
             "- company_summary: 기업의 주요 사업 영역과 수익 구조 요약\n"
             "- recent_trend: 최근 1~2년 기준 사업 방향과 변화\n"
             "- 각 필드는 300자 이내\n"
-            "- 반드시 위 JSON 형식만 출력"
+            "- 반드시 위 JSON 형식만 출력\n"
+            "- 모든 문장은 존댓말 서술형으로 작성할 것"
         )
 
         messages = [

@@ -7,25 +7,23 @@ import { Dog } from 'lucide-react';
 // import dogImg from '../assets/loading-dog.png';
 
 // 애니메이션 설정 상수 (유지보수성 향상)
-const ANIMATION_DURATION = 10000; // 목표 지속 시간 (ms, 10초)
-const INTERVAL_MS = 50;           // 업데이트 간격 (ms)
-const TARGET_PERCENT = 98;        // 최대 도달 퍼센트
+// 애니메이션 설정 상수
+const ANIMATION_DURATION = 10000; // 10초 (부드러운 움직임 복구)
+const INTERVAL_MS = 50;           // 0.05초마다 업데이트
+const TOTAL_STEPS = ANIMATION_DURATION / INTERVAL_MS;
+const INCREMENT = 100 / TOTAL_STEPS; // 100%를 10초 동안 채움
 
 const AiAnalysisLoading = () => {
     const [progress, setProgress] = useState(0);
 
     useEffect(() => {
-        // 목표 시간 동안 TARGET_PERCENT까지 도달하기 위한 스텝당 증가량 계산
-        const totalSteps = ANIMATION_DURATION / INTERVAL_MS;
-        const increment = TARGET_PERCENT / totalSteps;
-
         const interval = setInterval(() => {
             setProgress((prev) => {
-                if (prev >= TARGET_PERCENT) {
-                    return TARGET_PERCENT;
+                const next = prev + INCREMENT;
+                if (next >= 100) {
+                    return 0; // 1분 경과 시(100% 도달 시) 다시 0부터 시작
                 }
-                const next = prev + increment;
-                return next > TARGET_PERCENT ? TARGET_PERCENT : next;
+                return next;
             });
         }, INTERVAL_MS);
 
@@ -74,9 +72,13 @@ const AiAnalysisLoading = () => {
 
                 {/* 3. 안내 문구 */}
                 <div className="mt-12 text-center">
-                    <h2 className="text-2xl font-medium text-gray-800">
+                    <h2 className="text-2xl font-medium text-gray-800 mb-2">
                         선택한 레포지토리를 분석중입니다.
                     </h2>
+                    <p className="text-gray-500">
+                        분석에는 최대 15~40분이 소요될 수 있습니다.<br />
+                        잠시 후 다시 접속해 확인해주세요.
+                    </p>
                 </div>
             </div>
         </div>

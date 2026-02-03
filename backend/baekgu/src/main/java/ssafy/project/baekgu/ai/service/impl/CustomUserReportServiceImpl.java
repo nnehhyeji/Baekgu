@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
+import ssafy.project.baekgu.ai.dto.request.CustomUserReportNameUpdateRequestDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
 import ssafy.project.baekgu.ai.dto.response.*;
 import ssafy.project.baekgu.ai.entity.CustomUserReport;
@@ -191,6 +192,28 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         }
 
         customUserReportRepository.delete(customUserReport);
+    }
+
+    @Override
+    public CustomUserReportNameUpdateResponseDto updateCustomUserReportNameById(Long userId, Long customUserReportId, CustomUserReportNameUpdateRequestDto customUserReportNameUpdateRequestDto) {
+        CustomUserReport report = customUserReportRepository.findById(customUserReportId)
+                .orElseThrow(() -> new CustomException("리포트를 찾을 수 없습니다.", ErrorCode.INTERNAL_SERVER_ERROR));
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        if (!userId.equals(report.getUser().getId())) {
+            blackListService.reportInvalidAccess(user);
+            throw new CustomException("본인의 레포트만 수정할 수 있습니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        report.updateCustomUserReportName(customUserReportNameUpdateRequestDto.getUpdateReportName());
+
+        return CustomUserReportNameUpdateResponseDto.builder()
+                .customUserReportId(report.getId())
+                .updateReportName(report.getCustomUserReportName())
+                .build();
+
     }
 
     @Override
