@@ -18,18 +18,17 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 @router.post("/")
 async def start_analysis(
     background_tasks: BackgroundTasks,    
-    user_id: int = Form(...),
-    report_id: int = Form(...),
-    access_token: str = Form(...),
+    user_id: int = Form(...),      # 필수
+    report_id: int = Form(...),    # 필수
+    access_token: str = Form(...), # 필수
     
-    # 2. 리스트 형태 데이터 처리
-    owner_list: List[str] = Form(...),
-    repo_list: List[str] = Form(...),
-    user_input_list: List[str] = Form(...),
-    position_list: List[str] = Form(...),
-    framework_list: List[str] = Form(...),
+    # [수정] 데이터가 안 오면 빈 리스트([])가 기본값이 되도록 설정
+    owner_list: List[str] = Form(default=[]),
+    repo_list: List[str] = Form(default=[]),
+    user_input_list: List[str] = Form(default=[]),
+    position_list: List[str] = Form(default=[]),
+    framework_list: List[str] = Form(default=[]),
     
-    # 3. 파일 업로드 처리 (Optional)
     portfolio: Optional[UploadFile] = File(None)
 ):
     portfolio_path = None
