@@ -38,6 +38,7 @@ services:
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       FASTAPI_URL: http://fastapi:8000
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 20
       ELASTIC_APM_SERVER_URL: http://apm-server:8200
       ELASTIC_APM_SERVICE_NAME: baekgu-backend
       ELASTIC_APM_ENVIRONMENT: production
