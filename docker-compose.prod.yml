@@ -137,10 +137,8 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
-      - "ES_JAVA_OPTS=-Xms2g -Xmx2g"
-      - xpack.security.enabled=true
-      - xpack.security.enrollment.enabled=true
-      - ELASTIC_PASSWORD=elastic1234
+      - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
+      - xpack.security.enrollment.enabled=false
     ports:
       - "9200:9200"
       - "9300:9300"
@@ -164,7 +162,7 @@ services:
       - SERVER_BASEPATH=/kibana
       - SERVER_REWRITEBASEPATH=true
       - SERVER_PUBLICBASEURL=https://i14b111.p.ssafy.io/kibana
-      - xpack.security.enabled=true
+      - xpack.security.enabled=false
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -180,6 +178,7 @@ services:
       - output.elasticsearch.hosts=["http://elasticsearch:9200"]
       - apm-server.host=0.0.0.0:8200
       - apm-server.rum.enabled=true
+      - apm-server.kibana.host=http://kibana:5601
     depends_on:
       - elasticsearch
     networks:
