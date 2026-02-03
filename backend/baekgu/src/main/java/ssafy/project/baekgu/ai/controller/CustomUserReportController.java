@@ -6,8 +6,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
 import ssafy.project.baekgu.ai.dto.request.CustomUserReportNameUpdateRequestDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
@@ -36,14 +38,15 @@ public class CustomUserReportController {
     }
 
     // SLACK API MONITORING 대상
-    @PostMapping("/reports/analysis")
+    @PostMapping(value = "/reports/analysis", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
     public SuccessResponse startAnalysis(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            @RequestBody @Valid MultiAnalysisRequestDto requestDto
+            @ModelAttribute @Valid MultiAnalysisRequestDto requestDto,
+            @RequestPart("portfolio") MultipartFile portfolio
     ) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
-        Long reportId = customUserReportService.triggerAnalysis(userId, requestDto);
+        Long reportId = customUserReportService.triggerAnalysis(userId, requestDto, portfolio);
         return SuccessResponse.success("분석 요청이 성공적으로 접수되었습니다.", reportId);
     }
 
