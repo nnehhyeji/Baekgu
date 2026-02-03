@@ -136,18 +136,17 @@ services:
     container_name: elasticsearch
     environment:
       - discovery.type=single-node
-      - xpack.security.enabled=false
+      # 보안 기능 활성화 (x-pack)
+      - xpack.security.enabled=true 
+      - xpack.security.enrollment.enabled=true
+      # 비밀번호는 반드시 싱글 쿼트로 감싸서 쉘 해석 방지
+      - 'ELASTIC_PASSWORD=baekgu1234!' 
       - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
-    ports:
-      - "9200:9200"
-      - "9300:9300"
-    volumes:
-      - es_data:/usr/share/elasticsearch/data
     networks:
       - app-network
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:9200 || exit 1"]
-      interval: 30s
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health?pretty | grep status || exit 1"]
+      interval: 10s
       timeout: 10s
       retries: 5
 
@@ -158,10 +157,8 @@ services:
       - "5601:5601"
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - SERVER_NAME=i14b111.p.ssafy.io
-      - SERVER_HOST=0.0.0.0
-      - SERVER_BASEPATH=/kibana
-      - SERVER_REWRITEBASEPATH=true
+      - ELASTICSEARCH_USERNAME=elastic
+      - 'ELASTICSEARCH_PASSWORD=baekgu1234!' # 위와 동일하게 설정
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -190,9 +187,9 @@ services:
     ports:
       - "8200:8200"
     environment:
-      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - APM_SERVER_HOST=0.0.0.0:8200
-      - APM_SERVER_AUTH_ANONYMOUS_ENABLED=true
+      - output.elasticsearch.hosts=["http://elasticsearch:9200"]
+      - output.elasticsearch.username=elastic
+      - 'output.elasticsearch.password=baekgu1234!' # 인증 정보 추가
     networks:
       - app-network
     depends_on:
