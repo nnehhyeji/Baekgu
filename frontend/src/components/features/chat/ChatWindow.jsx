@@ -16,7 +16,6 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
         isLoadingOld,
         hasMore,
         isDividerVisible,
-        currentRoomIdRef, // cleanup에서 사용
         scrollToBottom
     } = useChatScroll({
         messages,
@@ -24,17 +23,9 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
         onLoadOlderMessages,
         currentUserId,
         unreadDividerRef,
-        messagesEndRef
+        messagesEndRef,
+        onReadUpdate // Hook 내부로 전달하여 캡슐화
     });
-
-    // Unmount cleanup: 퇴장 시 읽음 처리
-    useEffect(() => {
-        return () => {
-            if (currentRoomIdRef.current && onReadUpdate) {
-                onReadUpdate(currentRoomIdRef.current);
-            }
-        };
-    }, [onReadUpdate, currentRoomIdRef]);
 
     const handleSend = () => {
         if (!inputText.trim()) return;
