@@ -63,7 +63,7 @@ public class User {
         this.password = encodedPassword;
     }
 
-    public void updateUserToGithubUser(UserRole userRole, String githubAccessToken) {
+    public void updateUserToGithubUser(UserRole userRole) {
         this.userRole = userRole;
         this.providerType = true;
     }
