@@ -137,7 +137,7 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
-      - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
+      - "ES_JAVA_OPTS=-Xms2g -Xmx2g"
       - xpack.security.enabled=true
       - xpack.security.enrollment.enabled=true
       - ELASTIC_PASSWORD=elastic1234
