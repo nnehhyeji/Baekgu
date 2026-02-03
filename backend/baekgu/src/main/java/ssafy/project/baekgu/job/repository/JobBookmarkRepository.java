@@ -12,6 +12,7 @@ import ssafy.project.baekgu.job.entity.JobPosting;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface JobBookmarkRepository extends JpaRepository<JobBookmark, Long> {
     long countByJobPostingId_Id(Long jobPostingId);
@@ -43,4 +44,7 @@ public interface JobBookmarkRepository extends JpaRepository<JobBookmark, Long> 
     @Modifying // 데이터 변경 쿼리임을 명시
     @Query("DELETE FROM JobBookmark jb WHERE jb.jobBookmarkFolder.id = :folderId")
     void deleteByJobBookmarkFolderId(@Param("folderId") Long folderId);
+
+    @Query("SELECT jb.jobPosting.id FROM JobBookmark jb WHERE jb.jobBookmarkFolder.user.id = :userId")
+    Set<Long> findBookmarkedJobPostingIdsByUserId(@Param("userId") Long userId);
 }

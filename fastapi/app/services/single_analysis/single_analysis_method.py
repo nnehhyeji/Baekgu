@@ -3,9 +3,10 @@ import json
 import re
 from pathlib import Path
 from typing import List, Dict
-from openai import OpenAI
+from openai import AsyncOpenAI
+import asyncio
 
-client = OpenAI(
+client = AsyncOpenAI(
     api_key=os.getenv("GMS_API_KEY"),
     base_url=os.getenv("GMS_GPT_BASE_URL")
 )
@@ -394,7 +395,7 @@ def collect_ai_files(repo_root: Path) -> List[Dict[str, str]]:
 import os
 
 
-def summarize_file_with_llm(
+async def summarize_file_with_llm(
     path: str,
     content: str,
     client,
@@ -487,13 +488,13 @@ def summarize_file_with_llm(
   "improvement_suggestions": []
 }}
     """
-    response = client.responses.create(
+    response = await client.chat.completions.create(
         model='gpt-4o-mini',
-        input=prompt,
+        messages=[{"role": "user", "content": prompt}],
         temperature=0.2
     )
     
-    raw_text = response.output_text 
+    raw_text = response.choices[0].message.content 
 
     result = safe_json_loads(raw_text)
     result["path"] = path
@@ -512,7 +513,7 @@ def split_into_batches(items: list, batch_size: int):
 
 
 ### 배치 단위 의미 요약
-def summarize_batch_semantic(batch_data: dict, *, client) -> dict:
+async def summarize_batch_semantic(batch_data: dict, *, client) -> dict:
     summaries = batch_data.get("summaries", [])
 
     compact = [
@@ -594,14 +595,14 @@ def summarize_batch_semantic(batch_data: dict, *, client) -> dict:
 [입력]
 {json.dumps(compact, ensure_ascii=False)}
 """
-    response = client.responses.create(
+    response = await client.chat.completions.create(
         model="gpt-4o-mini",
-        input=prompt,
+        messages=[{"role": "user", "content": prompt}],
         temperature=0.2
     )
 
     # GPT 응답 텍스트 추출
-    raw_text = response.output_text
+    raw_text = response.choices[0].message.content
 
     # JSON 안전 파싱
     result = safe_json_loads(raw_text)
@@ -714,7 +715,7 @@ def build_final_project_prompt(
 ###########################################################################
 
 ### 배치 의미 요약들을 바탕으로 프로젝트 최종 분석 수행 (Gemini)
-def analyze_project_from_batches(
+async def analyze_project_from_batches(
     batch_semantic_summaries: list,
     *,
     client,
@@ -731,17 +732,17 @@ def analyze_project_from_batches(
         repo_analysis_id=repo_analysis_id
     )
 
-    response = client.responses.create(
+    response = await client.chat.completions.create(
         model="gpt-4o-mini",
-        input=prompt,
+        messages=[{"role": "user", "content": prompt}],
         temperature=0.2
     )
 
     # 3️⃣ 응답 텍스트 추출
-    raw_text = response.output_text
+    raw_text = response.choices[0].message.content
 
     # 4️⃣ JSON 안전 파싱
-    return safe_json_loads(raw_text)                                            
+    return safe_json_loads(raw_text)
 
 #################################################################
 
@@ -769,7 +770,7 @@ def build_commit_snippet(commit_data: dict, max_messages: int = 15) -> dict:
 
 
 ### commit 스타일 분석 및 요약 by LLM (Gemini)
-def summarize_commit_style_with_llm(
+async def summarize_commit_style_with_llm(
     commit_summary: dict,
     *,
     client
@@ -822,16 +823,16 @@ def summarize_commit_style_with_llm(
   }}
 }}
 """
-    response = client.responses.create(
+    response = await client.chat.completions.create(
         model="gpt-4o-mini",
-        input=prompt,
+        messages=[{"role": "user", "content": prompt}],
         temperature=0.2
     )
 
-    return response.output_text.strip()
+    return response.choices[0].message.content.strip()
 ########################################################
 
-def analyze_commit_style(
+async def analyze_commit_style(
     commit_metadata: dict,
     *,
     client=client,
@@ -846,7 +847,7 @@ def analyze_commit_style(
         max_messages=max_messages
     )
 
-    raw = summarize_commit_style_with_llm(
+    raw = await summarize_commit_style_with_llm(
         commit_summary=snippet,
         client=client
     )

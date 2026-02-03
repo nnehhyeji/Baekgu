@@ -5,6 +5,8 @@ const useAuthStore = create((set) => ({
     token: null, // 액세스 토큰
     isAuthenticated: false, // 로그인 여부
 
+    isInitialized: false, // 앱 초기화 완료 여부
+
     // 로그인 액션
     login: (userInfo, token, refreshToken = null) => {
         // 토큰과 유저 정보를 로컬 스토리지에 저장
@@ -46,17 +48,21 @@ const useAuthStore = create((set) => ({
                 set({
                     token: token,
                     user: JSON.parse(user),
-                    isAuthenticated: true
+                    isAuthenticated: true,
+                    isInitialized: true
                 });
             } catch (e) {
                 // 파싱 에러 시 초기화
                 console.error("Failed to parse user info:", e);
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
-                set({ token: null, user: null, isAuthenticated: false });
+                set({ token: null, user: null, isAuthenticated: false, isInitialized: true });
             }
+        } else {
+            set({ isInitialized: true });
         }
     }
 }));
+
 
 export default useAuthStore;

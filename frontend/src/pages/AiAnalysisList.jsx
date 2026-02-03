@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import AnalysisListItem from '../components/features/ai-analysis/AnalysisListItem';
 import Pagination from '../components/common/Pagination';
 import Button from '../components/common/Button';
-import { getAiAnalysisList, deleteAiAnalysis } from '../api/aiApi';
+import { getAiAnalysisList, deleteAiAnalysis, updateAiAnalysisName } from '../api/aiApi';
 import { toast } from 'react-toastify';
 
 const AiAnalysisList = () => {
@@ -49,12 +49,20 @@ const AiAnalysisList = () => {
         fetchReports(page);
     }, [page]);
 
-    // 수정 핸들러 (제목 수정은 현재 API 없음 - 임시 유지하거나 제거)
-    const handleEdit = (id, newTitle) => {
-        // API 미구현 영역 - UI에서만 반영 시늉
-        setReports(reports.map(report =>
-            report.id === id ? { ...report, title: newTitle } : report
-        ));
+    // 수정 핸들러
+    const handleEdit = async (id, newTitle) => {
+        try {
+            await updateAiAnalysisName(id, newTitle);
+
+            // 성공 시 로컬 상태 업데이트
+            setReports(reports.map(report =>
+                report.id === id ? { ...report, title: newTitle } : report
+            ));
+            toast.success("리포트 이름이 수정되었습니다.");
+        } catch (error) {
+            console.error("이름 수정 실패:", error);
+            toast.error("리포트 이름 수정에 실패했습니다.");
+        }
     };
 
     const handleDelete = async (id) => {

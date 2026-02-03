@@ -8,4 +8,6 @@ import java.util.List;
 public interface GithubRepositoryRepo extends JpaRepository<GithubRepository, Long> {
 
     List<GithubRepository> findAllByUserId(Long userId);
+
+    java.util.Optional<GithubRepository> findBySingleAnalysis_Id(Long singleAnalysisId);
 }

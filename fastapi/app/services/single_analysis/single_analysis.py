@@ -1,7 +1,8 @@
 import os
 import json
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import AsyncOpenAI
+import asyncio
 import traceback
 from pydantic import BaseModel
 from typing import Optional
@@ -34,7 +35,7 @@ BASE_OUTPUT_DIR = os.getenv("ANALYSIS_OUTPUT_DIR")
 # ==========================
 # OpenAI Client
 # ==========================
-client = OpenAI(
+client = AsyncOpenAI(
     api_key=os.getenv("GMS_API_KEY"),
     base_url=os.getenv("GMS_GPT_BASE_URL")
 )
@@ -48,7 +49,7 @@ class RepoRequest(BaseModel):
 # ==========================
 # Service Entry Point
 # ==========================
-def run_github_single_analysis(owner, repo, user_input, user_id, position, access_token, framework=None) -> int:
+async def run_github_single_analysis(owner, repo, user_input, user_id, position, access_token, framework=None) -> int:
     """
     GitHub 단일 레포 분석 서비스 - 분석 완료 후 DB 자동 저장
     """
@@ -61,14 +62,13 @@ def run_github_single_analysis(owner, repo, user_input, user_id, position, acces
             # RepoRequest 객체 생성 (제공해주신 pydantic 모델 활용)
             req = RepoRequest(owner=owner, repo=repo, access_token=access_token, base_dir=BASE_REPO_DIR)
             # 클론 및 커밋 수집 실행
-            repo_root = collect_github_commits(req)
+            # 💡 Blocking IO인 git clone과 커밋 수집은 스레드풀에서 실행
+            repo_root = await asyncio.get_running_loop().run_in_executor(None, collect_github_commits, req)
         else:
             print(f"✅ [0/5] 로컬 레포지토리 확인됨: {repo_root}")        
        
 
         # 1️⃣ 파일 수집
-        db = SessionLocal()
-
         # 1️⃣ 포지션/프레임워크별 파일 수집 (null 대응 로직)
         language = "Unknown"
         selected_files = []
@@ -82,13 +82,9 @@ def run_github_single_analysis(owner, repo, user_input, user_id, position, acces
                 language = 'Python'
                 selected_files = collect_fastapi_django_backend_files(repo_root=repo_root)
             else:
-                # 💡 framework가 null이거나 알 수 없는 경우: 포괄적 백엔드 수집
                 language = "Backend Mixed"
-                # FastAPI/Django 수집기가 .py 위주이므로 이를 기본으로 사용하거나 
-                # 별도의 일반 백엔드 수집 로직을 호출합니다.
                 selected_files = collect_fastapi_django_backend_files(repo_root=repo_root)
 
-        # --- [FRONTEND] ---
         elif position == 'frontend':
             if framework == 'react':
                 language = detect_react_language(repo_root=repo_root)
@@ -97,56 +93,55 @@ def run_github_single_analysis(owner, repo, user_input, user_id, position, acces
                 language = detect_vue_language(repo_root=repo_root)
                 selected_files = collect_frontend_vue_files(repo_root=repo_root)
             else:
-                # 💡 framework가 null일 때: 가장 범용적인 프론트엔드 수집기 사용
                 language = "Frontend Mixed"
                 selected_files = collect_frontend_files(repo_root=repo_root)
 
-        # --- [AI] ---
         elif position == 'ai':
             language = 'Python'
             selected_files = collect_ai_files(repo_root=repo_root)
 
-        # --- [기타/미정] ---
         else:
-            # 포지션조차 모를 경우 README 등 최소한의 파일만이라도 수집
             selected_files = collect_frontend_files(repo_root=repo_root)
 
         if not selected_files:
             raise ValueError(f"분석할 파일을 수집하지 못했습니다. (Position: {position}, Framework: {framework})")
         print(f"📂 [2/5] 파일 수집 완료 ({len(selected_files)}개)")
 
-        # 2️⃣ 개별 파일 요약
-        summaries = []
+        # 2️⃣ 개별 파일 요약 (병렬 비동기 처리)
+        summary_tasks = []
         for f in selected_files:
-            try:
-                summaries.append(
-                    summarize_file_with_llm(
-                        path=f["path"],
-                        content=f["content"],
-                        client=client,
-                        user_input=user_input
-                    )
+            summary_tasks.append(
+                summarize_file_with_llm(
+                    path=f["path"],
+                    content=f["content"],
+                    client=client,
+                    user_input=user_input
                 )
-            except Exception as e:
-                print(f"⚠️ 파일 분석 건너뜜 ({f['path']}): {str(e)}")
-                continue 
+            )
+        
+        # 💡 여러 파일을 한꺼번에 비동기로 분석
+        summaries = await asyncio.gather(*summary_tasks, return_exceptions=True)
+        # 에러 발생 건 제외
+        summaries = [s for s in summaries if not isinstance(s, Exception)]
 
         # 3️⃣ 배치 및 세만틱 요약
         batches = split_into_batches(summaries, batch_size=10)
-        batch_semantic_summaries = []
+        batch_tasks = []
         for idx, batch in enumerate(batches, start=1):
-            try:
-                semantic = summarize_batch_semantic(
+            batch_tasks.append(
+                summarize_batch_semantic(
                     {"batch_id": idx, "files_count": len(batch), "summaries": batch},
                     client=client
-                )            
-                batch_semantic_summaries.append(semantic)
-            except Exception as e:
-                print(f"⚠️ 배치 {idx} 요약 실패: {str(e)}")
+                )
+            )
+        
+        batch_semantic_summaries = await asyncio.gather(*batch_tasks, return_exceptions=True)
+        batch_semantic_summaries = [b for b in batch_semantic_summaries if not isinstance(b, Exception)]
+        
         print(f"🧠 [3/5] 배치 요약 완료")
 
         # 4️⃣ 최종 분석 결과 취합
-        final_result = analyze_project_from_batches(
+        final_result = await analyze_project_from_batches(
             batch_semantic_summaries=batch_semantic_summaries,
             client=client,
             repo_analysis_id=f"{owner}_{repo}"
@@ -164,7 +159,7 @@ def run_github_single_analysis(owner, repo, user_input, user_id, position, acces
             try:
                 with open(commit_path, encoding="utf-8") as f:
                     commit_metadata = json.load(f)
-                final_result["collaboration_style"] = analyze_commit_style(
+                final_result["collaboration_style"] = await analyze_commit_style(
                     commit_metadata=commit_metadata,
                     client=client
                 )
@@ -172,7 +167,7 @@ def run_github_single_analysis(owner, repo, user_input, user_id, position, acces
             except Exception as e:
                 print(f"⚠️ 커밋 분석 실패: {str(e)}")
 
-        # 6️⃣ DB 저장 (여기가 핵심!)
+        # 6️⃣ DB 저장
         print(f"💾 [5/5] DB 저장 시작: {owner}/{repo}")
         
         new_analysis = SingleAnalysis(
@@ -201,7 +196,7 @@ def run_github_single_analysis(owner, repo, user_input, user_id, position, acces
         
         db.commit()
         print(f"✅ 분석 및 DB 저장 완료! (ID: {new_analysis.id})")
-        return new_analysis.id # 성공 시 생성된 ID 반환
+        return new_analysis.id
     
     except Exception as e:
         db.rollback()

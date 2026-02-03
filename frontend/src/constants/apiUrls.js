@@ -39,7 +39,7 @@ export const API_URLS = {
     },
     GIT: {
         ALL_REPOS: 'git/users/repositories',
-        ANALYZED_REPOS: 'git/analysis/repositories',
+        ANALYZED_REPOS: 'git/users/analysis/repositories',
     },
     CHAT: {
         ROOMS: 'chat-rooms', // 목록 조회
@@ -58,6 +58,9 @@ export const API_URLS = {
         ANSWERS: (clId, qId) => `cover-letters/${clId}/questions/${qId}/answers`,
         ANSWER_DETAIL: (clId, qId, vId) => `cover-letters/${clId}/questions/${qId}/answers/${vId}`,
         UPDATE_ANSWER: (clId, qId, vId) => `cover-letters/${clId}/questions/${qId}/answer/${vId}`,
+        DELETE_VERSION: (clId, qId, vId) => `cover-letters/${clId}/questions/${qId}/answer/${vId}`,
+        DRAFT_CREATE: (clId, qId) => `cover-letters/${clId}/questions/${qId}/first`,
+        REVISE: (clId, qId) => `cover-letters/${clId}/questions/${qId}/revise`,
     },
 };
 
