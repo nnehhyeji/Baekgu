@@ -29,10 +29,21 @@ RUN groupadd -g 10001 app \
  && mkdir -p /app/logs \
  && chown -R appuser:app /app
 
+# Elastic APM Agent 다운로드
+RUN apt-get update && apt-get install -y wget && \
+    wget -O /app/elastic-apm-agent.jar \
+    https://repo1.maven.org/maven2/co/elastic/apm/elastic-apm-agent/1.52.0/elastic-apm-agent-1.52.0.jar && \
+    chown appuser:app /app/elastic-apm-agent.jar && \
+    apt-get remove -y wget && \
+    apt-get autoremove -y && \
+    rm -rf /var/lib/apt/lists/*
+
 COPY --from=builder --chown=appuser:app /app/build/libs/*.jar /app/app.jar
 
 USER appuser
 EXPOSE 8080
 
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:InitialRAMPercentage=25 -Dfile.encoding=UTF-8"
+# APM Agent를 JAVA_TOOL_OPTIONS에 추가
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:InitialRAMPercentage=25 -Dfile.encoding=UTF-8 -javaagent:/app/elastic-apm-agent.jar"
+
 ENTRYPOINT ["java","-jar","/app/app.jar"]

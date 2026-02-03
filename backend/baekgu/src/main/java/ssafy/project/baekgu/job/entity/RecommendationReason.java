@@ -31,4 +31,8 @@ public class RecommendationReason {
     @NotNull
     private Long score;
 
+    public void updateRecommendationReason(String recommendationReason) {
+        this.recommendationReason = recommendationReason;
+    }
+
 }
