@@ -15,10 +15,11 @@ class CoverletterGenerateRequest(BaseModel):
     user_id: int
     posting_id: int
     question_id: int
+    analysis_id: int
 
 # --- API 엔드포인트 ---
 @router.post("/first", status_code=status.HTTP_200_OK)
-async def handle_generate_coverletter(
+def handle_generate_coverletter(
     request: CoverletterGenerateRequest, 
     db: Session = Depends(get_db)
 ):
@@ -27,11 +28,12 @@ async def handle_generate_coverletter(
     """
     try:
         # 서비스 함수 호출
-        result = await generate_single_coverletter(
+        result = generate_single_coverletter(
             db=db,
             user_id=request.user_id,
             posting_id=request.posting_id,
-            question_id=request.question_id
+            question_id=request.question_id,
+            analysis_id=request.analysis_id
         )
         return {
             "status": "success",
@@ -62,14 +64,15 @@ class CoverletterReviseRequest(BaseModel):
     posting_id: int
     question_id: int
     current_content: str 
-    user_feedback: str    
+    user_feedback: str  
+    analysis_id: int
 
 @router.post("/revise")
-async def handle_revise_coverletter(req: CoverletterReviseRequest, db: Session = Depends(get_db)):
+def handle_revise_coverletter(req: CoverletterReviseRequest, db: Session = Depends(get_db)):
     try:
-        result = await revise_coverletter(
+        result = revise_coverletter(
             db, req.user_id, req.posting_id, req.question_id, 
-            req.current_content, req.user_feedback
+            req.current_content, req.user_feedback, req.analysis_id
         )
         return {"status": "success", "data": result}
     except Exception as e:

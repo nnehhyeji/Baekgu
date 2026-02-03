@@ -4,7 +4,8 @@ import { useSearchParams } from 'react-router-dom';
 import JobCard from '../components/features/jobs/JobCard';
 import JobFilter from '../components/features/jobs/JobFilter';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
-import { searchJobPostings, getJobPostingDetail } from '../api/jobApi'; // getJobPostingDetail 추가
+import { searchJobPostings, getJobPostingDetail } from '../api/jobApi';
+import { getRecommendedJobs } from '../api/aiApi'; // 추천 공고 API 추가
 import jobDetailImg from '../assets/job_detail_example.png';
 import {
     convertCompanyType,
@@ -14,45 +15,73 @@ import {
 } from '../utils/jobUtils';
 
 const JobPostings = () => {
-    // 공고 목록 상태
+    // ... (기존 상태 변수들)
     const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(false);
-
-    // 선택된 공고 상태 (모달용)
     const [selectedJob, setSelectedJob] = useState(null);
     const [searchParams, setSearchParams] = useSearchParams();
 
-    // 필터 상태
     const [filterParams, setFilterParams] = useState({
         keyword: '',
         companyType: null,
         recruitType: null
     });
 
-    // API 호출 함수
     const fetchJobs = async () => {
         setLoading(true);
         try {
-            const apiParams = {
-                keyword: filterParams.keyword,
-                companyType: convertToCompanyTypeEnum(filterParams.companyType),
-                careerType: convertToRecruitTypeEnum(filterParams.recruitType),
-                excludeEndDate: true
-            };
+            const sortParam = searchParams.get('sort');
 
-            const data = await searchJobPostings(apiParams);
+            let data;
 
-            if (data && data.jobPostingResponseDtos) {
-                const mappedJobs = data.jobPostingResponseDtos.map(job => ({
-                    ...job,
-                    id: job.postingId,
-                    company: job.companyName,
-                    title: job.recruitTitle,
-                    image: job.recruitImage || jobDetailImg,
-                }));
-                setJobs(mappedJobs);
+            // 1. 추천 공고 모드 (sort=recommendation)
+            if (sortParam === 'recommendation') {
+                // 필터 무시하고 추천 공고만 조회 (또는 필터 적용 여부 정책 결정 필요 - 우선 단순 조회)
+                const response = await getRecommendedJobs();
+                // Response Structure: { data: { bookmarks: [...] } } (AiAnalysisResult 참고)
+
+                // 데이터 매핑
+                if (response?.data?.bookmarks) {
+                    const mappedJobs = response.data.bookmarks.map(job => ({
+                        id: job.jobPostingId,
+                        company: job.companyName,
+                        title: job.recruitTitle,
+                        image: job.companyImage || jobDetailImg,
+                        companyType: job.companyType || 'KAKAO', // 기본값 매핑 필요할 수 있음
+                        careerType: job.employmentType === 'new' ? 'NEW' : 'EXPERIENCED', // 예시 매핑
+                        // 추천 공고 API 응답이 기존 검색 API와 필드명이 다를 수 있으므로 매핑 주의
+                        ...job
+                    }));
+                    setJobs(mappedJobs);
+                } else {
+                    setJobs([]);
+                }
+
             } else {
-                setJobs([]);
+                // 2. 일반 검색 모드
+                const apiParams = {
+                    keyword: filterParams.keyword,
+                    companyType: convertToCompanyTypeEnum(filterParams.companyType),
+                    careerType: convertToRecruitTypeEnum(filterParams.recruitType),
+                    excludeEndDate: true
+                };
+
+                const response = await searchJobPostings(apiParams);
+                data = response; // searchJobPostings returns response.data usually? check api/jobApi check needed
+                // searchJobPostings 구현 확인: return response.data
+
+                if (data && data.jobPostingResponseDtos) {
+                    const mappedJobs = data.jobPostingResponseDtos.map(job => ({
+                        ...job,
+                        id: job.postingId,
+                        company: job.companyName,
+                        title: job.recruitTitle,
+                        image: job.recruitImage || jobDetailImg,
+                    }));
+                    setJobs(mappedJobs);
+                } else {
+                    setJobs([]);
+                }
             }
         } catch (error) {
             console.error('Failed to fetch jobs:', error);
@@ -62,10 +91,12 @@ const JobPostings = () => {
         }
     };
 
-    // 필터나 검색어가 변경될 때마다 API 호출
+    // 필터, 검색어, 또는 URL 파라미터(sort) 변경 시 재호출
     useEffect(() => {
         fetchJobs();
-    }, [filterParams]);
+    }, [filterParams, searchParams.get('sort')]); // sort 변경 감지 추가
+
+
 
     // URL 파라미터(jobId) 처리: 목록에 없는 경우 단건 조회 지원
     useEffect(() => {

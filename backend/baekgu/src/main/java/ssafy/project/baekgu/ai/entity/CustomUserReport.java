@@ -80,6 +80,10 @@ public class CustomUserReport {
         this.buildStatus = status;
     }
 
+    public void updateCustomUserReportName(String updateName) {
+        this.customUserReportName = updateName;
+    }
+
     // COMPLTED  됐을때 아래 로직을 통해 저장됨,
     public void completeAnalysis(String targetRoles, String coreSkills, String projectExperienceSummary,
                                  String strengthKeywords, String collaborationSkills, String userIdentity,
