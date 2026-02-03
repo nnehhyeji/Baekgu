@@ -39,7 +39,7 @@ export const API_URLS = {
     },
     GIT: {
         ALL_REPOS: 'git/users/repositories',
-        ANALYZED_REPOS: 'git/users/analysis/repositories',
+        ANALYZED_REPOS: 'git/analysis/repositories',
     },
     CHAT: {
         ROOMS: 'chat-rooms', // 목록 조회
