@@ -46,6 +46,7 @@ async def multi_analysis(user_id: str, repo_data: dict, portfolio_data: str = "(
 - target_roles는 반드시 아래 값 중 하나다.
   - "Backend"
   - "Frontend"
+  - "AI"
 
 ---
 

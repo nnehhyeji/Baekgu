@@ -5,7 +5,7 @@ from app.services.job_fit.job_fit_utils import SKILL_SYNONYMS
 # =====================================================
 # [설정] 핵심 직무 키워드 (데이터가 적어도 점수를 줄 예외 목록)
 # =====================================================
-CORE_ROLE_SKILLS = {"backend", "frontend", "ai", "data"}
+CORE_ROLE_SKILLS = {"backend", "frontend"}
 
 # =====================================================
 # [내부 함수] 텍스트 정규화 (업그레이드 됨)
