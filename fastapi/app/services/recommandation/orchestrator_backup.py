@@ -15,7 +15,7 @@ from app.services.ocr.ocr_service import process_portfolio_file
 from app.services.job_fit.job_fit_service import evaluate_fit_score
 
 BASE_REPO_DIR = os.getenv("GITHUB_REPO_BASE_DIR")
-SPRING_API_URL = "http://localhost:8080/api/v1/ai/recommendations/callback"
+SPRING_API_URL = "http://baekgu-backend:8080/api/v1/ai/recommendations/callback"
 
 def remove_readonly(func, path, excinfo):
     """윈도우 .git 파일 권한 거부 해결 핸들러"""

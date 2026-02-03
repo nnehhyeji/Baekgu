@@ -108,11 +108,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
-        if (!user.getUserRole().equals(UserRole.GIT_USER)) {
-            blackListService.reportInvalidAccess(user);
-            throw new CustomException("GITHUB 연동 사용자만 이용할 수 있습니다.", ErrorCode.IS_NOT_GITHUB_USER);
-        }
-
         SocialAccount socialAccount = socialAccountRepository.findByUserId(userId)
                 .orElseThrow(() -> new CustomException("깃허브 사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
@@ -125,8 +120,8 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         MultipartBodyBuilder builder = new MultipartBodyBuilder();
 
         builder.part("user_id", userId);
-        builder.part("report_id", report.getId() != null ? report.getId() : "");
-        builder.part("access_token", socialAccount.getGithubAccessToken() != null ? socialAccount.getGithubAccessToken() : "");
+        builder.part("report_id", report.getId());
+        builder.part("access_token", socialAccount.getGithubAccessToken());
 
         addListPart(builder, "owner_list", requestDto.getOwnerList());
         addListPart(builder, "repo_list", requestDto.getRepoList());
@@ -134,20 +129,24 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         addListPart(builder, "position_list", requestDto.getPositionList());
         addListPart(builder, "framework_list", requestDto.getFrameworkList());
 
+        // [수정] 파일 필드: 파일이 없을 때 ""를 보내면 FastAPI에서 타입 에러 발생함
         if (portfolio != null && !portfolio.isEmpty()) {
             builder.part("portfolio", portfolio.getResource())
                     .header("Content-Disposition", "form-data; name=\"portfolio\"; filename=\"" + portfolio.getOriginalFilename() + "\"");
-        } else {
-            builder.part("portfolio", "");
         }
 
+        // 4. FastAPI 호출 및 에러 로깅 강화
         fastApiWebClient.post()
                 .uri("/fastapi/v1/recommandation/")
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(BodyInserters.fromMultipartData(builder.build()))
                 .retrieve()
                 .toBodilessEntity()
-                .subscribe();
+                .doOnError(e -> log.error("❌ FastAPI 전송 실패: {}", e.getMessage())) // 네트워크 에러 감지
+                .subscribe(
+                        success -> log.info("✅ FastAPI 요청 전송 완료 (Report ID: {})", report.getId()),
+                        error -> log.error("❌ FastAPI 구독 중 에러 발생: ", error)
+                );
 
         return report.getId();
     }
@@ -273,10 +272,12 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     }
 
     private void addListPart(MultipartBodyBuilder builder, String key, List<String> list) {
-        if (list == null || list.isEmpty()) {
-            builder.part(key, "");
-        } else {
-            list.forEach(value -> builder.part(key, value != null ? value : ""));
+        if (list != null && !list.isEmpty()) {
+            list.forEach(value -> {
+                if (value != null) {
+                    builder.part(key, value);
+                }
+            });
         }
     }
 
