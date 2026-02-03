@@ -144,16 +144,23 @@ const AiAnalysisSetting = () => {
                 const config = configs[repo.id];
                 const [owner, repoName] = repo.name.includes('/') ? repo.name.split('/') : ['', repo.name];
 
-                formData.append('owner_list', owner);
-                formData.append('repo_list', repoName);
-                formData.append('user_input_list', config.description || '');
-                formData.append('position_list', config.position);
-                formData.append('framework_list', config.framework);
+                // 백엔드 DTO 필드명(camelCase)에 맞춰 수정
+                formData.append('ownerList', owner);
+                formData.append('repoList', repoName);
+                formData.append('userInputList', config.description || '');
+                formData.append('positionList', config.position);
+                formData.append('frameworkList', config.framework);
             });
 
             // 파일이 있다면 추가 (키 이름: portfolio)
             if (attachedFile) {
                 formData.append('portfolio', attachedFile);
+            }
+
+            // 디버깅용 로그 (전송되는 데이터 확인)
+            console.log("=== Sending FormData ===");
+            for (let [key, value] of formData.entries()) {
+                console.log(`${key}:`, value);
             }
 
             // API 호출
