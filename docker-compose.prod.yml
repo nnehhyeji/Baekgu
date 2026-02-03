@@ -181,8 +181,7 @@ services:
       - apm-server.host=0.0.0.0:8200
       - apm-server.rum.enabled=true
     depends_on:
-      elasticsearch:
-        condition: service_healthy
+      - elasticsearch
     networks:
       - app-network
     command: >
