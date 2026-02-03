@@ -13,4 +13,7 @@ public interface RecommendationReasonRepository extends JpaRepository<Recommenda
     Optional<RecommendationReason> findByUser_IdAndJobPosting_Id(Long userId, Long jobPostingId);
 
     Page<RecommendationReason> findAllByUserIdOrderByScoreDesc(Long userId, Pageable pageable);
+
+    Optional<RecommendationReason> findFirstByUser_IdAndJobPosting_IdOrderByIdDesc(Long userId, Long jobPostingId);
+
 }

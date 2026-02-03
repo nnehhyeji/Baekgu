@@ -126,6 +126,15 @@ class RecommendationReason(Base):
     recommendation_reason = Column(Text, nullable=True) 
     score = Column(BigInteger, nullable=False)      
 
+class CoverLetterQuestion(Base):
+    __tablename__ = "cover_letter_questions" 
+
+    id = Column(BigInteger, primary_key=True, index=True, autoincrement=True)
+    cover_letter_id = Column(BigInteger, nullable=False)  
+    question_text = Column(String, nullable=False)  
+    max_chars = Column(BigInteger, nullable=True)   
+    question_number = Column(BigInteger, nullable=False) 
+
 # class CompanyAnalysis(Base):
 #     __tablename__ = "company_analysis"
 
