@@ -8,22 +8,7 @@ import AnalysisSection from '../components/features/ai-analysis/AnalysisSection'
 import { getAiAnalysisDetail, getAiAnalysisSummaryList, getRecommendedJobs, getReportStatus } from '../api/aiApi';
 import AiAnalysisLoading from './AiAnalysisLoading'; // 로딩 컴포넌트 재사용
 
-// [테스트용] Mock Data
-const MOCK_REPORT_DATA = {
-    userIdentity: "백엔드 개발자로서의 강점이 돋보이는 프로젝트 경험을 보유하고 있습니다. 특히 Spring Boot와 JPA를 활용한 데이터 처리 능력이 우수하며, 문제 해결 과정에서의 논리적인 접근이 인상적입니다.",
-};
 
-const MOCK_REPOS = [
-    { id: '1', repo: 'My-First-Project', projectSubject: 'TodoList API Server', owner: 'ssafy-user' },
-    { id: '2', repo: 'Algorithm-Study', projectSubject: 'Algorithm Solving Archive', owner: 'ssafy-user' },
-    { id: '3', repo: 'Baekgu-Project', projectSubject: 'Job Recommendation Service', owner: 'ssafy-user' }
-];
-
-const MOCK_JOBS = [
-    { jobPostingId: 101, companyName: 'Naver', companyImage: 'https://recruit.navercorp.com/img/favicon/favicon-96x96.png', recruitTitle: '[신입] 백엔드 개발자 공채', jobTitle: 'Backend Developer', employmentType: 'DATE', employmentEndDate: '2025-12-31' },
-    { jobPostingId: 102, companyName: 'Kakao', companyImage: 'https://t1.kakaocdn.net/kakaocorp/kakaocorp/admin/6562f7bc017800001.png', recruitTitle: '[경력] 서버 개발자 모집', jobTitle: 'Server Engineer', employmentType: 'ALWAYS', employmentEndDate: null },
-    { jobPostingId: 103, companyName: 'Line', companyImage: 'https://careers.linecorp.com/assets/img/logo_line.png', recruitTitle: 'Global Messenger Platform Dev', jobTitle: 'Platform Engineer', employmentType: 'DATE', employmentEndDate: '2025-06-30' }
-];
 
 const AiAnalysisResult = () => {
     const { id } = useParams();
@@ -37,42 +22,8 @@ const AiAnalysisResult = () => {
     // 폴링을 위한 Ref
     const pollingInterval = useRef(null);
 
-    // 0. [테스트 모드]
-    useEffect(() => {
-        if (id === 'test') {
-            const mappedReport = {
-                id: 'test',
-                date: new Date().toLocaleDateString().replace(/\./g, '').split(' ').join('.'),
-                repos: MOCK_REPOS.map(item => ({
-                    id: item.id,
-                    name: item.repo,
-                    description: item.projectSubject,
-                    owner: item.owner
-                })),
-                reason: MOCK_REPORT_DATA.userIdentity,
-                recommendedJobs: MOCK_JOBS.map(job => ({
-                    id: job.jobPostingId,
-                    company: job.companyName,
-                    image: job.companyImage,
-                    title: job.recruitTitle,
-                    jobTitle: job.jobTitle,
-                    tags: [
-                        job.employmentType === 'DATE' ? `~${new Date(job.employmentEndDate).toLocaleDateString()}` : '상시',
-                        job.recruitTitle.includes('신입') ? '신입' : '경력'
-                    ],
-                }))
-            };
-            setReport(mappedReport);
-            setLoading(false);
-            setAnalysisStatus('COMPLETED');
-            return;
-        }
-    }, [id]);
-
     // 1. 상태 확인 및 폴링 로직
     useEffect(() => {
-        if (id === 'test') return; // 테스트 모드면 폴링 건너뛰기
-
         let isMounted = true;
 
         const checkStatus = async () => {
@@ -263,7 +214,7 @@ const AiAnalysisResult = () => {
 
                 {/* 3. 추천 이유 섹션 */}
                 <div className="mb-12">
-                    <AnalysisSection title="추천 이유">
+                    <AnalysisSection title="유저 프로필 요약">
                         <p className="font-sans font-normal text-base md:text-[20px] leading-relaxed text-black tracking-[0.03em] break-keep">
                             {report?.reason}
                         </p>
