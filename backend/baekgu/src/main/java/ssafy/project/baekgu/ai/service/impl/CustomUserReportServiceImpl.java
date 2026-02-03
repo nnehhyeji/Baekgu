@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
@@ -19,6 +20,7 @@ import ssafy.project.baekgu.ai.dto.response.*;
 import ssafy.project.baekgu.ai.entity.CustomUserReport;
 import ssafy.project.baekgu.ai.entity.CustomUserReportAnalysisStatus;
 import ssafy.project.baekgu.ai.entity.GithubRepository;
+import ssafy.project.baekgu.ai.entity.SingleAnalysis;
 import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
 import ssafy.project.baekgu.ai.repository.GithubRepositoryRepo;
 import ssafy.project.baekgu.ai.repository.SingleAnalysisRepository;
@@ -281,9 +283,13 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     }
 
 
-    private void saveGithubRepoLink(Long analysisId, User user) {
+    @Transactional(propagation = Propagation.REQUIRES_NEW) 
+    public void saveGithubRepoLink(Long analysisId, User user) {
         if (analysisId == null) return;
 
+        SingleAnalysis singleAnalysis = singleAnalysisRepository.findById(analysisId)
+                .orElseThrow(() -> new CustomException("여기서 에러뜸", ErrorCode.GITHUB_REPO_NOT_FOUND));
+        log.info(singleAnalysis.getId() + " ------ 제발제발");
         // SingleAnalysis에서 정보를 가져와 GithubRepository 생성
         singleAnalysisRepository.findById(analysisId).ifPresent(analysis -> {
             GithubRepository githubRepo = GithubRepository.builder()
