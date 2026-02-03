@@ -21,7 +21,7 @@ public class BaekguApplication {
 				System.getenv().getOrDefault("ELASTIC_APM_SERVICE_NAME", "baekgu-backend"));
 
 		apmConfig.put("server_url",
-				System.getenv().getOrDefault("ELASTIC_APM_SERVER_URL", "http://elasticsearch:9200"));
+				System.getenv().getOrDefault("ELASTIC_APM_SERVER_URL", "http://apm-server:8200"));
 
 		apmConfig.put("application_packages",
 				System.getenv().getOrDefault("ELASTIC_APM_APPLICATION_PACKAGES", "ssafy.project.baekgu"));
