@@ -37,7 +37,9 @@ const JobDetailModal = ({ job, onClose }) => {
     const [showScrollTop, setShowScrollTop] = useState(false);
     const { user } = useAuthStore();
     const userName = user?.nickname || user?.name || 'Jerry';
+    const userId = user?.userId || user?.id; // 의존성 최적화를 위한 ID 추출
     const modalContentRef = useRef(null);
+    const chatContainerRef = useRef(null); // 채팅 스크롤 제어용 Ref
     const navigate = useNavigate();
 
     // 1. [공통] 채팅 메시지 조회 (로그인 여부 무관, API 호출)
@@ -54,12 +56,9 @@ const JobDetailModal = ({ job, onClose }) => {
 
                 // 최신순으로 온 데이터를 6개만 자르고, 시간순(reverse)으로 정렬하여 표시
                 // UI는 위->아래로 그려지므로 [과거 -> 최신] 순서가 되도록 함
-                // 만약 백엔드가 시간순([과거...최신])으로 준다면 slice(-6)을 써야 함.
-                // 기존 코드가 reverse()를 썼으므로 백엔드는 [최신...과거]로 준다고 가정.
                 setRecentMessages(msgs.slice(0, 6).reverse());
             } catch (error) {
                 // 방이 없거나 404 에러 시 -> "빈 방"으로 처리 (조용한 방)
-                // console.log("채팅 메시지 로드 실패 (방 미생성 등):", error);
                 setRecentMessages([]);
             }
         };
@@ -68,9 +67,10 @@ const JobDetailModal = ({ job, onClose }) => {
     }, [job?.id]);
 
     // 2. [로그인 전용] 내 채팅방 참여 여부 확인
+    // user 객체 전체 대신 userId만 의존성에 추가하여 불필요한 호출 방지
     useEffect(() => {
         const checkMyRoom = async () => {
-            if (!user || !job?.id) {
+            if (!userId || !job?.id) {
                 setChatRoom(null);
                 return;
             }
@@ -92,7 +92,15 @@ const JobDetailModal = ({ job, onClose }) => {
         };
 
         checkMyRoom();
-    }, [user, job?.id]);
+    }, [userId, job?.id]);
+
+    // 채팅 메시지 로드 시 스크롤을 맨 아래(최신 메시지)로 이동
+    useEffect(() => {
+        if (chatContainerRef.current) {
+            chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+        }
+    }, [recentMessages]);
+
 
     const handleSiteClick = () => {
         // 백엔드 DTO 확인 결과 필드명: careerSiteUrl
@@ -105,7 +113,7 @@ const JobDetailModal = ({ job, onClose }) => {
     };
 
     const handleResumeClick = async () => {
-        if (!user) {
+        if (!userId) {
             if (window.confirm('로그인이 필요한 서비스입니다. 로그인 페이지로 이동하시겠습니까?')) {
                 navigate('/login');
             }
@@ -166,7 +174,7 @@ const JobDetailModal = ({ job, onClose }) => {
 
     // 채팅 참여 핸들러
     const handleJoinChat = async () => {
-        if (!user) {
+        if (!userId) {
             if (window.confirm('로그인이 필요합니다. 로그인 페이지로 이동하시겠습니까?')) {
                 navigate('/login');
             }
@@ -226,19 +234,25 @@ const JobDetailModal = ({ job, onClose }) => {
     const fetchedRef = useRef(false); // Double fetch prevention (Strict Mode)
 
     const fetchInitialData = useCallback(async () => {
-        if (!user || !job.id) return;
-        if (fetchedRef.current) return; // 이미 호출했으면 스킵
-        fetchedRef.current = true;
+        if (!job.id) return; // user가 없어도 실행 (단, user 관련 로직은 내부에서 처리)
+        // 주의: StrictMode에서 두 번 호출 방지 로직 유지하되, user 변경 시에도 다시 호출될 필요가 있는지 고민
+        // 여기서는 북마크 상태(user 종속)가 있으므로 user 변경 시 다시 불러오는 게 맞음.
+        // 다만 fetchedRef가 있어 2번 호출을 막고 있으므로, user가 바뀌면 fetchedRef를 초기화해줘야 하는데 
+        // 로직이 복잡해질 수 있음. 여기서는 단순히 job.id, userId 변경 시 실행되도록 함.
+
+        // if (fetchedRef.current) return;
+        // fetchedRef.current = true;
+        // -> useEffect 의존성 기반으로 동작하도록 ref 체크 제거 (상태 갱신을 위해)
 
         try {
-            // A. 상세 정보 조회 (조회수 증가 및 최신 북마크 카운트 확인용)
+            // A. 상세 정보 조회 (조회수 증가 및 최신 북마크 카운트 확인용) 
+            // - 로그인 여부 무관
             try {
                 const detailResponse = await getJobPostingDetail(job.id);
                 if (detailResponse && detailResponse.data && detailResponse.data.data) {
                     setDetailJob(prev => ({
                         ...prev,
                         ...detailResponse.data.data,
-                        // DTO 필드명이 다를 수 있으므로 안전하게 병합
                         viewCount: detailResponse.data.data.viewCount,
                         bookmarkCount: detailResponse.data.data.bookmarkCount
                     }));
@@ -248,41 +262,47 @@ const JobDetailModal = ({ job, onClose }) => {
                 toast.error("공고 상세 정보를 불러오는 데 실패했습니다.");
             }
 
-            // B. 해당 공고의 북마크 상태를 포함한 폴더 목록 가져오기
-            const folderList = await getFoldersWithBookmarkStatus(job.id);
+            // B. 해당 공고의 북마크 상태를 포함한 폴더 목록 가져오기 (로그인 시에만 유의미하지만 API 내부에서 처리하거나 빈값 리턴)
+            // 로그인 상태여야 정확한 북마크 여부를 알 수 있음
+            if (userId) {
+                const folderList = await getFoldersWithBookmarkStatus(job.id);
 
-            if (Array.isArray(folderList)) {
-                // UI용 데이터 매핑
-                const mappedFolders = folderList.map(folder => ({
-                    id: folder.folderId,
-                    name: folder.folderName,
-                    checked: folder.isBookmarked
-                }));
-                setFolders(mappedFolders);
+                if (Array.isArray(folderList)) {
+                    // UI용 데이터 매핑
+                    const mappedFolders = folderList.map(folder => ({
+                        id: folder.folderId,
+                        name: folder.folderName,
+                        checked: folder.isBookmarked
+                    }));
+                    setFolders(mappedFolders);
 
-                // 현재 북마크된 폴더 ID들 추출
-                const bookmarkedIds = folderList
-                    .filter(f => f.isBookmarked)
-                    .map(f => f.folderId);
-                setSelectedFolderIds(bookmarkedIds);
+                    // 현재 북마크된 폴더 ID들 추출
+                    const bookmarkedIds = folderList
+                        .filter(f => f.isBookmarked)
+                        .map(f => f.folderId);
+                    setSelectedFolderIds(bookmarkedIds);
+                }
+            } else {
+                setFolders([]);
+                setSelectedFolderIds([]);
             }
 
-            // D. 추천 정보 가져오기
-            try {
-                const recRes = await getJobPostingRecommendation(job.id);
-                // recRes: SuccessResponse { data: { recommendation: "...", score: 67 } }
-                if (recRes && recRes.data) {
-                    setRecommendationInfo(recRes.data);
+            // D. 추천 정보 가져오기 (로그인 시에만)
+            if (userId) {
+                try {
+                    const recRes = await getJobPostingRecommendation(job.id);
+                    if (recRes && recRes.data) {
+                        setRecommendationInfo(recRes.data);
+                    }
+                } catch (recError) {
+                    // 추천 정보 없을 수 있음
                 }
-            } catch (recError) {
-                // 추천 정보 없을 수 있음 (404/Null) -> 조용히 무시 (기본 문구 표시됨)
-                // console.log("추천 정보 조회 실패", recError);
             }
 
         } catch (error) {
             console.error("초기 데이터 로딩 실패:", error);
         }
-    }, [job.id, user]);
+    }, [job.id, userId]); // user 객체 대신 userId 의존성
 
     useEffect(() => {
         fetchInitialData();
@@ -294,11 +314,9 @@ const JobDetailModal = ({ job, onClose }) => {
         const isSelected = selectedFolderIds.includes(folderId);
 
         // 북마크 카운트 즉시 반영 로직
-        // 1. 만약 현재 선택된 폴더가 0개인데 하나 추가하는 경우 -> 카운트 +1
         if (!isSelected && selectedFolderIds.length === 0) {
             setDetailJob(prev => ({ ...prev, bookmarkCount: (prev.bookmarkCount || 0) + 1 }));
         }
-        // 2. 만약 현재 선택된 폴더가 1개인데 그 하나를 제거하는 경우 -> 카운트 -1
         else if (isSelected && selectedFolderIds.length === 1) {
             setDetailJob(prev => ({ ...prev, bookmarkCount: Math.max(0, (prev.bookmarkCount || 0) - 1) }));
         }
@@ -311,10 +329,8 @@ const JobDetailModal = ({ job, onClose }) => {
 
         try {
             if (isSelected) {
-                // 이미 선택됨 -> 해제 요청 (DELETE)
                 await removeBookmark(folderId, job.id);
             } else {
-                // 선택 안됨 -> 추가 요청 (POST)
                 await addBookmark(folderId, job.id);
             }
         } catch (error) {
@@ -325,7 +341,6 @@ const JobDetailModal = ({ job, onClose }) => {
                     ? [...prev, folderId]
                     : prev.filter(id => id !== folderId)
             );
-            // 카운트 롤백
             if (!isSelected && selectedFolderIds.length === 0) {
                 setDetailJob(prev => ({ ...prev, bookmarkCount: Math.max(0, (prev.bookmarkCount || 0) - 1) }));
             }
@@ -339,13 +354,9 @@ const JobDetailModal = ({ job, onClose }) => {
     // 새 폴더 생성 핸들러 (API 연동)
     const handleCreateFolder = async (name) => {
         try {
-            // 폴더 생성 요청
             await createFolder(name);
-
-            // 생성된 폴더 ID를 알 수 없으므로 전체 목록을 다시 불러와서 찾는다.
             const folderList = await getFoldersWithBookmarkStatus(job.id);
 
-            // 목록 갱신
             if (Array.isArray(folderList)) {
                 const mappedFolders = folderList.map(f => ({
                     id: f.folderId,
@@ -353,23 +364,18 @@ const JobDetailModal = ({ job, onClose }) => {
                 }));
                 setFolders(mappedFolders);
 
-                // 방금 만든 폴더(이름으로 매칭)를 찾아서 자동으로 북마크 추가
                 const newFolder = folderList.find(f => f.folderName === name);
                 if (newFolder) {
                     await addBookmark(newFolder.folderId, job.id);
 
-                    // 카운트 증가 (만약 기존에 선택된 폴더가 없었다면)
                     if (selectedFolderIds.length === 0) {
                         setDetailJob(prev => ({ ...prev, bookmarkCount: (prev.bookmarkCount || 0) + 1 }));
                     }
-
-                    // UI에 반영
                     setSelectedFolderIds(prev => [...prev, newFolder.folderId]);
                 }
             }
         } catch (error) {
             console.error("폴더 생성 실패:", error);
-            // 409 Conflict 등의 에러 처리
             if (error.response?.status === 409) {
                 alert("이미 존재하는 폴더 이름입니다.");
             } else {
@@ -412,13 +418,11 @@ const JobDetailModal = ({ job, onClose }) => {
 
     return (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6">
-            {/* 배경 (클릭 시 닫기) */}
             <div
                 className="absolute inset-0 bg-black/60 backdrop-blur-[2px] transition-opacity"
                 onClick={onClose}
             ></div>
 
-            {/* 모달 콘텐츠 영역 - 스크롤 가능한 컨테이너 */}
             <div className="relative bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
 
                 <button
@@ -435,7 +439,6 @@ const JobDetailModal = ({ job, onClose }) => {
                     onScroll={handleScroll}
                     className="flex-1 overflow-y-auto custom-scrollbar relative"
                 >
-                    {/* 메인 콘텐츠 패딩 래퍼 */}
                     <div className="p-8 md:p-12 pb-12">
 
                         {/* 1. 헤더 섹션 */}
@@ -466,7 +469,6 @@ const JobDetailModal = ({ job, onClose }) => {
                             >
                                 <div className="flex-1 h-[36px] flex items-center justify-center border-r-[0.5px] border-[rgba(127,127,127,0.32)] last:border-0">
                                     <span className="text-[#7F7F7F] text-[13px] leading-[20px] font-normal font-sans">
-                                        {/* 기업 형태 매핑 */}
                                         {convertCompanyType(job.companyType)} ·
                                         {convertCareerType(job.careerType)}
                                     </span>
@@ -500,13 +502,12 @@ const JobDetailModal = ({ job, onClose }) => {
                                 {detailJob.myCoverLetterId ? '자기소개서 수정하러 가기' : '자기소개서 작성하러 가기'}
                             </button>
 
-                            {/* 북마크 버튼 및 팝오버 */}
                             <div className="relative h-[48px]">
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
 
-                                        if (!user) {
+                                        if (!userId) {
                                             if (window.confirm('로그인이 필요한 서비스입니다. 로그인 페이지로 이동하시겠습니까?')) {
                                                 navigate('/login');
                                             }
@@ -515,11 +516,9 @@ const JobDetailModal = ({ job, onClose }) => {
 
                                         if (isBookmarked) {
                                             if (window.confirm('북마크를 해제하시겠습니까? (모든 폴더에서 제거됩니다)')) {
-                                                // 모든 선택된 폴더에서 제거
                                                 Promise.all(selectedFolderIds.map(id => removeBookmark(id, job.id)))
                                                     .then(() => {
                                                         setSelectedFolderIds([]);
-                                                        // 카운트 감소
                                                         setDetailJob(prev => ({ ...prev, bookmarkCount: Math.max(0, (prev.bookmarkCount || 0) - 1) }));
                                                     })
                                                     .catch(err => console.error("일괄 삭제 실패", err));
@@ -559,12 +558,12 @@ const JobDetailModal = ({ job, onClose }) => {
                             <div className="flex flex-col w-full h-[320px] border border-[#C7C7C7] bg-white">
                                 <div className="h-[59px] bg-[#CCD08F] flex items-center justify-center shrink-0">
                                     <span className="font-bold text-[17px] text-black leading-[23px]">
-                                        {user ? `${userName}님을 위한 추천 정보` : 'AI 추천 정보'}
+                                        {userId ? `${userName}님을 위한 추천 정보` : 'AI 추천 정보'}
                                     </span>
                                 </div>
                                 <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
                                     <div className="font-sans font-normal text-[17px] leading-[26px] tracking-[0.03em] text-black space-y-4 h-full">
-                                        {!user ? (
+                                        {!userId ? (
                                             <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
                                                 <p>로그인 후 AI 분석을 통한</p>
                                                 <p>맞춤 추천 정보를 받아보세요!</p>
@@ -610,19 +609,21 @@ const JobDetailModal = ({ job, onClose }) => {
                                     </span>
                                 </div>
 
-                                {/* 그라데이션 오버레이: 메시지가 있을 때만 표시하여 짤린 느낌 줌 */}
+                                {/* 그라데이션 오버레이: 절대 수치 제거 및 반응형 패딩 대응 */}
                                 {recentMessages.length > 0 && (
-                                    <div className="absolute top-[59px] left-0 right-0 h-16 bg-gradient-to-b from-white via-white/80 to-transparent pointer-events-none z-10 w-[calc(100%-8px)] mx-auto"></div>
+                                    <div className="absolute top-[59px] left-0 right-0 h-16 bg-gradient-to-b from-white via-white/80 to-transparent pointer-events-none z-10"></div>
                                 )}
 
-                                <div className="flex-1 overflow-y-auto custom-scrollbar p-4 flex flex-col relative z-0">
+                                <div
+                                    ref={chatContainerRef} // Ref 연결
+                                    className="flex-1 overflow-y-auto custom-scrollbar p-4 flex flex-col relative z-0"
+                                >
                                     {recentMessages.length > 0 ? (
                                         <div className="flex flex-col space-y-3 pt-4">
                                             {recentMessages.map((msg, idx) => {
-                                                const currentUserId = user?.userId || user?.id;
-                                                // [수정] senderId가 없으면 닉네임으로 판단 (백엔드 버그 대응)
+                                                const currentUserId = userId;
                                                 let isMyMessage = false;
-                                                if (user) {
+                                                if (userId) {
                                                     if (msg.senderId) {
                                                         isMyMessage = String(msg.senderId) === String(currentUserId);
                                                     } else if (userName && msg.senderNickname) {
@@ -662,7 +663,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                 <div className="p-4 pt-2 border-t border-gray-100 bg-white shrink-0 z-20 relative">
                                     <button
                                         onClick={() => {
-                                            if (!user) {
+                                            if (!userId) {
                                                 if (window.confirm('로그인이 필요한 서비스입니다. 로그인 페이지로 이동하시겠습니까?')) {
                                                     navigate('/login');
                                                 }
@@ -674,13 +675,11 @@ const JobDetailModal = ({ job, onClose }) => {
                                         }}
                                         className="w-full py-2 bg-gray-50 hover:bg-gray-100 rounded text-gray-500 text-sm transition-colors"
                                     >
-                                        {!user ? "로그인하고 참여하기" : "채팅 더 보기"}
+                                        {!userId ? "로그인하고 참여하기" : "채팅 더 보기"}
                                     </button>
                                 </div>
                             </div>
                         </div>
-
-
 
                         {/* 4. 긴 이미지 섹션 */}
                         <div className="w-full bg-gray-100 flex items-center justify-center">
