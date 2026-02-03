@@ -101,6 +101,8 @@ const ChatPage = () => {
         const client = new Client({
             brokerURL: `${WS_BASE_URL}?token=${token}`,
             connectHeaders: { Authorization: `Bearer ${token}`, token: token },
+            heartbeatIncoming: 10000,
+            heartbeatOutgoing: 10000,
             onConnect: () => {
                 setConnected(true);
                 client.subscribe('/user/queue/chat-rooms', () => {

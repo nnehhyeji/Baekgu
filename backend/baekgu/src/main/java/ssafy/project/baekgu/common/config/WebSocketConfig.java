@@ -21,13 +21,24 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
         // 클라이언트가 구독(subscribe)하는 주소 "/topic" 1:N , "/queue" 1:1
-        registry.enableSimpleBroker("/topic", "/queue");
+        registry.enableSimpleBroker("/topic", "/queue")
+            .setTaskScheduler(taskScheduler())
+            .setHeartbeatValue(new long[] {10000, 10000}); // 10초마다 하트비트
 
         // 클라이언트 → 서버 메시지 prefix
         registry.setApplicationDestinationPrefixes("/app");
 
         // 특정 사용자에게만 메시지 보내기 위한 prefix
         registry.setUserDestinationPrefix("/user");
+    }
+
+    @org.springframework.context.annotation.Bean
+    public org.springframework.scheduling.TaskScheduler taskScheduler() {
+        org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler scheduler = new org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler();
+        scheduler.setPoolSize(1);
+        scheduler.setThreadNamePrefix("wss-heartbeat-thread-");
+        scheduler.initialize();
+        return scheduler;
     }
 
     @Override
