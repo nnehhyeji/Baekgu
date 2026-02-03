@@ -40,16 +40,44 @@ const JobDetailModal = ({ job, onClose }) => {
     const modalContentRef = useRef(null);
     const navigate = useNavigate();
 
-    // 채팅방 정보 확인 및 로드
+    // 1. [공통] 채팅 메시지 조회 (로그인 여부 무관, API 호출)
     useEffect(() => {
-        const fetchChatInfo = async () => {
-            if (!user || !job) return;
+        const fetchMessages = async () => {
+            if (!job?.id) return;
 
             try {
-                // 1. 내 채팅방 목록 조회
+                // "공고 상세에서는 권한 체크 없이 채팅 히스토리 조회 가능" 가정
+                // job.id를 기반으로 조회 (백엔드가 지원한다고 가정)
+                const msgRes = await getChatMessages(job.id);
+                const msgData = msgRes.data || msgRes;
+                const msgs = msgData.chatMessageResponseDtos || [];
+
+                // 최신순으로 온 데이터를 6개만 자르고, 시간순(reverse)으로 정렬하여 표시
+                // UI는 위->아래로 그려지므로 [과거 -> 최신] 순서가 되도록 함
+                // 만약 백엔드가 시간순([과거...최신])으로 준다면 slice(-6)을 써야 함.
+                // 기존 코드가 reverse()를 썼으므로 백엔드는 [최신...과거]로 준다고 가정.
+                setRecentMessages(msgs.slice(0, 6).reverse());
+            } catch (error) {
+                // 방이 없거나 404 에러 시 -> "빈 방"으로 처리 (조용한 방)
+                // console.log("채팅 메시지 로드 실패 (방 미생성 등):", error);
+                setRecentMessages([]);
+            }
+        };
+
+        fetchMessages();
+    }, [job?.id]);
+
+    // 2. [로그인 전용] 내 채팅방 참여 여부 확인
+    useEffect(() => {
+        const checkMyRoom = async () => {
+            if (!user || !job?.id) {
+                setChatRoom(null);
+                return;
+            }
+
+            try {
                 const res = await getChatRooms();
                 const data = res.data || res;
-                // chatRoomResponseDtos 대응
                 const rooms = data.chatRoomResponseDtos || data.chatRoomRequestDtos || data || [];
 
                 // 현재 공고에 해당하는 채팅방 찾기
@@ -58,23 +86,13 @@ const JobDetailModal = ({ job, onClose }) => {
                     : null;
 
                 setChatRoom(myRoom);
-
-                // 2. 채팅방이 있다면 최근 메시지 조회 (공고 ID 기준)
-                if (myRoom) {
-                    console.log(`[Modal] Fetching messages for JobID: ${job.id}`);
-                    const msgRes = await getChatMessages(job.id);
-                    const msgData = msgRes.data || msgRes;
-                    const msgs = msgData.chatMessageResponseDtos || [];
-                    // 최근 20개 가져와서 역순 (과거->최신)
-                    setRecentMessages(msgs.slice(0, 20).reverse());
-                }
             } catch (error) {
-                console.error("채팅 정보 로드 실패:", error);
+                console.error("채팅방 목록 확인 실패:", error);
             }
         };
 
-        fetchChatInfo();
-    }, [user?.userId, user?.id, job?.id]);
+        checkMyRoom();
+    }, [user, job?.id]);
 
     const handleSiteClick = () => {
         // 백엔드 DTO 확인 결과 필드명: careerSiteUrl
@@ -260,8 +278,6 @@ const JobDetailModal = ({ job, onClose }) => {
                 // 추천 정보 없을 수 있음 (404/Null) -> 조용히 무시 (기본 문구 표시됨)
                 // console.log("추천 정보 조회 실패", recError);
             }
-
-
 
         } catch (error) {
             console.error("초기 데이터 로딩 실패:", error);
@@ -587,23 +603,31 @@ const JobDetailModal = ({ job, onClose }) => {
                             </div>
 
                             {/* 열 3: 채팅 미리보기 모형 */}
-                            <div className="flex flex-col w-full h-[320px] border border-[#C7C7C7] bg-white">
-                                <div className="h-[59px] bg-white border-b border-[#C7C7C7] flex items-center justify-center shrink-0">
+                            <div className="flex flex-col w-full h-[320px] border border-[#C7C7C7] bg-white relative">
+                                <div className="h-[59px] bg-white border-b border-[#C7C7C7] flex items-center justify-center shrink-0 z-20 relative">
                                     <span className="font-bold text-[17px] text-black leading-[23px]">
                                         채팅방
                                     </span>
                                 </div>
-                                <div className="flex-1 overflow-y-auto custom-scrollbar p-4 flex flex-col">
+
+                                {/* 그라데이션 오버레이: 메시지가 있을 때만 표시하여 짤린 느낌 줌 */}
+                                {recentMessages.length > 0 && (
+                                    <div className="absolute top-[59px] left-0 right-0 h-16 bg-gradient-to-b from-white via-white/80 to-transparent pointer-events-none z-10 w-[calc(100%-8px)] mx-auto"></div>
+                                )}
+
+                                <div className="flex-1 overflow-y-auto custom-scrollbar p-4 flex flex-col relative z-0">
                                     {recentMessages.length > 0 ? (
-                                        <div className="flex flex-col space-y-3">
+                                        <div className="flex flex-col space-y-3 pt-4">
                                             {recentMessages.map((msg, idx) => {
                                                 const currentUserId = user?.userId || user?.id;
                                                 // [수정] senderId가 없으면 닉네임으로 판단 (백엔드 버그 대응)
                                                 let isMyMessage = false;
-                                                if (msg.senderId) {
-                                                    isMyMessage = String(msg.senderId) === String(currentUserId);
-                                                } else if (userName && msg.senderNickname) {
-                                                    isMyMessage = msg.senderNickname === userName;
+                                                if (user) {
+                                                    if (msg.senderId) {
+                                                        isMyMessage = String(msg.senderId) === String(currentUserId);
+                                                    } else if (userName && msg.senderNickname) {
+                                                        isMyMessage = msg.senderNickname === userName;
+                                                    }
                                                 }
 
                                                 return (
@@ -635,10 +659,14 @@ const JobDetailModal = ({ job, onClose }) => {
                                     )}
                                 </div>
 
-                                <div className="p-4 pt-2 border-t border-gray-100 bg-white shrink-0">
+                                <div className="p-4 pt-2 border-t border-gray-100 bg-white shrink-0 z-20 relative">
                                     <button
                                         onClick={() => {
-                                            if (chatRoom) {
+                                            if (!user) {
+                                                if (window.confirm('로그인이 필요한 서비스입니다. 로그인 페이지로 이동하시겠습니까?')) {
+                                                    navigate('/login');
+                                                }
+                                            } else if (chatRoom) {
                                                 navigate('/chat', { state: { targetJobId: job.id } });
                                             } else {
                                                 handleJoinChat();
@@ -646,7 +674,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                         }}
                                         className="w-full py-2 bg-gray-50 hover:bg-gray-100 rounded text-gray-500 text-sm transition-colors"
                                     >
-                                        채팅 더 보기
+                                        {!user ? "로그인하고 참여하기" : "채팅 더 보기"}
                                     </button>
                                 </div>
                             </div>
