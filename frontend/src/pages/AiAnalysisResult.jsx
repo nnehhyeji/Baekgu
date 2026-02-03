@@ -6,9 +6,7 @@ import JobDetailModal from '../components/features/jobs/JobDetailModal';
 import RepositoryCard from '../components/features/ai-analysis/RepositoryCard';
 import AnalysisSection from '../components/features/ai-analysis/AnalysisSection';
 import { getAiAnalysisDetail, getAiAnalysisSummaryList, getRecommendedJobs, getReportStatus } from '../api/aiApi';
-import AiAnalysisLoading from './AiAnalysisLoading'; // 로딩 컴포넌트 재사용
-
-
+import AiAnalysisLoading from './AiAnalysisLoading';
 
 const AiAnalysisResult = () => {
     const { id } = useParams();
@@ -64,8 +62,8 @@ const AiAnalysisResult = () => {
         // 초기 실행
         checkStatus();
 
-        // 60초마다 폴링 (분석 소요 시간 고려)
-        pollingInterval.current = setInterval(checkStatus, 60000);
+        // 30초마다 폴링 (분석 소요 시간 고려)
+        pollingInterval.current = setInterval(checkStatus, 30000);
 
         return () => {
             isMounted = false;
@@ -88,6 +86,11 @@ const AiAnalysisResult = () => {
             const reason = detailRes.status === 'fulfilled' && detailRes.value?.data?.userIdentity
                 ? detailRes.value.data.userIdentity
                 : "분석 내용이 없습니다.";
+
+            // 리포트 이름
+            const reportName = detailRes.status === 'fulfilled' && detailRes.value?.data?.customUserReportName
+                ? detailRes.value.data.customUserReportName
+                : "맞춤 공고 리포트";
 
             // 2. 레포지토리 정보 (단일 분석 요약)
             const repos = summaryRes.status === 'fulfilled' && summaryRes.value?.data?.singleAnalysisSummaryList
@@ -116,6 +119,7 @@ const AiAnalysisResult = () => {
 
             setReport({
                 id: id,
+                name: reportName,
                 date: new Date().toLocaleDateString().replace(/\./g, '').split(' ').join('.'),
                 repos: repos,
                 reason: reason,
@@ -141,8 +145,6 @@ const AiAnalysisResult = () => {
 
     // 3-2. 분석 진행 중 (PENDING / PROCESSING)
     if (analysisStatus === 'PENDING' || analysisStatus === 'PROCESSING') {
-        // AiAnalysisLoading 컴포넌트가 있다면 활용, 없다면 간단한 UI
-        // props로 메시지 전달이 가능하다고 가정하거나 커스텀 UI
         return (
             <div className="min-h-screen flex flex-col items-center justify-center bg-white gap-6">
                 <AiAnalysisLoading />
@@ -179,7 +181,7 @@ const AiAnalysisResult = () => {
         );
     }
 
-    // 3-5. 분석 완료 및 데이터 로드 성공 (기존 UI 유지)
+    // 3-5. 분석 완료 및 데이터 로드 성공
     return (
         <div className="min-h-screen bg-white pb-24 flex justify-center">
             {/* 메인 컨테이너 */}
@@ -188,7 +190,7 @@ const AiAnalysisResult = () => {
                 {/* 1. 헤더 영역 */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mt-12 md:mt-[149px] mb-8 gap-2">
                     <h1 className="font-serif font-bold text-2xl md:text-[25px] leading-tight text-black tracking-wide">
-                        맞춤 공고 리포트
+                        {report?.name || "맞춤 공고 리포트"}
                     </h1>
                     <span className="font-sans font-normal text-sm md:text-[14px] text-gray-600 md:text-black">
                         생성일 : {report?.date}

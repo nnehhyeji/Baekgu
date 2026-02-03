@@ -47,6 +47,18 @@ export const deleteAiAnalysis = async (reportId) => {
         throw error;
     }
 };
+
+// 4.5 맞춤 공고 리포트 이름 수정 (PUT)
+export const updateAiAnalysisName = async (reportId, newName) => {
+    try {
+        const response = await api.put(API_URLS.AI_REPORT.DETAIL(reportId), {
+            updateReportName: newName
+        });
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+};
 // 5. 단일 분석 카드 요약 리스트 조회 (GET)
 export const getAiAnalysisSummaryList = async (reportId) => {
     try {
