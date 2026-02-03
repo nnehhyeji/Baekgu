@@ -9,11 +9,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
+import ssafy.project.baekgu.ai.dto.request.CustomUserReportNameUpdateRequestDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
-import ssafy.project.baekgu.ai.dto.response.CustomUserReportAnalysisReasonResponseDto;
-import ssafy.project.baekgu.ai.dto.response.CustomUserReportListResponseDto;
-import ssafy.project.baekgu.ai.dto.response.CustomUserReportStatusResponse;
-import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
+import ssafy.project.baekgu.ai.dto.response.*;
 import ssafy.project.baekgu.ai.service.CustomUserReportService;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
@@ -81,6 +79,18 @@ public class CustomUserReportController {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         customUserReportService.deleteCustomUserReportById(userId, customUserReportId);
         return SuccessResponse.success("맞춤 공고 리포트 삭제 성공", null);
+    }
+
+    @PutMapping("/reports/{customUserReportId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse updateCustomUserReportName(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long customUserReportId,
+            @RequestBody CustomUserReportNameUpdateRequestDto customUserReportNameUpdateRequestDto
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        CustomUserReportNameUpdateResponseDto customUserReportNameUpdateResponseDto = customUserReportService.updateCustomUserReportNameById(userId, customUserReportId, customUserReportNameUpdateRequestDto);
+        return SuccessResponse.success("맞춤 공고 리포트 이름 변경 성공", customUserReportNameUpdateResponseDto);
     }
 
     @PostMapping("/callback")

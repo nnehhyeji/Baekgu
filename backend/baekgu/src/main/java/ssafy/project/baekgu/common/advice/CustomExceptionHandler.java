@@ -21,14 +21,11 @@ public class CustomExceptionHandler {
 
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ErrorResponse> handleCustomException(Exception e) {
-        // 1. MDC에서 슬랙용으로 모았던 데이터들 추출
         String uri = MDC.get("request_uri");
         String ip = MDC.get("user_ip");
         String nickname = MDC.get("user_nickname");
         String email = MDC.get("user_email");
 
-        // 2. [핵심] ELK 수집을 위해 구조화된 형태로 로그 출력
-        // 이렇게 찍어야 Logstash의 GROK 필터나 JSON 파서가 데이터를 잘 쪼갤 수 있습니다.
         log.error("[UNEXPECTED ERROR] URI: [{}], IP: [{}], User: [{}({})], Message: {}",
                 uri, ip, nickname, email, e.getMessage(), e);
 
