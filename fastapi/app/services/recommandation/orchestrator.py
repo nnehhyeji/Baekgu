@@ -46,7 +46,7 @@ def run_batch_scoring(report_id: int, posting_ids: list):
     
     try:
         print(f"🔄 [Scoring Worker] {total}개 공고 점수 계산 백그라운드 작업 시작...")
-        for idx, (p_id,) in enumerate(posting_ids):
+        for idx, p_id in enumerate(posting_ids):
             try:
                 # 개별 건 처리 (내부 commit 포함)
                 evaluate_fit_score(db, report_id, p_id)
@@ -54,7 +54,7 @@ def run_batch_scoring(report_id: int, posting_ids: list):
             except Exception as e:
                 db.rollback()
                 # 과도한 로그 방지를 위해 10개 단위 혹은 에러시에만 출력 등을 고려할 수 있음
-                print(f"⚠️ [Scoring] 공고 {p_id} 실패: {e}")
+                print(f"⚠️ [Scoring] {idx}번째 공고 {p_id} 실패: {e}")
                 continue
                 
         print(f"✅ [Scoring Worker] 배치 작업 완료: {success_count}/{total} 성공")
@@ -189,12 +189,9 @@ async def _analysis_pipeline_worker(
                     portfolio_data_str = json.dumps(portfolio_json, ensure_ascii=False, indent=2)
             except Exception as e:
                 print(f"❌ 포트폴리오 에러(무시): {e}")
-            finally:
-                try:
-                    if os.path.exists(portfolio_path): os.remove(portfolio_path)
-                except: pass
         
         await notify_spring(report_id, 60, "PROCESSING")
+
 
         # [Step 3] Github 데이터 로드
         repo_data_prepared = {}
@@ -291,7 +288,7 @@ async def _analysis_pipeline_worker(
         print(f"🎯 [Worker] 점수 계산 시작 (Report ID: {report_id})")
         
         # 전체 공고 ID 가져오기
-        posting_ids = db.query(JobPosting.id).all()
+        posting_ids = [p[0] for p in db.query(JobPosting.id).all()]
         total_postings = len(posting_ids)
         
         if total_postings > 0:            
@@ -321,5 +318,13 @@ async def _analysis_pipeline_worker(
         await notify_spring(report_id, 0, "FAILED")
     finally:
         db.close()
+        # Github 레포지토리 정리
         for path in repo_paths:
             safe_remove_repo(path)
+        # 포트폴리오 파일 정리
+        if portfolio_path and os.path.exists(portfolio_path):
+            try:
+                os.remove(portfolio_path)
+                print(f"🗑️ [Worker] 임시 포트폴리오 파일 삭제 완료: {portfolio_path}")
+            except Exception as e:
+                print(f"⚠️ [Worker] 포트폴리오 파일 삭제 실패: {e}")
