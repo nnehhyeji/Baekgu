@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import ssafy.project.baekgu.ai.entity.CustomUserReportAnalysisStatus;
 
+import java.util.List;
+
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -16,10 +18,10 @@ public class AnalysisCallbackDto {
     private CustomUserReportAnalysisStatus buildStatus; // PROCESSING, COMPLETED, FAILED 등
 
     private String targetRoles;
-    private String coreSkills;               // JSON 형태의 문자열
-    private String projectExperienceSummary; // JSON 형태의 문자열
-    private String strengthKeywords;         // JSON 형태의 문자열
-    private String collaborationSkills;      // JSON 형태의 문자열
+//    private List<String> coreSkills;
+//    private List<String> projectExperienceSummary;
+//    private List<String> strengthKeywords;
+//    private List<String> collaborationSkills;
     private String userIdentity;
     private Long analysisId1;
     private Long analysisId2;
