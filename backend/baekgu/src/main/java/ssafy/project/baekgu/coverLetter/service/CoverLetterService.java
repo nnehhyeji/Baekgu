@@ -1,7 +1,8 @@
 package ssafy.project.baekgu.coverLetter.service;
 
-import java.util.List;
 import org.springframework.data.domain.Pageable;
+import ssafy.project.baekgu.coverLetter.dto.request.CoverLetterAiGenerateRequestDto;
+import ssafy.project.baekgu.coverLetter.dto.response.CoverLetterAiResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.request.AnswerContentUpdateRequestDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerContentResponseDto;
 import ssafy.project.baekgu.coverLetter.dto.response.AnswerVersionDetailResponseDto;
@@ -23,6 +24,10 @@ public interface CoverLetterService {
 
     CoverLetterStatusUpdateResponseDto updateCoverLetterStatus(Long userId, Long coverLetterId, CoverLetterStatus status);
 
+    CoverLetterAiResponseDto generateCoverLetterFirstByAi(Long userId, Long coverLetterId, Long questionId, CoverLetterAiGenerateRequestDto aiGenerate);
+
+    CoverLetterAiResponseDto generateCoverLetterReviseByAi(Long userId, Long coverLetterId, Long questionId, CoverLetterAiGenerateRequestDto aiGenerate);
+
     CoverLetterResponseDto getCoverLetterQuestions(Long userId, Long coverLetterId);
 
     QuestionDetailResponseDto getQuestionDetail(Long userId, Long coverLetterId, Long questionId);
@@ -34,4 +39,5 @@ public interface CoverLetterService {
     AnswerContentResponseDto updateAnswerContent(
         Long userId, Long coverLetterId, Long questionId, Long versionId, AnswerContentUpdateRequestDto contentUpdateRequest
     );
+
 }
