@@ -56,18 +56,12 @@ public class AuthController {
     }
 
     @GetMapping("/oauth/github/callback")
-<<<<<<< HEAD
-    public SuccessResponse githubLogin(@RequestParam("code") String code, HttpServletRequest request, HttpServletResponse response) {
-        // 서비스에서 GitHub 정보를 가져와 로그인/연동 처리
-        AuthResultDto authResultDto = authService.oauthLogin("github", code, request, response);
-=======
     public SuccessResponse githubLogin(@RequestParam("code") String code,
                                        HttpServletRequest request,
                                        HttpServletResponse response) {
 
         AuthResultDto authResultDto = authService.oauthLogin(
                 "github", code, request, response, null);
->>>>>>> develop
 
         response.setHeader("Authorization", authResultDto.getAccessToken());
         CookieUtils.deleteTokenCookie(response);
