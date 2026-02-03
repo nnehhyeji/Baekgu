@@ -77,6 +77,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
 
                 if (reportId == null) {
                     reportId = customUserReportRepository.findFirstByUserIdOrderByCreatedAtDesc(userId)
+                            .map(CustomUserReport::getId)
                             .orElse(null);
                 }
 
