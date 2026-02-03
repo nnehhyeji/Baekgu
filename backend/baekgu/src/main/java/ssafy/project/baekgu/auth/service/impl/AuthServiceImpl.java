@@ -5,7 +5,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.*;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -28,20 +27,15 @@ import ssafy.project.baekgu.auth.service.jwt.JwtTokenProvider;
 import ssafy.project.baekgu.auth.service.jwt.RedisJwtService;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
-import ssafy.project.baekgu.common.utils.Commons;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
 import ssafy.project.baekgu.job.repository.JobBookmarkFolderRepository;
-import ssafy.project.baekgu.user.entity.BlackListUser;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
-import ssafy.project.baekgu.user.repository.BlackListUserRepository;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 
-import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Transactional
@@ -144,12 +138,18 @@ public class AuthServiceImpl implements AuthService {
             SocialAccount socialAccount = linkSocialAccount(currentUser, githubInfo, githubAccessToken);
             currentUser.updateUserToGithubUser(UserRole.GIT_USER);
 
-            // 기존 토큰 유지 (재로그인 불필요)
+            Authentication auth = createAuthentication(currentUser);
+            String ip = jwtTokenProvider.getIpFromRequest(request);
+            String accessToken = jwtTokenProvider.createAccessToken(auth, ip);
+            String refreshToken = jwtTokenProvider.createRefreshToken(auth, ip);
+
+            redisJwtService.save(currentUser.getId(), refreshToken, ip);
+
             return AuthResultDto.builder()
                     .localLoginResponseDto(LocalLoginResponseDto.from(currentUser))
                     .socialAccountResponseDto(SocialAccountResponseDto.from(socialAccount))
-                    .accessToken(null) // 토큰 재발급 안 함
-                    .refreshToken(null)
+                    .accessToken(accessToken)
+                    .refreshToken(refreshToken)
                     .build();
         }
 

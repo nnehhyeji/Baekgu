@@ -34,7 +34,7 @@ async def generate_single_coverletter(
 
     # 3. 데이터 정리
     company_name = posting.company_name
-    job_role = posting.job_title
+    job_role = posting.job_role
     question_text = question_entry.question_text
     max_limit = question_entry.max_chars if question_entry.max_chars and question_entry.max_chars > 0 else 1000
 

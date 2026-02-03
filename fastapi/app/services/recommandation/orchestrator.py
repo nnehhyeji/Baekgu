@@ -15,7 +15,8 @@ from app.services.ocr.ocr_service import process_portfolio_file
 from app.services.job_fit.job_fit_service import evaluate_fit_score
 
 BASE_REPO_DIR = os.getenv("GITHUB_REPO_BASE_DIR")
-SPRING_API_URL = "http://localhost:8080/api/v1/ai/recommendations/callback"
+SPRING_API_URL = os.getenv("SPRING_API_URL", "http://baekgu-backend:8080/api/v1/ai/recommendations/callback")
+# SPRING_API_URL = "http://localhost:8080/api/v1/ai/recommendations/callback"
 
 def remove_readonly(func, path, excinfo):
     os.chmod(path, stat.S_IWRITE)
@@ -49,7 +50,7 @@ async def notify_spring(report_id: int, progress: int, status: str, result: dict
         pass # Spring 연결 실패는 로그를 너무 많이 남기지 않도록 pass 처리
 
 # ==========================
-# 1. Orchestrator (리포트 선 생성 및 작업 할당)
+# 1. Orchestrator (상태 확인 및 작업 할당)
 # ==========================
 async def handle_analysis_orchestration(
     user_id: int,
@@ -87,12 +88,12 @@ async def handle_analysis_orchestration(
         status_msg = f"{len(missing_tasks)}개의 신규 레포 분석 및 리포트 생성을 시작합니다." if missing_tasks else "기존 분석 데이터를 기반으로 리포트 생성을 시작합니다."
         
         return {
-            "status": "processing",
+            "status": "PROCESSING",
             "message": status_msg
         }
     finally:
         db.close()
-
+        
 # ==========================
 # 2. Worker (실제 분석 수행)
 # ==========================
@@ -151,7 +152,16 @@ async def _analysis_pipeline_worker(
             repo_data_prepared[f"repo{i}"] = {
                 "project_subject": ana.project_subject,
                 "frameworks": ana.frameworks,
-                "core_features": [{"feature_name": f.feature_name, "feature_description": f.feature_description} for f in ana.features]
+                "improvement_suggestions": ana.improvement_suggestions,
+                "collaboration_style": ana.collaboration_style,
+                "core_features": [
+                    {
+                        "feature_name": f.feature_name, 
+                        "feature_description": f.feature_description,
+                        "implementation_method": f.implementation_method,
+                        "job_value": f.job_value
+                    } for f in ana.features
+                ]
             }
 
         # [Step 4] AI 통합 분석
@@ -174,14 +184,21 @@ async def _analysis_pipeline_worker(
         if report:
             target_roles_data = final_result.get('target_roles', [])
             target_roles_str = ", ".join(target_roles_data) if isinstance(target_roles_data, list) else str(target_roles_data)
-
+            
+            # [Fix] 입력받은 user_id로 리포트 소유자 강제 동기화
+            if report.user_id != user_id:
+                print(f"⚠️ [Worker] 리포트 User ID 불일치 수정: {report.user_id} -> {user_id}")
+                report.user_id = user_id
+            
+            report.report_id = report_id
             report.progress = 95
             report.build_status = "PROCESSING" # 상태 변경
             report.target_roles = target_roles_str
-            report.core_skills = json.dumps(final_result.get('core_skills', []))
-            report.project_experience_summary = json.dumps(final_result.get('project_experience_summary', []))
-            report.strength_keywords = json.dumps(final_result.get('strength_keywords', []))
-            report.collaboration_skills = json.dumps(final_result.get('collaboration_skills', []))
+            # JSON 컬럼은 Python 객체(리스트/딕셔너리)를 그대로 전달해야 함 (SQLAlchemy가 자동 직렬화)
+            report.core_skills = final_result.get('core_skills', [])
+            report.project_experience_summary = final_result.get('project_experience_summary', [])
+            report.strength_keywords = final_result.get('strength_keywords', [])
+            report.collaboration_skills = final_result.get('collaboration_skills', [])
             report.user_identity = user_identity_result
             
             # 분석 ID 업데이트 (0 -> 실제 ID)

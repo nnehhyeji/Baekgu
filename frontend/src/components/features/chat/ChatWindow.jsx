@@ -86,8 +86,8 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
             {/* Messages Area */}
             <div className="flex-1 overflow-y-auto p-6 bg-white custom-scrollbar flex flex-col gap-3">
                 {messages.map((msg, index) => {
-                    // senderId 타입 체크 (String으로 변환하여 비교)
-                    const isMyMessage = String(msg.senderId) === String(currentUserId);
+                    // [수정] senderId를 안전하게 숫자로 변환하여 비교
+                    const isMyMessage = Number(msg.senderId) === Number(currentUserId);
 
                     // 사용자 피드백 반영: 프로필 이미지 URL 필드 유연성 확보 (Fallback 로직 강화)
                     // 백엔드 응답 구조 변화에 대비하여 여러 필드명을 순차적으로 확인합니다.

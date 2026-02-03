@@ -1,5 +1,5 @@
 // 환경변수 사용 (없으면 기본값 사용)
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://i14b111.p.ssafy.io:8080/api/v1';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://i14b111.p.ssafy.io/api/v1';
 
 export const API_URLS = {
     AUTH: {
@@ -51,6 +51,7 @@ export const API_URLS = {
         NAME: (id) => `cover-letters/${id}/name`,
         STATUS: (id) => `cover-letters/${id}/status`,
         QUESTIONS: (id) => `cover-letters/${id}/questions`,
+        QUESTION_DETAIL: (clId, qId) => `cover-letters/${clId}/questions/${qId}`,
         ANSWERS: (clId, qId) => `cover-letters/${clId}/questions/${qId}/answers`,
         ANSWER_DETAIL: (clId, qId, vId) => `cover-letters/${clId}/questions/${qId}/answers/${vId}`,
         UPDATE_ANSWER: (clId, qId, vId) => `cover-letters/${clId}/questions/${qId}/answer/${vId}`,
