@@ -25,9 +25,7 @@ import ssafy.project.baekgu.user.repository.UserRepository;
 import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
 import org.springframework.web.reactive.function.client.WebClient;
 import ssafy.project.baekgu.job.dto.request.FastApiReasonRequestDto;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.JsonNode;
+import ssafy.project.baekgu.job.dto.response.FastApiReasonResponseDto;
 
 @Slf4j
 @Service
@@ -110,22 +108,15 @@ public class JobServiceImpl implements JobService {
 
                 FastApiReasonRequestDto requestDto = new FastApiReasonRequestDto(reportId, jobPostingId);
                 
-                String rawResponse = webClient.post()
+                FastApiReasonResponseDto responseDto = webClient.post()
                     .uri("/fastapi/v1/reason")
                     .bodyValue(requestDto)
                     .retrieve()
-                    .bodyToMono(String.class)
+                    .bodyToMono(FastApiReasonResponseDto.class)
                     .block();
 
 
-                String reason = null;
-                if (rawResponse != null && !rawResponse.isBlank()) {
-                    ObjectMapper objectMapper = new ObjectMapper();
-                    JsonNode rootNode = objectMapper.readTree(rawResponse);
-                    if (rootNode.has("reason")) {
-                        reason = rootNode.get("reason").asText();
-                    }
-                }
+                String reason = (responseDto != null) ? responseDto.reason() : null;
 
                 if (reason != null && !reason.isBlank()) {
                     // 백엔드에서 DB 저장하지 않고 바로 반환
