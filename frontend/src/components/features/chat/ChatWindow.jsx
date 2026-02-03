@@ -1,6 +1,7 @@
 
-import React, { useEffect, useRef, useState, useLayoutEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { formatMessageTime } from '../../../utils/dateUtils';
+import { useChatScroll } from '../../../hooks/useChatScroll';
 
 const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeaveRoom, lastReadMessageId, onReadUpdate, onLoadOlderMessages }) => {
     const [inputText, setInputText] = useState('');
@@ -8,154 +9,32 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
     const textareaRef = useRef(null);
     const unreadDividerRef = useRef(null);
 
-    // Infinite Scroll 관련 Refs & State
-    const scrollContainerRef = useRef(null);
-    const [isLoadingOld, setIsLoadingOld] = useState(false);
-    const [hasMore, setHasMore] = useState(true);
-    const prevScrollHeightRef = useRef(0);
-    const isAtBottomRef = useRef(true);
+    // Custom Hook으로 스크롤 로직 분리
+    const {
+        scrollContainerRef,
+        handleScroll,
+        isLoadingOld,
+        hasMore,
+        isDividerVisible,
+        currentRoomIdRef, // cleanup에서 사용
+        scrollToBottom
+    } = useChatScroll({
+        messages,
+        activeRoom,
+        onLoadOlderMessages,
+        currentUserId,
+        unreadDividerRef,
+        messagesEndRef
+    });
 
-    const isInitializedRef = useRef(false);
-    const currentRoomIdRef = useRef(null);
-
-    // 분리선 표시 여부 State 체크
-    const [isDividerVisible, setIsDividerVisible] = useState(true);
-
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    };
-
-    const handleScroll = async (e) => {
-        const { scrollTop, scrollHeight, clientHeight } = e.target;
-
-        // Smart Scroll check
-        const isBottom = scrollHeight - scrollTop <= clientHeight + 50;
-        isAtBottomRef.current = isBottom;
-
-        // Infinite Scroll
-        if (scrollTop === 0 && !isLoadingOld && hasMore && messages.length > 0 && onLoadOlderMessages) {
-            console.log('[ChatWindow] Top reached -> Load older messages');
-            setIsLoadingOld(true);
-            prevScrollHeightRef.current = scrollHeight;
-
-            try {
-                const loadedCount = await onLoadOlderMessages(messages[0].chatMessageId);
-
-                if (typeof loadedCount === 'number' && loadedCount === 0) {
-                    setHasMore(false);
-                }
-
-                if (loadedCount === 0) {
-                    setIsLoadingOld(false);
-                }
-            } catch (error) {
-                console.error("Failed to load older messages", error);
-                setIsLoadingOld(false);
-            }
-        }
-    };
-
-    useLayoutEffect(() => {
-        if (isLoadingOld && scrollContainerRef.current) {
-            const newScrollHeight = scrollContainerRef.current.scrollHeight;
-            const diff = newScrollHeight - prevScrollHeightRef.current;
-
-            if (diff > 0) {
-                scrollContainerRef.current.scrollTop = diff;
-                setIsLoadingOld(false);
-            } else {
-                setIsLoadingOld(false);
-            }
-        }
-    }, [messages]);
-
-    // 분리선 감시 (IntersectionObserver)
-    useEffect(() => {
-        const observerTarget = unreadDividerRef.current;
-        if (!observerTarget || !isDividerVisible) return;
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting && entry.boundingClientRect.top < 0) {
-                    setIsDividerVisible(false); // 안 보이게 처리
-                }
-            });
-        }, {
-            root: scrollContainerRef.current,
-            threshold: 0
-        });
-
-        observer.observe(observerTarget);
-        return () => observer.disconnect();
-    }, [isDividerVisible, messages]);
-
-
-    useEffect(() => {
-        const roomId = activeRoom?.chatRoomId;
-
-        if (currentRoomIdRef.current !== roomId) {
-            isInitializedRef.current = false;
-            currentRoomIdRef.current = roomId;
-            setIsLoadingOld(false);
-            setHasMore(true);
-            isAtBottomRef.current = true;
-            setIsDividerVisible(true);
-        }
-
-        if (!messages || messages.length === 0) return;
-
-        if (!isInitializedRef.current) {
-            const hasUnread = activeRoom?.unreadCount > 0;
-
-            requestAnimationFrame(() => {
-                let isActionTaken = false;
-
-                if (hasUnread) {
-                    if (unreadDividerRef.current) {
-                        try {
-                            unreadDividerRef.current.scrollIntoView({ block: 'center', behavior: 'auto' });
-                            isActionTaken = true;
-                            isAtBottomRef.current = false;
-                        } catch (e) { }
-                    } else {
-                        // Ghost Divider가 렌더링되었다면 거기에 ref가 붙었을 것임.
-                        isActionTaken = true;
-                        isAtBottomRef.current = false;
-                    }
-                } else {
-                    if (messagesEndRef.current) {
-                        messagesEndRef.current.scrollIntoView({ behavior: 'auto' });
-                        isActionTaken = true;
-                        isAtBottomRef.current = true;
-                    }
-                }
-
-                if (isActionTaken) {
-                    isInitializedRef.current = true;
-                }
-            });
-        }
-        else {
-            if (!isLoadingOld) {
-                const lastMsg = messages[messages.length - 1];
-                const isMyMessage = lastMsg && String(lastMsg.senderId) === String(currentUserId);
-                const wasAtBottom = isAtBottomRef.current;
-
-                if (isMyMessage || wasAtBottom) {
-                    scrollToBottom();
-                }
-            }
-        }
-    }, [messages, activeRoom?.chatRoomId, activeRoom?.unreadCount]);
-
+    // Unmount cleanup: 퇴장 시 읽음 처리
     useEffect(() => {
         return () => {
             if (currentRoomIdRef.current && onReadUpdate) {
                 onReadUpdate(currentRoomIdRef.current);
             }
         };
-    }, [onReadUpdate]);
-
+    }, [onReadUpdate, currentRoomIdRef]);
 
     const handleSend = () => {
         if (!inputText.trim()) return;
