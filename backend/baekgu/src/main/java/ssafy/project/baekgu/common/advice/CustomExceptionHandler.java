@@ -20,7 +20,7 @@ public class CustomExceptionHandler {
 
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ErrorResponse> handleCustomException(CustomException e) {
-        log.error("[UNEXPECTED ERROR]", e);
+        log.error("[CUSTOM ERROR] {} - {}", e.getErrorCode().getErrorCode(), e.getMessage(), e);
 
         ErrorCode errorCode = e.getErrorCode();
         return ResponseEntity.status(errorCode.getHttpStatusCode())

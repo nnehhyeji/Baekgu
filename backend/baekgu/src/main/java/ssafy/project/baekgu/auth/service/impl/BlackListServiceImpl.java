@@ -3,6 +3,7 @@ package ssafy.project.baekgu.auth.service.impl;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -42,6 +43,10 @@ public class BlackListServiceImpl implements BlackListService {
         // 1. ID 기반 위반 카운트 키 설정 (IP 사용 중단)
         String key = Commons.VIOLATION_PREFIX + user.getId();
         Long count = redisTemplate.opsForValue().increment(key);
+
+        MDC.put("user_nickname", user.getNickname());
+        MDC.put("user_email", user.getEmail());
+        MDC.put("violation_count", String.valueOf(count));
 
         // 2. 만료 시간 설정 (최초 위반 시)
         if (count != null && count == 1) {
