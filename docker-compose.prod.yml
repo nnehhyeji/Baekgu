@@ -196,6 +196,7 @@ services:
       - output.elasticsearch.hosts=["http://elasticsearch:9200"]
       - output.elasticsearch.username=elastic
       - 'output.elasticsearch.password=baekgu1234!' # 인증 정보 추가
+      - setup.kibana.host=http://kibana:5601
     networks:
       - app-network
     depends_on:
