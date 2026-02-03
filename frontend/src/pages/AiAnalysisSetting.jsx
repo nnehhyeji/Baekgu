@@ -43,12 +43,12 @@ const AiAnalysisSetting = () => {
         if (file) {
             if (file.type !== 'application/pdf') {
                 toast.error('PDF 파일만 업로드 가능합니다.');
-                e.target.value = ''; // 입력 초기화
+                if (fileInputRef.current) fileInputRef.current.value = ''; // ref로 초기화
                 return;
             }
             if (file.size > 50 * 1024 * 1024) {
                 toast.error('파일 크기는 50MB 이하여야 합니다.');
-                e.target.value = ''; // 입력 초기화
+                if (fileInputRef.current) fileInputRef.current.value = ''; // ref로 초기화
                 return;
             }
             setAttachedFile(file);
@@ -56,10 +56,8 @@ const AiAnalysisSetting = () => {
     };
 
     const handleRemoveFile = (e) => {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
+        e.preventDefault(); // 기본 동작 방지
+        e.stopPropagation(); // 이벤트 전파 중단 (상위로 클릭 이벤트 전달 방지)
         setAttachedFile(null);
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
