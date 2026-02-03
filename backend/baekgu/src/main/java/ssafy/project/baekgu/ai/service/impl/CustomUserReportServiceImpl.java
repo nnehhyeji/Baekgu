@@ -214,10 +214,10 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         if (dto.getBuildStatus() == CustomUserReportAnalysisStatus.COMPLETED) {
             report.completeAnalysis(
                     dto.getTargetRoles(),
-                    dto.getCoreSkills(),
-                    dto.getProjectExperienceSummary(),
-                    dto.getStrengthKeywords(),
-                    dto.getCollaborationSkills(),
+//                    dto.getCoreSkills(),
+//                    dto.getProjectExperienceSummary(),
+//                    dto.getStrengthKeywords(),
+//                    dto.getCollaborationSkills(),
                     dto.getUserIdentity(),
                     dto.getAnalysisId1(),
                     dto.getAnalysisId2(),
@@ -283,14 +283,9 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     }
 
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW) 
-    public void saveGithubRepoLink(Long analysisId, User user) {
+    private void saveGithubRepoLink(Long analysisId, User user) {
         if (analysisId == null) return;
 
-        SingleAnalysis singleAnalysis = singleAnalysisRepository.findById(analysisId)
-                .orElseThrow(() -> new CustomException("여기서 에러뜸", ErrorCode.GITHUB_REPO_NOT_FOUND));
-        log.info(singleAnalysis.getId() + " ------ 제발제발");
-        // SingleAnalysis에서 정보를 가져와 GithubRepository 생성
         singleAnalysisRepository.findById(analysisId).ifPresent(analysis -> {
             GithubRepository githubRepo = GithubRepository.builder()
                     .user(user)

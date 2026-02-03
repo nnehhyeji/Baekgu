@@ -85,14 +85,13 @@ public class CustomUserReport {
     }
 
     // COMPLTED  됐을때 아래 로직을 통해 저장됨,
-    public void completeAnalysis(String targetRoles, String coreSkills, String projectExperienceSummary,
-                                 String strengthKeywords, String collaborationSkills, String userIdentity,
+    public void completeAnalysis(String targetRoles,  String userIdentity,
                                  Long id1, Long id2, Long id3) {
         this.targetRoles = targetRoles;
-        this.coreSkills = coreSkills;
-        this.projectExperienceSummary = projectExperienceSummary;
-        this.strengthKeywords = strengthKeywords;
-        this.collaborationSkills = collaborationSkills;
+//        this.coreSkills = coreSkills;
+//        this.projectExperienceSummary = projectExperienceSummary;
+//        this.strengthKeywords = strengthKeywords;
+//        this.collaborationSkills = collaborationSkills;
         this.userIdentity = userIdentity;
         this.analysisId1 = id1;
         this.analysisId2 = id2;

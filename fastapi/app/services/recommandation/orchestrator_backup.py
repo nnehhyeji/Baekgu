@@ -235,10 +235,10 @@ async def _analysis_pipeline_worker(
         # Spring 전송용 결과 빌드
         analysis_result_for_spring = {
             "targetRoles": target_roles_str,
-            "coreSkills": json.dumps(final_result.get('core_skills', [])),
-            "projectExperienceSummary": json.dumps(final_result.get('project_experience_summary', [])),
-            "strengthKeywords": json.dumps(final_result.get('strength_keywords', [])),
-            "collaborationSkills": json.dumps(final_result.get('collaboration_skills', [])),
+            # "coreSkills": json.dumps(final_result.get('core_skills', [])),
+            # "projectExperienceSummary": json.dumps(final_result.get('project_experience_summary', [])),
+            # "strengthKeywords": json.dumps(final_result.get('strength_keywords', [])),
+            # "collaborationSkills": json.dumps(final_result.get('collaboration_skills', [])),
             "userIdentity": user_identity_result,
             "analysisId1": analysis_ids[0] if len(analysis_ids) > 0 else None,
             "analysisId2": analysis_ids[1] if len(analysis_ids) > 1 else None,

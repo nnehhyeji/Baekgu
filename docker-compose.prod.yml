@@ -128,6 +128,7 @@ services:
       - frontend
       - backend
       - fastapi
+      - kibana 
     networks:
       - app-network
 
@@ -158,7 +159,9 @@ services:
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
       - ELASTICSEARCH_USERNAME=elastic
-      - 'ELASTICSEARCH_PASSWORD=baekgu1234!' # 위와 동일하게 설정
+      - 'ELASTICSEARCH_PASSWORD=baekgu1234!' 
+      - SERVER_BASEPATH=/kibana           
+      - SERVER_REWRITEBASEPATH=true       
     depends_on:
       elasticsearch:
         condition: service_healthy
