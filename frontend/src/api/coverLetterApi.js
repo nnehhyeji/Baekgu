@@ -51,3 +51,26 @@ export const updateAnswerContent = async (coverLetterId, questionId, versionId, 
     const response = await api.put(API_URLS.COVER_LETTER.UPDATE_ANSWER(coverLetterId, questionId, versionId), { content });
     return response.data;
 };
+
+export const deleteAnswerVersion = async (coverLetterId, questionId, versionId) => {
+    const response = await api.delete(API_URLS.COVER_LETTER.DELETE_VERSION(coverLetterId, questionId, versionId));
+    return response.data;
+};
+
+export const createCoverLetterDraft = async (coverLetterId, questionId, { singleAnalysisId, content = null, userPrompt }) => {
+    const response = await api.post(API_URLS.COVER_LETTER.DRAFT_CREATE(coverLetterId, questionId), {
+        singleAnalysisId,
+        content,
+        userPrompt
+    });
+    return response.data;
+};
+
+export const reviseCoverLetter = async (coverLetterId, questionId, { singleAnalysisId, content, userPrompt }) => {
+    const response = await api.post(API_URLS.COVER_LETTER.REVISE(coverLetterId, questionId), {
+        singleAnalysisId,
+        content,
+        userPrompt
+    });
+    return response.data;
+};

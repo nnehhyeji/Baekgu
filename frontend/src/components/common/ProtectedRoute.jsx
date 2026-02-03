@@ -5,10 +5,12 @@ import { toast } from 'react-toastify';
 
 const ProtectedRoute = () => {
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+    const isInitialized = useAuthStore((state) => state.isInitialized);
 
-    // 초기화 중일 수 있으므로 로딩 상태 확인이 필요할 수도 있지만, 
-    // useAuthStore의 initialize는 동기적으로(localStorage 읽기) 동작하므로 일단 단순화
-    // 만약 비동기라면 로딩 처리가 필요함
+    // 초기화 중이면 로딩 표시
+    if (!isInitialized) {
+        return <div className="flex justify-center items-center min-h-screen">Loading...</div>;
+    }
 
     if (!isAuthenticated) {
         // 토스트 메시지는 선택 사항 (너무 자주 뜨면 불편할 수 있음)

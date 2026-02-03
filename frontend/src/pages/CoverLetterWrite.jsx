@@ -6,7 +6,10 @@ import {
     getQuestionDetail,
     getAnswerVersions,
     getAnswerVersionDetail,
-    updateAnswerContent
+    updateAnswerContent,
+    createCoverLetterDraft,
+    reviseCoverLetter,
+    deleteAnswerVersion
 } from '../api/coverLetterApi';
 import { getJobPostingDetail } from '../api/jobApi';
 import { getAnalyzedRepositories } from '../api/gitApi';
@@ -118,28 +121,34 @@ const CoverLetterWrite = () => {
                 } else {
                     console.warn('coverLetterId도 없고 job도 없음!');
                 }
-
-                // Fetch Analyzed Repos (optional - failure is non-blocking)
-                try {
-                    const repoData = await getAnalyzedRepositories();
-                    if (repoData.data && repoData.data.analysisGithubRepositoryList) {
-                        const repos = repoData.data.analysisGithubRepositoryList.map(r => ({
-                            id: r.singleAnalysisId,
-                            name: r.repoFullName,
-                            url: r.repoUrl
-                        }));
-                        setAnalyzedRepos(repos);
-                    }
-                } catch (repoError) {
-                    // Analyzed repos are optional, silently fail
-                    console.warn("Could not load analyzed repositories:", repoError);
-                }
             } catch (error) {
                 console.error("Failed to fetch initial data:", error);
                 // coverLetterId만 500 에러 시 토스트 표시
                 if (coverLetterId) {
                     toast.error("자소서 정보를 불러오는데 실패했습니다.");
                 }
+            }
+
+            // Fetch Analyzed Repos (Always run this, independent of coverLetterId or job)
+            try {
+                console.log('Fetching analyzed repos...');
+                const repoData = await getAnalyzedRepositories();
+                console.log('Analyzed Repos Response:', repoData);
+
+                if (repoData.data && repoData.data.analysisGithubRepositoryList) {
+                    const repos = repoData.data.analysisGithubRepositoryList.map(r => ({
+                        id: r.singleAnalysisId,
+                        name: r.repoFullName,
+                        url: r.repoUrl
+                    }));
+                    console.log('Mapped Repos:', repos);
+                    setAnalyzedRepos(repos);
+                } else {
+                    console.warn('Unexpected repo data structure:', repoData);
+                }
+            } catch (repoError) {
+                // Analyzed repos are optional, silently fail
+                console.warn("Could not load analyzed repositories:", repoError);
             } finally {
                 setIsLoading(false);
                 console.log('=== fetchInitialData 종료 ===');
@@ -253,33 +262,190 @@ const CoverLetterWrite = () => {
 
         try {
             setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, isAnalyzing: true } : q));
-            const data = await getSingleAnalysisDetail(selectedRepoId);
 
-            if (data.data) {
-                const detail = data.data;
-                // Extract keywords from frameworks and coreFeatures
-                const frameworks = Array.isArray(detail.frameworks) ? detail.frameworks : [];
-                const features = detail.coreFeatures?.coreFeatureList?.map(f => f.featureName) || [];
-                const allKeywords = [...new Set([...frameworks, ...features])].slice(0, 10);
+            // 기존: getSingleAnalysisDetail (단순 키워드 조회) -> 변경: createCoverLetterDraft (초안 생성)
+            const payload = {
+                singleAnalysisId: selectedRepoId,
+                content: null,
+                userPrompt: baekguQuery || null // 백구에게 물어보기 입력값을 프롬프트로 사용
+            };
 
+            const response = await createCoverLetterDraft(coverLetterId, activeTab, payload);
+
+            if (response.data) {
+                const result = response.data; // { content, appealPoint, versionName, ... }
+
+                // 1. 키워드 업데이트 (appealPoint)
                 setQuestions(prev => prev.map(q => q.id === activeTab ? {
                     ...q,
-                    keywords: allKeywords,
+                    keywords: result.appealPoint || [],
+                    answer: result.content || '', // 2. 답변 본문 업데이트
                     isAnalyzing: false
                 } : q));
-                toast.success('레포지토리 분석이 완료되었습니다.');
+
+                // 3. 히스토리(버전) 추가 및 현재 버전 설정
+                if (result.versionName) {
+                    // 새 버전 객체 생성
+                    const newVersion = {
+                        id: result.versionId || Date.now(), // ID가 없으면 임시 ID (API 응답 확인 필요)
+                        version: `version ${result.versionName}`,
+                        date: new Date().toLocaleString(),
+                        content: result.content
+                    };
+
+                    setHistory(prev => {
+                        const currentItems = prev[activeTab]?.items || [];
+                        return {
+                            ...prev,
+                            [activeTab]: {
+                                items: [...currentItems, newVersion],
+                                nextVersion: (prev[activeTab]?.nextVersion || 1) + 1
+                            }
+                        };
+                    });
+
+                    // 히스토리 목록 재조회
+                    try {
+                        const historyRes = await getAnswerVersions(coverLetterId, activeTab);
+                        if (historyRes.data && historyRes.data.answerVersions) {
+                            const versions = historyRes.data.answerVersions.map(v => ({
+                                id: v.versionId,
+                                version: `version ${v.versionName}`,
+                                date: new Date(v.modifiedAt).toLocaleString(),
+                                content: '' // 목록엔 content가 없을 수 있음
+                            }));
+
+                            setHistory(prev => ({
+                                ...prev,
+                                [activeTab]: {
+                                    items: versions,
+                                    nextVersion: versions.length + 1
+                                }
+                            }));
+
+                            // 방금 생성된 버전(가장 마지막)으로 선택
+                            if (versions.length > 0) {
+                                const lastVer = versions[versions.length - 1];
+                                setCurrentVersionId(lastVer.id);
+                            }
+                        }
+                    } catch (hErr) {
+                        console.error("히스토리 재조회 실패", hErr);
+                    }
+                }
+
+                toast.success('AI 초안 생성이 완료되었습니다.');
             }
         } catch (error) {
             console.error("Analysis failed:", error);
-            toast.error("분석에 실패했습니다.");
             setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, isAnalyzing: false } : q));
+
+            const errorCode = error.response?.data?.errorCode;
+            if (errorCode === 'USER_NOT_FOUND') {
+                toast.error("유저 정보를 찾을 수 없습니다.");
+            } else {
+                toast.error("초안 생성에 실패했습니다.");
+            }
         }
     };
 
-    const handleAskBaekgu = () => {
+    const handleAskBaekgu = async () => {
         if (!baekguQuery.trim()) return;
-        toast.info('백구에게 물어보기 기능은 준비 중입니다.');
-        setBaekguQuery('');
+
+        // 1. Validation
+        if (!selectedRepoId) {
+            toast.warning('레포지토리를 선택해주세요.');
+            return;
+        }
+
+        if (!currentVersionId || !activeQ.answer) {
+            toast.warning('수정할 자소서 내용이 없습니다. 먼저 초안을 생성해주세요.');
+            return;
+        }
+
+        try {
+            // 로딩 상태 (아이콘 회전 등 UI 표시를 위해 isAnalyzing 사용 가능)
+            setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, isAnalyzing: true } : q));
+
+            const payload = {
+                singleAnalysisId: selectedRepoId,
+                content: activeQ.answer, // 현재 작성된 내용을 보냄
+                userPrompt: baekguQuery
+            };
+
+            const response = await reviseCoverLetter(coverLetterId, activeTab, payload);
+
+            if (response.data) {
+                const result = response.data;
+
+                // 2. 결과 반영
+                // - answer 업데이트
+                // - keywords는 기존 유지 (API가 빈 배열을 줄 수 있음)
+                // - history 추가
+                setQuestions(prev => prev.map(q => q.id === activeTab ? {
+                    ...q,
+                    answer: result.content || q.answer,
+                    isAnalyzing: false
+                } : q));
+
+                // 3. 히스토리(버전) 추가
+                if (result.versionName) {
+                    const newVersion = {
+                        id: result.versionId || Date.now(),
+                        version: `version ${result.versionName}`,
+                        date: new Date().toLocaleString(),
+                        content: result.content
+                    };
+
+                    setHistory(prev => {
+                        const currentItems = prev[activeTab]?.items || [];
+                        return {
+                            ...prev,
+                            [activeTab]: {
+                                items: [...currentItems, newVersion],
+                                nextVersion: (prev[activeTab]?.nextVersion || 1) + 1
+                            }
+                        };
+                    });
+
+                    // 히스토리 목록 재조회 (안전성 확보)
+                    try {
+                        const historyRes = await getAnswerVersions(coverLetterId, activeTab);
+                        if (historyRes.data && historyRes.data.answerVersions) {
+                            const versions = historyRes.data.answerVersions.map(v => ({
+                                id: v.versionId,
+                                version: `version ${v.versionName}`,
+                                date: new Date(v.modifiedAt).toLocaleString(),
+                                content: ''
+                            }));
+                            setHistory(prev => ({
+                                ...prev,
+                                [activeTab]: {
+                                    items: versions,
+                                    nextVersion: versions.length + 1
+                                }
+                            }));
+                            if (versions.length > 0) {
+                                setCurrentVersionId(versions[versions.length - 1].id);
+                            }
+                        }
+                    } catch (hErr) { console.error("히스토리 재조회 실패", hErr); }
+                }
+
+                toast.success('자소서 수정이 완료되었습니다.');
+                setBaekguQuery(''); // 질문창 초기화
+            }
+
+        } catch (error) {
+            console.error("Revision failed:", error);
+            setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, isAnalyzing: false } : q));
+            const errorCode = error.response?.data?.errorCode;
+            if (errorCode === 'USER_NOT_FOUND') {
+                toast.error("유저 정보를 찾을 수 없습니다.");
+            } else {
+                toast.error("자소서 수정에 실패했습니다.");
+            }
+        }
     };
 
     const handleSave = async () => {
@@ -299,9 +465,6 @@ const CoverLetterWrite = () => {
             await updateAnswerContent(coverLetterId, activeTab, currentVersionId, activeQ.answer);
             toast.success("성공적으로 저장되었습니다.");
 
-            // 마지막 수정 시간 업데이트
-            setModifiedAt(new Date().toISOString());
-
             setHistory(prev => {
                 const qHistory = prev[activeTab];
                 if (!qHistory) return prev;
@@ -316,9 +479,42 @@ const CoverLetterWrite = () => {
         }
     };
 
-    const handleDeleteVersion = (e, index) => {
+    const handleDeleteVersion = async (e, versionId) => {
         e.stopPropagation();
-        alert('삭제 기능은 백엔드 준비 중입니다.');
+        if (!window.confirm('정말 이 버전을 삭제하시겠습니까?')) return;
+
+        try {
+            await deleteAnswerVersion(coverLetterId, activeTab, versionId);
+
+            // UI 업데이트: 히스토리 목록에서 제거
+            setHistory(prev => {
+                const qHistory = prev[activeTab];
+                if (!qHistory) return prev;
+
+                const newItems = qHistory.items.filter(item => item.id !== versionId);
+                return { ...prev, [activeTab]: { ...qHistory, items: newItems } };
+            });
+
+            // 현재 보고 있던 버전이 삭제된 경우 처리
+            if (currentVersionId === versionId) {
+                // 남은 버전 중 가장 마지막 버전 로드, 없으면 초기화
+                setHistory(prev => {
+                    const remaining = prev[activeTab]?.items || [];
+                    if (remaining.length > 0) {
+                        const lastVer = remaining[remaining.length - 1];
+                        loadVersionDetail(lastVer.id);
+                    } else {
+                        setCurrentVersionId(null);
+                        setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, answer: '' } : q));
+                    }
+                    return prev;
+                });
+            }
+            toast.success("버전이 삭제되었습니다.");
+        } catch (error) {
+            console.error("Failed to delete version:", error);
+            toast.error("삭제에 실패했습니다.");
+        }
     };
 
     const selectedRepoName = analyzedRepos.find(r => r.id === selectedRepoId)?.name || '레포 선택';
@@ -490,7 +686,15 @@ const CoverLetterWrite = () => {
                                                 <p className="font-bold text-sm text-gray-800">{h.version}</p>
                                                 <p className="text-xs text-gray-400 mt-0.5">{h.date}</p>
                                             </div>
-                                            {/* Deletion withheld until backend ready */}
+                                            <button
+                                                onClick={(e) => handleDeleteVersion(e, h.id)}
+                                                className="opacity-0 group-hover:opacity-100 p-1.5 text-gray-400 hover:text-red-500 transition-all"
+                                                title="버전 삭제"
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                                </svg>
+                                            </button>
                                         </div>
                                     ))
                                 )}

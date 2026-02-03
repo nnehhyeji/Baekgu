@@ -48,7 +48,7 @@ const Dropdown = ({
 
             {/* 드롭다운 메뉴 */}
             {isOpen && (
-                <div className="absolute top-full left-0 mt-2 w-32 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50 flex flex-col items-center">
+                <div className="absolute top-full left-0 mt-2 w-full bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50 flex flex-col items-center">
                     {options.map((option) => (
                         <button
                             key={option}
