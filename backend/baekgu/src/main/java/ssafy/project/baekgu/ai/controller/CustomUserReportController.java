@@ -43,7 +43,7 @@ public class CustomUserReportController {
     public SuccessResponse startAnalysis(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @ModelAttribute @Valid MultiAnalysisRequestDto requestDto,
-            @RequestPart("portfolio") MultipartFile portfolio
+            @RequestPart(value = "portfolio", required = false) MultipartFile portfolio
     ) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         Long reportId = customUserReportService.triggerAnalysis(userId, requestDto, portfolio);
