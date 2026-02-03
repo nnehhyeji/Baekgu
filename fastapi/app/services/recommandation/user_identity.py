@@ -11,7 +11,8 @@ GMS_GEMINI_BASE_URL = os.getenv("GMS_GEMINI_BASE_URL")
 async def run_multi_repo_identity_analysis(
         owner_list: list, 
         repo_list: list,
-        user_input_list: list, # 각 레포별 사용자 요청사항 리스트
+        user_input_list: list,
+        position_list: list, 
     ) -> str:
     """
     DB 데이터와 각 레포별 사용자 요청사항을 결합하여 유저 정체성을 생성합니다.
@@ -19,8 +20,8 @@ async def run_multi_repo_identity_analysis(
     db = SessionLocal()
     try:
         repo_data_summary = {}
-        # zip을 사용하여 owner, repo, user_input을 한 번에 매칭
-        for i, (owner, repo_name, u_input) in enumerate(zip(owner_list[:3], repo_list[:3], user_input_list[:3]), 1):
+        # zip을 사용하여 owner, repo, user_input, position을 한 번에 매칭
+        for i, (owner, repo_name, u_input, position) in enumerate(zip(owner_list[:3], repo_list[:3], user_input_list[:3], position_list[:3]), 1):
             ana = db.query(SingleAnalysis).filter(
                 SingleAnalysis.owner == owner,
                 SingleAnalysis.repo == repo_name
@@ -31,7 +32,8 @@ async def run_multi_repo_identity_analysis(
                     "subject": ana.project_subject,
                     "frameworks": ana.frameworks,
                     "features": [f.feature_name for f in ana.features],
-                    "user_focus_point": u_input  # 사용자가 강조하고 싶었던 분석 포인트 추가
+                    "user_focus_point": u_input,
+                    "position": position
                 }
             else:
                 repo_data_summary[f"repo{i}"] = "분석 데이터 없음"
@@ -64,6 +66,7 @@ async def run_multi_repo_identity_analysis(
 - "잘한다", "우수하다" 같은 추상적 표현 ❌
 - 사용 기술, 역할 범위, 문제 해결 방식이 드러나야 함
 - 자기소개 말투 ❌ / 분석 리포트 말투 ⭕
+- 특정 프레임워크가 사용되었다는 이유만으로 해당 개발자의 주력 직무를 단정하지 말 것
 
 ---
 

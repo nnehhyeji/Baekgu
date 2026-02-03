@@ -142,7 +142,7 @@ async def handle_analysis_orchestration(
         # 2. 백그라운드 워커 호출 (인자 전달 순서 확인)
         background_tasks.add_task(
             _analysis_pipeline_worker, 
-            user_id, report_id, owner_list, repo_list, user_input_list, access_token, missing_tasks, portfolio_path
+            user_id, report_id, owner_list, repo_list, user_input_list, access_token, position_list, missing_tasks, portfolio_path
         )
 
         status_msg = f"{len(missing_tasks)}개의 신규 레포 분석 및 리포트 생성을 시작합니다." if missing_tasks else "기존 분석 데이터를 기반으로 리포트 생성을 시작합니다."
@@ -159,7 +159,7 @@ async def handle_analysis_orchestration(
 # ==========================
 async def _analysis_pipeline_worker(
     user_id, report_id, owner_list, repo_list, user_input_list, 
-    access_token, missing_tasks, portfolio_path
+    access_token, position_list, missing_tasks, portfolio_path
 ):
     db = SessionLocal()
     repo_paths = [os.path.join(BASE_REPO_DIR, o, r) for o, r in zip(owner_list, repo_list)]
@@ -170,7 +170,7 @@ async def _analysis_pipeline_worker(
         if missing_tasks:
             total_missing = len(missing_tasks)
             for i, (owner, repo_name, user_input, position, framework) in enumerate(missing_tasks):
-                run_github_single_analysis(
+                await run_github_single_analysis(
                     owner=owner, repo=repo_name, user_input=user_input, 
                     user_id=user_id, position=position, framework=framework, access_token=access_token
                 )
@@ -197,42 +197,46 @@ async def _analysis_pipeline_worker(
         await notify_spring(report_id, 60, "PROCESSING")
 
         # [Step 3] Github 데이터 로드
-        analyses = []
-        for o, r in zip(owner_list, repo_list):
-            ana = db.query(SingleAnalysis).filter(SingleAnalysis.owner == o, SingleAnalysis.repo == r).first()
-            if ana: analyses.append(ana)
+        repo_data_prepared = {}
+        analysis_ids = []
+        valid_position_list = []
         
-        if not analyses and portfolio_data_str == "(제공되지 않음)":
+        repo_idx = 1
+        for o, r, pos in zip(owner_list, repo_list, position_list):
+            ana = db.query(SingleAnalysis).filter(SingleAnalysis.owner == o, SingleAnalysis.repo == r).first()
+            if ana:
+                analysis_ids.append(ana.id)
+                valid_position_list.append(pos)
+                repo_data_prepared[f"repo{repo_idx}"] = {
+                    "project_subject": ana.project_subject,
+                    "frameworks": ana.frameworks,
+                    "improvement_suggestions": ana.improvement_suggestions,
+                    "collaboration_style": ana.collaboration_style,
+                    "core_features": [
+                        {
+                            "feature_name": f.feature_name, 
+                            "feature_description": f.feature_description,
+                            "implementation_method": f.implementation_method,
+                            "job_value": f.job_value
+                        } for f in ana.features
+                    ]
+                }
+                repo_idx += 1
+        
+        if not analysis_ids and portfolio_data_str == "(제공되지 않음)":
             await notify_spring(report_id, 0, "FAILED")
             return
 
-        analysis_ids = [a.id for a in analyses]
-        repo_data_prepared = {}
-        for i, ana in enumerate(analyses, 1):
-            repo_data_prepared[f"repo{i}"] = {
-                "project_subject": ana.project_subject,
-                "frameworks": ana.frameworks,
-                "improvement_suggestions": ana.improvement_suggestions,
-                "collaboration_style": ana.collaboration_style,
-                "core_features": [
-                    {
-                        "feature_name": f.feature_name, 
-                        "feature_description": f.feature_description,
-                        "implementation_method": f.implementation_method,
-                        "job_value": f.job_value
-                    } for f in ana.features
-                ]
-            }
-
         # [Step 4] AI 통합 분석
         print(f"📊 [Worker] 통합 분석 시작...")
-        user_identity_result = await run_multi_repo_identity_analysis(owner_list, repo_list, user_input_list)
+        user_identity_result = await run_multi_repo_identity_analysis(owner_list, repo_list, user_input_list, position_list)
         await notify_spring(report_id, 80, "PROCESSING")
         
         final_result = await multi_analysis(
             user_id=str(user_id), 
             repo_data=repo_data_prepared, 
-            portfolio_data=portfolio_data_str 
+            position_list=valid_position_list,
+            portfolio_data=portfolio_data_str
         )
         await notify_spring(report_id, 95, "PROCESSING")
 

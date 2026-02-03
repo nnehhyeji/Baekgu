@@ -6,7 +6,7 @@ from app.services.single_analysis.single_analysis_method import safe_json_loads
 GMS_BASE_URL = os.getenv("GMS_GEMINI_BASE_URL")
 GMS_API_KEY = os.getenv("GMS_API_KEY")
 
-async def multi_analysis(user_id: str, repo_data: dict, portfolio_data: str = "(제공되지 않음)"):
+async def multi_analysis(user_id: str, repo_data: dict, position_list: list, portfolio_data: str = "(제공되지 않음)"):
     """
     내부용: 여러 레포의 데이터를 종합하여 채용 관점의 역량 데이터(JSON) 추출
     """
@@ -21,6 +21,11 @@ async def multi_analysis(user_id: str, repo_data: dict, portfolio_data: str = "(
     repo2_analysis_text = format_repo_data(repo_data.get("repo2"))
     repo3_analysis_text = format_repo_data(repo_data.get("repo3"))
     portfolio_text = portfolio_data
+
+    # 각 레포지토리의 포지션 정보 (제공되지 않은 경우 "N/A")
+    repo1_pos = position_list[0] if len(position_list) > 0 else "N/A"
+    repo2_pos = position_list[1] if len(position_list) > 1 else "N/A"
+    repo3_pos = position_list[2] if len(position_list) > 2 else "N/A"
 
     # 프롬프트 구성: 각 레포 데이터에 포함된 user_intent(사용자 요청)를 AI가 인지하도록 설계
     prompt = f"""
@@ -64,13 +69,13 @@ async def multi_analysis(user_id: str, repo_data: dict, portfolio_data: str = "(
 
 ## 입력
 
-[repo1 분석 결과]
+[repo1 분석 결과 (Position: {repo1_pos})]
 {repo1_analysis_text}
 
-[repo2 분석 결과]
+[repo2 분석 결과 (Position: {repo2_pos})]
 {repo2_analysis_text}
 
-[repo3 분석 결과]
+[repo3 분석 결과 (Position: {repo3_pos})]
 {repo3_analysis_text}
 
 [포트폴리오 구조화 요약]
