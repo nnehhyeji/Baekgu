@@ -2,11 +2,9 @@ package ssafy.project.baekgu.ai.service;
 
 import org.springframework.data.domain.Pageable;
 import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
+import ssafy.project.baekgu.ai.dto.request.CustomUserReportNameUpdateRequestDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
-import ssafy.project.baekgu.ai.dto.response.CustomUserReportAnalysisReasonResponseDto;
-import ssafy.project.baekgu.ai.dto.response.CustomUserReportListResponseDto;
-import ssafy.project.baekgu.ai.dto.response.CustomUserReportStatusResponse;
-import ssafy.project.baekgu.ai.dto.response.RecommendJobPostingListResponseDto;
+import ssafy.project.baekgu.ai.dto.response.*;
 
 public interface CustomUserReportService {
 
@@ -17,6 +15,8 @@ public interface CustomUserReportService {
     CustomUserReportListResponseDto getCustomUserReportList(Long userId, Pageable pageable);
 
     void deleteCustomUserReportById(Long userId, Long customUserReportId);
+
+    CustomUserReportNameUpdateResponseDto updateCustomUserReportNameById(Long userId, Long customUserReportId, CustomUserReportNameUpdateRequestDto customUserReportNameUpdateRequestDto);
 
     void updateProgressFromAi(AnalysisCallbackDto analysisCallbackDto);
 

@@ -1,14 +1,91 @@
 import json
-from typing import Dict, Any
-from sqlalchemy.orm import Session
-from app.models import PostingQuestion, CustomUserReport, JobPosting
-from app.services.coverletter.ai_utills import call_llm
+import time
+import re
+import os
+from openai import OpenAI
+from typing import Dict, Any, Optional
+from sqlalchemy.orm import Session, joinedload
+from app.models import PostingQuestion, JobPosting, SingleAnalysis, CoreFeature
+from app.services.coverletter.ai_utills import to_compact_text
 
-async def generate_single_coverletter(
+def get_client() -> OpenAI:
+    api_key = os.getenv("GMS_API_KEY") or os.getenv("OPENAI_API_KEY")
+    base_url = os.getenv("GMS_GPT_BASE_URL")
+    if not api_key:
+        raise RuntimeError("API KEY가 없습니다.")
+    return OpenAI(api_key=api_key, base_url=base_url)
+
+client = get_client()
+
+def strip_code_fences(text: str) -> str:
+    text = text.strip()
+    text = re.sub(r"^```[a-zA-Z]*\s*", "", text)
+    text = re.sub(r"\s*```$", "", text)
+    return text.strip()
+
+def call_llm(
+    prompt: str,
+    model: str = "gpt-4o",
+    temperature: Optional[float] = 0.2,
+    max_output_tokens: int = 1200,
+    retries: int = 3
+) -> str:
+    last_err = None
+    for i in range(retries):
+        try:
+            kwargs = {
+                "model": model,
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": max_output_tokens,
+            }
+            if temperature is not None:
+                kwargs["temperature"] = temperature
+
+            resp = client.chat.completions.create(**kwargs)
+            return strip_code_fences(resp.choices[0].message.content or "")
+        except Exception as e:
+            last_err = e
+            msg = str(e)
+            if "429" in msg or "timeout" in msg or "temporarily" in msg:
+                time.sleep(1.5 * (2 ** i))
+                continue
+            if "temperature" in msg and "Unsupported" in msg:
+                temperature = None
+                continue
+            raise
+    raise RuntimeError(f"LLM 호출 실패: {last_err}")
+
+def count_chars(text: str) -> int:
+    return len(text)
+
+def enforce_length_via_llm(text: str, limit_chars: int) -> str:
+    if count_chars(text) <= limit_chars:
+        return text
+
+    prompt = f"""
+너는 자소서 문장 다듬기 AI다.
+아래 초안을 의미를 유지한 채로 {limit_chars}자 이내로 줄여라.
+
+규칙:
+- 글자 수를 줄이되, 문장 흐름이 끊기지 않고 내용이 잘리지 않게 마무리
+- 군더더기 제거
+- 한국어 문장만 출력
+- 반드시 {limit_chars}자 이내, {limit_chars-100}자 이상
+
+[초안]
+{text}
+""".strip()
+
+    shortened = call_llm(prompt, temperature=0.2, max_output_tokens=800)
+    print('자소서 글자 수 줄이기 진행')
+    return shortened[:limit_chars] if count_chars(shortened) > limit_chars else shortened
+
+def generate_single_coverletter(
     db: Session, 
     user_id: int, 
     posting_id: int, 
-    question_id: int
+    question_id: int,
+    analysis_id: int
 ) -> Dict[str, Any]:
     """특정 문항 ID를 기반으로 자소서 초안을 생성합니다."""
 
@@ -24,70 +101,117 @@ async def generate_single_coverletter(
     # relationship("JobPosting")을 통해 공고 정보 접근
     posting = question_entry.job_posting
     
-    # 2. 유저 최신 리포트 조회
-    user_report = db.query(CustomUserReport).filter(
-        CustomUserReport.user_id == user_id
-    ).order_by(CustomUserReport.created_at.desc()).first()
+    # 2. SingleAnalysis(분석 리포트) 조회 (features까지 함께 로드)    
+    analysis_result = db.query(SingleAnalysis).options(
+        joinedload(SingleAnalysis.features)  # CoreFeature 데이터를 미리 로딩
+    ).filter(
+        SingleAnalysis.id == analysis_id,
+        SingleAnalysis.user_id == user_id 
+    ).first()
     
-    if not user_report:
-        raise ValueError(f"유저 {user_id}의 분석 리포트가 없습니다. 먼저 레포지토리 분석을 진행해 주세요.")
+    if not analysis_result:
+        raise ValueError(f"ID {analysis_id}에 해당하는 분석 리포트를 찾을 수 없거나 권한이 없습니다.")    
 
     # 3. 데이터 정리
     company_name = posting.company_name
     job_role = posting.job_role
     question_text = question_entry.question_text
     max_limit = question_entry.max_chars if question_entry.max_chars and question_entry.max_chars > 0 else 1000
+    c_analysis = posting.company_analysis if posting.company_analysis else "정보 없음"
+    c_trend = posting.recent_trend if posting.recent_trend else "정보 없음"
+    company_ctx = to_compact_text((
+        f"- 기업 분석 요약: {c_analysis}\n"
+        f"- 최근 업계 트렌드: {c_trend}"
+    ), max_chars=8000)    
+
+    frameworks_str = ", ".join(analysis_result.frameworks) if isinstance(analysis_result.frameworks, list) else str(analysis_result.frameworks)
+    features_text_list = []
+    for idx, feature in enumerate(analysis_result.features, 1):
+        f_text = (
+            f"{idx}. 기능명: {feature.feature_name}\n"
+            f"  - 설명: {feature.feature_description}\n"
+            f"  - 구현 방식: {feature.implementation_method}\n"
+            f"  - 직무적 가치(어필 포인트): {feature.job_value}"
+        )
+        features_text_list.append(f_text)    
+    features_context = "\n".join(features_text_list)
+    user_ctx = to_compact_text((f"""
+1. 프로젝트 개요
+- 주제: {analysis_result.project_subject}
+- 주요 언어/기술: {analysis_result.language}, {frameworks_str}
+- 레포지토리: {analysis_result.repo}
+2. 개발 스타일 및 역량
+- 협업 스타일: {analysis_result.collaboration_style}
+- 개선 제안 및 성찰: {analysis_result.improvement_suggestions}
+3. 핵심 기능 상세 구현 내용
+{features_context}
+    """.strip()),max_chars=9000)
+
 
     # 4. 프롬프트 구성 (원본 스크립트 로직 이식)
-    main_prompt = f"""
+    prompt = f"""
 너는 '자소서 초안 + 키워드 추출 AI'다.
-제공된 [기업 분석], [유저 분석], [직무]를 근거로 자소서 답변 초안과 핵심 키워드를 도출하라.
+
+목표:
+- 제공된 [기업 분석], [유저 분석], [직무]를 근거로
+- 문항에 대한 자소서 답변 초안과 이 문항에서 강점으로 활용하기 좋은 핵심 키워드를 함께 도출하라.
 
 ---
-## 출력 형식 (반드시 JSON으로만 응답)
+
+## 출력 형식 (중요)
+반드시 JSON 형식으로만 출력하라.
+아래 4개의 키만 포함해야 한다.
+
+- company: 문자열
+- question: 문자열
+- keywords: 문자열 배열
+- content: 문자열
+
+예시:
 {{
   "company": "{company_name}",
   "question": "{question_text}",
-  "keywords": ["핵심키워드1", "핵심키워드2"],
-  "content": "자소서 본문 내용..."
+  "keywords": ["키워드1", "키워드2"],
+  "content": "자소서 본문..."
 }}
 
-## content 작성 규칙
-- 한국어로 작성
-- 공백 포함 {max_limit}자 이내 (반드시 최소 {max(0, max_limit-100)}자 이상)
-- 기업 일반론을 지양하고 [기업 분석]의 구체적 트렌드와 연결
-- 유저 경험은 [유저 분석] 내 프로젝트 경험 중 1~2개만 구체적으로 활용
-
 ---
-[지원 정보]
-회사명: {company_name}
-직무: {job_role}
-문항: {question_text}
 
-[기업 분석 및 트렌드]
-{posting.company_analysis}
-{posting.recent_trend}
-
-[유저 역량 분석]
-- 핵심 기술: {json.dumps(user_report.core_skills, ensure_ascii=False)}
-- 프로젝트 요약: {json.dumps(user_report.project_experience_summary, ensure_ascii=False)}
-- 유저 정체성: {user_report.user_identity}
+## content 작성 규칙
+- 한국어
+- 공백 포함 {max_limit}자 이내로 작성하되, 반드시 최소 {max_limit-100}자 이상 작성하라.
+- 기업 일반론 금지 → 기업 분석과 직접 연결
+- 경험은 1~2개만 사용
+- 본문만 출력
+---
+## keywords 작성 규칙
+- 2~4개
+- 이 문항에서 어필 가능한 키워드
+- 추상적 성격 키워드 금지
+- 유저 분석에서 근거가 확인되는 것만 사용
+---
+[회사명]
+{company_name}
+[문항]
+{question_text}
+[기업 분석]
+{company_ctx}
+[유저 분석]
+{user_ctx}
+[직무]
+{job_role}
 """.strip()
 
     # 5. AI 호출 및 결과 파싱
-    raw_res = await call_llm(main_prompt)
+    raw = call_llm(prompt, temperature=0.2, max_output_tokens=1200)
+
     try:
-        parsed = json.loads(raw_res)
+        parsed = json.loads(raw)
     except json.JSONDecodeError:
-        raise ValueError(f"AI가 올바른 JSON 형식을 반환하지 않았습니다: {raw_res}")
+        raise ValueError(f"AI가 올바른 JSON 형식을 반환하지 않았습니다: {raw}")
 
     content = parsed.get("content", "")
-
-    # 6. 글자 수 보정 로직 (enforce_length_via_llm)
-    if len(content) > max_limit:
-        print(f"📏 글자 수 초과({len(content)}자), 줄이기 진행...")
-        shorten_prompt = f"아래 자소서의 의미를 유지하며 반드시 {max_limit}자 이내로 줄여라:\n\n{content}"
-        content = await call_llm(shorten_prompt, max_tokens=max_limit + 200)
+    content = enforce_length_via_llm(content, max_limit)
 
     return {
         "company": company_name,
@@ -97,4 +221,3 @@ async def generate_single_coverletter(
         "char_count": len(content),
         "max_limit": max_limit
     }
-
