@@ -72,8 +72,8 @@ SKILL_SYNONYMS = {
         "전처리", "데이터 정제", "데이터 처리", "데이터 가공",
         "파생 변수", "스케일링", "정규화"
     ],
-    "modeling": [
-        "machine learning", "ml", "머신러닝",
+    "ml_modeling": [
+        "machine learning", "modeling", "머신러닝",
         "모델링", "모델 학습", "scikit-learn", "xgboost", "lightgbm"
     ],
     "model_evaluation": ["accuracy", "precision", "recall", "f1", "f1-score", "모델 평가", "성능 평가"],
