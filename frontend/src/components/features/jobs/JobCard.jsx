@@ -31,7 +31,7 @@ const JobCard = ({ job, onClick }) => {
 
         {/* 공고 제목 */}
         <p className="text-[15px] font-medium text-gray-600 line-clamp-1">
-          {job.title}
+          {job.jobTitle}
         </p>
 
         {/* 태그 / 메타 정보 (지역 & 경력) */}
