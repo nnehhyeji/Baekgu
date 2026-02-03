@@ -40,7 +40,6 @@ public class BlackListServiceImpl implements BlackListService {
     public void reportInvalidAccess(User user) {
         if (user == null || user.getId() == null) return;
 
-        // 1. ID 기반 위반 카운트 키 설정 (IP 사용 중단)
         String key = Commons.VIOLATION_PREFIX + user.getId();
         Long count = redisTemplate.opsForValue().increment(key);
 
@@ -48,15 +47,16 @@ public class BlackListServiceImpl implements BlackListService {
         MDC.put("user_email", user.getEmail());
         MDC.put("violation_count", String.valueOf(count));
 
-        // 2. 만료 시간 설정 (최초 위반 시)
         if (count != null && count == 1) {
             redisTemplate.expire(key, Commons.BAN_WINDOW_MINUTES, TimeUnit.MINUTES);
         }
 
-        // 3. 로그 정보 준비
-        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        String requestUri = (attributes != null) ? attributes.getRequest().getRequestURI() : "UNKNOWN";
+        log.warn("[SECURITY VIOLATION] Status: [DETECTED], User: [{}], IP: [{}], URI: [{}], Count: [{}/{}]",
+                user.getNickname(),
+                MDC.get("user_ip"),
+                MDC.get("request_uri"),
+                count,
+                Commons.MAX_ATTEMPTS);
 
         // 4. 임계치 도달 시 즉시 차단 및 예외 발생
         if (count != null && count >= Commons.MAX_ATTEMPTS) {
@@ -64,17 +64,6 @@ public class BlackListServiceImpl implements BlackListService {
             throw new CustomException("차단된 사용자입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
         }
 
-        // 5. 실시간 보안 로그 출력 (Slack 전송 대상)
-        log.warn("""
-                        🚨 [SECURITY VIOLATION DETECTED]
-                        - Time     : {}
-                        - API      : {}
-                        - User PK  : {}
-                        - Nickname : {}
-                        - Email    : {}
-                        - Count    : {}/{}
-                        """,
-                now, requestUri, user.getId(), user.getNickname(), user.getEmail(), count, Commons.MAX_ATTEMPTS);
     }
 
     @Override

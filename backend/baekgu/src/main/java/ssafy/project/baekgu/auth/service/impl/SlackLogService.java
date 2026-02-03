@@ -59,29 +59,4 @@ public class SlackLogService {
 
         restTemplate.postForEntity(webhookUrl, body, String.class);
     }
-
-//    public void sendSlackMessage(ILoggingEvent event) {
-//        String level = event.getLevel().toString();
-//        String message = event.getFormattedMessage();
-//        String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-//        String uri = MDC.get("request_uri");
-//
-//        Map<String, Object> body = new HashMap<>();
-//        List<Map<String, Object>> attachments = new ArrayList<>();
-//        Map<String, Object> attachment = new HashMap<>();
-//
-//        attachment.put("color", level.equals("ERROR") ? "#FF0000" : "#FFCC00"); // 에러는 빨강, 경고는 노랑
-//        attachment.put("title", "🚨 [" + level + "] 백구 서비스 로그 발생");
-//
-//        StringBuilder sb = new StringBuilder();
-//        sb.append("*발생 시간:* ").append(time).append("\n");
-//        sb.append("*요청 URI:* ").append(uri != null ? uri : "N/A").append("\n");
-//        sb.append("*로그 내용:* \n```").append(message).append("```");
-//
-//        attachment.put("text", sb.toString());
-//        attachments.add(attachment);
-//        body.put("attachments", attachments);
-//
-//        restTemplate.postForEntity(webhookUrl, body, String.class);
-//    }
 }

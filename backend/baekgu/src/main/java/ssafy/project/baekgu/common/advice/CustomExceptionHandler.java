@@ -1,6 +1,7 @@
 package ssafy.project.baekgu.common.advice;
 
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -19,12 +20,21 @@ import java.util.Objects;
 public class CustomExceptionHandler {
 
     @ExceptionHandler(CustomException.class)
-    public ResponseEntity<ErrorResponse> handleCustomException(CustomException e) {
-        log.error("[CUSTOM ERROR] {} - {}", e.getErrorCode().getErrorCode(), e.getMessage(), e);
+    public ResponseEntity<ErrorResponse> handleCustomException(Exception e) {
+        // 1. MDC에서 슬랙용으로 모았던 데이터들 추출
+        String uri = MDC.get("request_uri");
+        String ip = MDC.get("user_ip");
+        String nickname = MDC.get("user_nickname");
+        String email = MDC.get("user_email");
 
-        ErrorCode errorCode = e.getErrorCode();
-        return ResponseEntity.status(errorCode.getHttpStatusCode())
-            .body(new ErrorResponse(errorCode.getErrorCode(), e.getMessage(), e.getData()));
+        // 2. [핵심] ELK 수집을 위해 구조화된 형태로 로그 출력
+        // 이렇게 찍어야 Logstash의 GROK 필터나 JSON 파서가 데이터를 잘 쪼갤 수 있습니다.
+        log.error("[UNEXPECTED ERROR] URI: [{}], IP: [{}], User: [{}({})], Message: {}",
+                uri, ip, nickname, email, e.getMessage(), e);
+
+        ErrorCode code = ErrorCode.INTERNAL_SERVER_ERROR;
+        return ResponseEntity.status(code.getHttpStatusCode())
+                .body(new ErrorResponse(code.getErrorCode(), e.getLocalizedMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
