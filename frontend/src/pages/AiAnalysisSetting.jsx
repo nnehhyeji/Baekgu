@@ -32,6 +32,25 @@ const AiAnalysisSetting = () => {
 
     const [isSubmitting, setIsSubmitting] = useState(false); // 로딩 상태
 
+    // 1. 사라졌던 파일 상태 복구
+    const [attachedFile, setAttachedFile] = useState(null);
+
+    // 2. 파일 선택 핸들러 복구
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            if (file.type !== 'application/pdf') {
+                toast.error('PDF 파일만 업로드 가능합니다.');
+                return;
+            }
+            if (file.size > 50 * 1024 * 1024) {
+                toast.error('파일 크기는 50MB 이하여야 합니다.');
+                return;
+            }
+            setAttachedFile(file);
+        }
+    };
+
     // 옵션 정의
     const positionOptions = [
         { value: 'backend', label: 'Backend' },
@@ -87,16 +106,7 @@ const AiAnalysisSetting = () => {
 
 
     const handleNext = async () => {
-        // 유효성 검사 및 데이터 수집
-        // User 명세에 따라 JSON Body로 전송
-        const requestBody = {
-            owner_list: [],
-            repo_list: [],
-            user_input_list: [],
-            position_list: [],
-            framework_list: []
-        };
-
+        // 유효성 검사 로직
         for (const repo of selectedRepos) {
             const config = configs[repo.id];
             if (!config.position) {
@@ -107,40 +117,40 @@ const AiAnalysisSetting = () => {
                 alert(`'${repo.name}'의 프레임워크를 선택해주세요.`);
                 return;
             }
-
-            // 데이터 수집 및 안전한 파싱
-            let owner = '';
-            let repoName = repo.name;
-
-            if (repo.name.includes('/')) {
-                const parts = repo.name.split('/');
-                if (parts.length >= 2) {
-                    owner = parts[0];
-                    repoName = parts[1];
-                }
-            }
-
-            // JSON 배열에 추가
-            requestBody.owner_list.push(owner);
-            requestBody.repo_list.push(repoName);
-            requestBody.user_input_list.push(config.description || '');
-            requestBody.position_list.push(config.position);
-            requestBody.framework_list.push(config.framework);
         }
 
         setIsSubmitting(true);
         try {
-            await requestAiAnalysis(requestBody);
+            // FormData 객체 생성
+            const formData = new FormData();
 
-            toast.success("분석 요청이 완료되었습니다. 목록 화면으로 이동합니다.");
+            // 각 리스트를 순회하며 FormData에 개별적으로 추가 (백엔드 @ModelAttribute List<String> 바인딩 지원)
+            selectedRepos.forEach(repo => {
+                const config = configs[repo.id];
+                const [owner, repoName] = repo.name.includes('/') ? repo.name.split('/') : ['', repo.name];
+
+                formData.append('owner_list', owner);
+                formData.append('repo_list', repoName);
+                formData.append('user_input_list', config.description || '');
+                formData.append('position_list', config.position);
+                formData.append('framework_list', config.framework);
+            });
+
+            // 파일이 있다면 추가 (키 이름: portfolio)
+            if (attachedFile) {
+                formData.append('portfolio', attachedFile);
+            }
+
+            // API 호출
+            await requestAiAnalysis(formData);
+
+            toast.success("분석 요청이 완료되었습니다.");
             navigate('/ai-reports');
 
         } catch (error) {
             console.error("분석 요청 실패:", error);
-
             const errorMessage = error.response?.data?.message || "분석 요청 중 오류가 발생했습니다.";
 
-            // 상세 에러 핸들링
             if (error.response?.status === 400) {
                 toast.error(`입력 정보를 다시 확인해주세요.`);
             } else if (error.response?.status === 500) {
@@ -331,6 +341,31 @@ const AiAnalysisSetting = () => {
                 </div>
 
 
+
+                {/* 4. PDF 업로드 UI 영역 (복구) */}
+                <div className="w-full flex flex-col gap-3">
+                    <label className="text-sm font-bold text-gray-700">추가 참고 자료 (Optional)</label>
+                    <div className="border border-dashed border-gray-300 p-6 flex flex-col items-center justify-center bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer relative">
+                        <input
+                            type="file"
+                            className="absolute inset-0 opacity-0 cursor-pointer"
+                            accept=".pdf"
+                            onChange={handleFileChange}
+                        />
+                        <div className="text-gray-400 mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                            </svg>
+                        </div>
+                        <p className="text-sm text-gray-500">
+                            {attachedFile ? (
+                                <span className="text-blue-600 font-medium">{attachedFile.name}</span>
+                            ) : (
+                                "분석에 참고할 기획서나 추가 문서(PDF)를 업로드하세요."
+                            )}
+                        </p>
+                    </div>
+                </div>
 
                 {/* 하단 버튼 */}
                 <div className="mt-8 mb-4 w-full flex justify-center">
