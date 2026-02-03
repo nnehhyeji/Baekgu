@@ -5,8 +5,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
 import ssafy.project.baekgu.ai.dto.request.CustomUserReportNameUpdateRequestDto;
@@ -100,7 +104,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     }
 
     @Override
-    public Long triggerAnalysis(Long userId, MultiAnalysisRequestDto requestDto) {
+    public Long triggerAnalysis(Long userId, MultiAnalysisRequestDto requestDto, MultipartFile portfolio) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
@@ -116,24 +120,38 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .customUserReportName(socialAccount.getUser().getNickname() + "_" + userId)
                 .user(user)
                 .build();
-        customUserReportRepository.save(report); // 일단 초기값들만 저장,
+        customUserReportRepository.save(report);
 
-        MultiAnalysisRequestDto finalDto = MultiAnalysisRequestDto.of(
-                userId,
-                socialAccount.getGithubAccessToken(),
-                requestDto,
-                report.getId()
-        );
+        MultipartBodyBuilder builder = new MultipartBodyBuilder();
+
+        builder.part("user_id", userId);
+        builder.part("report_id", report.getId() != null ? report.getId() : "");
+        builder.part("access_token", socialAccount.getGithubAccessToken() != null ? socialAccount.getGithubAccessToken() : "");
+
+        addListPart(builder, "owner_list", requestDto.getOwnerList());
+        addListPart(builder, "repo_list", requestDto.getRepoList());
+        addListPart(builder, "user_input_list", requestDto.getUserInputList());
+        addListPart(builder, "position_list", requestDto.getPositionList());
+        addListPart(builder, "framework_list", requestDto.getFrameworkList());
+
+        if (portfolio != null && !portfolio.isEmpty()) {
+            builder.part("portfolio", portfolio.getResource())
+                    .header("Content-Disposition", "form-data; name=\"portfolio\"; filename=\"" + portfolio.getOriginalFilename() + "\"");
+        } else {
+            builder.part("portfolio", "");
+        }
 
         fastApiWebClient.post()
                 .uri("/fastapi/v1/recommandation/")
-                .bodyValue(finalDto)
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(BodyInserters.fromMultipartData(builder.build()))
                 .retrieve()
                 .toBodilessEntity()
                 .subscribe();
 
         return report.getId();
     }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -253,6 +271,15 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .userIdentity(report.getUserIdentity())
                 .build();
     }
+
+    private void addListPart(MultipartBodyBuilder builder, String key, List<String> list) {
+        if (list == null || list.isEmpty()) {
+            builder.part(key, "");
+        } else {
+            list.forEach(value -> builder.part(key, value != null ? value : ""));
+        }
+    }
+
 
     private void saveGithubRepoLink(Long analysisId, User user) {
         if (analysisId == null) return;
