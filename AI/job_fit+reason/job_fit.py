@@ -7,53 +7,51 @@
 '''
 
 recruit = {
-      "job_role": "데이터사이언스",
+      "job_role": "홀딩스IT-Web개발(Front-end)",
       "job_info": [
-        "현업의 문서 기반 업무 프로세스를 분석하고 문제를 정의해 실제 개선으로 이어지는 실무 중심의 프로젝트 수행",
-        "스캔문서, PDF, 이미지 등 비정형 문서 데이터 수집, 정제 및 라벨링",
-        "Azure Document intelligence를 활용한 문서 처리 파이프라인 구성 및 테스트 지원",
-        "OCR 추출 정확도 평가 및 오류 유형 분석",
-        "문서 전처리 및 OCR 결과 후처리 가이드 제작 및 개선안 도출",
-        "프로젝트 산출물 정리 및 문서화, 내부 공유 세션 진행",
-        "정규 4년제 대학(학사) 재학/휴학/졸업자",
-        "Python 활용 능력 (기초 수준)",
-        "기술문서/리포트 작성 능력",
-        "책임감, 적극성, 긍정적 태도",
-        "빠르게 학습하고 적응하는 역량",
-        "문제해결력, 의사소통 역량",
-        "컴퓨터공학, 산업공학, 통계, 데이터사이언스 등 관련 전공자",
-        "VOCR/문서 처리 관련 경험",
-        "이미지 처리와 관련된 기초 경험",
-        "텍스트 후처리, 정규화 관련 경험",
-        "LLM, VLM 사용 경험",
-        "보험/금융 도메인에 대한 관심 또는 관련 경험"
+        "담당업무: 그룹사 영업전산 프로젝트 Front-end 개발",
+        "필수 조건: 학사 이상의 학위 소지자 (전산관련 학과 전공자 우대), React.js 및 Next.js 기반의 서비스 개발 가능자, RESTful API 연동 개발 가능자",
+        "우대조건: SSR/CSR 환경의 차이에 대한 이해 및 Next.js 최적화 경험, UX에 대한 관심이 많고 사용자 흐름을 고려한 화면 설계 경험"
       ]
 }
 
 
 
-
 ######
 project_experience_summary = [
-    "정형 및 비정형 데이터를 수집하여 분석용 데이터셋으로 정제 및 전처리",
-    "텍스트 데이터를 기반으로 임베딩 벡터를 생성하고 유사도 비교 로직 구현",
-    "머신러닝 모델 학습을 위한 Feature Engineering 및 데이터 분할 수행",
-    "간단한 분류 모델을 학습시키고 성능 지표(Accuracy, F1-score 등)를 통해 평가",
-    "모델 결과 및 데이터 분석 내용을 리포트로 정리하여 인사이트 도출"
+    "사용자 인증, 인가, 회원가입 및 로그인 기능 구현 (Spring Security, JWT)",
+    "실시간 데이터 전송 및 비동기 통신 구현 (SseEmitter)",
+    "데이터베이스 CRUD 작업 및 정렬 기능 구현 (Spring Data JPA, QueryDSL)",
+    "백엔드 서비스 로직 설계 및 구현",
+    "Nginx 설정 파일 생성 및 배포 자동화 경험",
+    "AWS 클라우드 환경 기반 서버 구축 및 관리 (EC2, RDS, S3)",
+    "데이터베이스 설계 및 HTTPS 통신 구축",
+    "Spring Security 및 Redis를 활용한 시스템 설계 및 구현",
+    "파일 업로드 기능 구현 (S3)",
+    "이메일 전송 기능 구현 (Spring Mail)",
+    "카테고리 관리 및 데이터 유효성 검사 기능 구현",
+    "CI/CD 파이프라인 구축 경험 (Jenkins, Docker)"
 ]
 
 user_skills = [
-    "Python",
-    "Pandas / NumPy",
-    "LLM",
-    "데이터 전처리 및 Feature Engineering",
-    "머신러닝 기초 (분류, 회귀)",
-    "모델 평가 지표 이해 (Accuracy, Precision, Recall, F1-score)",
-    "Scikit-learn",
-    "텍스트 데이터 처리 (Tokenization, Vectorization)",
-    "임베딩 기반 유사도 계산",
-    "기본적인 통계 분석",
-    "모델 결과 해석 및 리포트 작성"
+    "Java",
+    "Spring Boot",
+    "Spring Framework",
+    "Spring Data JPA",
+    "Jakarta EE",
+    "Spring Security",
+    "JWT",
+    "RESTful API",
+    "MySQL",
+    "Redis",
+    "QueryDSL",
+    "Swagger",
+    "Lombok",
+    "Nginx",
+    "AWS (EC2, RDS, S3)",
+    "Docker",
+    "Jenkins",
+    "Git"
 ]
 
 SKILL_SYNONYMS = {
@@ -218,7 +216,7 @@ SKILL_SYNONYMS = {
 
 
     "ml_modeling": [
-        "machine learning", "ml",
+        "machine learning", "modeling",
         "머신러닝",
         "모델링", "모델 학습",
         "scikit-learn", "xgboost", "lightgbm"
@@ -405,13 +403,19 @@ def extract_required_skills(job_text_list: List[str]) -> Set[str]:
 # =====================================================
 # 적합도 점수 계산
 # =====================================================
+CORE_ROLE_SKILLS = {
+    "backend",
+    "frontend"
+}
+
 def calculate_fit_score(
     user_skill_set: Set[str],
     job_required_skill_set: Set[str]
 ) -> float:
-    # 1. IT 직무가 아닐 가능성 컷
+    # 1. IT 직무 아님 컷 (단, 핵심 직무 시그널은 예외)
     if len(job_required_skill_set) < 2:
-        return 0.0
+        if not (job_required_skill_set & CORE_ROLE_SKILLS):
+            return 0.0
 
     matched = user_skill_set & job_required_skill_set
     score = (len(matched) / len(job_required_skill_set)) * 100
