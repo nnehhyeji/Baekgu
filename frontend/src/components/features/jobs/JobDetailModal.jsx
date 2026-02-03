@@ -576,8 +576,15 @@ const JobDetailModal = ({ job, onClose }) => {
                                                 <p>로그인 후 AI 분석을 통한</p>
                                                 <p>맞춤 추천 정보를 받아보세요!</p>
                                             </div>
-                                        ) : recommendationInfo?.recommendation ? (
-                                            <p className="whitespace-pre-wrap">{recommendationInfo.recommendation}</p>
+                                        ) : recommendationInfo ? (
+                                            (recommendationInfo.score !== undefined && recommendationInfo.score < 60) ? (
+                                                <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
+                                                    <p>적합도가 낮아</p>
+                                                    <p>추천 사유를 생성하지 않습니다.</p>
+                                                </div>
+                                            ) : (
+                                                <p className="whitespace-pre-wrap">{recommendationInfo.recommendation}</p>
+                                            )
                                         ) : (
                                             <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
                                                 <p>AI분석 결과를 바탕으로 분석된</p>
