@@ -5,7 +5,7 @@ import os
 from openai import OpenAI
 from typing import Dict, Any, Optional
 from sqlalchemy.orm import Session, joinedload
-from app.models import PostingQuestion, JobPosting, SingleAnalysis, CoreFeature
+from app.models import CoverLetterQuestion, JobPosting, SingleAnalysis, CoreFeature
 from app.services.coverletter.ai_utills import to_compact_text
 
 def get_client() -> OpenAI:
@@ -89,21 +89,25 @@ def generate_single_coverletter(
 ) -> Dict[str, Any]:
     """특정 문항 ID를 기반으로 자소서 초안을 생성합니다."""
 
-    # 1. DB 데이터 조회 (문항 -> 공고 순으로 참조)
-    question_entry = db.query(PostingQuestion).filter(
-        PostingQuestion.id == question_id,
-        PostingQuestion.posting_id == posting_id
+    # 1. 자소서 문항 조회 (변경된 테이블 사용)
+    # 이미지의 'cover_letter_questions' 테이블에서 id로 조회
+    question_entry = db.query(CoverLetterQuestion).filter(
+        CoverLetterQuestion.id == question_id
     ).first()
     
     if not question_entry:
-        raise ValueError(f"ID {question_id}에 해당하는 문항이 해당 공고({posting_id})에 존재하지 않습니다.")
+        raise ValueError(f"ID {question_id}에 해당하는 자소서 문항을 찾을 수 없습니다.")
 
-    # relationship("JobPosting")을 통해 공고 정보 접근
-    posting = question_entry.job_posting
+    # 2. 공고 정보 조회 
+    # 문항 테이블이 공고와 직접 연결되어 있지 않을 수 있으므로, 인자로 받은 posting_id 활용
+    posting = db.query(JobPosting).filter(JobPosting.id == posting_id).first()
+
+    if not posting:
+        raise ValueError(f"ID {posting_id}에 해당하는 공고 정보를 찾을 수 없습니다.")    
     
-    # 2. SingleAnalysis(분석 리포트) 조회 (features까지 함께 로드)    
+    # 3. SingleAnalysis(분석 리포트) 조회 (features까지 함께 로드)    
     analysis_result = db.query(SingleAnalysis).options(
-        joinedload(SingleAnalysis.features)  # CoreFeature 데이터를 미리 로딩
+        joinedload(SingleAnalysis.features) 
     ).filter(
         SingleAnalysis.id == analysis_id,
         SingleAnalysis.user_id == user_id 
