@@ -219,5 +219,7 @@ def revise_coverletter(
     return {        
         "company": company_name,
         "question": question_text,
-        "content": revised_content
+        "content": revised_content,
+        "char_count": len(revised_content),
+        "max_limit": max_limit
     }
