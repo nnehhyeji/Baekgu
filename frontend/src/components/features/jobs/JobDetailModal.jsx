@@ -291,11 +291,19 @@ const JobDetailModal = ({ job, onClose }) => {
             if (userId) {
                 try {
                     const recRes = await getJobPostingRecommendation(job.id);
-                    if (recRes && recRes.data) {
-                        setRecommendationInfo(recRes.data);
+                    if (recRes && recRes.data && recRes.data.data) {
+                        setRecommendationInfo(recRes.data.data);
                     }
                 } catch (recError) {
-                    // 추천 정보 없을 수 있음
+                    // 추천 정보 없을 수 있음 or 400 에러 처리
+                    if (recError.response && recError.response.status === 400) {
+                        const errorCode = recError.response.data?.errorCode;
+                        if (errorCode === 'USER_NOT_FOUND') {
+                            console.warn("AI 추천 정보: 유저 데이터를 찾을 수 없습니다.");
+                        }
+                    } else {
+                        console.error("AI 추천 정보 조회 실패:", recError);
+                    }
                 }
             }
 
@@ -589,8 +597,24 @@ const JobDetailModal = ({ job, onClose }) => {
                                 </div>
                                 <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
                                     <div className="font-sans font-normal text-[16px] leading-[26px] tracking-[0.03em] text-gray-700 space-y-4 h-full">
-                                        {job.companyAnalysis ? (
-                                            <p>{job.companyAnalysis}</p>
+                                        {detailJob.companyAnalysis || detailJob.recentTrend ? (
+                                            <>
+                                                {detailJob.companyAnalysis && (
+                                                    <div className="mb-4">
+                                                        <h4 className="font-bold text-black mb-2">🏢 회사 한눈에 보기</h4>
+                                                        <p className="whitespace-pre-wrap">{detailJob.companyAnalysis}</p>
+                                                    </div>
+                                                )}
+
+                                                {detailJob.companyAnalysis && detailJob.recentTrend && <hr className="border-gray-200 my-4" />}
+
+                                                {detailJob.recentTrend && (
+                                                    <div>
+                                                        <h4 className="font-bold text-black mb-2">📈 최근 사업 동향</h4>
+                                                        <p className="whitespace-pre-wrap">{detailJob.recentTrend}</p>
+                                                    </div>
+                                                )}
+                                            </>
                                         ) : (
                                             <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
                                                 <p>기업 정보 요약이 없습니다.</p>
