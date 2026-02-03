@@ -25,8 +25,10 @@ import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.common.utils.PageInfo;
 import ssafy.project.baekgu.common.utils.SortInfo;
 import ssafy.project.baekgu.job.entity.JobPosting;
+import ssafy.project.baekgu.job.entity.RecommendationReason;
 import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
 import ssafy.project.baekgu.job.repository.JobPostingRepository;
+import ssafy.project.baekgu.job.repository.RecommendationReasonRepository;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
@@ -35,10 +37,7 @@ import ssafy.project.baekgu.user.repository.UserRepository;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -56,6 +55,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     private final SingleAnalysisRepository singleAnalysisRepository;
     private final GithubRepositoryRepo githubRepositoryRepo;
     private final BlackListService blackListService;
+    private final RecommendationReasonRepository recommendationReasonRepository;
 
 
     // 비 로그인 회원 - 단순 공고만 추출 -> 그냥DB에서 꺼내줌
@@ -64,69 +64,39 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     // GitHub사용자 [레포트 있음] - 추천 공고 추출 -> FAST API 호출
     // GitHub사용자 [레포트 2개이상 있음] - 추천 공고 최신 레포트 기반으로 추출 -> FAST API 호출
     @Override
-    public RecommendJobPostingListResponseDto getRecommendedJobPostings(Long userId, Long reportId, Pageable pageable) {
+    @Transactional(readOnly = true)
+    public RecommendJobPostingListResponseDto getRecommendedJobPostings(Long userId, Pageable pageable) {
 
-        List<Long> targetJasoseolIds = Collections.emptyList();
-        boolean isAiTarget = false;
+        Set<Long> bookmarkedJobIds = (userId != null)
+                ? jobBookmarkRepository.findBookmarkedJobPostingIdsByUserId(userId)
+                : Collections.emptySet();
 
-        if (userId != null) {
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new CustomException("해당 유저를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+        Optional<CustomUserReport> latestReport = customUserReportRepository.findTopByUserIdOrderByCreatedAtDesc(userId);
 
-            if (UserRole.GIT_USER.equals(user.getUserRole())) {
+        if (latestReport.isPresent() && latestReport.get().getBuildStatus() == CustomUserReportAnalysisStatus.COMPLETED) {
+            Page<RecommendationReason> recommendationPage = recommendationReasonRepository.findAllByUserIdOrderByScoreDesc(userId, pageable);
 
-                if (reportId == null) {
-                    reportId = customUserReportRepository.findFirstByUserIdOrderByCreatedAtDesc(userId)
-                            .map(CustomUserReport::getId)
-                            .orElse(null);
-                }
+            List<RecommendJobPostingResponseDto> dtoList = recommendationPage.getContent().stream()
+                    .map(reason -> RecommendJobPostingResponseDto.of(
+                            reason,
+                            bookmarkedJobIds.contains(reason.getJobPosting().getId()) // 북마크 여부 판단
+                    ))
+                    .toList();
 
-                if (reportId != null) {
-                    isAiTarget = true;
-                }
-            }
+            return RecommendJobPostingListResponseDto.of(recommendationPage, dtoList);
         }
 
-        if (isAiTarget) {
-            targetJasoseolIds = callFastApiForRecommendation(reportId);
-        }
+        Page<JobPosting> jobPostingPage = jobPostingRepository.findAll(pageable);
 
-        Page<JobPosting> pageResult;
-        List<JobPosting> finalContents;
+        List<RecommendJobPostingResponseDto> dtoList = jobPostingPage.getContent().stream()
+                .map(job -> RecommendJobPostingResponseDto.of(
+                        job,
+                        bookmarkedJobIds.contains(job.getId())
+                ))
+                .toList();
 
-        if (!targetJasoseolIds.isEmpty()) {
-            List<JobPosting> allRecommended = jobPostingRepository.findAllByJasoseolIdInWithOrder(targetJasoseolIds);
+        return RecommendJobPostingListResponseDto.of(jobPostingPage, dtoList);
 
-            int start = (int) pageable.getOffset();
-            int end = Math.min((start + pageable.getPageSize()), allRecommended.size());
-
-            if (start > allRecommended.size()) {
-                finalContents = Collections.emptyList();
-            } else {
-                finalContents = allRecommended.subList(start, end);
-            }
-            pageResult = new PageImpl<>(finalContents, pageable, allRecommended.size());
-        } else {
-            pageResult = jobPostingRepository.findAll(pageable);
-            finalContents = pageResult.getContent();
-        }
-
-        List<Long> bookmarkedIds = Collections.emptyList();
-        if (userId != null && !finalContents.isEmpty()) {
-            List<Long> jobIds = finalContents.stream().map(JobPosting::getId).toList();
-            bookmarkedIds = jobBookmarkRepository.findBookmarkedJobIds(userId, jobIds);
-        }
-
-        Set<Long> bookmarkedSet = new HashSet<>(bookmarkedIds);
-
-        return RecommendJobPostingListResponseDto.builder()
-                .pageInfo(PageInfo.of(pageResult))
-                .sortInfo(SortInfo.of(pageResult))
-                // 2. convertToDto 호출 시 북마크 여부 전달
-                .bookmarks(finalContents.stream()
-                        .map(job -> convertToDto(job, bookmarkedSet.contains(job.getId())))
-                        .toList())
-                .build();
     }
 
     @Override
@@ -281,37 +251,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
 
         return CustomUserReportAnalysisReasonResponseDto.builder()
                 .userIdentity(report.getUserIdentity())
-                .build();
-    }
-
-    private List<Long> callFastApiForRecommendation(Long reportId) {
-        try {
-            ForUserJobPostingResponseDto responseDto = fastApiWebClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/아직미정")
-                            .queryParam("reportId", reportId)
-                            .build())
-                    .retrieve()
-                    .bodyToMono(ForUserJobPostingResponseDto.class)
-                    .timeout(Duration.ofSeconds(5)) // -> 나중에 트래픽 체크해서 몇초할지 체크
-                    .block();
-            return (reportId != null) ? responseDto.jasoseolIds() : Collections.emptyList();
-        } catch (Exception e) {
-            return Collections.emptyList();
-        }
-    }
-
-    private RecommendJobPostingResponseDto convertToDto(JobPosting job, boolean isBookmarked) {
-        return RecommendJobPostingResponseDto.builder()
-                .jobPostingId(job.getId())
-                .companyName(job.getCompanyName())
-                .companyImage(job.getCompanyImage())
-                .recruitTitle(job.getRecruitTitle())
-                .jobTitle(job.getJobRole())
-                .employmentType(job.getEmploymentType())
-                .employmentStartDate(job.getEmploymentStartDate())
-                .employmentEndDate(job.getEmploymentEndDate())
-                .isBookmarked(isBookmarked)
                 .build();
     }
 

@@ -11,9 +11,10 @@ import java.util.Optional;
 
 public interface CustomUserReportRepository extends JpaRepository<CustomUserReport, Long> {
 
-    Optional<CustomUserReport> findFirstByUserIdOrderByCreatedAtDesc(Long userId);
 
     long countByUserId(Long userId);
+
+    Optional<CustomUserReport> findTopByUserIdOrderByCreatedAtDesc(Long userId);
 
     Page<CustomUserReport> findAllByUserId(Long userId, Pageable pageable);
 

@@ -25,9 +25,7 @@ import ssafy.project.baekgu.user.repository.UserRepository;
 import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
 import org.springframework.web.reactive.function.client.WebClient;
 import ssafy.project.baekgu.job.dto.request.FastApiReasonRequestDto;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.JsonNode;
+import ssafy.project.baekgu.job.dto.response.FastApiReasonResponseDto;
 
 @Slf4j
 @Service
@@ -110,50 +108,34 @@ public class JobServiceImpl implements JobService {
 
                 FastApiReasonRequestDto requestDto = new FastApiReasonRequestDto(reportId, jobPostingId);
                 
-                String rawResponse = webClient.post()
+                FastApiReasonResponseDto responseDto = webClient.post()
                     .uri("/fastapi/v1/reason")
                     .bodyValue(requestDto)
                     .retrieve()
-                    .bodyToMono(String.class)
+                    .bodyToMono(FastApiReasonResponseDto.class)
                     .block();
 
 
-                String reason = null;
-                if (rawResponse != null && !rawResponse.isBlank()) {
-                    ObjectMapper objectMapper = new ObjectMapper();
-                    JsonNode rootNode = objectMapper.readTree(rawResponse);
-                    if (rootNode.has("reason")) {
-                        reason = rootNode.get("reason").asText();
-                    }
-                }
+                String reason = (responseDto != null) ? responseDto.reason() : null;
 
                 if (reason != null && !reason.isBlank()) {
                     // 백엔드에서 DB 저장하지 않고 바로 반환
                     return new RecommendationReasonResponseDto(recommendationReason.getScore(), reason);
                 } else {
                     // 응답이 없거나 파싱 실패 시, DB에서 최신 데이터 다시 조회 (FastAPI가 DB 저장했을 가능성 염두)
-
+                    // 대기(sleep) 없이 즉시 확인 후 없으면 예외 발생 -> 클라이언트가 polling 하거나 재요청하도록 유도
+                    RecommendationReason failedCheck = recommendationReasonRepository.findFirstByUser_IdAndJobPosting_IdOrderByIdDesc(userId, jobPostingId)
+                        .orElse(null);
+                    
                     String foundReason = null;
-                    for (int i = 0; i < 3; i++) {
-                        try {
-                            Thread.sleep(1000); // 1초 대기
-                        } catch (InterruptedException e) {
-                            Thread.currentThread().interrupt();
-                        }
-
-                        RecommendationReason failedCheck = recommendationReasonRepository.findFirstByUser_IdAndJobPosting_IdOrderByIdDesc(userId, jobPostingId)
-                            .orElse(null);
-                        
-                        if (failedCheck != null && failedCheck.getRecommendationReason() != null) {
-                            foundReason = failedCheck.getRecommendationReason();
-                            break;
-                        }
+                    if (failedCheck != null && failedCheck.getRecommendationReason() != null) {
+                        foundReason = failedCheck.getRecommendationReason();
                     }
 
                     if (foundReason != null) {
                         return new RecommendationReasonResponseDto(recommendationReason.getScore(), foundReason);
                     } else {
-                         return new RecommendationReasonResponseDto(recommendationReason.getScore(), "AI 추천 사유를 불러오지 못했습니다.");
+                         throw new CustomException("AI 추천 사유를 불러오지 못했습니다.", ErrorCode.AI_GENERATION_FAILED);
                     }
                 }
             } catch (CustomException e) {

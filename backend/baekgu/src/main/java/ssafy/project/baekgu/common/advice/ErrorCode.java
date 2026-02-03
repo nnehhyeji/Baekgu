@@ -261,6 +261,11 @@ public enum ErrorCode {
      */
     IS_NOT_GITHUB_USER(HttpStatus.NOT_FOUND, "IS_NOT_GITHUB_USER"),
 
+    /**
+     * AI 생성 실패
+     */
+    AI_GENERATION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "AI_GENERATION_FAILED"),
+
 
 
     /* ============================================================

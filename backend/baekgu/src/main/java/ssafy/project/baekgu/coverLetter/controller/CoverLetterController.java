@@ -124,7 +124,7 @@ public class CoverLetterController {
         @Valid @RequestBody CoverLetterAiGenerateRequestDto aiRequestDto
     ) {
 
-        CoverLetterAiResponseDto coverLetterAiResponseDto = coverLetterService.generateCoverLetterFirstByAi(
+        CoverLetterAiResponseDto coverLetterAiResponseDto = coverLetterService.generateCoverLetterReviseByAi(
             customUserDetails.getUserId(), coverLetterId, questionId, aiRequestDto);
 
         return new SuccessResponse("자소서 문항 내용 AI 수정을 성공했습니다.", coverLetterAiResponseDto);

@@ -465,6 +465,10 @@ const JobDetailModal = ({ job, onClose }) => {
                                 {job.recruitTitle || job.title}
                             </h2>
 
+                            <p className="font-bold text-gray-800 mb-3">
+                                {job.jobTitle || job.title}
+                            </p>
+
                             <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
                                 <span>{formatDateTime(job.startDate)} - {formatDateTime(job.endDate)}</span>
                                 <span className="text-red-500 font-bold">({calculateDDay(job.endDate)})</span>
