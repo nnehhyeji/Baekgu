@@ -142,7 +142,7 @@ def collect_spring_backend_files(
             continue
 
         # 핵심 디렉토리 하위가 아니면 제외
-        if not any(part in TARGET_DIRS for part in path.parts):
+        if not any(part in TARGET_DIRS for part in path.relative_to(repo_root).parts):
             continue
 
         content = path.read_text(encoding="utf-8", errors="ignore")
@@ -187,21 +187,26 @@ def collect_spring_backend_files(
 #################################################################
 
 ### fastapi / django 파일 선별
-def collect_fastapi_django_backend_files(repo_root: Path):
+def collect_fastapi_django_backend_files(repo_root: str):
     repo_root = Path(repo_root) 
 
     selected_files = []   
     ALLOWED_EXTENSIONS = {".py", ".md", ".yml", ".yaml"}
     EXCLUDE_DIRS = {
-    "__pycache__", ".venv", "venv", ".git",
-    "tests", "test", "migrations"
+        "__pycache__", ".venv", "venv", ".git",
+        "tests", "test", "migrations"
     }
     EXCLUDE_FILES = {
-    "__init__.py",
-    "manage.py",
-    "settings.py",
-    "asgi.py",
-    "wsgi.py"
+        "__init__.py",
+        "manage.py",
+        "settings.py",
+        "asgi.py",
+        "wsgi.py",
+        "urls.py" 
+    }
+    # Wait, original didn't have urls.py in EXCLUDE_FILES. I should stick to it.
+    EXCLUDE_FILES = {
+        "__init__.py", "manage.py", "settings.py", "asgi.py", "wsgi.py"
     }
 
     for path in repo_root.rglob("*"):
@@ -210,15 +215,16 @@ def collect_fastapi_django_backend_files(repo_root: Path):
 
         if path.suffix not in ALLOWED_EXTENSIONS:
             continue
-
-        if any(part in EXCLUDE_DIRS for part in path.parts):
+            
+        relative_path = path.relative_to(repo_root)
+        if any(part in EXCLUDE_DIRS for part in relative_path.parts):
             continue
 
         if path.name in EXCLUDE_FILES:
             continue
 
         selected_files.append({
-            "path": str(path.relative_to(repo_root)),
+            "path": str(relative_path).replace("\\", "/"),
             "content": path.read_text(encoding="utf-8", errors="ignore")
         })
 
@@ -228,38 +234,56 @@ def collect_fastapi_django_backend_files(repo_root: Path):
 
 ### frontend 파일 선별
 
-def collect_frontend_react_files(repo_root: Path) -> List[Dict[str, str]]:
-    """React / Next.js '핵심 로직' 파일만 선별 (초강화)"""
+def collect_frontend_react_files(repo_root: str) -> List[Dict[str, str]]:
+    """React / Next.js '핵심 로직' 파일 선별 (개선됨)"""
     repo_root = Path(repo_root)
     selected_files: List[Dict[str, str]] = []
-    ALLOWED_EXTENSIONS = {".tsx", ".jsx"}
-    INCLUDE_DIRS = {"pages", "app", "hooks", "features", "services", "apis", "store", "stores", "contexts"}
-    EXCLUDE_DIRS = {"node_modules", ".git", "dist", "build", "out", ".next", ".vercel", ".turbo", "components", "layouts", "layout", "ui", "common", "shared", "styles", "assets", "public", "static", "__tests__", "tests", ".storybook", "stories"}
+    
+    # 확장자 확장
+    ALLOWED_EXTENSIONS = {".tsx", ".jsx", ".ts", ".js"}
+    
+    # 핵심 디렉토리 확장 (src, components 포함)
+    INCLUDE_DIRS = {"src", "pages", "app", "hooks", "features", "services", "apis", "store", "stores", "contexts", "components"}
+    
+    # 제외 디렉토리 (노이즈 제거)
+    EXCLUDE_DIRS = {"node_modules", ".git", "dist", "build", "out", ".next", ".vercel", ".turbo", "assets", "public", "static", "__tests__", "tests", ".storybook", "stories"}
+    
+    # 제외 파일 (설정 및 엔트리)
     EXCLUDE_FILES = {"main.tsx", "index.tsx", "page.tsx", "layout.tsx", "error.tsx", "loading.tsx", "not-found.tsx", "App.tsx", "Header.tsx", "Footer.tsx", "Navbar.tsx", "Sidebar.tsx", "Layout.tsx", "next.config.js", "next.config.ts", "vite.config.ts", "vite.config.js", "tailwind.config.js", "postcss.config.js"}
-    LOGIC_KEYWORDS = ["useEffect", "useState", "useReducer", "useQuery", "useMutation", "fetch(", "axios", "if (", "for (", "while (", "try {", "catch (", "async ", "await ", "dispatch(", "createContext"]
+    
+    # 로직 판단 키워드 (조금 더 유연하게)
+    LOGIC_KEYWORDS = ["useEffect", "useState", "useReducer", "useQuery", "useMutation", "fetch(", "axios", "if (", "for (", "while (", "try {", "catch (", "async ", "await ", "dispatch(", "createContext", "export const", "function"]
 
     for path in repo_root.rglob("*"):
         if not path.is_file(): continue
         if path.suffix not in ALLOWED_EXTENSIONS: continue
         if path.name in EXCLUDE_FILES: continue
-        if any(part in EXCLUDE_DIRS for part in path.parts): continue
-        if not any(part in INCLUDE_DIRS for part in path.parts): continue
+        
+        relative_path = path.relative_to(repo_root)
+        if any(part in EXCLUDE_DIRS for part in relative_path.parts): continue
+        
+        # 만약 INCLUDE_DIRS에 명시된 폴더가 하나라도 경로에 포함되거나, 루트에 있는 파일인 경우
+        in_include_dir = any(part in INCLUDE_DIRS for part in relative_path.parts)
+        is_root_file = len(relative_path.parts) == 1
+        
+        if not (in_include_dir or is_root_file): continue
 
         content = path.read_text(encoding="utf-8", errors="ignore")
+        # 키워드 체크 (너무 엄격하지 않게 하되 노이즈는 걸러냄)
         if not any(keyword in content for keyword in LOGIC_KEYWORDS): continue
 
         selected_files.append({
-            "path": str(path.relative_to(repo_root)).replace("\\", "/"),
+            "path": str(relative_path).replace("\\", "/"),
             "content": content
         })
     return selected_files
 
-def collect_frontend_vue_files(repo_root: Path) -> List[Dict[str, str]]:
-    """Vue 프론트엔드 '균형 버전' 핵심 파일 선별"""
+def collect_frontend_vue_files(repo_root: str) -> List[Dict[str, str]]:
+    """Vue 프론트엔드 핵심 파일 선별 (개선됨)"""
     repo_root = Path(repo_root)
     selected_files: List[Dict[str, str]] = []
     ALLOWED_EXTENSIONS = {".vue", ".ts", ".js"}
-    INCLUDE_DIRS = {"components", "views", "pages", "composables", "store", "stores", "services", "apis", "utils"}
+    INCLUDE_DIRS = {"src", "components", "views", "pages", "composables", "store", "stores", "services", "apis", "utils"}
     EXCLUDE_DIRS = {"node_modules", ".git", "dist", "build", "public", "assets", "static", "styles", "__tests__", "tests", ".storybook", "stories"}
     EXCLUDE_FILES = {"App.vue", "main.ts", "main.js", "vite.config.ts", "vite.config.js", "vue.config.js", "router.ts", "router.js"}
 
@@ -267,11 +291,17 @@ def collect_frontend_vue_files(repo_root: Path) -> List[Dict[str, str]]:
         if not path.is_file(): continue
         if path.suffix not in ALLOWED_EXTENSIONS: continue
         if path.name in EXCLUDE_FILES: continue
-        if any(part in EXCLUDE_DIRS for part in path.parts): continue
-        if not any(part in INCLUDE_DIRS for part in path.parts): continue
+        
+        relative_path = path.relative_to(repo_root)
+        if any(part in EXCLUDE_DIRS for part in relative_path.parts): continue
+        
+        in_include_dir = any(part in INCLUDE_DIRS for part in relative_path.parts)
+        is_root_file = len(relative_path.parts) == 1
+        
+        if not (in_include_dir or is_root_file): continue
 
         selected_files.append({
-            "path": str(path.relative_to(repo_root)).replace("\\", "/"),
+            "path": str(relative_path).replace("\\", "/"),
             "content": path.read_text(encoding="utf-8", errors="ignore")
         })
     return selected_files
@@ -345,15 +375,16 @@ def collect_frontend_files(repo_root: Path) -> List[Dict[str, str]]:
 
         if path.suffix not in ALLOWED_EXTENSIONS:
             continue
-
-        if any(part in EXCLUDE_DIRS for part in path.parts):
+            
+        relative_path = path.relative_to(repo_root)
+        if any(part in EXCLUDE_DIRS for part in relative_path.parts):
             continue
 
         if path.name in EXCLUDE_FILES:
             continue
 
         selected_files.append({
-            "path": str(path.relative_to(repo_root)),
+            "path": str(relative_path).replace("\\", "/"),
             "content": path.read_text(encoding="utf-8", errors="ignore")
         })
 
@@ -378,15 +409,17 @@ def collect_ai_files(repo_root: Path) -> List[Dict[str, str]]:
         if not path.is_file(): continue
         if path.suffix not in ALLOWED_EXTENSIONS: continue
         if path.name in EXCLUDE_FILES: continue
-        if any(part in EXCLUDE_DIRS for part in path.parts): continue
+        
+        relative_path = path.relative_to(repo_root)
+        if any(part in EXCLUDE_DIRS for part in relative_path.parts): continue
 
-        dir_hit = any(keyword in part.lower() for part in path.parts for keyword in INCLUDE_DIR_KEYWORDS)
+        dir_hit = any(keyword in part.lower() for part in relative_path.parts for keyword in INCLUDE_DIR_KEYWORDS)
         name_hit = any(keyword in path.name.lower() for keyword in FILENAME_KEYWORDS)
 
         if not (dir_hit or name_hit): continue
 
         selected_files.append({
-            "path": str(path.relative_to(repo_root)).replace("\\", "/"),
+            "path": str(relative_path).replace("\\", "/"),
             "content": path.read_text(encoding="utf-8", errors="ignore")
         })
     return selected_files

@@ -13,6 +13,7 @@ from PIL import Image
 from app.database import SessionLocal
 from app import models
 from app.services.jasoseol_crawl.recruit_ocr import process_ocr_analysis
+from app.services.jasoseol_crawl.check_it import is_it_job_role
 
 # ==============================
 # 유틸 & 설정
@@ -163,10 +164,20 @@ def map_career_type(career_list: list) -> str:
 # ==============================
 # 단건 데이터 즉시 저장 함수
 # ==============================
-def save_posting(item: Dict[str, Any]):
+async def save_posting(item: Dict[str, Any]):
     """
     크롤링된 1개의 상세 데이터를 DB에 즉시 저장
     """
+    # 자소서 문항 없으면 스킵
+    if not item.get("question_text"):
+        print(f"⏩ [Skip] {item.get('company_name')} - 자소서 문항 없음 (DB 저장 안 함)")
+        return
+    # it 관련 직무 아니면 스킵
+    it_job = await is_it_job_role(item.get("job_role"))
+    if not it_job:
+        print(f"⏩ [Skip] {item.get('job_role')} - IT 관련 직무 아님 (DB 저장 안 함)")
+        return
+    
     db: Session = SessionLocal()
     try:
         target_id = int(item["jasoseol_id"])
@@ -470,7 +481,7 @@ async def run_recruit_crawl() -> str:
                         }
                         
                         # 건별 저장 함수 호출
-                        save_posting(single_item)
+                        await save_posting(single_item)
                     
                     await asyncio.sleep(0.3)
                     
