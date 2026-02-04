@@ -145,6 +145,74 @@ const ChatPage = () => {
         };
     }, [connected, subscribe, loadRooms]);
 
+    // [Fix] 모든 채팅방에 구독하여 실시간 목록 업데이트
+    useEffect(() => {
+        if (!connected || rooms.length === 0) return;
+
+        // 모든 방에 구독 (현재 활성화된 방 제외, 이건 별도로 관리)
+        rooms.forEach(room => {
+            const roomId = room.chatRoomId || room.id;
+            if (!roomId) return;
+            
+            // 이미 구독 중이면 스킵
+            if (subscriptions.current[roomId]) return;
+
+            const subId = `sub-room-${roomId}`;
+            const sub = subscribe(`/topic/chat/room/${roomId}`, (message) => {
+                try {
+                    const payload = JSON.parse(message.body);
+                    const messageRoomId = Number(payload.chatRoomId);
+                    const currentActiveId = Number(activeRoomRef.current);
+
+                    // 현재 활성화된 방이면 메시지 추가
+                    if (messageRoomId === currentActiveId) {
+                        setMessages(prev => {
+                            if (payload.chatMessageId && prev.some(m => !m.isTemp && m.chatMessageId === payload.chatMessageId)) {
+                                return prev;
+                            }
+                            const isMyMessage = Number(payload.senderId) === Number(currentUserId);
+                            if (isMyMessage) {
+                                const tempIndex = prev.findIndex(m => m.isTemp && m.content === payload.content);
+                                if (tempIndex !== -1) {
+                                    const newMsgs = [...prev];
+                                    newMsgs[tempIndex] = { ...payload, isTemp: false };
+                                    return newMsgs;
+                                }
+                            }
+                            return [...prev, payload];
+                        });
+                    }
+
+                    // 항상 목록 업데이트 (모든 방에 대해)
+                    setRooms(prevRooms => {
+                        const roomIndex = prevRooms.findIndex(r => Number(r.chatRoomId || r.id) === messageRoomId);
+                        if (roomIndex === -1) return prevRooms;
+                        
+                        const isMyMessageForCount = Number(payload.senderId) === Number(currentUserId);
+                        const updatedRoom = {
+                            ...prevRooms[roomIndex],
+                            lastMessageDto: { content: payload.content, createAt: payload.createdAt },
+                            unreadCount: (messageRoomId === currentActiveId || isMyMessageForCount) 
+                                ? 0 
+                                : (prevRooms[roomIndex].unreadCount || 0) + 1
+                        };
+                        const otherRooms = prevRooms.filter((_, idx) => idx !== roomIndex);
+                        return [updatedRoom, ...otherRooms];
+                    });
+                } catch (err) {
+                    console.error('[Chat] Failed to process message:', err);
+                }
+            }, { id: subId });
+            
+            subscriptions.current[roomId] = sub;
+        });
+
+        // Cleanup: 연결 끊기면 모든 구독 해제
+        return () => {
+            // 정리는 이미 WebSocketContext의 onWebSocketClose에서 처리됨
+        };
+    }, [connected, rooms, subscribe, currentUserId]);
+
     const subscribeRoom = useCallback((roomId) => {
         if (!connected || !roomId) return;
         if (subscriptions.current[roomId]) return;
