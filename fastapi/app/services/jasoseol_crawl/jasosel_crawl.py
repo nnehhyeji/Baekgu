@@ -96,7 +96,7 @@ def is_valid_recruit_image(image_path: str) -> bool:
 async def crawl_employment_questions(page) -> List[dict]:
     """자소서 문항 및 직무명 수집"""
     questions = []
-    items = page.locator("li:has(button:text('자소서 문항 보기'))")
+    items = page.locator("li:has(button:text('자기소개서 쓰기'))")
     count = await items.count()
     
     for i in range(count):
