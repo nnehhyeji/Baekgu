@@ -29,6 +29,10 @@ public class RecommendationReason {
     private String recommendationReason;
 
     @NotNull
+    @Column(name = "custom_user_report_id")
+    private Long customUserReportId;
+
+    @NotNull
     private Long score;
 
     public void updateRecommendationReason(String recommendationReason) {
