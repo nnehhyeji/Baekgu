@@ -131,7 +131,13 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         addListPart(builder, "position_list", requestDto.getPositionList());
         addListPart(builder, "framework_list", requestDto.getFrameworkList());
 
+        log.info("--------현재 입력된 프로젝트 정보들--------");
+        log.info(requestDto.getOwnerList().toString());
+        log.info(requestDto.getRepoList().toString());
         log.info(requestDto.getUserInputList().toString());
+        log.info(requestDto.getPositionList().toString());
+        log.info(requestDto.getFrameworkList().toString());
+
         // [수정] 파일 필드: 파일이 없을 때 ""를 보내면 FastAPI에서 타입 에러 발생함
         if (portfolio != null && !portfolio.isEmpty()) {
             builder.part("portfolio", portfolio.getResource())

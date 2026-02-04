@@ -134,15 +134,11 @@ services:
       - app-network
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.10
     container_name: elasticsearch
     environment:
       - discovery.type=single-node
-      # 보안 기능 활성화 (x-pack)
-      - xpack.security.enabled=true 
-      - xpack.security.enrollment.enabled=true
-      # 비밀번호는 반드시 싱글 쿼트로 감싸서 쉘 해석 방지
-      - 'ELASTIC_PASSWORD=baekgu1234!' 
+      - xpack.security.enabled=false # 7버전은 로컬 테스트 시 false로 하면 훨씬 편합니다.
       - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
     networks:
       - app-network
@@ -156,19 +152,11 @@ services:
       retries: 5
 
   kibana:
-    image: docker.elastic.co/kibana/kibana:8.11.0
+    image: docker.elastic.co/kibana/kibana:7.17.10
     container_name: kibana
-    ports:
-      - "5601:5601"
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - ELASTICSEARCH_USERNAME=kibana_system
-      - 'ELASTICSEARCH_PASSWORD=baekgu1234!' 
-      - SERVER_BASEPATH=/kibana           
-      - SERVER_REWRITEBASEPATH=true       
-    depends_on:
-      elasticsearch:
-        condition: service_healthy
+      - SERVER_BASEPATH=/kibana
     networks:
       - app-network
 
@@ -191,18 +179,14 @@ services:
       - app-network
   
   apm-server:
-    image: docker.elastic.co/apm/apm-server:8.11.0
+    image: docker.elastic.co/apm/apm-server:7.17.10
     container_name: apm-server
-    ports:
-      - "8200:8200"
-    environment:
-      - output.elasticsearch.hosts=["elasticsearch:9200"] 
-      - output.elasticsearch.protocol=http            
-      - output.elasticsearch.username=elastic
-      - 'output.elasticsearch.password=baekgu1234!' # 인증 정보 추가
-      - setup.kibana.host=http://kibana:5601
-      - setup.kibana.username=kibana_system
-      - 'setup.kibana.password=baekgu1234!'
+    command: >
+      apm-server -e
+      -E apm-server.host=0.0.0.0:8200
+      -E output.elasticsearch.hosts=["http://elasticsearch:9200"]
+      -E setup.kibana.host=http://kibana:5601
+      -E logging.level=info
     networks:
       - app-network
     depends_on:
