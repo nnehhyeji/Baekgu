@@ -18,12 +18,15 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     private final JwtChannelInterceptor jwtChannelInterceptor;
     private final WebSocketHandshakeInterceptor webSocketHandshakeInterceptor;
 
+    @org.springframework.beans.factory.annotation.Value("${websocket.heartbeat-interval}")
+    private long heartbeatInterval;
+
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
         // 클라이언트가 구독(subscribe)하는 주소 "/topic" 1:N , "/queue" 1:1
         registry.enableSimpleBroker("/topic", "/queue")
             .setTaskScheduler(taskScheduler())
-            .setHeartbeatValue(new long[] {10000, 10000}); // 10초마다 하트비트
+            .setHeartbeatValue(new long[] {heartbeatInterval, heartbeatInterval});
 
         // 클라이언트 → 서버 메시지 prefix
         registry.setApplicationDestinationPrefixes("/app");
@@ -35,7 +38,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @org.springframework.context.annotation.Bean
     public org.springframework.scheduling.TaskScheduler taskScheduler() {
         org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler scheduler = new org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler();
-        scheduler.setPoolSize(1);
+        scheduler.setPoolSize(Runtime.getRuntime().availableProcessors());
         scheduler.setThreadNamePrefix("wss-heartbeat-thread-");
         scheduler.initialize();
         return scheduler;
