@@ -2,17 +2,17 @@ import json
 import os
 import re
 import time
-from openai import OpenAI
+from openai import AsyncOpenAI
 from sqlalchemy.orm import Session, joinedload
 from app.models import JobPosting, SingleAnalysis, CoverLetterQuestion
 from app.services.coverletter.ai_utills import to_compact_text
 
-def get_client() -> OpenAI:
+def get_client() -> AsyncOpenAI:
     api_key = os.getenv("GMS_API_KEY") or os.getenv("OPENAI_API_KEY")
     base_url = os.getenv("GMS_GPT_BASE_URL")
     if not api_key:
         raise RuntimeError("API KEY가 없습니다.")
-    return OpenAI(api_key=api_key, base_url=base_url)
+    return AsyncOpenAI(api_key=api_key, base_url=base_url)
 
 client = get_client()
 
@@ -26,7 +26,7 @@ def count_chars(text: str) -> int:
     return len(text)
                
 # 글자수 보정
-def enforce_length_via_llm(text: str, limit_chars: int) -> str:
+async def enforce_length_via_llm(text: str, limit_chars: int) -> str:
     if count_chars(text) <= limit_chars:
         return text
 
@@ -44,10 +44,10 @@ def enforce_length_via_llm(text: str, limit_chars: int) -> str:
 {text}
 """.strip()
 
-    shortened = call_llm(prompt, temperature=0.2, max_output_tokens=800)
+    shortened = await call_llm(prompt, temperature=0.2, max_output_tokens=800)
     return shortened[:limit_chars] if count_chars(shortened) > limit_chars else shortened
 
-def call_llm(
+async def call_llm(
     prompt: str,    
     temperature: float,
     max_output_tokens: int = 1200,
@@ -65,7 +65,7 @@ def call_llm(
             if temperature is not None:
                 kwargs["temperature"] = temperature
 
-            resp = client.chat.completions.create(**kwargs)
+            resp = await client.chat.completions.create(**kwargs)
             return strip_code_fences(resp.choices[0].message.content or "")
         except Exception as e:
             last_err = e
@@ -129,7 +129,7 @@ def build_revision_prompt(
 """.strip()
 
 # 자소서 수정 함수
-def revise_coverletter(
+async def revise_coverletter(
     db: Session, 
     user_id: int, 
     posting_id: int, 
@@ -211,14 +211,14 @@ def revise_coverletter(
     ) 
 
     # 3. LLM 호출
-    raw = call_llm(prompt, temperature=0.2, max_output_tokens=1200)
+    raw = await call_llm(prompt, temperature=0.2, max_output_tokens=1200)
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError:
         raise ValueError(f"LLM 출력이 JSON이 아닙니다:\n{raw}")
     
     revised_content = parsed.get("content", "")
-    revised_content = enforce_length_via_llm(revised_content, max_limit)    
+    # revised_content = await enforce_length_via_llm(revised_content, max_limit)    
 
     return {        
         "company": company_name,

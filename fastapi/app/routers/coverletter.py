@@ -19,7 +19,7 @@ class CoverletterGenerateRequest(BaseModel):
 
 # --- API 엔드포인트 ---
 @router.post("/first", status_code=status.HTTP_200_OK)
-def handle_generate_coverletter(
+async def handle_generate_coverletter(
     request: CoverletterGenerateRequest, 
     db: Session = Depends(get_db)
 ):
@@ -30,7 +30,7 @@ def handle_generate_coverletter(
         # 서비스 함수 호출
         print(f"👉 요청 데이터: {request}")
 
-        result = generate_single_coverletter(
+        result = await generate_single_coverletter(
             db=db,
             user_id=request.user_id,
             posting_id=request.posting_id,
@@ -73,9 +73,9 @@ class CoverletterReviseRequest(BaseModel):
     analysis_id: int
 
 @router.post("/revise")
-def handle_revise_coverletter(req: CoverletterReviseRequest, db: Session = Depends(get_db)):
+async def handle_revise_coverletter(req: CoverletterReviseRequest, db: Session = Depends(get_db)):
     try:
-        result = revise_coverletter(
+        result = await revise_coverletter(
             db, req.user_id, req.posting_id, req.question_id, 
             req.current_content, req.user_feedback, req.analysis_id
         )

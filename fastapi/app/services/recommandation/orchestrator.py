@@ -104,7 +104,8 @@ async def handle_analysis_orchestration(
             # 1차적으로 owner, repo만으로 조회
             existing = db.query(SingleAnalysis).filter(
                 SingleAnalysis.owner == owner,
-                SingleAnalysis.repo == repo
+                SingleAnalysis.repo == repo,
+                SingleAnalysis.user_id == user_id
             ).first()
 
             is_reanalysis_needed = False
