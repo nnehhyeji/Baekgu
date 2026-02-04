@@ -95,10 +95,11 @@ const RepositorySelection = () => {
 
     // 체크박스 토글 핸들러
     const toggleRepo = (repo) => {
-        if (analyzedRepoNames.has(repo.id)) {
-            toast.info("이미 분석이 완료된 레포지토리입니다.");
-            return;
-        }
+        // 이미 분석된 레포지토리도 선택 가능하도록 수정
+        // if (analyzedRepoNames.has(repo.id)) {
+        //     toast.info("이미 분석이 완료된 레포지토리입니다.");
+        //     return;
+        // }
 
         const isSelected = selectedRepos.some((r) => r.id === repo.id);
 
@@ -159,8 +160,7 @@ const RepositorySelection = () => {
                                         return (
                                             <div
                                                 key={repo.id}
-                                                className={`flex items-center justify-between p-3 border-b border-gray-50 last:border-0 transition-colors duration-200 ${isAnalyzed ? 'bg-gray-100 opacity-70 cursor-not-allowed' : 'hover:bg-gray-50 cursor-pointer'
-                                                    }`}
+                                                className={`flex items-center justify-between p-3 border-b border-gray-50 last:border-0 transition-colors duration-200 ${isAnalyzed ? 'bg-blue-50/50' : 'hover:bg-gray-50'} cursor-pointer`}
                                                 onClick={() => toggleRepo(repo)}
                                             >
                                                 <div className="flex items-center gap-3 overflow-hidden">
@@ -171,20 +171,18 @@ const RepositorySelection = () => {
                                                     />
                                                     <div className="flex flex-col min-w-0">
                                                         <span className="text-gray-700 text-base truncate font-medium">{repo.name}</span>
-                                                        {isAnalyzed && <span className="text-[10px] text-green-600 font-bold">분석 완료</span>}
+                                                        {isAnalyzed && <span className="text-[10px] text-green-600 font-bold">분석 완료 (재선택 가능)</span>}
                                                     </div>
                                                 </div>
                                                 {/* 커스텀 체크박스 스타일 */}
-                                                {!isAnalyzed && (
-                                                    <div className={`w-6 h-6 border-2 rounded-none flex items-center justify-center transition-colors shrink-0 ${isChecked ? 'bg-black border-black' : 'border-gray-300 bg-white'
-                                                        }`}>
-                                                        {isChecked && (
-                                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-white" viewBox="0 0 20 20" fill="currentColor">
-                                                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                                            </svg>
-                                                        )}
-                                                    </div>
-                                                )}
+                                                <div className={`w-6 h-6 border-2 rounded-none flex items-center justify-center transition-colors shrink-0 ${isChecked ? 'bg-black border-black' : 'border-gray-300 bg-white'
+                                                    }`}>
+                                                    {isChecked && (
+                                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-white" viewBox="0 0 20 20" fill="currentColor">
+                                                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                                        </svg>
+                                                    )}
+                                                </div>
                                             </div>
                                         );
                                     })
