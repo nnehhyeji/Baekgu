@@ -104,7 +104,17 @@ async def run_github_single_analysis(owner, repo, user_input, user_id, position,
             selected_files = collect_frontend_files(repo_root=repo_root)
 
         if not selected_files:
-            raise ValueError(f"분석할 파일을 수집하지 못했습니다. (Position: {position}, Framework: {framework})")
+            print(f"⚠️ [1/5] 프레임워크별({framework}) 파일 수집 실패. 일반 수집 시도...")
+            if position == 'frontend':
+                selected_files = collect_frontend_files(repo_root=repo_root)
+            elif position == 'backend':
+                selected_files = collect_fastapi_django_backend_files(repo_root=repo_root)
+            else:
+                selected_files = collect_frontend_files(repo_root=repo_root)
+
+        if not selected_files:
+            raise ValueError(f"분석할 파일을 수집하지 못했습니다. (Position: {position}, Framework: {framework}, Path: {repo_root})")
+        
         print(f"📂 [2/5] 파일 수집 완료 ({len(selected_files)}개)")
 
         # 2️⃣ 개별 파일 요약 (병렬 비동기 처리)

@@ -126,6 +126,8 @@ def build_revision_prompt(
 ---
 [유저 분석]
 {user_ctx}
+[직무]
+{job_role}
 """.strip()
 
 # 자소서 수정 함수
