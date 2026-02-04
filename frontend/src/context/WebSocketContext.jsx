@@ -7,85 +7,94 @@ import useAuthStore from '../store/useAuthStore';
 export const WebSocketContext = createContext(null);
 
 export const WebSocketProvider = ({ children }) => {
-    // Selector optimization to prevent unnecessary re-renders
     const token = useAuthStore(state => state.token);
-    
-    // We keep the client in a ref to provide it to consumers
-    const clientRef = useRef(null);
     const [connected, setConnected] = useState(false);
+    
+    // [Refactor] Singleton Client Instance
+    // We instantiate the client ONCE and reuse it.
+    const clientRef = useRef(new Client({
+        reconnectDelay: 5000,
+        heartbeatIncoming: HEARTBEAT_INTERVAL,
+        heartbeatOutgoing: HEARTBEAT_INTERVAL,
+    }));
     
     // Subscriptions map
     const subscriptionsRef = useRef({});
 
+    // [Refactor] Async Connection Manager
     useEffect(() => {
-        // 1. If no token, do nothing (or matched with cleanup of previous)
-        if (!token) {
-            return;
-        }
+        const client = clientRef.current;
 
-        console.log('[WebSocket] Initializing connection logic...');
+        // Configure callbacks (Always keep these up to date)
+        client.onConnect = () => {
+            console.log('[WebSocket] Connected');
+            setConnected(true);
+        };
+        client.onStompError = (frame) => {
+            console.error('[WebSocket] Broker Error:', frame.headers['message']);
+        };
+        client.onWebSocketClose = () => {
+            console.log('[WebSocket] Closed event');
+            setConnected(false);
+        };
 
-        // 2. Create Client Instance
-        const newClient = new Client({
-            brokerURL: `${WS_BASE_URL}?token=${token}`,
-            connectHeaders: { Authorization: `Bearer ${token}`, token: token },
-            heartbeatIncoming: HEARTBEAT_INTERVAL,
-            heartbeatOutgoing: HEARTBEAT_INTERVAL,
-            reconnectDelay: 5000,
-            onConnect: () => {
-                console.log('[WebSocket] Connected');
-                setConnected(true);
-            },
-            onStompError: (frame) => {
-                console.error('[WebSocket] Broker Error:', frame.headers['message']);
-            },
-            onWebSocketClose: () => {
-                console.log('[WebSocket] Closed event');
-                if (clientRef.current === newClient) {
-                     setConnected(false);
+        const updateConnection = async () => {
+            // 1. If active, deactivate first (to handle token change safe)
+            if (client.active) {
+                console.log('[WebSocket] Deactivating existing connection...');
+                try {
+                    await client.deactivate(); // Async wait
+                    console.log('[WebSocket] Deactivation complete.');
+                } catch (e) {
+                    console.warn('[WebSocket] Deactivation warning:', e);
                 }
-            },
-        });
-
-        // 3. Activate
-        newClient.activate();
-        clientRef.current = newClient;
-
-        // 4. Cleanup function (Declarative)
-        // This runs when token changes OR component unmounts
-        return () => {
-            console.log('[WebSocket] Cleaning up connection...');
-            newClient.deactivate(); // Async close
-            
-            // If this client is still current, clear properly
-            if (clientRef.current === newClient) {
-                clientRef.current = null;
                 setConnected(false);
-                subscriptionsRef.current = {};
             }
+
+            // 2. If token exists, configure and activate
+            if (token) {
+                console.log('[WebSocket] Activating new connection...');
+                client.brokerURL = `${WS_BASE_URL}?token=${token}`;
+                client.connectHeaders = { 
+                    Authorization: `Bearer ${token}`, 
+                    token: token 
+                };
+                client.activate();
+            }
+        };
+
+        updateConnection();
+
+        // Cleanup: Deactivate on unmount
+        return () => {
+            console.log('[WebSocket] Effect cleanup: Deactivating...');
+            client.deactivate(); // Fire and forget in cleanup
+            setConnected(false);
         };
     }, [token]); 
 
-    // Helper functions need to use the current ref
+    // [Refactor] Check active state directly, no token dependency needed
     const subscribe = useCallback((destination, callback, headers = {}) => {
-        if (!clientRef.current || !clientRef.current.connected) {
+        const client = clientRef.current;
+        if (!client || !client.connected) {
             console.warn('[WebSocket] Cannot subscribe, client not connected.');
             return null;
         }
 
-        const sub = clientRef.current.subscribe(destination, callback, headers);
+        const sub = client.subscribe(destination, callback, headers);
         const subId = headers.id || `sub-${Date.now()}-${Math.random()}`;
         subscriptionsRef.current[subId] = sub;
         
         return sub;
-    }, []);
+    }, []); // Empty dependency! Stable ref.
 
     const publish = useCallback((destination, body, headers = {}) => {
-        if (!clientRef.current || !clientRef.current.connected) {
+        const client = clientRef.current;
+        if (!client || !client.connected) {
             console.warn('[WebSocket] Cannot publish, client not connected.');
             return;
         }
-        clientRef.current.publish({
+        client.publish({
             destination,
             body: JSON.stringify(body),
             headers: { Authorization: `Bearer ${token}`, ...headers }
@@ -93,11 +102,8 @@ export const WebSocketProvider = ({ children }) => {
     }, [token]);
 
     const disconnect = useCallback(() => {
-        // Manual disconnect if needed (rarely used with token-based logic)
-        // This effectively force-closes the current socket
         if (clientRef.current) {
             clientRef.current.deactivate();
-            clientRef.current = null;
             setConnected(false);
             subscriptionsRef.current = {};
         }
