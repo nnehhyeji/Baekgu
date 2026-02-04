@@ -27,4 +27,5 @@ public interface CustomUserReportService {
 
     CustomUserReportAnalysisReasonResponseDto getUserReportDetail(Long userId, Long reportId);
 
+    RecommendJobPostingListResponseDto getRecommendedJobPostingsByCustomUserReportId(Long userId, Long reportId);
 }

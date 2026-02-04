@@ -91,8 +91,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         if (latestReport.isPresent() && latestReport.get().getBuildStatus() == CustomUserReportAnalysisStatus.COMPLETED) {
             List<RecommendationReason> recommendationList = recommendationReasonRepository.findRecommendationsByScore(userId);
 
-            log.info("추천 공고 발생 유저 id:{}, 맞춤 공고 리포트 id:{}", userId, latestReport.get().getId());
-
             List<RecommendJobPostingResponseDto> dtoList = recommendationList.stream()
                     .map(reason -> RecommendJobPostingResponseDto.of(
                             reason,
@@ -111,6 +109,26 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .map(job -> RecommendJobPostingResponseDto.of(
                         job,
                         bookmarkedJobIds.contains(job.getId())
+                ))
+                .toList();
+
+        return RecommendJobPostingListResponseDto.of(dtoList);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public RecommendJobPostingListResponseDto getRecommendedJobPostingsByCustomUserReportId(Long userId, Long reportId) {
+        Set<Long> bookmarkedJobIds = (userId != null)
+                ? jobBookmarkRepository.findBookmarkedJobPostingIdsByUserId(userId)
+                : Collections.emptySet();
+
+        List<RecommendationReason> recommendationList =
+                recommendationReasonRepository.findByUserIdAndCustomUserReportIdOrderByScoreDesc(userId, reportId);
+
+        List<RecommendJobPostingResponseDto> dtoList = recommendationList.stream()
+                .map(reason -> RecommendJobPostingResponseDto.of(
+                        reason,
+                        bookmarkedJobIds.contains(reason.getJobPosting().getId())
                 ))
                 .toList();
 

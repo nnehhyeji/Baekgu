@@ -20,4 +20,8 @@ public interface RecommendationReasonRepository extends JpaRepository<Recommenda
 
     Optional<RecommendationReason> findFirstByUser_IdAndJobPosting_IdOrderByIdDesc(Long userId, Long jobPostingId);
 
+    @Query("SELECT r FROM RecommendationReason r " +
+            "WHERE r.user.id = :userId AND r.customUserReportId = :reportId " +
+            "ORDER BY r.score DESC")
+    List<RecommendationReason> findByUserIdAndCustomUserReportIdOrderByScoreDesc(@Param("userId") Long userId, @Param("reportId") Long reportId);
 }
