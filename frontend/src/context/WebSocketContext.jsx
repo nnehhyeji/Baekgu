@@ -1,4 +1,4 @@
-import React, { createContext, useRef, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useRef, useState, useEffect, useCallback } from 'react';
 import { Client } from '@stomp/stompjs';
 import { WS_BASE_URL } from '../constants/apiUrls';
 import { HEARTBEAT_INTERVAL } from '../constants/chatConstants';
@@ -7,32 +7,26 @@ import useAuthStore from '../store/useAuthStore';
 export const WebSocketContext = createContext(null);
 
 export const WebSocketProvider = ({ children }) => {
-    const { token } = useAuthStore();
+    // Selector optimization to prevent unnecessary re-renders
+    const token = useAuthStore(state => state.token);
+    
+    // We keep the client in a ref to provide it to consumers
     const clientRef = useRef(null);
     const [connected, setConnected] = useState(false);
+    
+    // Subscriptions map
     const subscriptionsRef = useRef({});
 
-    const disconnect = useCallback(() => {
-        if (clientRef.current) {
-            console.log('[WebSocket] Disconnecting...');
-            clientRef.current.deactivate();
-            clientRef.current = null;
-            setConnected(false);
-            subscriptionsRef.current = {};
-        }
-    }, []);
-
-    const connect = useCallback(() => {
-        if (!token) return;
-
-        // 이미 연결되어 있거나 연결 중이면 스킵
-        if (clientRef.current) {
-            // 토큰이 바뀌었는지 체크해볼 수도 있지만, 보통은 disconnect 후 다시 connect 호출됨
+    useEffect(() => {
+        // 1. If no token, do nothing (or matched with cleanup of previous)
+        if (!token) {
             return;
         }
 
-        console.log('[WebSocket] Creating new client...');
-        const client = new Client({
+        console.log('[WebSocket] Initializing connection logic...');
+
+        // 2. Create Client Instance
+        const newClient = new Client({
             brokerURL: `${WS_BASE_URL}?token=${token}`,
             connectHeaders: { Authorization: `Bearer ${token}`, token: token },
             heartbeatIncoming: HEARTBEAT_INTERVAL,
@@ -46,17 +40,33 @@ export const WebSocketProvider = ({ children }) => {
                 console.error('[WebSocket] Broker Error:', frame.headers['message']);
             },
             onWebSocketClose: () => {
-                console.log('[WebSocket] Closed');
-                setConnected(false);
-                subscriptionsRef.current = {};
-                clientRef.current = null; // 연결 끊기면 null 처리하여 재연결 가능하도록
+                console.log('[WebSocket] Closed event');
+                if (clientRef.current === newClient) {
+                     setConnected(false);
+                }
             },
         });
 
-        client.activate();
-        clientRef.current = client;
-    }, [token]);
+        // 3. Activate
+        newClient.activate();
+        clientRef.current = newClient;
 
+        // 4. Cleanup function (Declarative)
+        // This runs when token changes OR component unmounts
+        return () => {
+            console.log('[WebSocket] Cleaning up connection...');
+            newClient.deactivate(); // Async close
+            
+            // If this client is still current, clear properly
+            if (clientRef.current === newClient) {
+                clientRef.current = null;
+                setConnected(false);
+                subscriptionsRef.current = {};
+            }
+        };
+    }, [token]); 
+
+    // Helper functions need to use the current ref
     const subscribe = useCallback((destination, callback, headers = {}) => {
         if (!clientRef.current || !clientRef.current.connected) {
             console.warn('[WebSocket] Cannot subscribe, client not connected.');
@@ -82,19 +92,16 @@ export const WebSocketProvider = ({ children }) => {
         });
     }, [token]);
 
-    // 토큰 변경 시 자동 연결/해제 관리
-    useEffect(() => {
-        if (token) {
-            connect();
-        } else {
-            disconnect();
+    const disconnect = useCallback(() => {
+        // Manual disconnect if needed (rarely used with token-based logic)
+        // This effectively force-closes the current socket
+        if (clientRef.current) {
+            clientRef.current.deactivate();
+            clientRef.current = null;
+            setConnected(false);
+            subscriptionsRef.current = {};
         }
-        // 컴포넌트 언마운트(새로고침 등) 시 정리
-        // Strict Mode나 HMR 시 이전 연결을 정리해야 중복 연결이 방지됨
-        return () => {
-            disconnect(); 
-        };
-    }, [token, connect, disconnect]);
+    }, []);
 
     const value = {
         connected,
