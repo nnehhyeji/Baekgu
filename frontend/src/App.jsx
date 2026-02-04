@@ -27,8 +27,14 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useEffect } from 'react';
 import useAuthStore from './store/useAuthStore';
 
+import useActivityRefresh from './hooks/useActivityRefresh';
+
 function App() {
   const initializeAuth = useAuthStore(state => state.initialize);
+
+  // 사용자 활동 기반 10분 단위 세션 연장 (서버 부하 방지)
+  useActivityRefresh(10 * 60 * 1000);
+
   useEffect(() => {
     initializeAuth();
   }, [initializeAuth]);
