@@ -26,6 +26,7 @@ import 'react-toastify/dist/ReactToastify.css';
 
 import { useEffect } from 'react';
 import useAuthStore from './store/useAuthStore';
+import { WebSocketProvider } from './context/WebSocketContext';
 
 function App() {
   const initializeAuth = useAuthStore(state => state.initialize);
@@ -35,51 +36,53 @@ function App() {
 
   return (
     <BrowserRouter>
-      <ToastContainer
-        position="top-center"
-        autoClose={2000}
-        hideProgressBar={true}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss={false}
-        draggable={false}
-        pauseOnHover={false}
-        theme="light"
-        limit={1}
-        style={{ zIndex: 10001 }}
-      />
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/find-password" element={<FindPassword />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/job-postings" element={<JobPostings />} />
-        <Route path="/login/callback" element={<GithubCallback />} />
+      <WebSocketProvider>
+        <ToastContainer
+          position="top-center"
+          autoClose={2000}
+          hideProgressBar={true}
+          newestOnTop={false}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss={false}
+          draggable={false}
+          pauseOnHover={false}
+          theme="light"
+          limit={1}
+          style={{ zIndex: 10001 }}
+        />
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/find-password" element={<FindPassword />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/job-postings" element={<JobPostings />} />
+          <Route path="/login/callback" element={<GithubCallback />} />
 
-        {/* Protected Routes */}
-        <Route element={<ProtectedRoute />}>
-          <Route path="/mypage" element={<MyPage />} />
-          <Route path="/mypage/edit" element={<EditProfilePage />} />
-          <Route path="/bookmarks/:folderId" element={<BookmarkFolderPage />} />
+          {/* Protected Routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/mypage" element={<MyPage />} />
+            <Route path="/mypage/edit" element={<EditProfilePage />} />
+            <Route path="/bookmarks/:folderId" element={<BookmarkFolderPage />} />
 
-          {/* AI Analysis */}
-          <Route path="/ai-reports" element={<AiAnalysisList />} />
-          <Route path="/ai-reports/select-repo" element={<RepositorySelection />} />
-          <Route path="/ai-reports/setting" element={<AiAnalysisSetting />} />
-          <Route path="/ai-reports/:id" element={<AiAnalysisResult />} />
-          <Route path="/ai-reports/:id/repo/:repoId" element={<AiRepoAnalysisResult />} />
+            {/* AI Analysis */}
+            <Route path="/ai-reports" element={<AiAnalysisList />} />
+            <Route path="/ai-reports/select-repo" element={<RepositorySelection />} />
+            <Route path="/ai-reports/setting" element={<AiAnalysisSetting />} />
+            <Route path="/ai-reports/:id" element={<AiAnalysisResult />} />
+            <Route path="/ai-reports/:id/repo/:repoId" element={<AiRepoAnalysisResult />} />
 
-          {/* Cover Letters */}
-          <Route path="/cover-letters" element={<CoverLetterList />} />
-          <Route path="/cover-letter/write" element={<CoverLetterWrite />} />
+            {/* Cover Letters */}
+            <Route path="/cover-letters" element={<CoverLetterList />} />
+            <Route path="/cover-letter/write" element={<CoverLetterWrite />} />
 
-          {/* Chat */}
-          <Route path="/chat" element={<ChatPage />} />
-        </Route>
+            {/* Chat */}
+            <Route path="/chat" element={<ChatPage />} />
+          </Route>
 
-      </Routes>
+        </Routes>
+      </WebSocketProvider>
     </BrowserRouter>
   );
 }
