@@ -15,9 +15,10 @@ RUN chmod +x gradlew
 
 # BuildKit 캐시(매우 추천): CI에서도 캐시-from/cache-to로 크게 빨라짐
 # bootJar 생성 (+ 테스트는 CI 파이프라인에서 별도 수행하는 걸 추천)
+# RUN --mount=type=cache,target=/home/gradle/.gradle \
+#     ./gradlew --no-daemon clean bootJar -x test
 RUN --mount=type=cache,target=/home/gradle/.gradle \
-    ./gradlew --no-daemon clean bootJar -x test
-
+    ./gradlew bootJar -x test --no-daemon --warning-mode none --stacktrace
 
 ########## 2) Runtime Stage ##########
 FROM eclipse-temurin:17-jre-jammy
