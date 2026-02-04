@@ -39,6 +39,9 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       FASTAPI_URL: http://fastapi:8000
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 20
+      # Actuator 메트릭 노출 (Prometheus용)
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,metrics,prometheus
+      MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED: "true"
     depends_on:
       - db
       - redis
@@ -68,6 +71,12 @@ services:
       - db
     networks:
       - app-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "service=fastapi"
 
   frontend:
     image: goring12/frontend:${FRONTEND_TAG:-latest}
@@ -78,6 +87,12 @@ services:
       - backend
     networks:
       - app-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "service=frontend"
 
   ai-worker:
     image: goring12/ai-worker:${AI_WORKER_TAG:-latest}
@@ -90,7 +105,6 @@ services:
     profiles:
       - tools
 
-  # Crawling Container
   crawling-worker:
     image: goring12/fastapi:${FASTAPI_TAG:-latest}
     container_name: baekgu-scheduler
@@ -108,6 +122,13 @@ services:
     networks:
       - app-network
     restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "service=scheduler"
+
   nginx:
     image: nginx:stable-alpine
     container_name: baekgu-nginx
@@ -121,48 +142,63 @@ services:
       - frontend
       - backend
       - fastapi
-      - grafana  # 💡 이 줄을 반드시 추가하세요!
+      - grafana
     networks:
       - app-network
 
+  # ==================== 모니터링 스택 ====================
+  
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v2.48.1
     container_name: prometheus
     restart: unless-stopped
+    ports:
+      - "9090:9090"
     volumes:
-      - /home/ubuntu/app/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - /home/ubuntu/app/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
     networks:
       - app-network
 
   loki:
-    image: grafana/loki:2.9.0
+    image: grafana/loki:2.9.3
     container_name: loki
     restart: unless-stopped
     ports:
       - "3100:3100"
+    volumes:
+      - /home/ubuntu/app/monitoring/loki/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
     command: -config.file=/etc/loki/local-config.yaml
     networks:
       - app-network
 
   promtail:
-    image: grafana/promtail:2.9.0
+    image: grafana/promtail:2.9.3
     container_name: promtail
     restart: unless-stopped
     volumes:
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro # 도커 소켓 연결
-      - /home/ubuntu/app/monitoring/promtail/config.yml:/etc/promtail/config.yml
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /home/ubuntu/app/monitoring/promtail/config.yml:/etc/promtail/config.yml:ro
+    command: -config.file=/etc/promtail/config.yml
     networks:
       - app-network
+    depends_on:
+      - loki
 
   grafana:
     image: grafana/grafana:10.2.3
     container_name: grafana
+    restart: unless-stopped
     ports:
       - "3000:3000"
     volumes:
       - grafana_data:/var/lib/grafana
-      - ./grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=baekgu1234!
@@ -174,19 +210,7 @@ services:
     depends_on:
       - prometheus
       - loki
-    restart: unless-stopped
 
-  # grafana:
-  #   image: grafana/grafana:latest
-  #   container_name: grafana
-  #   restart: unless-stopped
-  #   ports:
-  #     - "3000:3000"
-  #   environment:
-  #     - GF_SECURITY_ADMIN_PASSWORD=baekgu1234!
-  #   networks:
-  #     - app-network
-  
 networks:
   app-network:
     driver: bridge
@@ -195,9 +219,9 @@ volumes:
   db_data:
     external: true
     name: ubuntu_db_data
-  prometheus_data:      # 추가!
+  prometheus_data:
     driver: local
-  loki_data:           # 추가!
+  loki_data:
     driver: local
-  grafana_data:        # 추가!
+  grafana_data:
     driver: local
