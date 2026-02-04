@@ -95,10 +95,7 @@ const RepositorySelection = () => {
 
     // 체크박스 토글 핸들러
     const toggleRepo = (repo) => {
-        if (analyzedRepoNames.has(repo.id)) {
-            toast.info("이미 분석이 완료된 레포지토리입니다.");
-            return;
-        }
+
 
         const isSelected = selectedRepos.some((r) => r.id === repo.id);
 
