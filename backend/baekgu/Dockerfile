@@ -32,10 +32,8 @@ RUN groupadd -g 10001 app \
 # Elastic APM Agent 다운로드
 RUN apt-get update && apt-get install -y wget && \
     wget -O /app/elastic-apm-agent.jar \
-    https://repo1.maven.org/maven2/co/elastic/apm/elastic-apm-agent/1.52.0/elastic-apm-agent-1.52.0.jar && \
+    https://repo1.maven.org/maven2/co/elastic/apm/elastic-apm-agent/1.43.0/elastic-apm-agent-1.43.0.jar && \
     chown appuser:app /app/elastic-apm-agent.jar && \
-    apt-get remove -y wget && \
-    apt-get autoremove -y && \
     rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder --chown=appuser:app /app/build/libs/*.jar /app/app.jar

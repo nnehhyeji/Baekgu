@@ -125,11 +125,38 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         builder.part("report_id", report.getId());
         builder.part("access_token", socialAccount.getGithubAccessToken());
 
-        addListPart(builder, "owner_list", requestDto.getOwnerList());
-        addListPart(builder, "repo_list", requestDto.getRepoList());
-        addListPart(builder, "user_input_list", requestDto.getUserInputList());
-        addListPart(builder, "position_list", requestDto.getPositionList());
-        addListPart(builder, "framework_list", requestDto.getFrameworkList());
+        // [수정] 리스트를 통째로 보내지 않고, 하나씩 꺼내서 동일한 키로 추가
+        if (requestDto.getOwnerList() != null) {
+            for (String owner : requestDto.getOwnerList()) {
+                builder.part("owner_list", owner);
+            }
+        }
+        if (requestDto.getRepoList() != null) {
+            for (String repo : requestDto.getRepoList()) {
+                builder.part("repo_list", repo);
+            }
+        }
+        if (requestDto.getUserInputList() != null) {
+            for (String input : requestDto.getUserInputList()) {
+                builder.part("user_input_list", input);
+            }
+        }
+        if (requestDto.getPositionList() != null) {
+            for (String position : requestDto.getPositionList()) {
+                builder.part("position_list", position);
+            }
+        }
+        if (requestDto.getFrameworkList() != null) {
+            for (String framework : requestDto.getFrameworkList()) {
+                builder.part("framework_list", framework);
+            }
+        }
+
+//        addListPart(builder, "owner_list", requestDto.getOwnerList());
+//        addListPart(builder, "repo_list", requestDto.getRepoList());
+//        addListPart(builder, "user_input_list", requestDto.getUserInputList());
+//        addListPart(builder, "position_list", requestDto.getPositionList());
+//        addListPart(builder, "framework_list", requestDto.getFrameworkList());
 
         log.info("--------현재 입력된 프로젝트 정보들--------");
         log.info(requestDto.getOwnerList().toString());

@@ -57,7 +57,7 @@ public class JobPosting {
     private String careerSiteUrl;
 
     @NotNull
-    @Column(name = "recruit_image")
+    @Column(name = "recruit_image", columnDefinition = "TEXT")
     private String recruitImage;
 
     @NotNull
