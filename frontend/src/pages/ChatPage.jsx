@@ -67,7 +67,7 @@ const ChatPage = () => {
     };
 
     // [Standard] WebSocket Hook
-    const { connected, subscribe, publish, disconnect } = useWebSocket(token);
+    const { connected, subscribe, publish, disconnect } = useWebSocket();
 
     // 1. 방 목록 로드
     const loadRooms = useCallback(async () => {
