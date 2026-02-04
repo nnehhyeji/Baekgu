@@ -131,7 +131,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         builder.part("report_id", report.getId());
         builder.part("access_token", socialAccount.getGithubAccessToken());
 
-        // [수정] 리스트를 통째로 보내지 않고, 하나씩 꺼내서 동일한 키로 추가
         if (requestDto.getOwnerList() != null) {
             for (String owner : requestDto.getOwnerList()) {
                 builder.part("owner_list", owner);
@@ -157,12 +156,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 builder.part("framework_list", framework);
             }
         }
-
-//        addListPart(builder, "owner_list", requestDto.getOwnerList());
-//        addListPart(builder, "repo_list", requestDto.getRepoList());
-//        addListPart(builder, "user_input_list", requestDto.getUserInputList());
-//        addListPart(builder, "position_list", requestDto.getPositionList());
-//        addListPart(builder, "framework_list", requestDto.getFrameworkList());
 
         log.info("--------현재 입력된 프로젝트 정보들--------");
         log.info(requestDto.getOwnerList().toString());
