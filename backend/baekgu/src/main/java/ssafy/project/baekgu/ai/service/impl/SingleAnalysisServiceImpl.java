@@ -19,7 +19,6 @@ import ssafy.project.baekgu.auth.service.BlackListService;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.user.entity.User;
-import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 import tools.jackson.databind.ObjectMapper;
 
