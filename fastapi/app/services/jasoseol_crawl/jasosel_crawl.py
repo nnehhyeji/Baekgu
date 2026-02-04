@@ -101,14 +101,14 @@ async def crawl_employment_questions(page) -> List[dict]:
     questions = []
     
     # 1. 버튼이 있는 리스트 아이템들 찾기
-    items = page.locator("li").filter(has=page.locator("button", has_text="자기소개서 쓰기"))
+    items = page.locator("li").filter(has=page.locator("button", has_text=re.compile(r"자소서|자기소개서")))
     count = await items.count()
     
     print(f"   🔎 '자기소개서 쓰기' 버튼 발견: {count}개")
 
     for i in range(count):
         item = items.nth(i)
-        button = item.locator("button", has_text="자기소개서 쓰기")
+        button = item.locator("button").filter(has_text=re.compile(r"자소서|자기소개서"))
 
         # 직무명 파싱 (화면 상단 텍스트 등)
         try:
