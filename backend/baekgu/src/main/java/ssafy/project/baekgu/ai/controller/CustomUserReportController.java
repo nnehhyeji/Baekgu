@@ -36,6 +36,17 @@ public class CustomUserReportController {
         return SuccessResponse.success("맞춤 공고 조회 성공", responseDto);
     }
 
+    @GetMapping("/reports/job-postings/{customUserReportId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse recommendJobPostingByReportId(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable("customUserReportId") Long customUserReportId
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        RecommendJobPostingListResponseDto responseDto = customUserReportService.
+        return SuccessResponse.success("맞춤 공고 조회 성공", null);
+    }
+
     // SLACK API MONITORING 대상
     @PostMapping(value = "/reports/analysis", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
