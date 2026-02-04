@@ -194,3 +194,9 @@ volumes:
   db_data:
     external: true
     name: ubuntu_db_data
+  prometheus_data:      # 추가!
+    driver: local
+  loki_data:           # 추가!
+    driver: local
+  grafana_data:        # 추가!
+    driver: local
