@@ -3,8 +3,6 @@ export const COMPANY_TYPE_MAP = {
     'LARGE_ENTERPRISE': '대기업',
     'MID_SIZED_COMPANY': '중견기업',
     'PUBLIC_INSTITUTION': '공공기관',
-    'FOREIGN_COMPANY': '외국계',
-    'VENTURE_COMPANY': '벤처기업',
     'OTHER': '기타'
 };
 
