@@ -162,7 +162,7 @@ services:
       - "5601:5601"
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - ELASTICSEARCH_USERNAME=kibana_system
+      - ELASTICSEARCH_USERNAME=elastic
       - 'ELASTICSEARCH_PASSWORD=baekgu1234!' 
       - SERVER_BASEPATH=/kibana           
       - SERVER_REWRITEBASEPATH=true       
