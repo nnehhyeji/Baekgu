@@ -94,52 +94,109 @@ def is_valid_recruit_image(image_path: str) -> bool:
         return False
 
 async def crawl_employment_questions(page) -> List[dict]:
-    """자소서 문항 및 직무명 수집"""
+    """
+    자소서 문항 및 직무명 수집
+    (버튼 텍스트: '자기소개서 쓰기', 동작: Hover)
+    """
     questions = []
-    items = page.locator("li:has(button:text('자기소개서 쓰기'))")
+    
+    # 1. '자기소개서 쓰기' 버튼이 있는 리스트 아이템 찾기
+    # 스크린샷의 버튼 텍스트("자기소개서 쓰기")를 정확히 타겟팅합니다.
+    items = page.locator("li").filter(has=page.locator("button", has_text="자기소개서 쓰기"))
     count = await items.count()
     
+    print(f"   🔎 '자기소개서 쓰기' 버튼 발견: {count}개")
+
     for i in range(count):
         item = items.nth(i)
+        
+        # 버튼 찾기
+        button = item.locator("button", has_text="자기소개서 쓰기")
+        
+        if await button.count() == 0:
+            continue
+
+        # 직무명 파싱 (화면 구조에 맞춰 안전하게 파싱)
         try:
+            # 보통 리스트 아이템 내의 span이나 div에 직무명이 있음
+            # 구조가 복잡할 수 있으므로 텍스트 전체에서 추출하거나 첫 번째 의미 있는 텍스트를 가져옴
+            text_content = await item.inner_text()
+            lines = [line.strip() for line in text_content.split('\n') if line.strip()]
+            
+            # (예시) "신입/경력 / 기획" 같은 형태일 수 있음
+            # 정확한 위치는 사이트마다 다르지만, 보통 상단에 위치
+            job_role = lines[0] if lines else "Unknown"
+             
+            # 구체적인 파싱 로직 (기존 코드 유지하되 안전장치 추가)
             spans = item.locator("span")
-            divs = item.locator("div")
-            career_raw = await spans.nth(0).inner_text()
-            career_list = [t.strip() for t in career_raw.split("/") if t.strip()]
-            
-            job_raw = await divs.nth(1).inner_text()
-            job_role = job_raw.split("\n")[1] if "\n" in job_raw else job_raw
+            if await spans.count() > 0:
+                career_raw = await spans.nth(0).inner_text()
+                career_list = [t.strip() for t in career_raw.split("/") if t.strip()]
+            else:
+                career_list = []
+                
         except:
-            career_list, job_role = [], ""
+            career_list, job_role = [], "Unknown"
 
-        button = item.locator("button:text('자소서 문항 보기')")
-        if await button.count() == 0: continue
-
+        q_list = []
         try:
-            # 네트워크 요청 가로채기
-            async with page.expect_response("**/employment/employment_question.json") as res_info:
-                await button.hover()
+            # 2. [핵심] Hover로 데이터 요청 트리거
+            await button.scroll_into_view_if_needed()
             
+            # JSON 요청 기다리기 (타임아웃 2초)
+            async with page.expect_response(
+                lambda response: "employment_question" in response.url and response.status == 200, 
+                timeout=2000
+            ) as res_info:
+                # 🔥 클릭이 아니라 마우스 올리기(Hover)
+                # force=True는 요소가 다른 요소에 가려져 있어도 강제로 이벤트를 발생시킵니다.
+                await button.hover(force=True) 
+            
+            # 응답 파싱
             res = await res_info.value
             res_json = await res.json()
             
+            raw_qs = res_json.get("employment_question", [])
             q_list = [
                 {
                     "question_content": normalize_text(q.get("question")),
                     "question_number": q.get("number"),
                     "max_chars": q.get("total_count"),
                 }
-                for q in res_json.get("employment_question", [])
+                for q in raw_qs
             ]
-        except:
-            q_list = []
+            
+        except Exception as e:
+            # API 요청이 없거나 실패한 경우 (이미 로딩되어 있거나 DOM에 있는 경우)
+            # print(f"   ⚠️ API 감지 실패 ({job_role}): {e}")
+            
+            # 혹시 툴팁이 떴는데 네트워크 요청은 안 잡힌 경우, 화면에서 텍스트 긁기 시도
+            try:
+                await asyncio.sleep(0.5) # 툴팁 뜨는 시간 대기
+                # 툴팁 내의 문항 텍스트 클래스 (개발자 도구로 확인 필요, 보통 .question 등)
+                tooltip = page.locator("div.question-tooltip, div.popover-content") 
+                if await tooltip.count() > 0 and await tooltip.is_visible():
+                    text = await tooltip.inner_text()
+                    q_list.append({
+                        "question_content": normalize_text(text),
+                        "question_number": 1,
+                        "max_chars": 0
+                    })
+            except:
+                pass
 
-        questions.append({
-            "career_type": career_list,
-            "job_role": job_role.strip(),
-            "question_text": q_list
-        })
-        await asyncio.sleep(0.2) 
+        if q_list:
+            questions.append({
+                "career_type": career_list,
+                "job_role": job_role.strip(),
+                "question_text": q_list
+            })
+            # print(f"   ✅ 수집 성공: {job_role} ({len(q_list)}문항)")
+        
+        # 다음 요소 처리를 위해 마우스를 딴 곳으로 치우거나 잠시 대기
+        await page.mouse.move(0, 0) 
+        await asyncio.sleep(0.3) 
+
     return questions
 
 # ==============================
