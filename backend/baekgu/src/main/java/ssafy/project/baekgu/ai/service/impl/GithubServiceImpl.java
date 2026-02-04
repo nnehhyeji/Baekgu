@@ -34,12 +34,17 @@ public class GithubServiceImpl implements GithubService {
     public List<GithubRepoResponseDto> getMyGithubRepositories(Long userId) {
 
         SocialAccount socialAccount = socialAccountRepository.findByUserId(userId)
-                .orElseThrow(() -> new CustomException("소셜 로그인에 연동된 유저가 아닙니다.", ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(
+                        "소셜 로그인에 연동된 유저가 아닙니다.",
+                        ErrorCode.USER_NOT_FOUND
+                ));
 
         return webClient.get()
                 .uri("https://api.github.com/user/repos?sort=updated&per_page=100")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + socialAccount.getGithubAccessToken())
-                .header(HttpHeaders.ACCEPT, "application/vnd.github.v3+json")
+                .header(HttpHeaders.AUTHORIZATION,
+                        "Bearer " + socialAccount.getGithubAccessToken())
+                .header(HttpHeaders.ACCEPT,
+                        "application/vnd.github.v3+json")
                 .retrieve()
                 .bodyToFlux(GithubRepoResponseDto.class)
                 .collectList()
