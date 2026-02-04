@@ -56,6 +56,13 @@ const ChatPage = () => {
         activeRoomRef.current = activeRoomId;
     }, [activeRoomId]);
 
+    // [Fix] 재연결 시 stale ref 방지: 연결 끊기면 구독 캐시 초기화
+    useEffect(() => {
+        if (!connected) {
+            subscriptions.current = {}; 
+        }
+    }, [connected]);
+
     // [헬퍼] API 응답 파싱
     const parseMessageResponse = (res) => {
         if (!res) return [];
@@ -67,7 +74,7 @@ const ChatPage = () => {
     };
 
     // [Standard] WebSocket Hook
-    const { connected, subscribe, publish, disconnect } = useWebSocket();
+    const { connected, subscribe, unsubscribe, publish, disconnect } = useWebSocket();
 
     // 1. 방 목록 로드
     const loadRooms = useCallback(async () => {
@@ -359,7 +366,6 @@ const ChatPage = () => {
         }
     };
 
-    useEffect(() => { loadRooms(); }, [loadRooms]);
     useEffect(() => { loadRooms(); }, [loadRooms]);
     useEffect(() => { if (connected && activeRoomId) subscribeRoom(activeRoomId); }, [connected, activeRoomId]);
 
