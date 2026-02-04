@@ -207,7 +207,7 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         FastApiCoverLetterRequestDto requestDto = new FastApiCoverLetterRequestDto(
             userId,
             jobPosting.getId(),
-            postingQuestion.getId(),
+            questionId,
             analysisId
         );
 
