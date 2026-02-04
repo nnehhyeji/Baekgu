@@ -56,7 +56,8 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
         )
         db.add(new_record)
         print(f"💾 [Scoring] 신규 기록 생성: {final_score_int}점")
-
+    db.commit()
+    
     # 5. 클라이언트 반환용 데이터
     return {
         "report_id": report_id,
