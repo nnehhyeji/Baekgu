@@ -108,6 +108,7 @@ async def crawl_employment_questions(page) -> List[dict]:
 
     for i in range(count):
         item = items.nth(i)
+        button = item.locator("button").filter(has_text=re.compile(r"자소서|쓰기|보기")).first
         try:
             # 1. 커리어 타입 추출 (["신입", "경력"] 형태)
             # HTML: <span class="...">신입/경력</span>
@@ -135,7 +136,7 @@ async def crawl_employment_questions(page) -> List[dict]:
             # "employment_question"이 포함된 URL 응답을 기다림
             async with page.expect_response(
                 lambda res: "employment_question" in res.url and res.status == 200,
-                timeout=2000 # 2초 내에 응답 없으면 에러 발생 (DOM 파싱이나 Skip으로 넘어감)
+                timeout=3000 # 2초 내에 응답 없으면 에러 발생 (DOM 파싱이나 Skip으로 넘어감)
             ) as response_info:
                 
                 # 마우스 호버 발생 (force=True: 가려져 있어도 강제 호버)
