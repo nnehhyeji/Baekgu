@@ -6,20 +6,28 @@ import StatsSection from '../components/features/mypage/StatsSection';
 import ResumeList from '../components/features/mypage/ResumeList';
 import BookmarkList from '../components/features/mypage/BookmarkList';
 import { getMyPage } from '../api/userApi';
+import { getCoverLetters } from '../api/coverLetterApi';
 import { toast } from 'react-toastify';
 
 const MyPage = () => {
     const [userData, setUserData] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [resumeCount, setResumeCount] = useState(0);
 
     const fetchMyPageData = async () => {
         try {
             setLoading(true);
-            const data = await getMyPage();
-            setUserData(data);
+            const [userData, coverLetterData] = await Promise.all([
+                getMyPage(),
+                getCoverLetters({ page: 0, size: 1 }) // 전체 자소서 개수 파악
+            ]);
+            setUserData(userData);
+
+            if (coverLetterData?.data?.page) {
+                setResumeCount(coverLetterData.data.page.totalElements);
+            }
         } catch (error) {
             console.error("마이페이지 정보 로딩 실패:", error);
-            // toast.error("정보를 불러오는데 실패했습니다."); // 너무 자주 뜨면 거슬릴 수 있으므로 로그만
         } finally {
             setLoading(false);
         }
@@ -32,9 +40,9 @@ const MyPage = () => {
     // API 데이터 -> StatsSection props 매핑
     const statsData = userData ? {
         bookmarkCount: userData.bookmarkCount,
-        analysisCount: userData.reportCount, // DTO reportCount -> UI analysisCount
-        passRate: userData.passRate,
-        resumeCount: 0 // API에 자소서 개수가 없다면 일단 0 (추후 별도 API 호출 필요시 추가)
+        analysisCount: userData.reportCount,
+        passRate: typeof userData.passRate === 'number' ? userData.passRate.toFixed(1) : userData.passRate,
+        resumeCount: resumeCount
     } : null;
 
     if (loading) {

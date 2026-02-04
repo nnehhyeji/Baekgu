@@ -234,11 +234,20 @@ const CoverLetterWrite = () => {
             const data = await getAnswerVersionDetail(coverLetterId, activeTab, versionId);
             if (data.data) {
                 const detail = data.data;
+
+                // 1. 해당 버전의 레포지토리를 찾아 선택 상태로 변경
+                // detail.repoFullName과 일치하는 analyzedRepos 항목을 찾음
+                const matchingRepo = analyzedRepos.find(r => r.name === detail.repoFullName);
+                if (matchingRepo) {
+                    setSelectedRepoId(matchingRepo.id); // id is singleAnalysisId
+                }
+
                 setQuestions(prev => prev.map(q => q.id === activeTab ? {
                     ...q,
                     question: detail.question.questionText,
                     answer: detail.content || '',
-                    limit: detail.question.maxChars
+                    limit: detail.question.maxChars,
+                    keywords: detail.appealPoint || [] // 2. 키워드 업데이트
                 } : q));
                 setCurrentVersionId(versionId);
             }
