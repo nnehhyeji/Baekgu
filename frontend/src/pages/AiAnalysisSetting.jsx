@@ -132,10 +132,6 @@ const AiAnalysisSetting = () => {
                 alert(`'${repo.name}'의 프레임워크를 선택해주세요.`);
                 return;
             }
-            if (!config.description || !config.description.trim()) {
-                alert(`'${repo.name}'의 설명을 입력해주세요.`);
-                return;
-            }
         }
 
         setIsSubmitting(true);

@@ -24,6 +24,12 @@ const useAuthStore = create((set) => ({
         });
     },
 
+    // 토큰 갱신 액션 (유저 정보는 그대로 유지)
+    setAccessToken: (token) => {
+        localStorage.setItem('token', token);
+        set({ token: token });
+    },
+
     // 로그아웃 액션
     logout: () => {
         localStorage.removeItem('token');
