@@ -24,6 +24,8 @@ public interface CoverLetterService {
 
     CoverLetterStatusUpdateResponseDto updateCoverLetterStatus(Long userId, Long coverLetterId, CoverLetterStatus status);
 
+    void deleteCoverLetter(Long userId, Long coverLetterId);
+
     CoverLetterAiResponseDto generateCoverLetterFirstByAi(Long userId, Long coverLetterId, Long questionId, CoverLetterAiGenerateRequestDto aiGenerate);
 
     CoverLetterAiResponseDto generateCoverLetterReviseByAi(Long userId, Long coverLetterId, Long questionId, CoverLetterAiGenerateRequestDto aiGenerate);
