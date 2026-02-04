@@ -16,6 +16,7 @@ const JobDetailModal = ({ job, onClose }) => {
     // 상세 정보 상태 (초기값은 목록에서 받은 job, 조회 후 업데이트됨)
     const [detailJob, setDetailJob] = useState(job);
     const [recommendationInfo, setRecommendationInfo] = useState(null); // 추천 정보 상태
+    const [isRecLoading, setIsRecLoading] = useState(false); // 추천 로딩 상태
 
     // 목록 정보(job prop) 변경 시 상태 동기화
     useEffect(() => {
@@ -289,6 +290,7 @@ const JobDetailModal = ({ job, onClose }) => {
 
             // D. 추천 정보 가져오기 (로그인 시에만)
             if (userId) {
+                setIsRecLoading(true);
                 try {
                     const recRes = await getJobPostingRecommendation(job.id);
                     if (recRes && recRes.data && recRes.data.data) {
@@ -304,6 +306,8 @@ const JobDetailModal = ({ job, onClose }) => {
                     } else {
                         console.error("AI 추천 정보 조회 실패:", recError);
                     }
+                } finally {
+                    setIsRecLoading(false);
                 }
             }
 
@@ -452,26 +456,26 @@ const JobDetailModal = ({ job, onClose }) => {
                         {/* 1. 헤더 섹션 */}
                         <div className="mb-2">
                             <div className="flex items-center gap-2 mb-2">
-                                {job.companyImage ? (
-                                    <img src={job.companyImage} alt={job.companyName} className="max-h-6 max-w-[100px] w-auto object-contain" />
+                                {detailJob.companyImage ? (
+                                    <img src={detailJob.companyImage} alt={detailJob.companyName} className="max-h-6 max-w-[100px] w-auto object-contain" />
                                 ) : (
-                                    <span className="font-bold text-blue-600">{job.companyName || job.company}</span>
+                                    <span className="font-bold text-blue-600">{detailJob.companyName || detailJob.company || job.companyName}</span>
                                 )}
                                 <span className="text-gray-300">|</span>
-                                <span className="font-bold text-gray-800">{job.companyName || job.company}</span>
+                                <span className="font-bold text-gray-800">{detailJob.companyName || detailJob.company || job.companyName}</span>
                             </div>
 
                             <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3 leading-tight">
-                                {job.recruitTitle || job.title}
+                                {detailJob.recruitTitle || detailJob.title || job.recruitTitle}
                             </h2>
 
                             <p className="font-bold text-gray-800 mb-3">
-                                {job.jobTitle || job.title}
+                                {detailJob.jobTitle || detailJob.title || job.jobTitle}
                             </p>
 
                             <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
-                                <span>{formatDateTime(job.startDate)} - {formatDateTime(job.endDate)}</span>
-                                <span className="text-red-500 font-bold">({calculateDDay(job.endDate)})</span>
+                                <span>{formatDateTime(detailJob.startDate)} - {formatDateTime(detailJob.endDate)}</span>
+                                <span className="text-red-500 font-bold">({calculateDDay(detailJob.endDate)})</span>
 
                             </div>
 
@@ -481,8 +485,8 @@ const JobDetailModal = ({ job, onClose }) => {
                             >
                                 <div className="flex-1 h-[36px] flex items-center justify-center border-r-[0.5px] border-[rgba(127,127,127,0.32)] last:border-0">
                                     <span className="text-[#7F7F7F] text-[13px] leading-[20px] font-normal font-sans">
-                                        {convertCompanyType(job.companyType)} ·
-                                        {convertCareerType(job.careerType)}
+                                        {convertCompanyType(detailJob.companyType)} ·
+                                        {convertCareerType(detailJob.careerType)}
                                     </span>
                                 </div>
                                 <div className="flex-1 h-[36px] flex items-center justify-center border-r-[0.5px] border-[rgba(127,127,127,0.32)] last:border-0">
@@ -579,6 +583,15 @@ const JobDetailModal = ({ job, onClose }) => {
                                             <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
                                                 <p>로그인 후 AI 분석을 통한</p>
                                                 <p>맞춤 추천 정보를 받아보세요!</p>
+                                            </div>
+                                        ) : isRecLoading ? (
+                                            <div className="flex flex-col items-center justify-center h-full text-gray-500 text-sm text-center -mt-6 space-y-3">
+                                                {/* 간단한 스피너 아이콘 */}
+                                                <svg className="animate-spin h-8 w-8 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                </svg>
+                                                <p className="animate-pulse font-medium">AI가 추천 사유를 생성중입니다.</p>
                                             </div>
                                         ) : recommendationInfo ? (
                                             (recommendationInfo.score !== undefined && recommendationInfo.score < 60) ? (
