@@ -226,7 +226,7 @@ const CoverLetterWrite = () => {
             }
         };
         fetchQuestionData();
-    }, [coverLetterId, activeTab]);
+    }, [coverLetterId, activeTab, analyzedRepos]);
 
     const loadVersionDetail = async (versionId) => {
         if (!coverLetterId || !activeTab || !versionId) return;
