@@ -199,16 +199,24 @@ const CoverLetterWrite = () => {
                         id: v.versionId,
                         version: `version ${v.versionName}`,
                         date: new Date(v.modifiedAt).toLocaleString(),
-                        content: ''
+                        content: '',
+                        keywords: [] // 나중에 상세 조회 시 채워질 예정
                     }));
 
-                    setHistory(prev => ({
-                        ...prev,
-                        [activeTab]: {
-                            items: versions,
-                            nextVersion: versions.length + 1
-                        }
-                    }));
+                    setHistory(prev => {
+                        const existingItems = prev[activeTab]?.items || [];
+                        const mergedVersions = versions.map(v => {
+                            const existing = existingItems.find(e => e.id === v.id);
+                            return existing ? { ...v, content: existing.content, keywords: existing.keywords } : v;
+                        });
+                        return {
+                            ...prev,
+                            [activeTab]: {
+                                items: mergedVersions,
+                                nextVersion: mergedVersions.length + 1
+                            }
+                        };
+                    });
 
                     // Load the latest version detail if available
                     if (versions.length > 0) {
@@ -254,14 +262,27 @@ const CoverLetterWrite = () => {
                     setTargetRepoName(detail.repoFullName);
                 }
 
+                const keywords = detail.appealPoint || [];
+
                 setQuestions(prev => prev.map(q => q.id === activeTab ? {
                     ...q,
                     question: detail.question.questionText,
                     answer: detail.content || '',
                     limit: detail.question.maxChars,
-                    keywords: detail.appealPoint || [] // 2. 키워드 업데이트
+                    keywords: keywords // 2. 키워드 업데이트
                 } : q));
                 setCurrentVersionId(versionId);
+
+                // 3. 히스토리에도 해당 버전의 키워드 저장 (나중에 다시 불러올 때 사용)
+                setHistory(prev => ({
+                    ...prev,
+                    [activeTab]: {
+                        ...prev[activeTab],
+                        items: prev[activeTab].items.map(item =>
+                            item.id === versionId ? { ...item, keywords } : item
+                        )
+                    }
+                }));
             }
         } catch (error) {
             console.error("Failed to load version detail:", error);
@@ -295,23 +316,25 @@ const CoverLetterWrite = () => {
 
             if (response.data) {
                 const result = response.data; // { content, appealPoint, versionName, ... }
+                const keywords = result.appealPoint || [];
 
                 // 1. 키워드 업데이트 (appealPoint)
                 setQuestions(prev => prev.map(q => q.id === activeTab ? {
                     ...q,
-                    keywords: result.appealPoint || [],
+                    keywords: keywords,
                     answer: result.content || '', // 2. 답변 본문 업데이트
                     isAnalyzing: false
                 } : q));
 
                 // 3. 히스토리(버전) 추가 및 현재 버전 설정
                 if (result.versionName) {
-                    // 새 버전 객체 생성
+                    // 새 버전 객체 생성 (키워드 포함)
                     const newVersion = {
                         id: result.versionId || Date.now(), // ID가 없으면 임시 ID (API 응답 확인 필요)
                         version: `version ${result.versionName}`,
                         date: new Date().toLocaleString(),
-                        content: result.content
+                        content: result.content,
+                        keywords: keywords // 해당 버전의 키워드 저장
                     };
 
                     setHistory(prev => {
@@ -333,16 +356,24 @@ const CoverLetterWrite = () => {
                                 id: v.versionId,
                                 version: `version ${v.versionName}`,
                                 date: new Date(v.modifiedAt).toLocaleString(),
-                                content: '' // 목록엔 content가 없을 수 있음
+                                content: '', // 목록엔 content가 없을 수 있음
+                                keywords: [] // 상세 조회 시 채워질 예정
                             }));
 
-                            setHistory(prev => ({
-                                ...prev,
-                                [activeTab]: {
-                                    items: versions,
-                                    nextVersion: versions.length + 1
-                                }
-                            }));
+                            setHistory(prev => {
+                                const existingItems = prev[activeTab]?.items || [];
+                                const mergedVersions = versions.map(v => {
+                                    const existing = existingItems.find(e => e.id === v.id);
+                                    return existing ? { ...v, content: existing.content, keywords: existing.keywords } : v;
+                                });
+                                return {
+                                    ...prev,
+                                    [activeTab]: {
+                                        items: mergedVersions,
+                                        nextVersion: mergedVersions.length + 1
+                                    }
+                                };
+                            });
 
                             // 방금 생성된 버전(가장 마지막)으로 선택
                             if (versions.length > 0) {
@@ -398,6 +429,7 @@ const CoverLetterWrite = () => {
 
             if (response.data) {
                 const result = response.data;
+                const keywords = result.appealPoint && result.appealPoint.length > 0 ? result.appealPoint : activeQ.keywords;
 
                 // 2. 결과 반영
                 // - answer 업데이트
@@ -406,17 +438,18 @@ const CoverLetterWrite = () => {
                 setQuestions(prev => prev.map(q => q.id === activeTab ? {
                     ...q,
                     answer: result.content || q.answer,
-                    keywords: result.appealPoint && result.appealPoint.length > 0 ? result.appealPoint : q.keywords, // 키워드 유지 또는 업데이트
+                    keywords: keywords, // 키워드 유지 또는 업데이트
                     isAnalyzing: false
                 } : q));
 
-                // 3. 히스토리(버전) 추가
+                // 3. 히스토리(버전) 추가 (키워드 포함)
                 if (result.versionName) {
                     const newVersion = {
                         id: result.versionId || Date.now(),
                         version: `version ${result.versionName}`,
                         date: new Date().toLocaleString(),
-                        content: result.content
+                        content: result.content,
+                        keywords: keywords // 해당 버전의 키워드 저장
                     };
 
                     setHistory(prev => {
@@ -438,15 +471,23 @@ const CoverLetterWrite = () => {
                                 id: v.versionId,
                                 version: `version ${v.versionName}`,
                                 date: new Date(v.modifiedAt).toLocaleString(),
-                                content: ''
+                                content: '',
+                                keywords: [] // 상세 조회 시 채워질 예정
                             }));
-                            setHistory(prev => ({
-                                ...prev,
-                                [activeTab]: {
-                                    items: versions,
-                                    nextVersion: versions.length + 1
-                                }
-                            }));
+                            setHistory(prev => {
+                                const existingItems = prev[activeTab]?.items || [];
+                                const mergedVersions = versions.map(v => {
+                                    const existing = existingItems.find(e => e.id === v.id);
+                                    return existing ? { ...v, content: existing.content, keywords: existing.keywords } : v;
+                                });
+                                return {
+                                    ...prev,
+                                    [activeTab]: {
+                                        items: mergedVersions,
+                                        nextVersion: mergedVersions.length + 1
+                                    }
+                                };
+                            });
                             if (versions.length > 0) {
                                 setCurrentVersionId(versions[versions.length - 1].id);
                             }
