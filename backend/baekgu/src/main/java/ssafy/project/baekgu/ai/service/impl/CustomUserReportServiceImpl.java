@@ -247,10 +247,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         if (dto.getBuildStatus() == CustomUserReportAnalysisStatus.COMPLETED) {
             report.completeAnalysis(
                     dto.getTargetRoles(),
-//                    dto.getCoreSkills(),
-//                    dto.getProjectExperienceSummary(),
-//                    dto.getStrengthKeywords(),
-//                    dto.getCollaborationSkills(),
                     dto.getUserIdentity(),
                     dto.getAnalysisId1(),
                     dto.getAnalysisId2(),

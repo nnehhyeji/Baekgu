@@ -138,22 +138,15 @@ services:
     container_name: elasticsearch
     environment:
       - discovery.type=single-node
-      # 보안 기능 활성화 (x-pack)
-      - xpack.security.enabled=true 
-      - xpack.security.enrollment.enabled=true
-      # 비밀번호는 반드시 싱글 쿼트로 감싸서 쉘 해석 방지
-      - 'ELASTIC_PASSWORD=baekgu1234!' 
-      - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
+      - xpack.security.enabled=true
+      - ELASTIC_PASSWORD=baekgu1234!
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    ports:
+      - "9200:9200"
     networks:
       - app-network
-    ports:
-      - "9200:9200"  
-      - "9300:9300"
-    healthcheck:
-      test: ["CMD-SHELL", "curl -u elastic:baekgu1234! -s http://localhost:9200/_cluster/health?pretty | grep status || exit 1"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
 
   kibana:
     image: docker.elastic.co/kibana/kibana:8.11.0
@@ -162,10 +155,8 @@ services:
       - "5601:5601"
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - ELASTICSEARCH_USERNAME=kibana_system
-      - 'ELASTICSEARCH_PASSWORD=baekgu1234!' 
-      - SERVER_BASEPATH=/kibana           
-      - SERVER_REWRITEBASEPATH=true       
+      - ELASTICSEARCH_USERNAME=observability
+      - ELASTICSEARCH_PASSWORD=observability123!
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -196,19 +187,17 @@ services:
     ports:
       - "8200:8200"
     environment:
-      - output.elasticsearch.hosts=["elasticsearch:9200"] 
-      - output.elasticsearch.protocol=http            
-      - output.elasticsearch.username=elastic
-      - 'output.elasticsearch.password=baekgu1234!' # 인증 정보 추가
+      - output.elasticsearch.hosts=["elasticsearch:9200"]
+      - output.elasticsearch.username=observability
+      - output.elasticsearch.password=observability123!
       - setup.kibana.host=http://kibana:5601
-      - setup.kibana.username=kibana_system
-      - 'setup.kibana.password=baekgu1234!'
-    networks:
-      - app-network
+      - setup.kibana.username=observability
+      - setup.kibana.password=observability123!
     depends_on:
       elasticsearch:
         condition: service_healthy
-
+    networks:
+      - app-network
 
 networks:
   app-network:
