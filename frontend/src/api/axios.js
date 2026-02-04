@@ -2,6 +2,8 @@ import axios from 'axios';
 import { API_BASE_URL } from '../constants/apiUrls';
 import useAuthStore from '../store/useAuthStore';
 
+import { getNewTokenIfValid } from '../utils/authUtils';
+
 // 1. Axios 인스턴스 생성
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -32,15 +34,13 @@ api.interceptors.response.use(
   (response) => {
     // 백엔드에서 자동 갱신된 토큰이 헤더에 있다면 스토어 업데이트
     const newAccessToken = response.headers['authorization'];
+
     if (newAccessToken) {
       const currentToken = useAuthStore.getState().token;
-      if (newAccessToken !== currentToken && newAccessToken !== `Bearer ${currentToken}`) {
-        // Bearer 접두사 처리 (백엔드가 접두사 없이 줄 수도 있음)
-        const tokenValue = newAccessToken.startsWith('Bearer ')
-          ? newAccessToken.slice(7)
-          : newAccessToken;
+      const tokenToUpdate = getNewTokenIfValid(newAccessToken, currentToken);
 
-        useAuthStore.getState().setAccessToken(tokenValue);
+      if (tokenToUpdate) {
+        useAuthStore.getState().setAccessToken(tokenToUpdate);
         // console.log("Silent Token Refresh Success");
       }
     }
