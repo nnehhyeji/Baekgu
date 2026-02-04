@@ -108,20 +108,21 @@ async def crawl_employment_questions(page) -> List[dict]:
 
     for i in range(count):
         item = items.nth(i)
-        button = item.locator("button").filter(has_text=re.compile(r"자소서|자기소개서"))
-
-        # 직무명 파싱 (화면 상단 텍스트 등)
         try:
-            text_content = await item.inner_text()
-            lines = [line.strip() for line in text_content.split('\n') if line.strip()]
-            job_role = lines[0] if lines else "Unknown" # 첫 줄을 직무명으로 추정
-            
-            # (필요시 기존 span 태그 파싱 로직 추가)
-            career_list = [] 
-        except:
-            job_role = "Unknown"
-            career_list = []
+            # 1. 커리어 타입 추출 (["신입", "경력"] 형태)
+            # HTML: <span class="...">신입/경력</span>
+            career_raw = await item.locator("span").first.inner_text()
+            # "/"를 기준으로 나누어 리스트로 변환 (결과: ["신입", "경력"])
+            career_list = [t.strip() for t in career_raw.split("/") if t.strip()]
 
+            # 2. 잡롤 추출 (nth(3) 사용)
+            # HTML: <div class="...">해외사업-판교본사-영어</div>
+            job_role_locator = item.locator("div").nth(3)
+            job_role = await job_role_locator.inner_text()
+            job_role = job_role.strip()
+
+        except Exception as e:
+            career_list, job_role = [], "Unknown Role"
         q_list = []
         
         # ---------------------------------------------------------
