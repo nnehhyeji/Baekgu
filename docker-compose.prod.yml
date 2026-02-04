@@ -39,17 +39,9 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       FASTAPI_URL: http://fastapi:8000
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 20
-      ELASTIC_APM_SERVER_URL: http://apm-server:8200
-      ELASTIC_APM_SERVICE_NAME: baekgu-backend
-      ELASTIC_APM_ENVIRONMENT: production
-      ELASTIC_APM_APPLICATION_PACKAGES: ssafy.project.baekgu
-      ELASTIC_APM_LOG_LEVEL: WARN
-      ELASTIC_APM_CENTRAL_CONFIG: "false"  # 경고 제거
     depends_on:
       - db
       - redis
-      - elasticsearch
-      - apm-server
     networks:
       - app-network
     logging:
@@ -129,87 +121,50 @@ services:
       - frontend
       - backend
       - fastapi
-      - kibana 
     networks:
       - app-network
 
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
-    container_name: elasticsearch
-    environment:
-      - discovery.type=single-node
-      # 보안 기능 활성화 (x-pack)
-      - xpack.security.enabled=true 
-      - xpack.security.enrollment.enabled=true
-      # 비밀번호는 반드시 싱글 쿼트로 감싸서 쉘 해석 방지
-      - 'ELASTIC_PASSWORD=baekgu1234!' 
-      - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
-    networks:
-      - app-network
-    ports:
-      - "9200:9200"  
-      - "9300:9300"
-    healthcheck:
-      test: ["CMD-SHELL", "curl -u elastic:baekgu1234! -s http://localhost:9200/_cluster/health?pretty | grep status || exit 1"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
-
-  kibana:
-    image: docker.elastic.co/kibana/kibana:8.11.0
-    container_name: kibana
-    ports:
-      - "5601:5601"
-    environment:
-      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - ELASTICSEARCH_USERNAME=kibana_system
-      - 'ELASTICSEARCH_PASSWORD=baekgu1234!' 
-      - SERVER_BASEPATH=/kibana           
-      - SERVER_REWRITEBASEPATH=true       
-    depends_on:
-      elasticsearch:
-        condition: service_healthy
-    networks:
-      - app-network
-
-  filebeat:
-    image: docker.elastic.co/beats/filebeat:8.11.0
-    container_name: filebeat
-    user: root
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
     volumes:
-      - /home/ubuntu/app/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /home/ubuntu/app/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - app-network
+
+  loki:
+    image: grafana/loki:2.9.0
+    container_name: loki
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - app-network
+
+  promtail:
+    image: grafana/promtail:2.9.0
+    container_name: promtail
+    restart: unless-stopped
+    volumes:
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro # 도커 소켓 연결
+      - /home/ubuntu/app/monitoring/promtail/config.yml:/etc/promtail/config.yml
+    networks:
+      - app-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
     environment:
-      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - ELASTICSEARCH_USERNAME=elastic
-      - ELASTICSEARCH_PASSWORD=baekgu1234!
-    depends_on:
-      elasticsearch:
-        condition: service_healthy
+      - GF_SECURITY_ADMIN_PASSWORD=baekgu1234!
     networks:
       - app-network
   
-  apm-server:
-    image: docker.elastic.co/apm/apm-server:8.11.0
-    container_name: apm-server
-    ports:
-      - "8200:8200"
-    environment:
-      - output.elasticsearch.hosts=["elasticsearch:9200"] 
-      - output.elasticsearch.protocol=http            
-      - output.elasticsearch.username=elastic
-      - 'output.elasticsearch.password=baekgu1234!' # 인증 정보 추가
-      - setup.kibana.host=http://kibana:5601
-      - setup.kibana.username=kibana_system
-      - 'setup.kibana.password=baekgu1234!'
-    networks:
-      - app-network
-    depends_on:
-      elasticsearch:
-        condition: service_healthy
-
-
 networks:
   app-network:
     driver: bridge
@@ -218,5 +173,3 @@ volumes:
   db_data:
     external: true
     name: ubuntu_db_data
-  es_data:
-    driver: local
