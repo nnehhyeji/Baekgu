@@ -145,11 +145,11 @@ const ChatPage = () => {
         };
     }, [connected, subscribe, loadRooms]);
 
-    // [Fix] 모든 채팅방에 구독하여 실시간 목록 업데이트
+    // [Fix] 모든 채팅방에 구독하여 실시간 메시지 수신
     useEffect(() => {
         if (!connected || rooms.length === 0) return;
 
-        // 모든 방에 구독 (현재 활성화된 방 제외, 이건 별도로 관리)
+        // 모든 방에 구독 (메시지 수신용만, 카운트는 /user/queue/chat-rooms에서 처리)
         rooms.forEach(room => {
             const roomId = room.chatRoomId || room.id;
             if (!roomId) return;
@@ -164,7 +164,7 @@ const ChatPage = () => {
                     const messageRoomId = Number(payload.chatRoomId);
                     const currentActiveId = Number(activeRoomRef.current);
 
-                    // 현재 활성화된 방이면 메시지 추가
+                    // 현재 활성화된 방이면 메시지만 추가 (카운트는 건드리지 않음)
                     if (messageRoomId === currentActiveId) {
                         setMessages(prev => {
                             if (payload.chatMessageId && prev.some(m => !m.isTemp && m.chatMessageId === payload.chatMessageId)) {
@@ -183,22 +183,8 @@ const ChatPage = () => {
                         });
                     }
 
-                    // 항상 목록 업데이트 (모든 방에 대해)
-                    setRooms(prevRooms => {
-                        const roomIndex = prevRooms.findIndex(r => Number(r.chatRoomId || r.id) === messageRoomId);
-                        if (roomIndex === -1) return prevRooms;
-                        
-                        const isMyMessageForCount = Number(payload.senderId) === Number(currentUserId);
-                        const updatedRoom = {
-                            ...prevRooms[roomIndex],
-                            lastMessageDto: { content: payload.content, createAt: payload.createdAt },
-                            unreadCount: (messageRoomId === currentActiveId || isMyMessageForCount) 
-                                ? 0 
-                                : (prevRooms[roomIndex].unreadCount || 0) + 1
-                        };
-                        const otherRooms = prevRooms.filter((_, idx) => idx !== roomIndex);
-                        return [updatedRoom, ...otherRooms];
-                    });
+                    // [중요] 목록 업데이트는 /user/queue/chat-rooms에서만 처리
+                    // 여기서는 메시지 수신만 담당
                 } catch (err) {
                     console.error('[Chat] Failed to process message:', err);
                 }
@@ -207,63 +193,13 @@ const ChatPage = () => {
             subscriptions.current[roomId] = sub;
         });
 
-        // Cleanup: 연결 끊기면 모든 구독 해제
+        // Cleanup: 연결 끊기면 모든 구독 해제는 stale ref 방지 로직에서 처리
         return () => {
-            // 정리는 이미 WebSocketContext의 onWebSocketClose에서 처리됨
+            // 정리는 이미 WebSocketContext와 connected useEffect에서 처리됨
         };
     }, [connected, rooms, subscribe, currentUserId]);
 
-    const subscribeRoom = useCallback((roomId) => {
-        if (!connected || !roomId) return;
-        if (subscriptions.current[roomId]) return;
-
-        const subId = `sub-room-${roomId}`;
-        const sub = subscribe(`/topic/chat/room/${roomId}`, (message) => {
-            try {
-                const payload = JSON.parse(message.body);
-                const messageRoomId = Number(payload.chatRoomId);
-                const currentActiveId = Number(activeRoomRef.current);
-
-                if (messageRoomId !== currentActiveId) {
-                    // 목록 갱신만
-                } else {
-                    setMessages(prev => {
-                        if (payload.chatMessageId && prev.some(m => !m.isTemp && m.chatMessageId === payload.chatMessageId)) {
-                            return prev;
-                        }
-                        const isMyMessage = Number(payload.senderId) === Number(currentUserId);
-                        if (isMyMessage) {
-                            const tempIndex = prev.findIndex(m => m.isTemp && m.content === payload.content);
-                            if (tempIndex !== -1) {
-                                const newMsgs = [...prev];
-                                newMsgs[tempIndex] = { ...payload, isTemp: false };
-                                return newMsgs;
-                            }
-                        }
-                        return [...prev, payload];
-                    });
-                }
-
-                // 목록 업데이트
-                setRooms(prevRooms => {
-                    const roomIndex = prevRooms.findIndex(r => Number(r.chatRoomId || r.id) === messageRoomId);
-                    if (roomIndex === -1) return prevRooms;
-                    const isMyMessageForCount = Number(payload.senderId) === Number(currentUserId);
-                    const updatedRoom = {
-                        ...prevRooms[roomIndex],
-                        lastMessageDto: { content: payload.content, createAt: payload.createdAt },
-                        unreadCount: (messageRoomId === currentActiveId || isMyMessageForCount) ? 0 : (prevRooms[roomIndex].unreadCount || 0) + 1
-                    };
-                    const otherRooms = prevRooms.filter((_, idx) => idx !== roomIndex);
-                    return [updatedRoom, ...otherRooms];
-                });
-            } catch (err) {
-                console.error('[Chat] Failed to process message:', err);
-            }
-        }, { id: subId });
-        
-        subscriptions.current[roomId] = sub;
-    }, [connected, subscribe, currentUserId]);
+    // [Removed] subscribeRoom - 이제 모든 방을 자동으로 구독하므로 불필요
 
     const unsubscribeRoom = (roomId) => {
         if (!roomId) return;
@@ -327,7 +263,7 @@ const ChatPage = () => {
         const apiTargetId = targetRoom?.jobPostingDto?.jobPostingId || inputId;
 
         activeRoomRef.current = roomId;
-        unsubscribeRoom(activeRoomId);
+        // [Fix] 구독 해제하지 않음 - 모든 방을 계속 구독 유지
         setMessages([]);
         setActiveRoomId(roomId);
 
@@ -411,6 +347,22 @@ const ChatPage = () => {
         if (!connected || !roomId) return;
         try {
             publish('/app/chat/read', { chatRoomId: roomId, readAt: new Date().toISOString() });
+            
+            // [Fix] 읽음 처리 시 로컬 상태 즉시 업데이트 (서버 응답 대기 않고)
+            setRooms(prevRooms => {
+                const roomIndex = prevRooms.findIndex(r => Number(r.chatRoomId || r.id) === Number(roomId));
+                if (roomIndex === -1) return prevRooms;
+                
+                const updatedRoom = {
+                    ...prevRooms[roomIndex],
+                    unreadCount: 0
+                };
+                return [
+                    ...prevRooms.slice(0, roomIndex),
+                    updatedRoom,
+                    ...prevRooms.slice(roomIndex + 1)
+                ];
+            });
         } catch (e) {
             console.warn(e);
         }
@@ -435,7 +387,7 @@ const ChatPage = () => {
     };
 
     useEffect(() => { loadRooms(); }, [loadRooms]);
-    useEffect(() => { if (connected && activeRoomId) subscribeRoom(activeRoomId); }, [connected, activeRoomId]);
+    // [Removed] subscribeRoom useEffect - 모든 방 자동 구독으로 대체됨
 
     // 공고 진입 처리
     useEffect(() => {
