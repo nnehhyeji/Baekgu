@@ -29,11 +29,10 @@ public class CustomUserReportController {
     @GetMapping("/reports/job-postings")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse recommendJobPosting(
-            @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            @PageableDefault(size = 10) Pageable pageable
+            @AuthenticationPrincipal CustomUserDetails customUserDetails
     ) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
-        RecommendJobPostingListResponseDto responseDto = customUserReportService.getRecommendedJobPostings(userId, pageable);
+        RecommendJobPostingListResponseDto responseDto = customUserReportService.getRecommendedJobPostings(userId);
         return SuccessResponse.success("맞춤 공고 조회 성공", responseDto);
     }
 

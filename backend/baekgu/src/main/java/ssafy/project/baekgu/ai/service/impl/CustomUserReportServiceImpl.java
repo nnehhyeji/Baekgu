@@ -71,44 +71,44 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     // GitHub사용자 [레포트 2개이상 있음] - 추천 공고 최신 레포트 기반으로 추출 -> FAST API 호출
     @Override
     @Transactional(readOnly = true)
-    public RecommendJobPostingListResponseDto getRecommendedJobPostings(Long userId, Pageable pageable) {
+    public RecommendJobPostingListResponseDto getRecommendedJobPostings(Long userId) {
 
+        // 1. 북마크 정보 조회
         Set<Long> bookmarkedJobIds = (userId != null)
                 ? jobBookmarkRepository.findBookmarkedJobPostingIdsByUserId(userId)
                 : Collections.emptySet();
 
+        // 2. 최신 리포트 확인
         Optional<CustomUserReport> latestReport = customUserReportRepository.findTopByUserIdOrderByCreatedAtDesc(userId);
 
+        // 3. 리포트가 있고 분석이 완료된 경우 점수순 전체 조회
         if (latestReport.isPresent() && latestReport.get().getBuildStatus() == CustomUserReportAnalysisStatus.COMPLETED) {
-            Page<RecommendationReason> recommendationPage = recommendationReasonRepository.findRecommendationsByScore(userId, pageable);
-            log.info("추천 공고 발생 유저 id:{}, 맞춤 공고 레포트 id:{}", userId, latestReport);
-            if (!recommendationPage.isEmpty()) {
-                log.info("🚀 정렬 체크 - 첫번째 점수: {}, 마지막 점수: {}",
-                        recommendationPage.getContent().get(0).getScore(),
-                        recommendationPage.getContent().get(recommendationPage.getContent().size()-1).getScore());
-            }
+            List<RecommendationReason> recommendationList = recommendationReasonRepository.findRecommendationsByScore(userId);
 
-            List<RecommendJobPostingResponseDto> dtoList = recommendationPage.getContent().stream()
+            log.info("추천 공고 발생 유저 id:{}, 맞춤 공고 리포트 id:{}", userId, latestReport.get().getId());
+
+            List<RecommendJobPostingResponseDto> dtoList = recommendationList.stream()
                     .map(reason -> RecommendJobPostingResponseDto.of(
                             reason,
-                            bookmarkedJobIds.contains(reason.getJobPosting().getId()) // 북마크 여부 판단
+                            bookmarkedJobIds.contains(reason.getJobPosting().getId())
                     ))
                     .toList();
 
-            return RecommendJobPostingListResponseDto.of(recommendationPage, dtoList);
+            // Pageable 정보가 없는 리스트용 ResponseDto 생성 방식 사용
+            return RecommendJobPostingListResponseDto.of(dtoList);
         }
 
-        Page<JobPosting> jobPostingPage = jobPostingRepository.findAll(pageable);
+        // 4. 리포트가 없는 경우 전체 공고 조회 (필요 시 정렬 조건 추가 가능)
+        List<JobPosting> allJobPostings = jobPostingRepository.findAll();
 
-        List<RecommendJobPostingResponseDto> dtoList = jobPostingPage.getContent().stream()
+        List<RecommendJobPostingResponseDto> dtoList = allJobPostings.stream()
                 .map(job -> RecommendJobPostingResponseDto.of(
                         job,
                         bookmarkedJobIds.contains(job.getId())
                 ))
                 .toList();
 
-        return RecommendJobPostingListResponseDto.of(jobPostingPage, dtoList);
-
+        return RecommendJobPostingListResponseDto.of(dtoList);
     }
 
     @Override
