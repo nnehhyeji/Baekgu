@@ -9,6 +9,7 @@ import ChatRoomList from '../components/features/chat/ChatRoomList';
 import ChatWindow from '../components/features/chat/ChatWindow';
 import { toast } from 'react-toastify';
 import { HEARTBEAT_INTERVAL } from '../constants/chatConstants';
+import { useWebSocket } from '../hooks/useWebSocket';
 
 const ChatPage = () => {
     const { token, user } = useAuthStore();
@@ -46,14 +47,11 @@ const ChatPage = () => {
     const [rooms, setRooms] = useState([]);
     const [activeRoomId, setActiveRoomId] = useState(null);
     const [messages, setMessages] = useState([]);
-    const [connected, setConnected] = useState(false);
-
-    // Stomp Client
-    const clientRef = useRef(null);
-    const subscriptions = useRef({});
 
     // activeRoomId 참조용 Ref
     const activeRoomRef = useRef(null);
+    const subscriptions = useRef({});
+
     useEffect(() => {
         activeRoomRef.current = activeRoomId;
     }, [activeRoomId]);
@@ -67,6 +65,9 @@ const ChatPage = () => {
         if (res.data && Array.isArray(res.data)) return res.data;
         return [];
     };
+
+    // [Standard] WebSocket Hook
+    const { connected, subscribe, publish, disconnect } = useWebSocket(token);
 
     // 1. 방 목록 로드
     const loadRooms = useCallback(async () => {
@@ -95,48 +96,54 @@ const ChatPage = () => {
         }
     }, []);
 
-    // 소켓 함수들...
-    const connectSocket = useCallback(() => {
-        if (!token) return;
-        if (clientRef.current?.active) return;
+    // [Standard] 초기 연결 및 내 큐 구독
+    useEffect(() => {
+        if (!connected) return;
 
-        const client = new Client({
-            brokerURL: `${WS_BASE_URL}?token=${token}`,
-            connectHeaders: { Authorization: `Bearer ${token}`, token: token },
-            heartbeatIncoming: HEARTBEAT_INTERVAL,
-            heartbeatOutgoing: HEARTBEAT_INTERVAL,
-            onConnect: () => {
-                setConnected(true);
-                client.subscribe('/user/queue/chat-rooms', () => {
-                    loadRooms();
-                }, { id: 'sub-my-rooms' });
-            },
-            onStompError: (frame) => {
-                console.error('Broker reported error: ' + frame.headers['message']);
-            },
-            onWebSocketClose: () => {
-                setConnected(false);
+        // User Queue 구독 (내 채팅방 리스트 갱신용)
+        const sub = subscribe('/user/queue/chat-rooms', (message) => {
+            try {
+                const payload = JSON.parse(message.body);
+                setRooms(prevRooms => {
+                    const targetId = Number(payload.chatRoomId);
+                    const existingIndex = prevRooms.findIndex(r => Number(r.chatRoomId || r.id) === targetId);
+
+                    if (existingIndex === -1) {
+                        loadRooms();
+                        return prevRooms;
+                    }
+
+                    const isCurrentRoom = (targetId === Number(activeRoomRef.current));
+                    const newUnread = isCurrentRoom ? 0 : Number(payload.unreadCount);
+
+                    const updatedRoom = {
+                        ...prevRooms[existingIndex],
+                        lastMessageDto: {
+                            content: payload.content,
+                            createAt: payload.createdAt
+                        },
+                        unreadCount: newUnread,
+                    };
+                    const otherRooms = prevRooms.filter((_, idx) => idx !== existingIndex);
+                    return [updatedRoom, ...otherRooms];
+                });
+            } catch (err) {
+                console.error("Queue message parse error", err);
+                loadRooms();
             }
-        });
+        }, { id: 'sub-my-rooms' });
 
-        client.activate();
-        clientRef.current = client;
-    }, [token, loadRooms]);
+        return () => {
+            if (sub) sub.unsubscribe();
+        };
+    }, [connected, subscribe, loadRooms]);
 
-    const disconnectSocket = useCallback(() => {
-        if (clientRef.current) {
-            clientRef.current.deactivate();
-            clientRef.current = null;
-            setConnected(false);
-        }
-    }, []);
-
-    const subscribeRoom = (roomId) => {
-        if (!clientRef.current?.active || !roomId) return;
+    const subscribeRoom = useCallback((roomId) => {
+        if (!connected || !roomId) return;
         if (subscriptions.current[roomId]) return;
 
         const subId = `sub-room-${roomId}`;
-        const sub = clientRef.current.subscribe(`/topic/chat/room/${roomId}`, (message) => {
+        const sub = subscribe(`/topic/chat/room/${roomId}`, (message) => {
             try {
                 const payload = JSON.parse(message.body);
                 const messageRoomId = Number(payload.chatRoomId);
@@ -179,8 +186,9 @@ const ChatPage = () => {
                 console.error('[Chat] Failed to process message:', err);
             }
         }, { id: subId });
+        
         subscriptions.current[roomId] = sub;
-    };
+    }, [connected, subscribe, currentUserId]);
 
     const unsubscribeRoom = (roomId) => {
         if (!roomId) return;
@@ -299,7 +307,7 @@ const ChatPage = () => {
     };
 
     const handleSendMessage = (content) => {
-        if (!activeRoomId || !clientRef.current?.active) return;
+        if (!activeRoomId || !connected) return;
         const sendingRoomId = activeRoomId;
 
         const tempMessage = {
@@ -321,21 +329,13 @@ const ChatPage = () => {
         });
 
         const payload = { chatRoomId: sendingRoomId, content: content };
-        clientRef.current.publish({
-            destination: '/app/chat/message',
-            body: JSON.stringify(payload),
-            headers: { Authorization: `Bearer ${token}` }
-        });
+        publish('/app/chat/message', payload);
     };
 
     const sendRead = (roomId) => {
-        if (!clientRef.current?.active || !roomId) return;
+        if (!connected || !roomId) return;
         try {
-            clientRef.current.publish({
-                destination: '/app/chat/read',
-                body: JSON.stringify({ chatRoomId: roomId, readAt: new Date().toISOString() }),
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            publish('/app/chat/read', { chatRoomId: roomId, readAt: new Date().toISOString() });
         } catch (e) {
             console.warn(e);
         }
@@ -360,7 +360,7 @@ const ChatPage = () => {
     };
 
     useEffect(() => { loadRooms(); }, [loadRooms]);
-    useEffect(() => { if (token) connectSocket(); return () => disconnectSocket(); }, [token, connectSocket, disconnectSocket]);
+    useEffect(() => { loadRooms(); }, [loadRooms]);
     useEffect(() => { if (connected && activeRoomId) subscribeRoom(activeRoomId); }, [connected, activeRoomId]);
 
     // 공고 진입 처리
