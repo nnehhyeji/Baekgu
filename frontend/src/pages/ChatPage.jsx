@@ -43,6 +43,9 @@ const ChatPage = () => {
         }
     }, [user, currentUserId]);
 
+    // [Standard] WebSocket Hook - MUST be before any useEffect using 'connected'
+    const { connected, subscribe, unsubscribe, publish, disconnect } = useWebSocket();
+
     // 상태 관리
     const [rooms, setRooms] = useState([]);
     const [activeRoomId, setActiveRoomId] = useState(null);
@@ -72,9 +75,6 @@ const ChatPage = () => {
         if (res.data && Array.isArray(res.data)) return res.data;
         return [];
     };
-
-    // [Standard] WebSocket Hook
-    const { connected, subscribe, unsubscribe, publish, disconnect } = useWebSocket();
 
     // 1. 방 목록 로드
     const loadRooms = useCallback(async () => {
