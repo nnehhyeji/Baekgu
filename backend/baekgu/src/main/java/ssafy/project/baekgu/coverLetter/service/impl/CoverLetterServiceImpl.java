@@ -202,6 +202,10 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         ssafy.project.baekgu.ai.entity.GithubRepository githubRepo = githubRepositoryRepo.findBySingleAnalysis_Id(analysisId)
             .orElseThrow(() -> new CustomException("해당 분석 결과와 연결된 깃허브 레포지토리를 찾을 수 없습니다.", ErrorCode.INVALID_PARAMETER));
 
+        if (postingQuestionVersionRepository.existsByCoverLetterQuestion_IdAndGitRepo(questionId, githubRepo.getId())) {
+            throw new CustomException("이미 해당 레포지토리로 생성된 초안이 존재합니다.", ErrorCode.DUPLICATE_RESOURCE);
+        }
+
         // 6. External Python AI Call (/first)
         String uri = "/fastapi/v1/coverletter/first";
         FastApiCoverLetterRequestDto requestDto = new FastApiCoverLetterRequestDto(

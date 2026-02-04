@@ -11,4 +11,6 @@ public interface PostingQuestionVersionRepository extends JpaRepository<PostingQ
     Long countByCoverLetterQuestion_Id(Long questionId);
 
     List<PostingQuestionVersion> findAllByCoverLetterQuestion_IdOrderByVersionNameAsc(Long coverLetterQuestionId);
+
+    boolean existsByCoverLetterQuestion_IdAndGitRepo(Long coverLetterQuestionId, Long gitRepoId);
 }
