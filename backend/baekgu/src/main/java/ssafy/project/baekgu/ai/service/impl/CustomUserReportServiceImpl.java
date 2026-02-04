@@ -2,6 +2,7 @@ package ssafy.project.baekgu.ai.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -152,11 +153,14 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .contentType(MediaType.APPLICATION_JSON);
 
         if (portfolio != null && !portfolio.isEmpty()) {
-            builder.part("portfolio", portfolio.getResource())
-                    .header(
-                            HttpHeaders.CONTENT_DISPOSITION,
-                            "form-data; name=\"portfolio\"; filename=\"" + portfolio.getOriginalFilename() + "\""
-                    );
+            builder.part("portfolio",
+                    new ByteArrayResource(portfolio.getBytes()) {
+                        @Override
+                        public String getFilename() {
+                            return portfolio.getOriginalFilename();
+                        }
+                    }
+            ).contentType(MediaType.APPLICATION_OCTET_STREAM);
         }
 
         fastApiWebClient.post()
