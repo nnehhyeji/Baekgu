@@ -25,7 +25,7 @@ def strip_code_fences(text: str) -> str:
 
 async def call_llm(
     prompt: str,
-    model: str = "gpt-4o",
+    model: str = "gpt-4.1",
     temperature: Optional[float] = 0.2,
     max_output_tokens: int = 1200,
     retries: int = 3
