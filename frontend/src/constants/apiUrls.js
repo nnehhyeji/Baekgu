@@ -65,4 +65,13 @@ export const API_URLS = {
 };
 
 // 웹소켓 URL: API_BASE_URL의 프로토콜/호스트만 가져와서 /ws 붙임
-export const WS_BASE_URL = new URL(API_BASE_URL).origin.replace(/^http/, 'ws') + '/ws';
+export const WS_BASE_URL = (() => {
+    let url;
+    try {
+        url = new URL(API_BASE_URL);
+    } catch {
+        // 상대 경로인 경우 현재 origin을 기준으로 URL 생성
+        url = new URL(API_BASE_URL, window.location.origin);
+    }
+    return url.origin.replace(/^http/, 'ws') + '/ws';
+})();
