@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.thirdparty.jackson.core.JsonProcessingException;
 import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
 import ssafy.project.baekgu.ai.dto.request.CustomUserReportNameUpdateRequestDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
@@ -17,6 +18,7 @@ import ssafy.project.baekgu.ai.dto.response.*;
 import ssafy.project.baekgu.ai.service.CustomUserReportService;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
+import tools.jackson.databind.ObjectMapper;
 
 @RestController
 @RequestMapping("/api/v1/ai/recommendations")
@@ -52,11 +54,18 @@ public class CustomUserReportController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public SuccessResponse startAnalysis(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            @ModelAttribute @Valid MultiAnalysisRequestDto requestDto,
+            @RequestPart("payload") String payload,   // 🔥 핵심
             @RequestPart(value = "portfolio", required = false) MultipartFile portfolio
-    ) {
+    ) throws JsonProcessingException {
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        MultiAnalysisRequestDto requestDto =
+                objectMapper.readValue(payload, MultiAnalysisRequestDto.class);
+
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+
         Long reportId = customUserReportService.triggerAnalysis(userId, requestDto, portfolio);
+
         return SuccessResponse.success("분석 요청이 성공적으로 접수되었습니다.", reportId);
     }
 
