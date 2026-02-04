@@ -28,6 +28,8 @@ public class QCoverLetterQuestion extends EntityPathBase<CoverLetterQuestion> {
 
     public final NumberPath<Long> maxChars = createNumber("maxChars", Long.class);
 
+    public final ListPath<PostingQuestionVersion, QPostingQuestionVersion> postingQuestionVersions = this.<PostingQuestionVersion, QPostingQuestionVersion>createList("postingQuestionVersions", PostingQuestionVersion.class, QPostingQuestionVersion.class, PathInits.DIRECT2);
+
     public final NumberPath<Long> questionNumber = createNumber("questionNumber", Long.class);
 
     public final StringPath questionText = createString("questionText");

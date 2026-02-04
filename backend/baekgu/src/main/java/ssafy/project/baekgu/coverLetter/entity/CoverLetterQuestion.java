@@ -2,6 +2,7 @@ package ssafy.project.baekgu.coverLetter.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 import lombok.*;
 
 @Entity
@@ -30,5 +31,9 @@ public class CoverLetterQuestion {
     @NotNull
     @Column(name = "question_number")
     private Long questionNumber;
+
+    @OneToMany(mappedBy = "coverLetterQuestion", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<PostingQuestionVersion> postingQuestionVersions = new java.util.ArrayList<>();
 }
 

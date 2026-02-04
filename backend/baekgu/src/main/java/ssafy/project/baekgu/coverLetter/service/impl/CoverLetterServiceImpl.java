@@ -168,6 +168,18 @@ public class CoverLetterServiceImpl implements CoverLetterService {
     }
 
     @Override
+    public void deleteCoverLetter(Long userId, Long coverLetterId) {
+
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        CoverLetter coverLetter = coverLetterRepository.findByIdAndUser_Id(coverLetterId, userId)
+            .orElseThrow(() -> new CustomException("해당 자소서가 존재하지 않거나, 삭제 권한이 없습니다.", ErrorCode.COVER_LETTER_FORBIDDEN));
+
+        coverLetterRepository.delete(coverLetter);
+    }
+
+    @Override
     public CoverLetterAiResponseDto generateCoverLetterFirstByAi(Long userId, Long coverLetterId,
                                                                    Long questionId, CoverLetterAiGenerateRequestDto aiGenerate) {
         // 1. User Validation

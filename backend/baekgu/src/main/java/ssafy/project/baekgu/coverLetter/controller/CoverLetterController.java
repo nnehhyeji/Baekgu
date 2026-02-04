@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -98,6 +99,18 @@ public class CoverLetterController {
         CoverLetterStatusUpdateResponseDto newStatus = coverLetterService.updateCoverLetterStatus(customUserDetails.getUserId(), coverLetterId, updateStatus.getStatus());
 
         return new SuccessResponse("자소서 상태 수정을 성공했습니다.", newStatus);
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @DeleteMapping("/{coverLetterId}")
+    public SuccessResponse deleteCoverLetter(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("coverLetterId") Long coverLetterId
+    ) {
+
+        coverLetterService.deleteCoverLetter(customUserDetails.getUserId(), coverLetterId);
+
+        return new SuccessResponse("자소서 삭제를 성공했습니다.", null);
     }
 
     @ResponseStatus(HttpStatus.CREATED)
