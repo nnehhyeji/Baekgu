@@ -90,65 +90,65 @@ export const useChatScroll = ({ messages, activeRoom, onLoadOlderMessages, curre
         }
     }, [activeRoom?.chatRoomId]);
 
-    // 2. 초기 진입 및 새 메시지 스크롤 처리 (useLayoutEffect로 변경)
+    // 2A. 초기 스크롤 설정 (메시지가 처음 로드될 때만)
     useLayoutEffect(() => {
         if (!messages || messages.length === 0) return;
+        if (isInitializedRef.current) return; // 이미 초기화되었으면 스킵
 
-        // 초기 진입 (Initial Load)
-        if (!isInitializedRef.current) {
-            const hasUnread = activeRoom?.unreadCount > 0;
+        const hasUnread = activeRoom?.unreadCount > 0;
 
-            let isActionTaken = false;
-
-            if (hasUnread) {
-                if (unreadDividerRef.current) {
+        if (hasUnread) {
+            // 안 읽은 메시지가 있으면 divider로 스크롤 (있는 경우)
+            if (unreadDividerRef.current) {
+                setTimeout(() => {
                     try {
-                        unreadDividerRef.current.scrollIntoView({ block: 'center', behavior: 'auto' });
-                        isActionTaken = true;
+                        unreadDividerRef.current?.scrollIntoView({ block: 'center', behavior: 'auto' });
                         isAtBottomRef.current = false;
-                    } catch (e) { }
-                } else {
-                    isActionTaken = true;
-                    isAtBottomRef.current = false;
-                }
-            } else {
-                if (messagesEndRef.current) {
-                    messagesEndRef.current.scrollIntoView({ behavior: 'auto' });
-                    isActionTaken = true;
-                    isAtBottomRef.current = true;
-                }
-            }
-
-            if (isActionTaken) {
-                isInitializedRef.current = true;
-            }
-        }
-        // 일반 업데이트 (New Message)
-        else {
-            if (!isLoadingOld) {
-                const lastMsg = messages[messages.length - 1];
-                const isMyMessage = lastMsg && String(lastMsg.senderId) === String(currentUserId);
-                const wasAtBottom = isAtBottomRef.current;
-
-                // [Fix] Only auto-scroll if user was already at bottom
-                // Don't force scroll when user is manually scrolling up
-                if (wasAtBottom) {
-                    scrollToBottom();
-                } else if (isMyMessage) {
-                    // For own messages, only scroll if relatively close to bottom
-                    const container = scrollContainerRef.current;
-                    if (container) {
-                        const { scrollTop, scrollHeight, clientHeight } = container;
-                        const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-                        // Only auto-scroll if within 200px of bottom
-                        if (distanceFromBottom < 200) {
-                            scrollToBottom();
-                        }
+                    } catch (e) {
+                        console.warn('[useChatScroll] Failed to scroll to divider', e);
                     }
+                }, 50); // DOM이 완전히 렌더링된 후 실행
+            } else {
+                isAtBottomRef.current = false;
+            }
+        } else {
+            // 안 읽은 메시지가 없으면 바닥으로
+            setTimeout(() => {
+                messagesEndRef.current?.scrollIntoView({ behavior: 'auto' });
+                isAtBottomRef.current = true;
+            }, 50);
+        }
+
+        isInitializedRef.current = true;
+    }, [messages.length, activeRoom?.chatRoomId]); // messages가 아닌 messages.length 사용
+
+    // 2B. 새 메시지 추가 시 스크롤 처리
+    useLayoutEffect(() => {
+        if (!messages || messages.length === 0) return;
+        if (!isInitializedRef.current) return; // 초기화 전에는 스킵
+        if (isLoadingOld) return; // 과거 메시지 로딩 중에는 스킵
+
+        const lastMsg = messages[messages.length - 1];
+        const isMyMessage = lastMsg && String(lastMsg.senderId) === String(currentUserId);
+        const wasAtBottom = isAtBottomRef.current;
+
+        // [Fix] Only auto-scroll if user was already at bottom
+        // Don't force scroll when user is manually scrolling up
+        if (wasAtBottom) {
+            scrollToBottom();
+        } else if (isMyMessage) {
+            // For own messages, only scroll if relatively close to bottom
+            const container = scrollContainerRef.current;
+            if (container) {
+                const { scrollTop, scrollHeight, clientHeight } = container;
+                const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
+                // Only auto-scroll if within 200px of bottom
+                if (distanceFromBottom < 200) {
+                    scrollToBottom();
                 }
             }
         }
-    }, [messages, activeRoom?.unreadCount, currentUserId, unreadDividerRef, messagesEndRef, isLoadingOld, scrollToBottom]);
+    }, [messages, currentUserId, isLoadingOld, scrollToBottom]);
 
     // 3. Cleanup (Encapsulated)
     useEffect(() => {
