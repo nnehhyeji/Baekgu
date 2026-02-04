@@ -90,11 +90,9 @@ export const WebSocketProvider = ({ children }) => {
             disconnect();
         }
         // 컴포넌트 언마운트(새로고침 등) 시 정리
-        // App 레벨이라 거의 일어날 일 없지만 안전장치
+        // Strict Mode나 HMR 시 이전 연결을 정리해야 중복 연결이 방지됨
         return () => {
-            // disconnect(); // 주의: 페이지 이동 시 끊기면 안됨. Auth 유효할 때 유지.
-            // 여기서는 cleanup 하지 않음 (Single Page App 유지)
-            // 단, token이 사라질 땐 위 else 분기에서 disconnect 됨.
+            disconnect(); 
         };
     }, [token, connect, disconnect]);
 
