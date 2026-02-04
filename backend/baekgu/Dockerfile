@@ -1,5 +1,5 @@
 ########## 1) Build Stage ##########
-FROM gradle:8.7-jdk17 AS builder
+FROM gradle:8.5-jdk17 AS builder
 WORKDIR /app
 
 # Gradle wrapper / 설정 먼저 복사 (Docker layer cache 최대화)
