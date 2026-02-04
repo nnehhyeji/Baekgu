@@ -13,4 +13,13 @@ export default defineConfig({
       '@': '/src',
     },
   },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://i14b111.p.ssafy.io:8080',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
 })

@@ -30,6 +30,20 @@ api.interceptors.request.use(
 // 3. 응답 인터셉터 (Response Interceptor)
 api.interceptors.response.use(
   (response) => {
+    // 백엔드에서 자동 갱신된 토큰이 헤더에 있다면 스토어 업데이트
+    const newAccessToken = response.headers['authorization'];
+    if (newAccessToken) {
+      const currentToken = useAuthStore.getState().token;
+      if (newAccessToken !== currentToken && newAccessToken !== `Bearer ${currentToken}`) {
+        // Bearer 접두사 처리 (백엔드가 접두사 없이 줄 수도 있음)
+        const tokenValue = newAccessToken.startsWith('Bearer ')
+          ? newAccessToken.slice(7)
+          : newAccessToken;
+
+        useAuthStore.getState().setAccessToken(tokenValue);
+        // console.log("Silent Token Refresh Success");
+      }
+    }
     return response;
   },
   (error) => {
