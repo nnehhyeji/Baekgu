@@ -103,11 +103,11 @@ const AiAnalysisResult = () => {
                 : [];
 
             // 3. 추천 공고
-            // API Response 구조 대응: bookmarks 또는 bookmarkResponseDtoList 등 확인
+            // API Response 구조 대응: jobPostings(백엔드 DTO 확인완료) 또는 bookmarks 등 확인
             let jobsData = [];
             if (jobsRes.status === 'fulfilled' && jobsRes.value?.data) {
                 const data = jobsRes.value.data;
-                jobsData = data.bookmarks || data.bookmarkResponseDtoList || data;
+                jobsData = data.jobPostings || data.bookmarks || data.bookmarkResponseDtoList || data;
                 if (!Array.isArray(jobsData)) jobsData = [];
             }
 

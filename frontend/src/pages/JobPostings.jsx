@@ -43,7 +43,7 @@ const JobPostings = () => {
                 try {
                     // 기본 상태일 때 추천 공고를 시도
                     const response = await getRecommendedJobs();
-                    const jobsData = response?.data?.bookmarks || response?.data?.bookmarkResponseDtoList || response?.data;
+                    const jobsData = response?.data?.jobPostings || response?.data?.bookmarks || response?.data;
 
                     if (Array.isArray(jobsData) && jobsData.length > 0) {
                         showRecommendations = true;
@@ -57,7 +57,7 @@ const JobPostings = () => {
                 // 명시적으로 정렬을 요청한 경우
                 try {
                     const response = await getRecommendedJobs();
-                    const jobsData = response?.data?.bookmarks || response?.data?.bookmarkResponseDtoList || response?.data;
+                    const jobsData = response?.data?.jobPostings || response?.data?.bookmarks || response?.data;
                     data = Array.isArray(jobsData) ? jobsData : [];
                 } catch (error) {
                     console.warn("추천 공고 조회 실패:", error);
