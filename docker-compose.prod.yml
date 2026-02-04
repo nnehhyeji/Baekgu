@@ -202,8 +202,8 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: baekgu1234!
-      GF_SERVER_ROOT_URL: https://i14b111.p.ssafy.io/grafana
-      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_SERVER_ROOT_URL: https://i14b111.p.ssafy.io/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "false"
       GF_SERVER_DOMAIN: i14b111.p.ssafy.io
       GF_LOG_LEVEL: debug   # 🔥 문제 해결용 (나중에 info로)
     networks:
