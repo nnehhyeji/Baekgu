@@ -1,5 +1,6 @@
 package ssafy.project.baekgu.job.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import io.lettuce.core.dynamic.annotation.Param;
@@ -15,7 +16,7 @@ public interface RecommendationReasonRepository extends JpaRepository<Recommenda
     Optional<RecommendationReason> findByUser_IdAndJobPosting_Id(Long userId, Long jobPostingId);
 
     @Query("SELECT r FROM RecommendationReason r WHERE r.user.id = :userId ORDER BY r.score DESC")
-    Page<RecommendationReason> findRecommendationsByScore(@Param("userId") Long userId, Pageable pageable);
+    List<RecommendationReason> findRecommendationsByScore(@Param("userId") Long userId);
 
     Optional<RecommendationReason> findFirstByUser_IdAndJobPosting_IdOrderByIdDesc(Long userId, Long jobPostingId);
 

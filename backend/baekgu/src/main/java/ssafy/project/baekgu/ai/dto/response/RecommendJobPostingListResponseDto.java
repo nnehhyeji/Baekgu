@@ -9,13 +9,11 @@ import java.util.List;
 
 @Builder
 public record RecommendJobPostingListResponseDto(
-        PageInfo pageInfo,
         List<RecommendJobPostingResponseDto> jobPostings
 ) {
-    public static RecommendJobPostingListResponseDto of(Page<?> page, List<RecommendJobPostingResponseDto> dtoList) {
+    public static RecommendJobPostingListResponseDto of(List<RecommendJobPostingResponseDto> dtoList) {
         return RecommendJobPostingListResponseDto.builder()
                 .jobPostings(dtoList)
-                .pageInfo(PageInfo.of(page))
                 .build();
     }
 }

@@ -9,7 +9,7 @@ import ssafy.project.baekgu.ai.dto.response.*;
 
 public interface CustomUserReportService {
 
-    RecommendJobPostingListResponseDto getRecommendedJobPostings(Long userId, Pageable pageable);
+    RecommendJobPostingListResponseDto getRecommendedJobPostings(Long userId);
 
     Long triggerAnalysis(Long userId, MultiAnalysisRequestDto multiAnalysisRequestDto, MultipartFile portfolio);
 
