@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Client } from '@stomp/stompjs';
 import { WS_BASE_URL } from '../constants/apiUrls';
 import useAuthStore from '../store/useAuthStore';
@@ -8,10 +8,12 @@ import { getChatRooms, getChatMessages, leaveChatRoom } from '../api/chatApi';
 import ChatRoomList from '../components/features/chat/ChatRoomList';
 import ChatWindow from '../components/features/chat/ChatWindow';
 import { toast } from 'react-toastify';
+import { HEARTBEAT_INTERVAL } from '../constants/chatConstants';
 
 const ChatPage = () => {
     const { token, user } = useAuthStore();
     const location = useLocation();
+    const navigate = useNavigate();
 
     // 사용자 ID 처리
     const getCurrentUserId = () => {
@@ -101,8 +103,8 @@ const ChatPage = () => {
         const client = new Client({
             brokerURL: `${WS_BASE_URL}?token=${token}`,
             connectHeaders: { Authorization: `Bearer ${token}`, token: token },
-            heartbeatIncoming: 10000,
-            heartbeatOutgoing: 10000,
+            heartbeatIncoming: HEARTBEAT_INTERVAL,
+            heartbeatOutgoing: HEARTBEAT_INTERVAL,
             onConnect: () => {
                 setConnected(true);
                 client.subscribe('/user/queue/chat-rooms', () => {
@@ -366,11 +368,16 @@ const ChatPage = () => {
         const targetJobId = location.state?.targetJobId;
         if (targetJobId && rooms.length > 0) {
             const targetRoom = rooms.find(r => r.jobPostingDto?.jobPostingId === targetJobId);
-            if (targetRoom && targetRoom.chatRoomId !== activeRoomId) {
-                handleSelectRoom(targetRoom.chatRoomId);
+            if (targetRoom) {
+                // 이미 해당 방에 있더라도, state가 남아있으면 계속 트리거될 수 있으므로 state 소거가 핵심
+                if (targetRoom.chatRoomId !== activeRoomId) {
+                    handleSelectRoom(targetRoom.chatRoomId);
+                }
+                // [Fix] 처리 후 state 초기화하여 무한 루프/회귀 방지
+                navigate(location.pathname, { replace: true, state: {} });
             }
         }
-    }, [rooms, location.state, activeRoomId]);
+    }, [rooms, location.state, activeRoomId, navigate]);
 
     const activeRoomData = rooms.find(r => r.chatRoomId === activeRoomId);
 
