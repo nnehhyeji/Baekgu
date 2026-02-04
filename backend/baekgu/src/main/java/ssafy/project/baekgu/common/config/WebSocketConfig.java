@@ -62,7 +62,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
             new org.springframework.web.socket.server.standard.ServletServerContainerFactoryBean();
         container.setMaxTextMessageBufferSize(8192);
         container.setMaxBinaryMessageBufferSize(8192);
-        container.setMaxSessionIdleTimeout(1800000L); // 30분 (기본값보다 길게 설정)
+        // WebSocket 세션이 일정 시간(idle) 후 강제로 끊기지 않도록 idle 타임아웃을 해제
+        // -1L : 무제한(컨테이너 기본 설정, STOMP heartbeat & JWT 만료에만 의존)
+        container.setMaxSessionIdleTimeout(-1L);
         return container;
     }
 
