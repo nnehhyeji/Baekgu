@@ -132,13 +132,16 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .build();
         customUserReportRepository.save(report);
 
-        MultiAnalysisRequestDto payloadDto =
-                MultiAnalysisRequestDto.of(
-                        userId,
-                        socialAccount.getGithubAccessToken(),
-                        requestDto,
-                        report.getId()
-                );
+        MultiAnalysisRequestDto payloadDto = MultiAnalysisRequestDto.builder()
+                .userId(userId)
+                .reportId(report.getId())
+                .accessToken(socialAccount.getGithubAccessToken())
+                .ownerList(safeList(requestDto.getOwnerList()))
+                .repoList(safeList(requestDto.getRepoList()))
+                .userInputList(safeList(requestDto.getUserInputList()))
+                .positionList(safeList(requestDto.getPositionList()))
+                .frameworkList(safeList(requestDto.getFrameworkList()))
+                .build();
 
         MultipartBodyBuilder builder = new MultipartBodyBuilder();
 
@@ -284,6 +287,10 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         return CustomUserReportAnalysisReasonResponseDto.builder()
                 .userIdentity(report.getUserIdentity())
                 .build();
+    }
+
+    private List<String> safeList(List<String> list) {
+        return list == null ? List.of() : list;
     }
 
     private void saveGithubRepoLink(Long analysisId, User user) {
