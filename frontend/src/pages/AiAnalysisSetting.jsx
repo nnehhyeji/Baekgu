@@ -4,10 +4,12 @@ import Navbar from '../components/layout/Navbar';
 import { requestAiAnalysis } from '../api/aiApi'; // import 추가
 import { toast } from 'react-toastify';
 import AiAnalysisLoading from './AiAnalysisLoading';
+import useAuthStore from '../store/useAuthStore';
 
 const AiAnalysisSetting = () => {
     const navigate = useNavigate();
     const location = useLocation();
+    const { user, token } = useAuthStore();
 
     // 이전 페이지에서 전달된 선택된 레포지토리 목록
     const passedRepos = location.state?.selectedRepos || [];
@@ -136,20 +138,44 @@ const AiAnalysisSetting = () => {
 
         setIsSubmitting(true);
         try {
+
             // FormData 객체 생성
             const formData = new FormData();
 
-            // 각 리스트를 순회하며 FormData에 개별적으로 추가 (백엔드 @ModelAttribute List<String> 바인딩 지원)
+            const ownerList = [];
+            const repoList = [];
+            const userInputList = [];
+            const positionList = [];
+            const frameworkList = [];
+
+            // 사용자 ID 추출 (ChatPage 로직 참조)
+            const currentUserId = user?.userId || user?.id || user?.user_id;
+
+            // 사용자 ID와 토큰 추가
+            formData.append('userId', currentUserId);
+            formData.append('accessToken', token);
+
+            // 각 리스트를 순회하며 데이터 수집
             selectedRepos.forEach(repo => {
                 const config = configs[repo.id];
                 const [owner, repoName] = repo.name.includes('/') ? repo.name.split('/') : ['', repo.name];
 
-                // 백엔드 DTO 필드명(camelCase)에 맞춰 수정
-                formData.append('ownerList', owner);
-                formData.append('repoList', repoName);
-                formData.append('userInputList', config.description || '');
-                formData.append('positionList', config.position);
-                formData.append('frameworkList', config.framework);
+                ownerList.push(owner);
+                repoList.push(repoName);
+                userInputList.push(config.description || ''); // 쉼표 포함 가능성 있음 -> 개별 전송
+                positionList.push(config.position);
+                frameworkList.push(config.framework);
+            });
+
+            // 콤마로 구분하여 전송 (필드 개수 절약)
+            formData.append('ownerList', ownerList.join(','));
+            formData.append('repoList', repoList.join(','));
+            formData.append('positionList', positionList.join(','));
+            formData.append('frameworkList', frameworkList.join(','));
+
+            // userInputList는 내용에 쉼표가 있을 수 있으므로 개별 전송 유지
+            userInputList.forEach(input => {
+                formData.append('userInputList', input);
             });
 
             // 파일이 있다면 추가 (키 이름: portfolio)
