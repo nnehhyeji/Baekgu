@@ -130,13 +130,14 @@ async def crawl_employment_questions(page) -> List[dict]:
         # 🔥 [핵심] 네트워크 인터셉트 로직
         # ---------------------------------------------------------
         try:
+            await page.mouse.move(0, 0)
             # 요소가 화면에 보여야 hover가 잘 먹히므로 스크롤
             await button.scroll_into_view_if_needed()
 
             # "employment_question"이 포함된 URL 응답을 기다림
             async with page.expect_response(
                 lambda res: "employment_question" in res.url and res.status == 200,
-                timeout=3000 # 2초 내에 응답 없으면 에러 발생 (DOM 파싱이나 Skip으로 넘어감)
+                timeout=3000 # 3초 내에 응답 없으면 에러 발생 (DOM 파싱이나 Skip으로 넘어감)
             ) as response_info:
                 
                 # 마우스 호버 발생 (force=True: 가려져 있어도 강제 호버)
@@ -165,14 +166,31 @@ async def crawl_employment_questions(page) -> List[dict]:
         
         # ---------------------------------------------------------
         
-        # 데이터가 있으면 결과 리스트에 추가
-        if q_list:
-            questions.append({
-                "career_type": career_list,
-                "job_role": job_role,
-                "question_text": q_list
-            })
+        # 1. q_list가 비어있으면 저장 안 함
+        if not q_list:
+            continue
+
+        # 2. "문항이 존재하지 않습니다" 텍스트가 포함되어 있으면 저장 안 함 (Skip)
+        # 보통 첫 번째 항목에 메시지가 들어있으므로 첫 번째만 확인해도 충분하지만,
+        # 안전하게 리스트 내 어떤 항목이라도 해당 문구가 있으면 제외하도록 설정
+        is_invalid = False
+        for q in q_list:
+            if "자기소개서 문항이 존재하지 않습니다" in q["question_content"]:
+                is_invalid = True
+                break
         
+        if is_invalid:
+            print(f"   🚫 [Skip] '문항 없음' 메시지 발견되어 저장하지 않음")
+            continue  # questions.append()를 하지 않고 다음 루프로 넘어감
+
+        # ---------------------------------------------------------
+
+        # 데이터가 유효할 때만 결과 리스트에 추가
+        questions.append({
+            "career_type": career_list,
+            "job_role": job_role,
+            "question_text": q_list
+        })
         # 다음 버튼 호버를 위해 마우스를 잠시 치워줌 (중복 이벤트 방지)
         await page.mouse.move(0, 0)
         await asyncio.sleep(0.3)
