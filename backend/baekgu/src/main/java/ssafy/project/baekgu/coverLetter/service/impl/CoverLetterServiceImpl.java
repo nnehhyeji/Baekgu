@@ -288,7 +288,7 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         FastApiCoverLetterReviseRequestDto requestDto = new FastApiCoverLetterReviseRequestDto(
             userId,
             jobPosting.getId(),
-            postingQuestion.getId(),
+            questionId,
             analysisId,
             aiGenerate.getContent(), // current_content
             aiGenerate.getUserPrompt() // user_feedback에 매핑
