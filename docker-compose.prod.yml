@@ -157,10 +157,14 @@ services:
   grafana:
     image: grafana/grafana:latest
     container_name: grafana
+    ports:
+      - "3000:3000"  # 포트도 추가 (디버깅용)
     environment:
+      - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=baekgu1234!
-      - GF_SERVER_ROOT_URL=https://i14b111.p.ssafy.io/grafana/
+      - GF_SERVER_ROOT_URL=https://i14b111.p.ssafy.io/grafana  # trailing slash 제거!
       - GF_SERVER_SERVE_FROM_SUB_PATH=true
+      - GF_AUTH_ANONYMOUS_ENABLED=false
     networks:
       - app-network
 

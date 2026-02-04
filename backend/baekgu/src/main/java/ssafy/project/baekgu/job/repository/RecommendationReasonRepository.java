@@ -2,9 +2,11 @@ package ssafy.project.baekgu.job.repository;
 
 import java.util.Optional;
 
+import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import ssafy.project.baekgu.job.entity.PostingQuestion;
 import ssafy.project.baekgu.job.entity.RecommendationReason;
 
@@ -12,7 +14,8 @@ public interface RecommendationReasonRepository extends JpaRepository<Recommenda
 
     Optional<RecommendationReason> findByUser_IdAndJobPosting_Id(Long userId, Long jobPostingId);
 
-    Page<RecommendationReason> findAllByUserIdOrderByScoreDesc(Long userId, Pageable pageable);
+    @Query("SELECT r FROM RecommendationReason r WHERE r.user.id = :userId ORDER BY r.score DESC")
+    Page<RecommendationReason> findRecommendationsByScore(@Param("userId") Long userId, Pageable pageable);
 
     Optional<RecommendationReason> findFirstByUser_IdAndJobPosting_IdOrderByIdDesc(Long userId, Long jobPostingId);
 
