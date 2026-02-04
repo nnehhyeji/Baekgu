@@ -151,32 +151,33 @@ const AiAnalysisSetting = () => {
             // 사용자 ID 추출 (ChatPage 로직 참조)
             const currentUserId = user?.userId || user?.id || user?.user_id;
 
-            // 사용자 ID와 토큰 추가
-            formData.append('userId', currentUserId);
-            formData.append('accessToken', token);
-
-            // 각 리스트를 순회하며 데이터 수집
+            // 데이터 수집
             selectedRepos.forEach(repo => {
                 const config = configs[repo.id];
                 const [owner, repoName] = repo.name.includes('/') ? repo.name.split('/') : ['', repo.name];
 
                 ownerList.push(owner);
                 repoList.push(repoName);
-                userInputList.push(config.description || ''); // 쉼표 포함 가능성 있음 -> 개별 전송
+                userInputList.push(config.description || '');
                 positionList.push(config.position);
                 frameworkList.push(config.framework);
             });
 
-            // 콤마로 구분하여 전송 (필드 개수 절약)
-            formData.append('ownerList', ownerList.join(','));
-            formData.append('repoList', repoList.join(','));
-            formData.append('positionList', positionList.join(','));
-            formData.append('frameworkList', frameworkList.join(','));
+            // JSON Payload 구성 (snake_case)
+            const payloadObj = {
+                user_id: currentUserId,
+                access_token: token,
+                owner_list: ownerList,
+                repo_list: repoList,
+                user_input_list: userInputList,
+                position_list: positionList,
+                framework_list: frameworkList
+            };
 
-            // userInputList는 내용에 쉼표가 있을 수 있으므로 개별 전송 유지
-            userInputList.forEach(input => {
-                formData.append('userInputList', input);
-            });
+            // JSON을 문자열로 변환하여 payload 필드에 추가
+            formData.append('payload', JSON.stringify(payloadObj));
+
+            // 사용자 ID와 토큰을 formData에 개별 추가했던 코드는 제거 (payloadObj에 포함됨)
 
             // 파일이 있다면 추가 (키 이름: portfolio)
             if (attachedFile) {
