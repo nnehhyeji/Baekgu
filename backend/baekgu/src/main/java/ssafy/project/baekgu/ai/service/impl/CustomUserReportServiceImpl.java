@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
+import software.amazon.awssdk.thirdparty.jackson.core.JsonProcessingException;
 import ssafy.project.baekgu.ai.dto.request.AnalysisCallbackDto;
 import ssafy.project.baekgu.ai.dto.request.CustomUserReportNameUpdateRequestDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
@@ -40,6 +42,7 @@ import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -114,6 +117,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
 
     @Override
     public Long triggerAnalysis(Long userId, MultiAnalysisRequestDto requestDto, MultipartFile portfolio) {
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
@@ -128,66 +132,45 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .build();
         customUserReportRepository.save(report);
 
+        MultiAnalysisRequestDto payloadDto =
+                MultiAnalysisRequestDto.of(
+                        userId,
+                        socialAccount.getGithubAccessToken(),
+                        requestDto,
+                        report.getId()
+                );
+
         MultipartBodyBuilder builder = new MultipartBodyBuilder();
 
-        builder.part("user_id", userId);
-        builder.part("report_id", report.getId());
-        builder.part("access_token", socialAccount.getGithubAccessToken());
+        ObjectMapper objectMapper = new ObjectMapper();
+        String payloadJson = objectMapper.writeValueAsString(payloadDto);
 
-        if (requestDto.getOwnerList() != null) {
-            for (String owner : requestDto.getOwnerList()) {
-                builder.part("owner_list", owner);
-            }
-        }
-        if (requestDto.getRepoList() != null) {
-            for (String repo : requestDto.getRepoList()) {
-                builder.part("repo_list", repo);
-            }
-        }
-        if (requestDto.getUserInputList() != null) {
-            for (String input : requestDto.getUserInputList()) {
-                builder.part("user_input_list", input);
-            }
-        }
-        if (requestDto.getPositionList() != null) {
-            for (String position : requestDto.getPositionList()) {
-                builder.part("position_list", position);
-            }
-        }
-        if (requestDto.getFrameworkList() != null) {
-            for (String framework : requestDto.getFrameworkList()) {
-                builder.part("framework_list", framework);
-            }
-        }
+        builder.part("payload", payloadJson)
+                .contentType(MediaType.APPLICATION_JSON);
 
-        log.info("--------현재 입력된 프로젝트 정보들--------");
-        log.info(requestDto.getOwnerList().toString());
-        log.info(requestDto.getRepoList().toString());
-        log.info(requestDto.getUserInputList().toString());
-        log.info(requestDto.getPositionList().toString());
-        log.info(requestDto.getFrameworkList().toString());
-
-        // [수정] 파일 필드: 파일이 없을 때 ""를 보내면 FastAPI에서 타입 에러 발생함
         if (portfolio != null && !portfolio.isEmpty()) {
             builder.part("portfolio", portfolio.getResource())
-                    .header("Content-Disposition", "form-data; name=\"portfolio\"; filename=\"" + portfolio.getOriginalFilename() + "\"");
+                    .header(
+                            HttpHeaders.CONTENT_DISPOSITION,
+                            "form-data; name=\"portfolio\"; filename=\"" + portfolio.getOriginalFilename() + "\""
+                    );
         }
 
-        // 4. FastAPI 호출 및 에러 로깅 강화
         fastApiWebClient.post()
                 .uri("/fastapi/v1/recommandation/")
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(BodyInserters.fromMultipartData(builder.build()))
                 .retrieve()
                 .toBodilessEntity()
-                .doOnError(e -> log.error("❌ FastAPI 전송 실패: {}", e.getMessage())) // 네트워크 에러 감지
+                .doOnError(e -> log.error("❌ FastAPI 전송 실패: {}", e.getMessage()))
                 .subscribe(
                         success -> log.info("✅ FastAPI 요청 전송 완료 (Report ID: {})", report.getId()),
-                        error -> log.error("❌ FastAPI 구독 중 에러 발생: ", error)
+                        error -> log.error("❌ FastAPI 구독 중 에러 발생", error)
                 );
 
         return report.getId();
     }
+
 
 
     @Override
@@ -304,15 +287,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .userIdentity(report.getUserIdentity())
                 .build();
     }
-
-    private void addListPart(MultipartBodyBuilder builder, String key, List<String> list) {
-        if (list == null || list.isEmpty()) {
-            builder.part(key, "");
-        } else {
-            list.forEach(value -> builder.part(key, value != null ? value : ""));
-        }
-    }
-
 
     private void saveGithubRepoLink(Long analysisId, User user) {
         if (analysisId == null) return;
