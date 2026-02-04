@@ -38,32 +38,30 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
         RecommendationReason.posting_id == job_posting_id
     ).first()
 
-    existing_record = db.query(RecommendationReason).filter(
-        RecommendationReason.user_id == report.user_id,
-        RecommendationReason.posting_id == job_posting_id
-    ).first()
-
     if existing_record:
-        db.delete(existing_record)
-        print(f"🗑️ [Scoring] 기존 점수 기록 삭제 완료 (User: {report.user_id})")
-    
-    # 4-2. 새 레코드 생성 및 저장 (OCR 유무에 따른 점수 반영)
-    new_record = RecommendationReason(
-        user_id=report.user_id,
-        posting_id=job_posting_id,
-        score=final_score_int,
-        recommendation_reason=None, 
-        custom_user_report_id=report_id
-    )
-    
-    db.add(new_record)
-    db.commit() 
+        # 데이터가 있으면 값만 갱신 (인덱스 및 PK 유지)
+        existing_record.score = final_score_int
+        existing_record.custom_user_report_id = report_id
+        # 점수가 변했으므로 기존 AI 사유는 일단 초기화 (필요에 따라 유지 가능)
+        existing_record.recommendation_reason = None 
+        print(f"🔄 [Scoring] 기존 기록 업데이트: {final_score_int}점")
+    else:
+        # 데이터가 없으면 새로 생성
+        new_record = RecommendationReason(
+            user_id=report.user_id,
+            posting_id=job_posting_id,
+            score=final_score_int,
+            recommendation_reason=None,
+            custom_user_report_id=report_id
+        )
+        db.add(new_record)
+        print(f"💾 [Scoring] 신규 기록 생성: {final_score_int}점")
 
     # 5. 클라이언트 반환용 데이터
     return {
         "report_id": report_id,
         "job_posting_id": job_posting_id,
-        "fit_score": calc_result["score"],
+        "fit_score": final_score_int,
         "matched_skills": matched_skills,
         "missing_skills": missing_skills
     }
