@@ -124,7 +124,8 @@ class RecommendationReason(Base):
     user_id = Column(BigInteger, nullable=False)   
     posting_id = Column(BigInteger, nullable=False)
     recommendation_reason = Column(Text, nullable=True) 
-    score = Column(BigInteger, nullable=False)      
+    score = Column(BigInteger, nullable=False)
+    custom_user_report_id = Column(BigInteger, nullable=False)
 
 class CoverLetterQuestion(Base):
     __tablename__ = "cover_letter_questions" 

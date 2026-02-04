@@ -12,18 +12,25 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
     report = db.query(CustomUserReport).filter(CustomUserReport.id == report_id).first()
     ocr = db.query(JobPostingOCR).filter(JobPostingOCR.job_posting_id == job_posting_id).first()
     
-    if not report or not ocr:
-        raise HTTPException(status_code=404, detail="분석에 필요한 데이터(리포트 또는 공고)가 없습니다.")
-
-    # 2. calculate_score 함수 호출    
-    calc_result = calculate_score(
-        user_skills=report.core_skills or [],
-        user_exp=report.project_experience_summary or [],
-        job_info=ocr.job_info or []
-    )
     
-    # 3. 점수 정수형 변환 (반올림)
-    final_score_int = int(round(calc_result["score"]))
+
+    # 2. 점수 계산 로직 분기 (OCR 데이터 유무에 따라)
+    if ocr:
+        # OCR 데이터가 있으면 정상 계산
+        calc_result = calculate_score(
+            user_skills=report.core_skills or [],
+            user_exp=report.project_experience_summary or [],
+            job_info=ocr.job_info or []
+        )
+        final_score_int = int(round(calc_result["score"]))
+        matched_skills = calc_result["matched"]
+        missing_skills = calc_result["missing"]
+    else:
+        # ⚠️ OCR 데이터가 없으면 0점 처리 (에러 발생 X)
+        print(f"⚠️ [Scoring] 공고(ID: {job_posting_id})의 OCR 데이터가 없습니다. 점수를 0점으로 처리합니다.")
+        final_score_int = 0
+        matched_skills = []
+        missing_skills = []
 
     # 4. DB 저장 (Upsert: 있으면 업데이트, 없으면 생성)
     existing_record = db.query(RecommendationReason).filter(
@@ -31,29 +38,34 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
         RecommendationReason.posting_id == job_posting_id
     ).first()
 
+    existing_record = db.query(RecommendationReason).filter(
+        RecommendationReason.user_id == report.user_id,
+        RecommendationReason.posting_id == job_posting_id
+    ).first()
+
     if existing_record:
-        existing_record.score = final_score_int
-        # 점수가 바뀌었으므로 기존 AI 사유가 있다면 무효화할지 결정해야 함 (여기선 유지)
-        print(f"🔄 [Scoring] 점수 업데이트: {final_score_int}점 (User: {report.user_id})")
-    else:
-        new_record = RecommendationReason(
-            user_id=report.user_id,
-            posting_id=job_posting_id,
-            score=final_score_int,
-            recommendation_reason=None 
-        )
-        db.add(new_record)
-        print(f"💾 [Scoring] 점수 신규 저장: {final_score_int}점 (User: {report.user_id})")
+        db.delete(existing_record)
+        print(f"🗑️ [Scoring] 기존 점수 기록 삭제 완료 (User: {report.user_id})")
     
-    db.commit()
+    # 4-2. 새 레코드 생성 및 저장 (OCR 유무에 따른 점수 반영)
+    new_record = RecommendationReason(
+        user_id=report.user_id,
+        posting_id=job_posting_id,
+        score=final_score_int,
+        recommendation_reason=None, 
+        custom_user_report_id=report_id
+    )
+    
+    db.add(new_record)
+    db.commit() 
 
     # 5. 클라이언트 반환용 데이터
     return {
         "report_id": report_id,
         "job_posting_id": job_posting_id,
         "fit_score": calc_result["score"],
-        "matched_skills": calc_result["matched"],
-        "missing_skills": calc_result["missing"]
+        "matched_skills": matched_skills,
+        "missing_skills": missing_skills
     }
 
 # ---------------------------------------------------------
@@ -75,7 +87,7 @@ async def create_ai_reason(db: Session, report_id: int, job_posting_id: int):
         raise HTTPException(status_code=400, detail="점수 계산이 먼저 수행되어야 합니다.")
     
     # 60점 미만은 생성하지않음
-    if record.score < 60: 
+    if record.score < 45: 
         return {"reason": "적합도가 낮아 추천 사유를 생성하지 않습니다."}
 
     # 2. AI 생성 함수 호출 
