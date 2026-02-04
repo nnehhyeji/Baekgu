@@ -81,6 +81,12 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
 
         if (latestReport.isPresent() && latestReport.get().getBuildStatus() == CustomUserReportAnalysisStatus.COMPLETED) {
             Page<RecommendationReason> recommendationPage = recommendationReasonRepository.findRecommendationsByScore(userId, pageable);
+            log.info("추천 공고 발생 유저 id:{}, 맞춤 공고 레포트 id:{}", userId, latestReport);
+            if (!recommendationPage.isEmpty()) {
+                log.info("🚀 정렬 체크 - 첫번째 점수: {}, 마지막 점수: {}",
+                        recommendationPage.getContent().get(0).getScore(),
+                        recommendationPage.getContent().get(recommendationPage.getContent().size()-1).getScore());
+            }
 
             List<RecommendJobPostingResponseDto> dtoList = recommendationPage.getContent().stream()
                     .map(reason -> RecommendJobPostingResponseDto.of(

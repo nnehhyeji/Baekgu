@@ -155,18 +155,25 @@ services:
       - app-network
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:10.2.3
     container_name: grafana
     ports:
-      - "3000:3000"  # 포트도 추가 (디버깅용)
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=baekgu1234!
-      - GF_SERVER_ROOT_URL=https://i14b111.p.ssafy.io/grafana  # trailing slash 제거!
+      - GF_SERVER_ROOT_URL=https://i14b111.p.ssafy.io/grafana
       - GF_SERVER_SERVE_FROM_SUB_PATH=true
-      - GF_AUTH_ANONYMOUS_ENABLED=false
+      - GF_SERVER_DOMAIN=i14b111.p.ssafy.io
     networks:
       - app-network
+    depends_on:
+      - prometheus
+      - loki
+    restart: unless-stopped
 
   # grafana:
   #   image: grafana/grafana:latest
