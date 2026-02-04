@@ -80,7 +80,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         Optional<CustomUserReport> latestReport = customUserReportRepository.findTopByUserIdOrderByCreatedAtDesc(userId);
 
         if (latestReport.isPresent() && latestReport.get().getBuildStatus() == CustomUserReportAnalysisStatus.COMPLETED) {
-            Page<RecommendationReason> recommendationPage = recommendationReasonRepository.findAllByUserIdOrderByScoreDesc(userId, pageable);
+            Page<RecommendationReason> recommendationPage = recommendationReasonRepository.findRecommendationsByScore(userId, pageable);
 
             List<RecommendJobPostingResponseDto> dtoList = recommendationPage.getContent().stream()
                     .map(reason -> RecommendJobPostingResponseDto.of(
