@@ -63,7 +63,7 @@ export const createCoverLetterDraft = async (coverLetterId, questionId, { single
         content,
         userPrompt
     }, {
-        timeout: 15000
+        timeout: 60000
     });
     return response.data;
 };
@@ -74,7 +74,7 @@ export const reviseCoverLetter = async (coverLetterId, questionId, { singleAnaly
         content,
         userPrompt
     }, {
-        timeout: 15000
+        timeout: 60000
     });
     return response.data;
 };
