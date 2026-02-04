@@ -11,24 +11,25 @@ router = APIRouter(
 )
 
 # 임시 파일 저장 디렉토리
-UPLOAD_DIR = os.getenv("PORTFOLIO_DIR", "./temp_uploads")
+UPLOAD_DIR = os.getenv("PORTFOLIO_DIR", "/tmp/temp_uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 @router.post("/")
 async def start_analysis(
     background_tasks: BackgroundTasks,    
-    user_id: int = Form(...),      # 필수
-    report_id: int = Form(...),    # 필수
-    access_token: str = Form(...), # 필수
+    user_id: int = Form(...),
+    report_id: int = Form(...),
+    access_token: str = Form(...),
     
-    # [수정] 데이터가 안 오면 빈 리스트([])가 기본값이 되도록 설정
-    owner_list: List[str] = Form(default=[]),
-    repo_list: List[str] = Form(default=[]),
-    user_input_list: List[str] = Form(default=[]),
-    position_list: List[str] = Form(default=[]),
-    framework_list: List[str] = Form(default=[]),
+    # 2. 리스트 형태 데이터 처리
+    owner_list: List[str] = Form(...),
+    repo_list: List[str] = Form(...),
+    user_input_list: List[str] = Form(...),
+    position_list: List[str] = Form(...),
+    framework_list: List[str] = Form(...),
     
+    # 3. 파일 업로드 처리 (Optional)
     portfolio: Optional[UploadFile] = File(None)
 ):
     portfolio_path = None
@@ -48,6 +49,15 @@ async def start_analysis(
             raise HTTPException(status_code=500, detail=f"File upload failed: {str(e)}")
 
     # 5. 오케스트레이터 호출
+    print(f"👀 [DEBUG] owner_list 값: {owner_list}")
+    print(f"👀 [DEBUG] owner_list 길이: {len(owner_list)}")
+    print(f"👀 [DEBUG] owner_list 값: {repo_list}")
+    print(f"👀 [DEBUG] owner_list 길이: {len(repo_list)}")
+    print(f"👀 [DEBUG] owner_list 값: {position_list}")
+    print(f"👀 [DEBUG] owner_list 길이: {len(position_list)}")
+    print(f"👀 [DEBUG] owner_list 값: {framework_list}")
+    print(f"👀 [DEBUG] owner_list 길이: {len(framework_list)}")
+    
     result = await handle_analysis_orchestration(
         user_id=user_id,
         report_id=report_id,

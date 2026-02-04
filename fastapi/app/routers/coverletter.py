@@ -28,6 +28,8 @@ def handle_generate_coverletter(
     """
     try:
         # 서비스 함수 호출
+        print(f"👉 요청 데이터: {request}")
+
         result = generate_single_coverletter(
             db=db,
             user_id=request.user_id,
@@ -42,18 +44,21 @@ def handle_generate_coverletter(
         
     except ValueError as ve:
         # 데이터가 없거나 잘못된 경우 (400)
+        print(f"❌ [ValueError 발생] 원인: {str(ve)}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(ve)
         )
     except RuntimeError as re:
         # LLM 호출 실패 등 서버 내부 오류 (500)
+        print(f"❌ [ValueError 발생] 원인: {str(re)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(re)
         )
     except Exception as e:
         # 기타 예상치 못한 오류
+        print(f"❌ [ValueError 발생] 원인: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="자소서 생성 중 알 수 없는 오류가 발생했습니다."
