@@ -171,8 +171,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         return report.getId();
     }
 
-
-
     @Override
     @Transactional(readOnly = true)
     public CustomUserReportListResponseDto getCustomUserReportList(Long userId, Pageable pageable) {
