@@ -13,18 +13,16 @@ COPY . .
 # gradlew 실행 권한
 RUN chmod +x gradlew
 
-# BuildKit 캐시(매우 추천): CI에서도 캐시-from/cache-to로 크게 빨라짐
-# bootJar 생성 (+ 테스트는 CI 파이프라인에서 별도 수행하는 걸 추천)
-# RUN --mount=type=cache,target=/home/gradle/.gradle \
-#     ./gradlew --no-daemon clean bootJar -x test
+# BuildKit 캐시
 RUN --mount=type=cache,target=/home/gradle/.gradle \
-    ./gradlew bootJar -x test --no-daemon --warning-mode none --stacktrace
+    ./gradlew --no-daemon clean bootJar -x test
+
 
 ########## 2) Runtime Stage ##########
 FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 
-# Non-root 고정 (UID/GID 고정은 쿠버네티스/보안정책에서 특히 유리)
+# Non-root 유저 생성
 RUN groupadd -g 10001 app \
  && useradd -m -u 10001 -g 10001 -s /usr/sbin/nologin appuser \
  && mkdir -p /app/logs \
@@ -33,16 +31,23 @@ RUN groupadd -g 10001 app \
 # Elastic APM Agent 다운로드
 RUN apt-get update && apt-get install -y wget && \
     wget -O /app/elastic-apm-agent.jar \
-    https://repo1.maven.org/maven2/co/elastic/apm/elastic-apm-agent/1.43.0/elastic-apm-agent-1.43.0.jar && \
+    https://repo1.maven.org/maven2/co/elastic/apm/elastic-apm-agent/1.52.0/elastic-apm-agent-1.52.0.jar && \
     chown appuser:app /app/elastic-apm-agent.jar && \
+    apt-get remove -y wget && \
+    apt-get autoremove -y && \
     rm -rf /var/lib/apt/lists/*
 
+# Spring Boot JAR 복사
 COPY --from=builder --chown=appuser:app /app/build/libs/*.jar /app/app.jar
 
 USER appuser
 EXPOSE 8080
 
-# APM Agent를 JAVA_TOOL_OPTIONS에 추가
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:InitialRAMPercentage=25 -Dfile.encoding=UTF-8 -javaagent:/app/elastic-apm-agent.jar"
+# ✅ 여기서 APM 옵션 세팅 (핵심)
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 \
+ -XX:InitialRAMPercentage=25 \
+ -Dfile.encoding=UTF-8 \
+ -javaagent:/app/elastic-apm-agent.jar \
+ -Delastic.apm.disable_bootstrap_checks=true"
 
 ENTRYPOINT ["java","-jar","/app/app.jar"]
