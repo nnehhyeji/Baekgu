@@ -34,31 +34,55 @@ const JobPostings = () => {
 
             let data;
 
-            // 1. 추천 공고 모드 (sort=recommendation)
-            if (sortParam === 'recommendation') {
-                // 필터 무시하고 추천 공고만 조회 (또는 필터 적용 여부 정책 결정 필요 - 우선 단순 조회)
-                const response = await getRecommendedJobs();
-                // Response Structure: { data: { bookmarks: [...] } } (AiAnalysisResult 참고)
+            // 1. 추천 공고 모드 (sort=recommendation) 또는 스마트 기본 정렬
+            // 스마트 기본 정렬: 정렬 파라미터와 검색어가 없을 때, 추천 공고를 먼저 시도
+            const isDefaultState = !sortParam && !filterParams.keyword && !filterParams.companyType && !filterParams.recruitType;
+            let showRecommendations = sortParam === 'recommendation';
 
-                // 데이터 매핑
-                if (response?.data?.bookmarks) {
-                    const mappedJobs = response.data.bookmarks.map(job => ({
-                        id: job.jobPostingId,
-                        company: job.companyName,
-                        title: job.recruitTitle,
-                        image: job.companyImage || jobDetailImg,
-                        companyType: job.companyType || 'KAKAO', // 기본값 매핑 필요할 수 있음
-                        careerType: job.employmentType === 'new' ? 'NEW' : 'EXPERIENCED', // 예시 매핑
-                        // 추천 공고 API 응답이 기존 검색 API와 필드명이 다를 수 있으므로 매핑 주의
-                        ...job
-                    }));
-                    setJobs(mappedJobs);
-                } else {
-                    setJobs([]);
+            if (isDefaultState) {
+                try {
+                    // 기본 상태일 때 추천 공고를 시도
+                    const response = await getRecommendedJobs();
+                    const jobsData = response?.data?.bookmarks || response?.data?.bookmarkResponseDtoList || response?.data;
+
+                    if (Array.isArray(jobsData) && jobsData.length > 0) {
+                        showRecommendations = true;
+                        data = jobsData;
+                    }
+                    // 추천 공고가 없거나 실패하면 아래 else 블록의 일반 검색으로 넘어감 (data가 undefined 상태)
+                } catch (ignore) {
+                    // 인증되지 않았거나 분석 데이터가 없으면 무시하고 일반 검색 진행
                 }
+            } else if (showRecommendations) {
+                // 명시적으로 정렬을 요청한 경우
+                try {
+                    const response = await getRecommendedJobs();
+                    const jobsData = response?.data?.bookmarks || response?.data?.bookmarkResponseDtoList || response?.data;
+                    data = Array.isArray(jobsData) ? jobsData : [];
+                } catch (error) {
+                    console.warn("추천 공고 조회 실패:", error);
+                    data = [];
+                }
+            }
 
+            if (showRecommendations && data) {
+                // 추천 공고 매핑
+                const mappedJobs = data.map(job => ({
+                    id: job.jobPostingId || job.postingId,
+                    company: job.companyName,
+                    title: job.recruitTitle,
+                    image: job.recruitImage || job.companyImage || jobDetailImg,
+                    companyType: job.companyType || 'KAKAO',
+                    careerType: job.careerType || 'EXPERIENCED', // 값이 없으면 기본값
+                    tags: [
+                        convertCompanyType(job.companyType),
+                        convertCareerType(job.careerType)
+                    ].filter(Boolean),
+                    ...job
+                }));
+                setJobs(mappedJobs);
             } else {
-                // 2. 일반 검색 모드
+                // 2. 일반 검색 모드 (기본/필터)
                 const apiParams = {
                     keyword: filterParams.keyword,
                     companyType: convertToCompanyTypeEnum(filterParams.companyType),
@@ -67,16 +91,23 @@ const JobPostings = () => {
                 };
 
                 const response = await searchJobPostings(apiParams);
-                data = response; // searchJobPostings returns response.data usually? check api/jobApi check needed
-                // searchJobPostings 구현 확인: return response.data
+                const searchData = response; // searchJobPostings returns response.data directly? (Checked previous code: looks like it returns response object but line 70 said data=response. Need to be careful. Reverting to previous assumption: response is the data object or contains jobPostingResponseDtos)
 
-                if (data && data.jobPostingResponseDtos) {
-                    const mappedJobs = data.jobPostingResponseDtos.map(job => ({
+                // 이전 코드 (line 70): data = response; 
+                // 이전 코드 (line 73): if (data && data.jobPostingResponseDtos)
+                // 따라서 response 자체가 데이터 객체임.
+
+                if (searchData && searchData.jobPostingResponseDtos) {
+                    const mappedJobs = searchData.jobPostingResponseDtos.map(job => ({
                         ...job,
                         id: job.postingId,
                         company: job.companyName,
                         title: job.recruitTitle,
                         image: job.recruitImage || jobDetailImg,
+                        tags: [
+                            convertCompanyType(job.companyType),
+                            convertCareerType(job.careerType)
+                        ].filter(Boolean)
                     }));
                     setJobs(mappedJobs);
                 } else {

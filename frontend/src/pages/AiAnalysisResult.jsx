@@ -103,19 +103,26 @@ const AiAnalysisResult = () => {
                 : [];
 
             // 3. 추천 공고
-            const recommendedJobs = jobsRes.status === 'fulfilled' && jobsRes.value?.data?.bookmarks
-                ? jobsRes.value.data.bookmarks.map(job => ({
-                    id: job.jobPostingId,
-                    company: job.companyName,
-                    image: job.companyImage,
-                    title: job.recruitTitle,
-                    jobTitle: job.jobTitle,
-                    tags: [
-                        job.employmentType === 'DATE' ? `~${new Date(job.employmentEndDate).toLocaleDateString()}` : '상시',
-                        job.recruitTitle.includes('신입') ? '신입' : '경력' // 간단한 태그 예시
-                    ],
-                }))
-                : [];
+            // API Response 구조 대응: bookmarks 또는 bookmarkResponseDtoList 등 확인
+            let jobsData = [];
+            if (jobsRes.status === 'fulfilled' && jobsRes.value?.data) {
+                const data = jobsRes.value.data;
+                jobsData = data.bookmarks || data.bookmarkResponseDtoList || data;
+                if (!Array.isArray(jobsData)) jobsData = [];
+            }
+
+            const recommendedJobs = jobsData.map(job => ({
+                id: job.jobPostingId || job.postingId,
+                company: job.companyName,
+                image: job.recruitImage || job.companyImage, // 이미지 필드명 유연하게
+                title: job.recruitTitle,
+                jobTitle: job.jobTitle,
+                tags: [
+                    // 태그 생성 로직 안전하게 처리
+                    job.employmentType === 'DATE' && job.employmentEndDate ? `~${new Date(job.employmentEndDate).toLocaleDateString()}` : '상시',
+                    job.careerType || (job.recruitTitle && job.recruitTitle.includes('신입') ? '신입' : '경력')
+                ].filter(Boolean),
+            }));
 
             setReport({
                 id: id,
