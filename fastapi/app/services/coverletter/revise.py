@@ -1,7 +1,8 @@
 import json
 import os
 import re
-import time
+import asyncio
+from fastapi import HTTPException
 from openai import AsyncOpenAI
 from sqlalchemy.orm import Session, joinedload
 from app.models import JobPosting, SingleAnalysis, CoverLetterQuestion
@@ -70,13 +71,12 @@ async def call_llm(
         except Exception as e:
             last_err = e
             msg = str(e)
-            if "429" in msg or "timeout" in msg or "temporarily" in msg:
-                time.sleep(1.5 * (2 ** i))
+            if "429" in msg or "timeout" in msg or "500" in msg or "503" in msg:
+                # ✅ [중요] 비동기 sleep 사용
+                await asyncio.sleep(1.5 * (2 ** i)) 
                 continue
-            if "temperature" in msg and "Unsupported" in msg:
-                temperature = None
-                continue
-            raise
+            break
+            
     raise RuntimeError(f"LLM 호출 실패: {last_err}")
 # 프롬프트 설정
 def build_revision_prompt(
@@ -149,12 +149,12 @@ async def revise_coverletter(
     if not question_entry:
         # posting_id 검증 대신 question_id 자체 유효성 검사
         raise ValueError(f"문항 ID {question_id}에 해당하는 자소서 문항을 찾을 수 없습니다.")
-    
+
     # 2. 공고 정보 조회 (JobPosting 테이블 직접 조회)
     posting = db.query(JobPosting).filter(JobPosting.id == posting_id).first()
     
     if not posting:
-        raise ValueError(f"공고 ID {posting_id}에 해당하는 공고 정보를 찾을 수 없습니다.")
+        raise HTTPException(status_code=404, detail=f"공고 ID {posting_id}를 찾을 수 없습니다.")
 
     # 3. SingleAnalysis(분석 리포트) 조회 (features까지 함께 로드)    
     analysis_result = db.query(SingleAnalysis).options(
@@ -165,7 +165,7 @@ async def revise_coverletter(
     ).first()
     
     if not analysis_result:
-        raise ValueError(f"ID {analysis_id}에 해당하는 분석 리포트를 찾을 수 없거나 권한이 없습니다.")  
+        raise HTTPException(status_code=403, detail=f"분석 리포트({analysis_id})가 없거나 접근 권한이 없습니다.")
     
     # 3. 데이터 정리
     company_name = posting.company_name
