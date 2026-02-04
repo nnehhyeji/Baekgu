@@ -32,6 +32,7 @@ const CoverLetterWrite = () => {
     // AI & Git State
     const [analyzedRepos, setAnalyzedRepos] = useState([]); // [{ id, name, url, singleAnalysisId }]
     const [selectedRepoId, setSelectedRepoId] = useState(null); // singleAnalysisId
+    const [targetRepoName, setTargetRepoName] = useState(null); // 로드된 버전의 레포 이름 (동기화용)
     const [isRepoOpen, setIsRepoOpen] = useState(false);
     const [baekguQuery, setBaekguQuery] = useState('');
 
@@ -228,17 +229,37 @@ const CoverLetterWrite = () => {
         fetchQuestionData();
     }, [coverLetterId, activeTab]);
 
+    // 3. 레포지토리 목록과 타겟 이름이 매칭되면 선택 상태 업데이트 (별도 동기화 로직)
+    useEffect(() => {
+        if (targetRepoName && analyzedRepos.length > 0) {
+            const matchingRepo = analyzedRepos.find(r => r.name === targetRepoName);
+            if (matchingRepo) {
+                setSelectedRepoId(matchingRepo.id);
+                // 매칭 후 타겟 초기화 (재실행 방지, 필요 시 유지할 수 있으나 보통 초기화가 깔끔)
+                setTargetRepoName(null);
+            }
+        }
+    }, [targetRepoName, analyzedRepos]);
+
     const loadVersionDetail = async (versionId) => {
         if (!coverLetterId || !activeTab || !versionId) return;
         try {
             const data = await getAnswerVersionDetail(coverLetterId, activeTab, versionId);
             if (data.data) {
                 const detail = data.data;
+
+                // 1. 해당 버전의 레포지토리를 찾아 선택 상태로 변경
+                // targetRepoName 상태를 설정하여 useEffect에서 동기화되도록 함
+                if (detail.repoFullName) {
+                    setTargetRepoName(detail.repoFullName);
+                }
+
                 setQuestions(prev => prev.map(q => q.id === activeTab ? {
                     ...q,
                     question: detail.question.questionText,
                     answer: detail.content || '',
-                    limit: detail.question.maxChars
+                    limit: detail.question.maxChars,
+                    keywords: detail.appealPoint || [] // 2. 키워드 업데이트
                 } : q));
                 setCurrentVersionId(versionId);
             }
@@ -385,6 +406,7 @@ const CoverLetterWrite = () => {
                 setQuestions(prev => prev.map(q => q.id === activeTab ? {
                     ...q,
                     answer: result.content || q.answer,
+                    keywords: result.appealPoint && result.appealPoint.length > 0 ? result.appealPoint : q.keywords, // 키워드 유지 또는 업데이트
                     isAnalyzing: false
                 } : q));
 

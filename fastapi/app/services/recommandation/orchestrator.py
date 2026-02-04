@@ -104,7 +104,8 @@ async def handle_analysis_orchestration(
             # 1차적으로 owner, repo만으로 조회
             existing = db.query(SingleAnalysis).filter(
                 SingleAnalysis.owner == owner,
-                SingleAnalysis.repo == repo
+                SingleAnalysis.repo == repo,
+                SingleAnalysis.user_id == user_id
             ).first()
 
             is_reanalysis_needed = False
@@ -306,7 +307,9 @@ async def _analysis_pipeline_worker(
             "targetRoles": target_roles_str,
             "coreSkills": report.core_skills,
             "userIdentity": user_identity_result,
-            "analysisId1": report.analysis_id_1
+            "analysisId1": report.analysis_id_1,
+            "analysisId2": report.analysis_id_2 if report.analysis_id_2 else None,
+            "analysisId3": report.analysis_id_3 if report.analysis_id_3 else None,
         }
         await notify_spring(report_id, 100, "COMPLETED", result=analysis_result_for_spring)
         print("✨ [Worker] 모든 프로세스 정상 종료")

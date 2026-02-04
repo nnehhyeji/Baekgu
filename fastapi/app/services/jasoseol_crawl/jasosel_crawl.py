@@ -10,13 +10,8 @@ from playwright.async_api import async_playwright
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
 from PIL import Image
-
-# ==============================
-# 로컬 모듈 Import
-# ==============================
 from app.database import SessionLocal
 from app import models
-# 리팩토링된 OCR 함수 (경로가 맞는지 꼭 확인하세요!)
 from app.services.jasoseol_crawl.recruit_ocr import process_ocr_analysis
 
 # ==============================

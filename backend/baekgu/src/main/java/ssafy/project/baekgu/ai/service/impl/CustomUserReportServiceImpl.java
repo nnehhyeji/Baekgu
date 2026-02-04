@@ -125,13 +125,46 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         builder.part("report_id", report.getId());
         builder.part("access_token", socialAccount.getGithubAccessToken());
 
-        addListPart(builder, "owner_list", requestDto.getOwnerList());
-        addListPart(builder, "repo_list", requestDto.getRepoList());
-        addListPart(builder, "user_input_list", requestDto.getUserInputList());
-        addListPart(builder, "position_list", requestDto.getPositionList());
-        addListPart(builder, "framework_list", requestDto.getFrameworkList());
+        // [수정] 리스트를 통째로 보내지 않고, 하나씩 꺼내서 동일한 키로 추가
+        if (requestDto.getOwnerList() != null) {
+            for (String owner : requestDto.getOwnerList()) {
+                builder.part("owner_list", owner);
+            }
+        }
+        if (requestDto.getRepoList() != null) {
+            for (String repo : requestDto.getRepoList()) {
+                builder.part("repo_list", repo);
+            }
+        }
+        if (requestDto.getUserInputList() != null) {
+            for (String input : requestDto.getUserInputList()) {
+                builder.part("user_input_list", input);
+            }
+        }
+        if (requestDto.getPositionList() != null) {
+            for (String position : requestDto.getPositionList()) {
+                builder.part("position_list", position);
+            }
+        }
+        if (requestDto.getFrameworkList() != null) {
+            for (String framework : requestDto.getFrameworkList()) {
+                builder.part("framework_list", framework);
+            }
+        }
 
+//        addListPart(builder, "owner_list", requestDto.getOwnerList());
+//        addListPart(builder, "repo_list", requestDto.getRepoList());
+//        addListPart(builder, "user_input_list", requestDto.getUserInputList());
+//        addListPart(builder, "position_list", requestDto.getPositionList());
+//        addListPart(builder, "framework_list", requestDto.getFrameworkList());
+
+        log.info("--------현재 입력된 프로젝트 정보들--------");
+        log.info(requestDto.getOwnerList().toString());
+        log.info(requestDto.getRepoList().toString());
         log.info(requestDto.getUserInputList().toString());
+        log.info(requestDto.getPositionList().toString());
+        log.info(requestDto.getFrameworkList().toString());
+
         // [수정] 파일 필드: 파일이 없을 때 ""를 보내면 FastAPI에서 타입 에러 발생함
         if (portfolio != null && !portfolio.isEmpty()) {
             builder.part("portfolio", portfolio.getResource())
@@ -214,10 +247,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         if (dto.getBuildStatus() == CustomUserReportAnalysisStatus.COMPLETED) {
             report.completeAnalysis(
                     dto.getTargetRoles(),
-//                    dto.getCoreSkills(),
-//                    dto.getProjectExperienceSummary(),
-//                    dto.getStrengthKeywords(),
-//                    dto.getCollaborationSkills(),
                     dto.getUserIdentity(),
                     dto.getAnalysisId1(),
                     dto.getAnalysisId2(),

@@ -2,18 +2,18 @@ import json
 import time
 import re
 import os
-from openai import OpenAI
+from openai import AsyncOpenAI
 from typing import Dict, Any, Optional
 from sqlalchemy.orm import Session, joinedload
 from app.models import CoverLetterQuestion, JobPosting, SingleAnalysis, CoreFeature
 from app.services.coverletter.ai_utills import to_compact_text
 
-def get_client() -> OpenAI:
+def get_client() -> AsyncOpenAI:
     api_key = os.getenv("GMS_API_KEY") or os.getenv("OPENAI_API_KEY")
     base_url = os.getenv("GMS_GPT_BASE_URL")
     if not api_key:
         raise RuntimeError("API KEY가 없습니다.")
-    return OpenAI(api_key=api_key, base_url=base_url)
+    return AsyncOpenAI(api_key=api_key, base_url=base_url)
 
 client = get_client()
 
@@ -23,7 +23,7 @@ def strip_code_fences(text: str) -> str:
     text = re.sub(r"\s*```$", "", text)
     return text.strip()
 
-def call_llm(
+async def call_llm(
     prompt: str,
     model: str = "gpt-4o",
     temperature: Optional[float] = 0.2,
@@ -41,7 +41,7 @@ def call_llm(
             if temperature is not None:
                 kwargs["temperature"] = temperature
 
-            resp = client.chat.completions.create(**kwargs)
+            resp = await client.chat.completions.create(**kwargs)
             return strip_code_fences(resp.choices[0].message.content or "")
         except Exception as e:
             last_err = e
@@ -58,7 +58,7 @@ def call_llm(
 def count_chars(text: str) -> int:
     return len(text)
 
-def enforce_length_via_llm(text: str, limit_chars: int) -> str:
+async def enforce_length_via_llm(text: str, limit_chars: int) -> str:
     if count_chars(text) <= limit_chars:
         return text
 
@@ -76,11 +76,11 @@ def enforce_length_via_llm(text: str, limit_chars: int) -> str:
 {text}
 """.strip()
 
-    shortened = call_llm(prompt, temperature=0.2, max_output_tokens=800)
+    shortened = await call_llm(prompt, temperature=0.2, max_output_tokens=800)
     print('자소서 글자 수 줄이기 진행')
     return shortened[:limit_chars] if count_chars(shortened) > limit_chars else shortened
 
-def generate_single_coverletter(
+async def generate_single_coverletter(
     db: Session, 
     user_id: int, 
     posting_id: int, 
@@ -207,7 +207,7 @@ def generate_single_coverletter(
 """.strip()
 
     # 5. AI 호출 및 결과 파싱
-    raw = call_llm(prompt, temperature=0.2, max_output_tokens=1200)
+    raw = await call_llm(prompt, temperature=0.2, max_output_tokens=1200)
 
     try:
         parsed = json.loads(raw)
@@ -215,7 +215,7 @@ def generate_single_coverletter(
         raise ValueError(f"AI가 올바른 JSON 형식을 반환하지 않았습니다: {raw}")
 
     content = parsed.get("content", "")
-    content = enforce_length_via_llm(content, max_limit)
+    # content = await enforce_length_via_llm(content, max_limit)
 
     return {
         "company": company_name,

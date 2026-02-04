@@ -19,7 +19,7 @@ class CoverletterGenerateRequest(BaseModel):
 
 # --- API 엔드포인트 ---
 @router.post("/first", status_code=status.HTTP_200_OK)
-def handle_generate_coverletter(
+async def handle_generate_coverletter(
     request: CoverletterGenerateRequest, 
     db: Session = Depends(get_db)
 ):
@@ -28,7 +28,9 @@ def handle_generate_coverletter(
     """
     try:
         # 서비스 함수 호출
-        result = generate_single_coverletter(
+        print(f"👉 요청 데이터: {request}")
+
+        result = await generate_single_coverletter(
             db=db,
             user_id=request.user_id,
             posting_id=request.posting_id,
@@ -42,18 +44,21 @@ def handle_generate_coverletter(
         
     except ValueError as ve:
         # 데이터가 없거나 잘못된 경우 (400)
+        print(f"❌ [ValueError 발생] 원인: {str(ve)}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(ve)
         )
     except RuntimeError as re:
         # LLM 호출 실패 등 서버 내부 오류 (500)
+        print(f"❌ [ValueError 발생] 원인: {str(re)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(re)
         )
     except Exception as e:
         # 기타 예상치 못한 오류
+        print(f"❌ [ValueError 발생] 원인: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="자소서 생성 중 알 수 없는 오류가 발생했습니다."
@@ -68,9 +73,9 @@ class CoverletterReviseRequest(BaseModel):
     analysis_id: int
 
 @router.post("/revise")
-def handle_revise_coverletter(req: CoverletterReviseRequest, db: Session = Depends(get_db)):
+async def handle_revise_coverletter(req: CoverletterReviseRequest, db: Session = Depends(get_db)):
     try:
-        result = revise_coverletter(
+        result = await revise_coverletter(
             db, req.user_id, req.posting_id, req.question_id, 
             req.current_content, req.user_feedback, req.analysis_id
         )

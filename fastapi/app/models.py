@@ -24,7 +24,7 @@ class JobPosting(Base):
 
     detail_url = Column(String(255), nullable=False)
     career_site_url = Column(Text, nullable=False)
-    recruit_image = Column(String(255), nullable=False)
+    recruit_image = Column(Text, nullable=False)
     
     employment_start_date = Column(DateTime, nullable=False)
     employment_end_date = Column(DateTime, nullable=False)    

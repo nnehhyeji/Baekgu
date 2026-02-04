@@ -166,7 +166,8 @@ async def process_ocr_analysis(image_path: str, company_name: str, job_roles: Li
                 {"role": "user", "content": prompt}
             ],
             temperature=0,
-            max_tokens=2000
+            max_tokens=2000,
+            response_format={"type": "json_object"}
         )
 
         raw_content = response.choices[0].message.content
