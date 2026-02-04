@@ -53,18 +53,13 @@ const ChatPage = () => {
 
     // activeRoomId 참조용 Ref
     const activeRoomRef = useRef(null);
-    const subscriptions = useRef({});
-
+    
     useEffect(() => {
         activeRoomRef.current = activeRoomId;
     }, [activeRoomId]);
 
-    // [Fix] 재연결 시 stale ref 방지: 연결 끊기면 구독 캐시 초기화
-    useEffect(() => {
-        if (!connected) {
-            subscriptions.current = {}; 
-        }
-    }, [connected]);
+    // Track which rooms are currently subscribed (for diff management)
+    const subscribedRoomIdsRef = useRef(new Set());
 
     // [헬퍼] API 응답 파싱
     const parseMessageResponse = (res) => {
@@ -105,10 +100,10 @@ const ChatPage = () => {
 
     // [Standard] 초기 연결 및 내 큐 구독
     useEffect(() => {
-        if (!connected) return;
+        if (!token) return; // token 없으면 의미 없음
 
         // User Queue 구독 (내 채팅방 리스트 갱신용)
-        const sub = subscribe('/user/queue/chat-rooms', (message) => {
+        subscribe('/user/queue/chat-rooms', (message) => {
             try {
                 const payload = JSON.parse(message.body);
                 setRooms(prevRooms => {
@@ -141,73 +136,64 @@ const ChatPage = () => {
         }, { id: 'sub-my-rooms' });
 
         return () => {
-            if (sub) sub.unsubscribe();
+            unsubscribe('sub-my-rooms');
         };
-    }, [connected, subscribe, loadRooms]);
+    }, [token, subscribe, unsubscribe, loadRooms]);
 
-    // [Fix] 모든 채팅방에 구독하여 실시간 메시지 수신
+    // [Fix] Diff-based room subscription management (재연결 안전)
     useEffect(() => {
-        if (!connected || rooms.length === 0) return;
+        if (!token) return;
 
-        // 모든 방에 구독 (메시지 수신용만, 카운트는 /user/queue/chat-rooms에서 처리)
-        rooms.forEach(room => {
-            const roomId = room.chatRoomId || room.id;
-            if (!roomId) return;
-            
-            // 이미 구독 중이면 스킵
-            if (subscriptions.current[roomId]) return;
+        const nextRoomIds = new Set(
+            rooms.map(r => String(r.chatRoomId || r.id)).filter(Boolean)
+        );
+
+        // 1) 새로 추가된 방 구독
+        for (const roomId of nextRoomIds) {
+            if (subscribedRoomIdsRef.current.has(roomId)) continue;
 
             const subId = `sub-room-${roomId}`;
-            const sub = subscribe(`/topic/chat/room/${roomId}`, (message) => {
+            subscribe(`/topic/chat/room/${roomId}`, (message) => {
                 try {
                     const payload = JSON.parse(message.body);
-                    const messageRoomId = Number(payload.chatRoomId);
-                    const currentActiveId = Number(activeRoomRef.current);
+                    const currentActiveId = String(activeRoomRef.current);
 
-                    // 현재 활성화된 방이면 메시지만 추가 (카운트는 건드리지 않음)
-                    if (messageRoomId === currentActiveId) {
+                    // 현재 활성화된 방이면 메시지만 추가
+                    if (String(roomId) === currentActiveId) {
                         setMessages(prev => {
-                            if (payload.chatMessageId && prev.some(m => !m.isTemp && m.chatMessageId === payload.chatMessageId)) {
+                            if (payload.chatMessageId && prev.some(m => !m.isTemp && String(m.chatMessageId) === String(payload.chatMessageId))) {
                                 return prev;
                             }
-                            const isMyMessage = Number(payload.senderId) === Number(currentUserId);
+                            const isMyMessage = String(payload.senderId) === String(currentUserId);
                             if (isMyMessage) {
                                 const tempIndex = prev.findIndex(m => m.isTemp && m.content === payload.content);
                                 if (tempIndex !== -1) {
-                                    const newMsgs = [...prev];
-                                    newMsgs[tempIndex] = { ...payload, isTemp: false };
-                                    return newMsgs;
+                                    const cp = [...prev];
+                                    cp[tempIndex] = { ...payload, isTemp: false };
+                                    return cp;
                                 }
                             }
                             return [...prev, payload];
                         });
                     }
-
-                    // [중요] 목록 업데이트는 /user/queue/chat-rooms에서만 처리
-                    // 여기서는 메시지 수신만 담당
-                } catch (err) {
-                    console.error('[Chat] Failed to process message:', err);
+                } catch (e) {
+                    console.error('[Chat] topic parse error', e);
                 }
             }, { id: subId });
-            
-            subscriptions.current[roomId] = sub;
-        });
 
-        // Cleanup: 연결 끊기면 모든 구독 해제는 stale ref 방지 로직에서 처리
-        return () => {
-            // 정리는 이미 WebSocketContext와 connected useEffect에서 처리됨
-        };
-    }, [connected, rooms, subscribe, currentUserId]);
-
-    // [Removed] subscribeRoom - 이제 모든 방을 자동으로 구독하므로 불필요
-
-    const unsubscribeRoom = (roomId) => {
-        if (!roomId) return;
-        if (subscriptions.current[roomId]) {
-            subscriptions.current[roomId].unsubscribe();
-            delete subscriptions.current[roomId];
+            subscribedRoomIdsRef.current.add(roomId);
         }
-    };
+
+        // 2) 삭제된 방 구독 해제
+        for (const prevRoomId of Array.from(subscribedRoomIdsRef.current)) {
+            if (nextRoomIds.has(prevRoomId)) continue;
+
+            unsubscribe(`sub-room-${prevRoomId}`);
+            subscribedRoomIdsRef.current.delete(prevRoomId);
+        }
+
+        // cleanup: diff 로직으로 처리되므로 명시적 cleanup 불필요
+    }, [rooms, token, subscribe, unsubscribe, currentUserId]);
 
     // [New] 과거 메시지 로딩 (Infinite Scroll)
     const handleLoadPrevMessages = async (oldestMessageId) => {
@@ -369,20 +355,23 @@ const ChatPage = () => {
     };
 
     const handleLeaveRoom = async (roomId) => {
-        if (window.confirm("채팅방을 나가시겠습니까?")) {
-            unsubscribeRoom(roomId);
-            setRooms(prev => prev.filter(r => r.chatRoomId !== roomId));
-            if (activeRoomId === roomId) {
-                setActiveRoomId(null);
-                setMessages([]);
-            }
-            try {
-                await leaveChatRoom(roomId);
-                toast.success("채팅방에서 나갔습니다.");
-            } catch (error) {
-                toast.error("나가기 실패, 목록 복구");
-                loadRooms();
-            }
+        if (!window.confirm("채팅방을 나가시겠습니까?")) return;
+
+        // [Fix] Provider를 통해 구독 해제
+        unsubscribe(`sub-room-${roomId}`);
+        subscribedRoomIdsRef.current.delete(String(roomId));
+
+        setRooms(prev => prev.filter(r => String(r.chatRoomId) !== String(roomId)));
+        if (String(activeRoomId) === String(roomId)) {
+            setActiveRoomId(null);
+            setMessages([]);
+        }
+        try {
+            await leaveChatRoom(roomId);
+            toast.success("채팅방에서 나갔습니다.");
+        } catch (error) {
+            toast.error("나가기 실패, 목록 복구");
+            loadRooms();
         }
     };
 
