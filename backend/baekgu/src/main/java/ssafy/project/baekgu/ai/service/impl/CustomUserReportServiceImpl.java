@@ -43,6 +43,7 @@ import ssafy.project.baekgu.user.repository.UserRepository;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Slf4j
@@ -119,8 +120,10 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         SocialAccount socialAccount = socialAccountRepository.findByUserId(userId)
                 .orElseThrow(() -> new CustomException("깃허브 사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+
         CustomUserReport report = CustomUserReport.builder()
-                .customUserReportName(socialAccount.getUser().getNickname() + "_" + userId)
+                .customUserReportName(now)
                 .user(user)
                 .build();
         customUserReportRepository.save(report);
