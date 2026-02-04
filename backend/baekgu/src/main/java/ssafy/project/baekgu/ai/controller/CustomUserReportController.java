@@ -20,6 +20,8 @@ import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
+
 @RestController
 @RequestMapping("/api/v1/ai/recommendations")
 @RequiredArgsConstructor
@@ -56,7 +58,7 @@ public class CustomUserReportController {
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @RequestPart("payload") String payload,   // 🔥 핵심
             @RequestPart(value = "portfolio", required = false) MultipartFile portfolio
-    ) throws JsonProcessingException {
+    ) throws IOException {
 
         ObjectMapper objectMapper = new ObjectMapper();
         MultiAnalysisRequestDto requestDto =
