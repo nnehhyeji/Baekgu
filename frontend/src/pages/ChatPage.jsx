@@ -50,6 +50,8 @@ const ChatPage = () => {
     const [rooms, setRooms] = useState([]);
     const [activeRoomId, setActiveRoomId] = useState(null);
     const [messages, setMessages] = useState([]);
+    // [New] '여기까지 읽었습니다' 구분선을 위한 ID 스냅샷
+    const [firstUnreadMessageId, setFirstUnreadMessageId] = useState(null);
 
     // activeRoomId 참조용 Ref
     const activeRoomRef = useRef(null);
@@ -175,6 +177,11 @@ const ChatPage = () => {
                             }
                             return [...prev, payload];
                         });
+                        
+                        // [New] 활성화된 방에서 메시지 수신 시 즉시 읽음 처리 (내 메시지가 아니면)
+                        if (String(payload.senderId) !== String(currentUserId)) {
+                            sendRead(roomId);
+                        }
                     }
                 } catch (e) {
                     console.error('[Chat] topic parse error', e);
@@ -200,7 +207,7 @@ const ChatPage = () => {
         if (!activeRoomRef.current || !oldestMessageId) return 0;
 
         const currentRoom = rooms.find(r => String(r.chatRoomId) === String(activeRoomRef.current));
-        const apiTargetId = currentRoom?.jobPostingDto?.jobPostingId || activeRoomRef.current;
+        const apiTargetId = currentRoom?.jobPostingDto?.jobPostingId || activeRoomRef.current; // JobID 우선
 
         console.log(`[Chat] Loading older messages before: ${oldestMessageId}`);
         try {
@@ -252,39 +259,34 @@ const ChatPage = () => {
         // [Fix] 구독 해제하지 않음 - 모든 방을 계속 구독 유지
         setMessages([]);
         setActiveRoomId(roomId);
+        setFirstUnreadMessageId(null); // 초기화
 
         try {
-            let initialMessages = [];
-            const lastReadId = targetRoom?.lastReadMessageId;
-
-            // [핵심] 안 읽은 메시지 로딩 전략
-            if (lastReadId) {
-                console.log(`[Chat] lastReadId(${lastReadId}) 존재 -> Cursor 기반 로딩`);
-                // Next 30 + Before 5
-                const [resNext, resPrev] = await Promise.all([
-                    getChatMessages(apiTargetId, { cursor: lastReadId, direction: 'NEXT', size: 30 }),
-                    getChatMessages(apiTargetId, { cursor: lastReadId, direction: 'BEFORE', size: 5 })
-                ]);
-
-                const listNext = parseMessageResponse(resNext);
-                const listPrev = parseMessageResponse(resPrev);
-
-                // 중복 제거 병합
-                const msgMap = new Map();
-                [...listPrev, ...listNext].forEach(msg => {
-                    if (msg.chatMessageId) msgMap.set(String(msg.chatMessageId), msg);
-                });
-                initialMessages = Array.from(msgMap.values());
-            } else {
-                console.log(`[Chat] lastReadId 없음 -> 최신 로딩`);
-                const res = await getChatMessages(apiTargetId);
-                initialMessages = parseMessageResponse(res);
-            }
+            // 1. Load latest messages
+            const res = await getChatMessages(apiTargetId);
+            let initialMessages = parseMessageResponse(res);
 
             if (String(activeRoomRef.current) !== String(roomId)) return;
 
             if (initialMessages.length > 0) {
+                // ASC Sorting
                 initialMessages.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+                // 2. Unread Snapshot Logic
+                const unread = targetRoom?.unreadCount || 0;
+                if (unread > 0) {
+                    // e.g. 10 msgs, 2 unread. Unread are index 8, 9.
+                    // First unread is at length - unread.
+                    // If unread > length, then all loaded are unread.
+                    let firstUnreadIndex = initialMessages.length - unread;
+                    if (firstUnreadIndex < 0) firstUnreadIndex = 0;
+                    
+                    const firstMsg = initialMessages[firstUnreadIndex];
+                    if (firstMsg) {
+                         setFirstUnreadMessageId(firstMsg.chatMessageId);
+                         console.log(`[Chat] Unread Snapshot: ${unread}, First Unread Msg ID: ${firstMsg.chatMessageId}`);
+                    }
+                }
 
                 const history = initialMessages.map(msg => ({
                     ...msg,
@@ -408,7 +410,7 @@ const ChatPage = () => {
                 <ChatWindow
                     key={activeRoomId}
                     activeRoom={activeRoomData}
-                    lastReadMessageId={activeRoomData?.lastReadMessageId}
+                    firstUnreadMessageId={firstUnreadMessageId}
                     messages={messages.filter(msg => String(msg.chatRoomId) === String(activeRoomId))}
                     currentUserId={currentUserId}
                     onSendMessage={handleSendMessage}
