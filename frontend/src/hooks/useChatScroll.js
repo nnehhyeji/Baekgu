@@ -130,21 +130,8 @@ export const useChatScroll = ({ messages, activeRoom, onLoadOlderMessages, curre
                 const isMyMessage = lastMsg && String(lastMsg.senderId) === String(currentUserId);
                 const wasAtBottom = isAtBottomRef.current;
 
-                // [Fix] Only auto-scroll if user was already at bottom
-                // Don't force scroll when user is manually scrolling up
-                if (wasAtBottom) {
+                if (isMyMessage || wasAtBottom) {
                     scrollToBottom();
-                } else if (isMyMessage) {
-                    // For own messages, only scroll if relatively close to bottom
-                    const container = scrollContainerRef.current;
-                    if (container) {
-                        const { scrollTop, scrollHeight, clientHeight } = container;
-                        const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-                        // Only auto-scroll if within 200px of bottom
-                        if (distanceFromBottom < 200) {
-                            scrollToBottom();
-                        }
-                    }
                 }
             }
         }
