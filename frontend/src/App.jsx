@@ -11,6 +11,7 @@ import JobPostings from './pages/JobPostings';
 import CoverLetterWrite from './pages/CoverLetterWrite';
 import CoverLetterList from './pages/CoverLetterList';
 import AiAnalysisList from './pages/AiAnalysisList';
+import AiAnalysisGuidePage from './pages/AiAnalysisGuidePage';
 import AiRepoAnalysisResult from './pages/AiRepoAnalysisResult';
 import RepositorySelection from './pages/RepositorySelection';
 import AiAnalysisSetting from './pages/AiAnalysisSetting';
@@ -76,6 +77,7 @@ function App() {
 
             {/* AI Analysis */}
             <Route path="/ai-reports" element={<AiAnalysisList />} />
+            <Route path="/ai-reports/guide" element={<AiAnalysisGuidePage />} />
             <Route path="/ai-reports/select-repo" element={<RepositorySelection />} />
             <Route path="/ai-reports/setting" element={<AiAnalysisSetting />} />
             <Route path="/ai-reports/:id" element={<AiAnalysisResult />} />

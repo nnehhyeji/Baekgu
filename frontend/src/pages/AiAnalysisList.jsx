@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import AnalysisListItem from '../components/features/ai-analysis/AnalysisListItem';
 import Pagination from '../components/common/Pagination';
 import Button from '../components/common/Button';
@@ -96,13 +96,23 @@ const AiAnalysisList = () => {
                             준비의 모든 시간을 더 편리하고 자유롭게, 그리고 그 모든 경험을 더 넓은 세상으로.
                         </p>
                     </div>
-                    <Button
-                        variant="primary"
-                        className="!w-auto px-8 shrink-0"
-                        onClick={() => navigate('/ai-reports/select-repo')}
-                    >
-                        분석하러 가기
-                    </Button>
+                    <div className="flex items-center gap-3">
+                        <Button
+                            variant="primary"
+                            className="!w-auto px-8 shrink-0"
+                            onClick={() => navigate('/ai-reports/select-repo')}
+                        >
+                            분석하러 가기
+                        </Button>
+                        {/* 가이드 Link 버튼 */}
+                        <Link
+                            to="/ai-reports/guide"
+                            className="w-10 h-10 rounded-lg bg-white border-2 border-gray-300 hover:border-[#9CB86E] hover:bg-[#9CB86E] hover:text-white transition-all duration-200 flex items-center justify-center text-gray-700 font-bold text-lg shadow-sm hover:shadow-md"
+                            title="가이드 보기"
+                        >
+                            ?
+                        </Link>
+                    </div>
                 </div>
             </div>
 
