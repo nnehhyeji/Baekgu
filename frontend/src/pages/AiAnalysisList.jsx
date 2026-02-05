@@ -104,14 +104,6 @@ const AiAnalysisList = () => {
                         >
                             분석하러 가기
                         </Button>
-                        {/* 가이드 Link 버튼 */}
-                        <Link
-                            to="/ai-reports/guide"
-                            className="w-10 h-10 rounded-lg bg-white border-2 border-gray-300 hover:border-[#9CB86E] hover:bg-[#9CB86E] hover:text-white transition-all duration-200 flex items-center justify-center text-gray-700 font-bold text-lg shadow-sm hover:shadow-md"
-                            title="가이드 보기"
-                        >
-                            ?
-                        </Link>
                     </div>
                 </div>
             </div>

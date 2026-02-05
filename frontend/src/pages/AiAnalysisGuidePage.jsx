@@ -28,7 +28,7 @@ const AiAnalysisGuidePage = () => {
             doneBtnText: '완료',
             steps: steps,
             onDestroyed: () => {
-                navigate('/ai-reports');
+                navigate(-1);
             }
         });
 
@@ -41,7 +41,7 @@ const AiAnalysisGuidePage = () => {
             }
             if (e.key === 'Escape') {
                 driverObj.destroy();
-                navigate('/ai-reports');
+                navigate(-1);
             }
         };
 
@@ -73,10 +73,10 @@ const AiAnalysisGuidePage = () => {
                 <div className="flex items-center justify-between mb-6">
                     <h1 className="text-2xl font-bold text-white">AI 분석 리포트 가이드</h1>
                     <button
-                        onClick={() => navigate('/ai-reports')}
+                        onClick={() => navigate(-1)}
                         className="px-4 py-2 bg-white text-black rounded-md hover:bg-gray-200 transition-colors"
                     >
-                        목록으로 돌아가기
+                        돌아가기
                     </button>
                 </div>
 
@@ -88,7 +88,8 @@ const AiAnalysisGuidePage = () => {
                         {['A', 'B', 'C'].map(r => (
                             <div
                                 key={r}
-                                className="repo-btn w-12 h-12 rounded-md flex items-center justify-center text-lg font-bold cursor-pointer bg-white text-black"
+                                className={`repo-btn w-12 h-12 rounded-md flex items-center justify-center text-lg font-bold cursor-pointer transition-colors ${r === 'A' ? 'bg-[#DBF06D] text-black' : 'bg-white text-black'
+                                    }`}
                                 onClick={() => { }}
                             >
                                 {r}

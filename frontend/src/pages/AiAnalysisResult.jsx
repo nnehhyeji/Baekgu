@@ -1,137 +1,124 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import useAuthStore from '../store/useAuthStore';
 import JobCard from '../components/features/jobs/JobCard';
 import Button from '../components/common/Button';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
 import RepositoryCard from '../components/features/ai-analysis/RepositoryCard';
 import AnalysisSection from '../components/features/ai-analysis/AnalysisSection';
-import { getAiAnalysisDetail, getAiAnalysisSummaryList, getCustomRecommendedJobs, getReportStatus } from '../api/aiApi';
+import { getAiAnalysisDetail, getAiAnalysisSummaryList, getCustomRecommendedJobs, getReportStatus, getSingleAnalysisDetail } from '../api/aiApi';
 import AiAnalysisLoading from './AiAnalysisLoading';
 
 const AiAnalysisResult = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { user } = useAuthStore();
     const [report, setReport] = useState(null);
-    const [loading, setLoading] = useState(true); // 초기 로딩
+    const [loading, setLoading] = useState(true);
     const [analysisStatus, setAnalysisStatus] = useState(null);
     const [progress, setProgress] = useState(0);
     const [selectedJob, setSelectedJob] = useState(null);
 
-    // 폴링을 위한 Ref
+    // New states for guide-style layout
+    const [selectedRepoId, setSelectedRepoId] = useState(null);
+    const [repoDetail, setRepoDetail] = useState(null);
+    const [detailLoading, setDetailLoading] = useState(false);
+
     const pollingInterval = useRef(null);
 
-    // 1. 상태 확인 및 폴링 로직
     useEffect(() => {
         let isMounted = true;
-
         const checkStatus = async () => {
             try {
                 const statusRes = await getReportStatus(id);
-                // API Response: { data: { buildStatus: "PROCESSING", progress: 45, ... } }
-
                 if (!statusRes?.data) return;
-
                 const { buildStatus, progress: currentProgress } = statusRes.data;
-
                 if (isMounted) {
                     setAnalysisStatus(buildStatus);
                     setProgress(currentProgress);
                 }
-
                 if (buildStatus === 'COMPLETED') {
-                    // 완료됨 -> 데이터 로딩 시작
                     clearInterval(pollingInterval.current);
                     fetchReportData();
                 } else if (buildStatus === 'FAILED') {
-                    // 실패함 -> 폴링 중단 및 에러 처리
                     clearInterval(pollingInterval.current);
                     setLoading(false);
                 } else {
-                    // PENDING or PROCESSING -> 계속 폴링
-                    setLoading(false); // 초기 로딩 해제하고 진행 화면으로
+                    setLoading(false);
                 }
             } catch (error) {
                 console.error("리포트 상태 조회 실패:", error);
-                // 에러 발생 시 폴링 중단 여부 고민 필요 (우선 중단)
                 clearInterval(pollingInterval.current);
                 setLoading(false);
                 setAnalysisStatus('FAILED');
             }
         };
-
-        // 초기 실행
         checkStatus();
-
-        // 30초마다 폴링 (분석 소요 시간 고려)
         pollingInterval.current = setInterval(checkStatus, 30000);
-
         return () => {
             isMounted = false;
             if (pollingInterval.current) clearInterval(pollingInterval.current);
         };
     }, [id]);
 
-    // 2. 데이터 조회 로직 (COMPLETED 상태일 때 호출)
     const fetchReportData = async () => {
         setLoading(true);
         try {
-            // 3가지 API 병렬 호출
             const [detailRes, summaryRes, jobsRes] = await Promise.allSettled([
                 getAiAnalysisDetail(id),
                 getAiAnalysisSummaryList(id),
                 getCustomRecommendedJobs(id)
             ]);
 
-            // 1. 리포트 본문 (추천 이유)
-            const reason = detailRes.status === 'fulfilled' && detailRes.value?.data?.userIdentity
-                ? detailRes.value.data.userIdentity
-                : "분석 내용이 없습니다.";
-
-            // 리포트 이름
-            const reportName = detailRes.status === 'fulfilled' && detailRes.value?.data?.customUserReportName
-                ? detailRes.value.data.customUserReportName
-                : "맞춤 공고 리포트";
-
-            // 2. 레포지토리 정보 (단일 분석 요약)
-            const repos = summaryRes.status === 'fulfilled' && summaryRes.value?.data?.singleAnalysisSummaryList
-                ? summaryRes.value.data.singleAnalysisSummaryList.map(item => ({
-                    id: item.id,
-                    name: item.repo,
-                    description: item.projectSubject,
-                    owner: item.owner
-                }))
+            const summaryList = summaryRes.status === 'fulfilled' && summaryRes.value
+                ? (summaryRes.value.data?.singleAnalysisSummaryList || summaryRes.value.singleAnalysisSummaryList || [])
                 : [];
 
-            // 3. 추천 공고
-            // API Response 구조 대응: jobPostings(백엔드 DTO 확인완료) 또는 bookmarks 등 확인
+            const repos = summaryList.map(item => ({
+                id: item.id,
+                name: item.repo || item.name,
+                description: item.projectSubject,
+                owner: item.owner
+            }));
+
             let jobsData = [];
-            if (jobsRes.status === 'fulfilled' && jobsRes.value?.data) {
-                const data = jobsRes.value.data;
-                jobsData = data.jobPostings || data.bookmarks || data.bookmarkResponseDtoList || data;
-                if (!Array.isArray(jobsData)) jobsData = [];
+            if (jobsRes.status === 'fulfilled' && jobsRes.value) {
+                const resBody = jobsRes.value.data || jobsRes.value;
+                jobsData = resBody.jobPostings || resBody.bookmarks || resBody.bookmarkResponseDtoList || resBody;
+                if (!Array.isArray(jobsData)) {
+                    jobsData = resBody.data ? resBody.data : (Array.isArray(resBody) ? resBody : []);
+                }
             }
 
             const recommendedJobs = jobsData.map(job => ({
                 id: job.jobPostingId || job.postingId,
                 company: job.companyName,
-                image: job.recruitImage || job.companyImage, // 이미지 필드명 유연하게
+                image: job.recruitImage || job.companyImage,
                 title: job.recruitTitle,
                 jobTitle: job.jobTitle,
                 tags: [
-                    // 태그 생성 로직 안전하게 처리
                     job.employmentType === 'DATE' && job.employmentEndDate ? `~${new Date(job.employmentEndDate).toLocaleDateString()}` : '상시',
                     job.careerType || (job.recruitTitle && job.recruitTitle.includes('신입') ? '신입' : '경력')
                 ].filter(Boolean),
             }));
 
+            const resultData = detailRes.status === 'fulfilled' && detailRes.value ? (detailRes.value.data || detailRes.value) : null;
+            const finalReportName = resultData?.data?.customUserReportName || resultData?.customUserReportName || "맞춤 공고 리포트";
+
             setReport({
                 id: id,
-                name: reportName,
-                date: new Date().toLocaleDateString().replace(/\./g, '').split(' ').join('.'),
+                name: finalReportName,
+                date: resultData?.createdAt || resultData?.data?.createdAt ? (resultData.createdAt || resultData.data.createdAt).replace('T', ' ').split('.')[0].replace(/-/g, '.') : "생성일 정보 없음",
                 repos: repos,
-                reason: reason,
+                reason: resultData?.userIdentity || resultData?.data?.userIdentity || "분석 내용이 없습니다.",
                 recommendedJobs: recommendedJobs
             });
+
+            // Set initial selected repo
+            if (repos.length > 0) {
+                // Use the string version to be safe with useParams and button comparison
+                setSelectedRepoId(String(repos[0].id));
+            }
 
         } catch (error) {
             console.error("리포트 데이터 조회 실패:", error);
@@ -140,36 +127,121 @@ const AiAnalysisResult = () => {
         }
     };
 
-    // 3. 렌더링 분기
-    // 3-1. 초기 로딩 (상태 확인 중)
+    // Fetch repository detail when selectedRepoId changes
+    useEffect(() => {
+        if (!selectedRepoId) return;
+
+        const fetchRepoDetail = async () => {
+            setDetailLoading(true);
+            try {
+                const response = await getSingleAnalysisDetail(selectedRepoId);
+                // Robustly handle both wrapped { data: { ... } } and direct { ... } responses
+                const data = response?.data || response;
+
+                if (data) {
+                    setRepoDetail({
+                        id: data.id,
+                        name: data.repo || data.name || data.repoName || '분석된 프로젝트',
+                        description: data.projectSubject || data.description,
+                        language: data.language,
+                        frameworks: Array.isArray(data.frameworks) ? data.frameworks : [],
+                        collaboration_style: data.collaborationStyle || data.collaboration_style,
+                        core_features: data.coreFeatures?.coreFeatureList || data.core_features || [],
+                        improvements: data.improvementSuggestions || data.improvements
+                    });
+                }
+            } catch (error) {
+                console.error("단일 분석 상세 조회 실패:", error);
+            } finally {
+                setDetailLoading(false);
+            }
+        };
+
+        fetchRepoDetail();
+    }, [selectedRepoId]);
+
+    const getTechBadgeUrl = (tech) => {
+        if (!tech) return '';
+        const lowerTech = tech.toLowerCase();
+
+        // Common technology mappings to match colors/icons
+        const mappings = {
+            python: { color: '3776AB', logo: 'python' },
+            javascript: { color: 'F7DF1E', logo: 'javascript' },
+            react: { color: '61DAFB', logo: 'react' },
+            nodejs: { color: '339933', logo: 'node.js' },
+            node: { color: '339933', logo: 'node.js' },
+            django: { color: '092E20', logo: 'django' },
+            mongodb: { color: '47A248', logo: 'mongodb' },
+            git: { color: 'F05032', logo: 'git' },
+            java: { color: '007396', logo: 'openjdk' },
+            spring: { color: '6DB33F', logo: 'spring' },
+            springboot: { color: '6DB33F', logo: 'springboot' },
+            mysql: { color: '4479A1', logo: 'mysql' },
+            docker: { color: '2496ED', logo: 'docker' },
+            html: { color: 'E34F26', logo: 'html5' },
+            css: { color: '1572B6', logo: 'css3' },
+            typescript: { color: '3178C6', logo: 'typescript' },
+            vue: { color: '4FC08D', logo: 'vuedotjs' },
+            aws: { color: '232F3E', logo: 'amazonwebservices' },
+            github: { color: '181717', logo: 'github' }
+        };
+
+        const config = mappings[lowerTech] || { color: 'informational', logo: lowerTech };
+        return `https://img.shields.io/badge/${encodeURIComponent(tech)}-${config.color}?style=flat-square&logo=${config.logo}&logoColor=white`;
+    };
+
+    const formatCollaborationStyle = (styleObj) => {
+        if (!styleObj) return '협업 스타일 분석 정보가 없습니다.';
+        if (typeof styleObj === 'string') return styleObj;
+
+        const formatValue = (key, value) => {
+            if (value === null || value === undefined) return '';
+            if (typeof value === 'object') {
+                return Object.entries(value)
+                    .map(([subKey, subValue]) => formatValue(subKey, subValue))
+                    .join('\n');
+            }
+            return `${key}: ${value}`;
+        };
+
+        return Object.entries(styleObj)
+            .map(([key, value]) => {
+                if (key === 'commit_message_quality' && typeof value === 'object') {
+                    return `[${key}]\n${formatValue('', value).trim()}`;
+                }
+                return formatValue(key, value);
+            })
+            .filter(str => str.trim().length > 0)
+            .join('\n\n');
+    };
+
     if (loading && !report && !analysisStatus) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-white">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mb-4"></div>
+            <div className="min-h-screen flex items-center justify-center bg-black">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#DBF06D] mb-4"></div>
             </div>
         );
     }
 
-    // 3-2. 분석 진행 중 (PENDING / PROCESSING)
     if (analysisStatus === 'PENDING' || analysisStatus === 'PROCESSING') {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-white gap-6">
+            <div className="min-h-screen flex flex-col items-center justify-center bg-black gap-6">
                 <AiAnalysisLoading />
                 <div className="text-center">
-                    <p className="text-xl font-bold mb-2">AI가 맞춤 리포트를 분석 중입니다.</p>
-                    <p className="text-gray-500">잠시만 기다려주세요... ({progress}%)</p>
+                    <p className="text-xl font-bold mb-2 text-white">AI가 맞춤 리포트를 분석 중입니다.</p>
+                    <p className="text-gray-400">잠시만 기다려주세요... ({progress}%)</p>
                 </div>
             </div>
         );
     }
 
-    // 3-3. 분석 실패
     if (analysisStatus === 'FAILED') {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-white gap-4">
+            <div className="min-h-screen flex flex-col items-center justify-center bg-black gap-4 text-white">
                 <div className="text-red-500 text-6xl">⚠️</div>
                 <h2 className="text-2xl font-bold">분석에 실패했습니다.</h2>
-                <p className="text-gray-600">일시적인 오류일 수 있습니다. 잠시 후 다시 시도해주세요.</p>
+                <p className="text-gray-400">일시적인 오류일 수 있습니다. 잠시 후 다시 시도해주세요.</p>
                 <div className="flex gap-4 mt-4">
                     <Button onClick={() => window.location.reload()}>다시 시도</Button>
                     <Button variant="secondary" onClick={() => navigate('/ai-reports')}>목록으로</Button>
@@ -178,113 +250,204 @@ const AiAnalysisResult = () => {
         );
     }
 
-    // 3-4. 결과 데이터 없음 (COMPLETED인데 데이터 로드 실패 등)
     if (!report && !loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-white flex-col gap-4">
+            <div className="min-h-screen flex items-center justify-center bg-black flex-col gap-4 text-white">
                 <p>리포트를 불러올 수 없습니다.</p>
                 <Button onClick={() => navigate('/ai-reports')}>목록으로</Button>
             </div>
         );
     }
 
-    // 3-5. 분석 완료 및 데이터 로드 성공
     return (
-        <div className="min-h-screen bg-white pb-24 flex justify-center">
-            {/* 메인 컨테이너 */}
-            <div className="w-full max-w-[1440px] px-6 md:px-12 lg:px-[126px] relative">
-
-                {/* 1. 헤더 영역 */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end mt-12 md:mt-[149px] mb-8 gap-2">
-                    <h1 className="font-serif font-bold text-2xl md:text-[25px] leading-tight text-black tracking-wide">
-                        {report?.name || "맞춤 공고 리포트"}
-                    </h1>
-                    <span className="font-sans font-normal text-sm md:text-[14px] text-gray-600 md:text-black">
-                        생성일 : {report?.date}
-                    </span>
-                </div>
-
-                {/* 2. 레포지토리 카드 섹션 */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-                    {report?.repos.length > 0 ? (
-                        report.repos.map((repo) => (
-                            <RepositoryCard
-                                key={repo.id}
-                                repo={repo}
-                                onClick={() => navigate(`/ai-reports/${id}/repo/${repo.id}`)}
-                            />
-                        ))
-                    ) : (
-                        <div className="col-span-3 text-center text-gray-400 py-10">
-                            분석된 레포지토리가 없습니다.
-                        </div>
-                    )}
-                </div>
-
-                {/* 3. 추천 이유 섹션 */}
-                <div className="mb-12">
-                    <AnalysisSection title="유저 프로필 요약">
-                        <p className="font-sans font-normal text-base md:text-[20px] leading-relaxed text-black tracking-[0.03em] break-keep">
-                            {report?.reason}
-                        </p>
-                    </AnalysisSection>
-                </div>
-
-                {/* 4. 채용 공고 추천 섹션 */}
-                <div className="">
-                    <AnalysisSection
-                        title="채용 공고 추천"
-                        className="min-h-[504px]"
-                        rightElement={
-                            <button
-                                onClick={() => navigate(`/job-postings?sort=recommendation`)}
-                                className="text-gray-500 hover:text-black hover:underline text-sm font-medium flex items-center gap-1"
-                            >
-                                더보기
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                                </svg>
-                            </button>
-                        }
-                    >
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-2">
-                            {report?.recommendedJobs.length > 0 ? (
-                                report.recommendedJobs.slice(0, 3).map((job) => (
-                                    <JobCard
-                                        key={job.id}
-                                        job={job}
-                                        onClick={() => setSelectedJob(job)}
-                                    />
-                                ))
-                            ) : (
-                                <div className="col-span-3 text-center text-gray-400 py-10">
-                                    추천 공고가 없습니다.
-                                </div>
-                            )}
-                        </div>
-                    </AnalysisSection>
-                </div>
-
-                {/* 하단 버튼 */}
-                <div className="flex justify-center mt-12 mb-20">
-                    <Button
-                        variant="secondary"
+        <div className="h-screen bg-black text-white flex flex-col overflow-hidden">
+            <div className="max-w-[1000px] w-full mx-auto px-5 pt-8 flex-1 flex flex-col overflow-hidden">
+                <div className="flex items-center justify-between mb-6">
+                    <h1 className="text-2xl font-bold">{report?.name}</h1>
+                    <button
                         onClick={() => navigate('/ai-reports')}
-                        className="!px-12 !py-3"
+                        className="px-4 py-2 bg-white text-black rounded-md hover:bg-gray-200 transition-colors font-bold"
                     >
                         목록으로 돌아가기
-                    </Button>
+                    </button>
                 </div>
 
-                {/* 공고 상세 모달 */}
-                {selectedJob && (
-                    <JobDetailModal
-                        job={selectedJob}
-                        onClose={() => setSelectedJob(null)}
-                    />
-                )}
+                <div className="flex gap-5 mb-5 overflow-x-auto pb-2 scrollbar-hide">
+                    <div className="w-[280px] shrink-0 bg-white text-black px-5 py-3 rounded-md text-base font-bold flex items-center justify-center">
+                        {report?.name}
+                    </div>
+                    <div className="flex gap-2.5">
+                        {[0, 1, 2].map((idx) => {
+                            const r = report?.repos[idx];
+                            if (r) {
+                                return (
+                                    <div
+                                        key={r.id}
+                                        className={`repo-btn w-12 h-12 rounded-md flex items-center justify-center text-lg font-bold cursor-pointer transition-colors ${String(selectedRepoId) === String(r.id) ? 'bg-[#DBF06D] text-black' : 'bg-white text-black hover:bg-gray-200'
+                                            }`}
+                                        onClick={() => setSelectedRepoId(String(r.id))}
+                                    >
+                                        {String.fromCharCode(65 + idx)}
+                                    </div>
+                                );
+                            } else {
+                                return (
+                                    <div
+                                        key={`placeholder-${idx}`}
+                                        className="repo-btn w-12 h-12 bg-white/20 text-white/40 rounded-md flex items-center justify-center text-lg font-bold cursor-not-allowed"
+                                    >
+                                        {String.fromCharCode(65 + idx)}
+                                    </div>
+                                );
+                            }
+                        })}
+                    </div>
+                    <div className="bg-[#DBF06D] text-black px-6 py-3 rounded-md text-base font-bold w-[400px] flex items-center justify-center shrink-0">
+                        <span className="truncate">{repoDetail?.name || '프로젝트 상세 분석'}</span>
+                    </div>
+                    <div
+                        className="w-12 h-12 bg-white text-black rounded-md flex items-center justify-center text-xl font-bold cursor-pointer hover:bg-gray-200 transition-colors shrink-0"
+                        onClick={() => navigate('/ai-reports/guide')}
+                    >
+                        ?
+                    </div>
+                </div>
 
+                <div className="flex gap-5 flex-1 overflow-hidden mb-8">
+                    {/* Left Sidebar */}
+                    <div className="w-[280px] shrink-0 flex flex-col gap-4">
+                        <div className="bg-[#FFF6B1] rounded-md p-4 text-black">
+                            <div className="text-[15px] font-bold mb-2.5 text-black">🌱 {user?.nickname || '사용자'}님의 프로필 요약</div>
+                            <div className="text-[13px] leading-relaxed">
+                                {report?.reason}
+                            </div>
+                        </div>
+                        <div className="bg-white rounded-md p-4 text-black">
+                            <div className="flex items-center justify-between mb-2.5">
+                                <div className="text-[15px] font-bold text-black">🚀 채용 공고 추천</div>
+                                <button
+                                    onClick={() => navigate('/job-postings?sort=recommendation')}
+                                    className="text-sm text-gray-600 hover:text-black transition-colors"
+                                >
+                                    더보기 →
+                                </button>
+                            </div>
+                            {report?.recommendedJobs.slice(0, 3).map((job, i) => (
+                                <div
+                                    key={job.id}
+                                    className={`py-3 ${i < 2 ? 'border-b border-gray-200' : ''} cursor-pointer hover:bg-gray-50 transition-colors`}
+                                    onClick={() => setSelectedJob(job)}
+                                >
+                                    <div className="text-sm font-bold text-black truncate">{job.company}</div>
+                                    <div className="text-xs text-gray-600 mt-1 truncate">{job.title}</div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Right Main Content */}
+                    <div className="flex-1 flex flex-col gap-4 min-w-0 overflow-y-auto pr-2 premium-scrollbar">
+                        {detailLoading ? (
+                            <div className="flex-1 bg-white/5 rounded-md flex items-center justify-center min-h-[500px]">
+                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#DBF06D]"></div>
+                            </div>
+                        ) : (
+                            <>
+                                <div className="flex gap-4">
+                                    <div className="flex-1 bg-white rounded-md p-4 text-black">
+                                        <div className="text-[15px] font-bold mb-2.5">📫 한줄 요약</div>
+                                        <div className="text-[13px] leading-relaxed">
+                                            {repoDetail?.description || '설명이 없습니다.'}
+                                        </div>
+                                    </div>
+
+                                    <div className="flex-1 bg-white rounded-md p-4 text-black">
+                                        <div className="text-[15px] font-bold mb-2.5">🛠️ Tech Stack</div>
+                                        <div className="flex flex-wrap gap-1.5 mt-2.5">
+                                            {repoDetail?.language && (
+                                                <img
+                                                    src={getTechBadgeUrl(repoDetail.language)}
+                                                    alt={repoDetail.language}
+                                                    className="h-[20px]"
+                                                />
+                                            )}
+                                            {repoDetail?.frameworks?.map((fw, i) => (
+                                                <img
+                                                    key={i}
+                                                    src={getTechBadgeUrl(fw)}
+                                                    alt={fw}
+                                                    className="h-[20px]"
+                                                />
+                                            ))}
+                                            {!repoDetail?.language && !repoDetail?.frameworks?.length && (
+                                                <div className="text-xs text-gray-400">기술 스택 정보가 없습니다.</div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white rounded-md p-5 text-black h-fit">
+                                    <div className="text-[15px] font-bold mb-3">💡 핵심 기능 설명</div>
+                                    <div className="text-[13px] leading-relaxed space-y-4">
+                                        {repoDetail?.core_features.length > 0 ? (
+                                            repoDetail.core_features.map((feature, idx) => (
+                                                <div key={idx} className={idx !== 0 ? 'mt-6' : ''}>
+                                                    <div className="font-bold text-[14px] mb-2 text-black">
+                                                        <strong>주요 기능 {idx + 1}</strong>
+                                                    </div>
+                                                    <div className="space-y-1.5 text-[13px] text-gray-700">
+                                                        <div className="flex gap-1.5">
+                                                            <span className="shrink-0 font-bold">• 기능명:</span>
+                                                            <span className="flex-1">{feature.featureName}</span>
+                                                        </div>
+                                                        <div className="flex gap-1.5">
+                                                            <span className="shrink-0 font-bold">• 기능 설명:</span>
+                                                            <span className="flex-1">{feature.featureDescription}</span>
+                                                        </div>
+                                                        <div className="flex gap-1.5">
+                                                            <span className="shrink-0 font-bold">• 구현 방법:</span>
+                                                            <span className="flex-1">{feature.implementationMethod}</span>
+                                                        </div>
+                                                        <div className="flex gap-1.5">
+                                                            <span className="shrink-0 font-bold">• 직무 가치:</span>
+                                                            <span className="flex-1">{feature.jobValue}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div className="text-gray-400">데이터가 없습니다.</div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="bg-white rounded-md p-4 text-black">
+                                    <div className="text-[15px] font-bold mb-2.5">👨🏻‍💻 협업 스타일</div>
+                                    <div className="text-[13px] leading-relaxed">
+                                        {formatCollaborationStyle(repoDetail?.collaboration_style)}
+                                    </div>
+                                </div>
+
+                                <div className="bg-white rounded-md p-4 text-black">
+                                    <div className="text-[15px] font-bold mb-2.5">📊 개선 방향</div>
+                                    <div className="text-[13px] leading-relaxed whitespace-pre-wrap">
+                                        {Array.isArray(repoDetail?.improvements)
+                                            ? repoDetail.improvements.map((imp, i) => `• ${imp}`).join('\n')
+                                            : repoDetail?.improvements || '요청된 개선 사항이 없습니다.'}
+                                    </div>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
             </div>
+
+            {selectedJob && (
+                <JobDetailModal
+                    job={selectedJob}
+                    onClose={() => setSelectedJob(null)}
+                />
+            )}
         </div>
     );
 };
