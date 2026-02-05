@@ -4,6 +4,7 @@ import asyncio
 import OpenDartReader
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
+from loguru import logger
 
 # 1. 환경 변수 로드 강제 실행
 load_dotenv()
@@ -20,7 +21,7 @@ def get_dart_client():
     if client is None:
         api_key = os.getenv("DART_API_KEY")
         if not api_key:
-            print("⚠️ [DART] DART_API_KEY를 찾을 수 없습니다. .env 파일을 확인하세요.")
+            logger.warning("⚠️ [DART] DART_API_KEY를 찾을 수 없습니다. .env 파일을 확인하세요.")
             return None
         client = OpenDartReader(api_key)
     return client
@@ -44,7 +45,7 @@ def _crawl_dart_sync(company: str) -> dict | None:
         reports = client.list(company)
 
         if reports is None or reports.empty:
-            print(f"❌ 보고서 없음: {company}")
+            logger.warning(f"❌ 보고서 없음: {company}")
             return None
 
         # 분기 / 반기보고서만 필터링
@@ -53,7 +54,7 @@ def _crawl_dart_sync(company: str) -> dict | None:
         ]
 
         if quarter_reports.empty:
-            print(f"❌ 분기/반기보고서 없음: {company}")
+            logger.warning(f"❌ 분기/반기보고서 없음: {company}")
             return None
 
         # 2️⃣ 최신 보고서 선택
@@ -74,7 +75,7 @@ def _crawl_dart_sync(company: str) -> dict | None:
         match = section_pattern.search(full_text)
 
         if not match:
-            print(f"⚠️ 사업의 내용 섹션 없음: {company}")
+            logger.warning(f"⚠️ 사업의 내용 섹션 없음: {company}")
             return None
 
         business_section = match.group(0).strip()
@@ -86,7 +87,7 @@ def _crawl_dart_sync(company: str) -> dict | None:
         }
 
     except Exception as e:
-        print(f"❌ DART 크롤링 실패: {company} / {e}")
+        logger.error(f"❌ DART 크롤링 실패: {company} / {e}")
         return None
 
 # ==============================

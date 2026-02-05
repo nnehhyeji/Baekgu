@@ -1,6 +1,5 @@
 from fastapi import FastAPI
 from dotenv import load_dotenv
-from contextlib import asynccontextmanager
 from app.routers.company_analysis import router as analysis_router
 from app.routers.github import router as github_router
 from app.routers.jasoseol_crawl import router as jasoseol_crawl_router
@@ -14,7 +13,20 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi import Request, status
 import json
-import logging
+import sys
+from loguru import logger
+
+# --- 로거 설정 ---
+# 기본 핸들러 제거 (중복 방지)
+logger.remove()
+
+# stdout 기반 로그 설정 (색상 지원 및 포맷 지정)
+logger.add(
+    sys.stdout,
+    colorize=True,
+    format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>",
+    level="INFO"
+)
 
 load_dotenv() 
 
@@ -45,9 +57,6 @@ def get_db_tables():
         "status": "connected"
     }
 
-
-# 로거 설정
-logger = logging.getLogger("fastapi_error")
 
 def mask_sensitive_info(data: dict) -> dict:
     """
@@ -99,7 +108,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         "errors": exc.errors(),
         "unsafe_body": log_body  # 마스킹된 데이터
     }
-    # ensure_ascii=False로 한글 깨짐 방지
+    # loguru를 사용하여 에러 로그 기록
     logger.error(f"❌ Validation Error: {json.dumps(error_details, indent=2, ensure_ascii=False, default=str)}")
     
     # 3. 클라이언트 응답 (민감 정보 원천 차단)

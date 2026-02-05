@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from app.services.coverletter.first_write import generate_single_coverletter
 from app.services.coverletter.revise import revise_coverletter
 from app.database import get_db
+from loguru import logger
 
 router = APIRouter(
     prefix="/fastapi/v1/coverletter",
@@ -27,8 +28,7 @@ async def handle_generate_coverletter(
     특정 공고의 특정 문항에 대한 자소서 초안을 생성합니다.
     """
     try:
-        # 서비스 함수 호출
-        print(f"👉 요청 데이터: {request}")
+        logger.info(f"자소서 초안 생성: user_id={request.user_id}, posting_id={request.posting_id}, question_id={request.question_id}")
 
         result = await generate_single_coverletter(
             db=db,
@@ -43,22 +43,19 @@ async def handle_generate_coverletter(
         }
         
     except ValueError as ve:
-        # 데이터가 없거나 잘못된 경우 (400)
-        print(f"❌ [ValueError 발생] 원인: {str(ve)}")
+        logger.warning(f"자소서 초안 생성 중 오류 발생: {str(ve)}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(ve)
         )
     except RuntimeError as re:
-        # LLM 호출 실패 등 서버 내부 오류 (500)
-        print(f"❌ [ValueError 발생] 원인: {str(re)}")
+        logger.error(f"자소서 초안 생성 중 오류 발생: {str(re)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(re)
+            detail="자소서 생성 중 서버 오류가 발생했습니다."
         )
-    except Exception as e:
-        # 기타 예상치 못한 오류
-        print(f"❌ [ValueError 발생] 원인: {str(e)}")
+    except Exception:
+        logger.exception("자소서 초안 생성 중 오류 발생")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="자소서 생성 중 알 수 없는 오류가 발생했습니다."
@@ -78,8 +75,7 @@ async def handle_revise_coverletter(req: CoverletterReviseRequest, db: Session =
     기존 자기소개서를 바탕으로 사용자의 피드백을 반영하여 수정본을 생성합니다.
     """
     try:
-        # 요청 데이터 로그 출력 (디버깅용)
-        print(f"👉 [Revise] 요청 데이터: {req}")
+        logger.info(f"자소서 수정: user_id={req.user_id}, posting_id={req.posting_id}, question_id={req.question_id}, content_len={len(req.current_content)}, feedback_len={len(req.user_feedback)}")
 
         result = await revise_coverletter(
             db=db,
@@ -96,22 +92,18 @@ async def handle_revise_coverletter(req: CoverletterReviseRequest, db: Session =
         }
 
     except ValueError as ve:
-        # 데이터가 없거나 잘못된 경우 (400)
-        print(f"❌ [ValueError 발생] 원인: {str(ve)}")
+        logger.warning(f"자소서 수정 중 오류 발생: {str(ve)}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(ve)
         )
     except HTTPException as he:
-        # 서비스 레이어에서 발생한 명시적 HTTP 예외 처리
-        print(f"❌ [HTTPException 발생] 상태코드: {he.status_code}, 상세: {he.detail}")
+        # 서비스 레이어에서 발생한 명시적 HTTP 예외
+        logger.warning(f"수정 중 HTTP 에러 발생: status={he.status_code}, detail={he.detail}")
         raise he
-    except Exception as e:
-        # 기타 예상치 못한 오류
-        import traceback
-        print(f"❌ [Unexpected Error] {str(e)}")
-        print(traceback.format_exc())
+    except Exception:
+        logger.exception("자소서 수정 중 오류 발생")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"자소서 수정 중 오류가 발생했습니다: {str(e)}"
+            detail="자소서 수정 중 오류가 발생했습니다."
         )

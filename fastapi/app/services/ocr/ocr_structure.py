@@ -1,6 +1,6 @@
-import os
 import json
 from openai import AsyncOpenAI
+from loguru import logger
 
 # 비동기 클라이언트 사용
 client = AsyncOpenAI(
@@ -34,8 +34,7 @@ async def structure_portfolio_data(ocr_data: dict) -> dict:
             return float('inf') # 형식이 다르면 맨 뒤로
 
     sorted_keys = sorted(ocr_data.keys(), key=get_page_num)
-    
-    print(f"📄 정렬된 페이지 순서: {sorted_keys}") # 디버깅용 로그
+    logger.debug(f"📄 정렬된 페이지 순서: {sorted_keys}") # 디버깅용 로그
 
     for filename in sorted_keys:
         text_list = ocr_data[filename]
@@ -79,5 +78,5 @@ async def structure_portfolio_data(ocr_data: dict) -> dict:
         return _safe_json_load(result_text)
         
     except Exception as e:
-        print(f"❌ 구조화 실패: {e}")
+        logger.error(f"❌ 구조화 실패: {e}")
         return {"error": str(e), "raw_text": full_text[:500]}
