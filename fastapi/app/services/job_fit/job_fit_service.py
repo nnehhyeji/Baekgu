@@ -1,8 +1,9 @@
 from fastapi import HTTPException
 from loguru import logger
+from sqlalchemy.orm import Session
 from app.models import CustomUserReport, JobPostingOCR, RecommendationReason
 from app.services.job_fit.job_fit_score import calculate_score
-from app.services.job_fit.job_fit_reason import generate_reason_async 
+from app.services.job_fit.job_fit_reason import generate_reason_async
 
 def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
     """
@@ -12,7 +13,7 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
     report = db.query(CustomUserReport).filter(CustomUserReport.id == report_id).first()
     ocr = db.query(JobPostingOCR).filter(JobPostingOCR.job_posting_id == job_posting_id).first()
     
-    
+
 
     # 2. 점수 계산 로직 분기 (OCR 데이터 유무에 따라)
     if ocr:
@@ -68,15 +69,14 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
     }
 
 # ---------------------------------------------------------
-# [2단계] AI 사유 생성 함수 (필요 시 reasoning.py와 연동)
+# [2단계] AI 사유 생성 함수
 # ---------------------------------------------------------
 async def create_ai_reason(db: Session, report_id: int, job_posting_id: int):
     # 1. 기 저장된 점수 기록 확인
     report = db.query(CustomUserReport).filter(CustomUserReport.id == report_id).first()
     ocr = db.query(JobPostingOCR).filter(JobPostingOCR.job_posting_id == job_posting_id).first()
+
     # user_id와 posting_id로 조회
-
-
     record = db.query(RecommendationReason).filter(
         RecommendationReason.user_id == report.user_id,
         RecommendationReason.posting_id == job_posting_id

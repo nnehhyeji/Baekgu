@@ -180,4 +180,3 @@ async def process_ocr_analysis(image_path: str, company_name: str, job_roles: Li
     except Exception as e:
         logger.error(f"❌ OCR 분석 프로세스 중 오류 발생: {e}")
         return None
-```

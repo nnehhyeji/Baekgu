@@ -1,6 +1,7 @@
 import json
 from openai import AsyncOpenAI
 from loguru import logger
+import os
 
 # 비동기 클라이언트 사용
 client = AsyncOpenAI(
