@@ -66,7 +66,7 @@ const CreditChargeSection = ({ userData, onUpdate }) => {
             setShowPromotionInput(false);
 
             if (onUpdate) {
-                onUpdate();
+                await onUpdate();
             }
         } catch (error) {
             console.error('프로모션 코드 적용 오류:', error);
@@ -76,6 +76,7 @@ const CreditChargeSection = ({ userData, onUpdate }) => {
             setIsSubmittingPromotion(false);
         }
     };
+    const isProcessing = loading || isSubmittingPromotion;
 
     return (
         <div className="w-full mt-8 p-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 shadow-sm">
@@ -165,6 +166,7 @@ const CreditChargeSection = ({ userData, onUpdate }) => {
                                     <button
                                         key={amount}
                                         onClick={() => setSelectedAmount(amount)}
+                                        disabled={isProcessing}
                                         className={`py-4 px-4 rounded-xl border-2 transition-all font-bold text-center ${selectedAmount === amount
                                             ? 'border-blue-500 bg-blue-50 text-blue-600'
                                             : 'border-gray-100 bg-gray-50 text-gray-500 hover:border-gray-200'
@@ -184,8 +186,9 @@ const CreditChargeSection = ({ userData, onUpdate }) => {
 
                             <button
                                 onClick={handleChargeRequest}
-                                disabled={loading}
-                                className={`w-full py-4 rounded-xl font-bold text-lg transition-all shadow-lg ${loading
+                                disabled={isProcessing}
+                                // 1. loading 대신 isProcessing을 기준으로 회색 처리
+                                className={`w-full py-4 rounded-xl font-bold text-lg transition-all shadow-lg ${isProcessing
                                     ? 'bg-gray-300 cursor-not-allowed text-white'
                                     : 'bg-blue-600 hover:bg-blue-700 text-white active:scale-[0.98]'
                                     }`}
@@ -194,6 +197,12 @@ const CreditChargeSection = ({ userData, onUpdate }) => {
                                     <div className="flex items-center justify-center gap-2">
                                         <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                                         <span>처리 중...</span>
+                                    </div>
+                                ) : isSubmittingPromotion ? (
+                                    // 2. 프로모션 적용 중일 때 보여줄 텍스트 추가
+                                    <div className="flex items-center justify-center gap-2">
+                                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                        <span>정보 갱신 중...</span>
                                     </div>
                                 ) : (
                                     `${selectedAmount.toLocaleString()}원 결제하기`

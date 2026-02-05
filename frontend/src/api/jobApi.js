@@ -6,10 +6,11 @@ export const searchJobPostings = async (params) => {
     try {
         const response = await api.get(API_URLS.JOB.SEARCH, {
             params: {
+                ...params, // 모든 파라미터 전달 (sort, size 등 지원)
                 keyword: params.keyword,
                 companyType: params.companyType,
                 careerType: params.careerType,
-                // employmentType: params.employmentType, // 필요 시 추가
+                // employmentType: params.employmentType, 
                 excludeEndDate: params.excludeEndDate !== undefined ? params.excludeEndDate : true,
             }
         });
