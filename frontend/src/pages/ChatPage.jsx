@@ -113,7 +113,8 @@ const ChatPage = () => {
                     const existingIndex = prevRooms.findIndex(r => Number(r.chatRoomId || r.id) === targetId);
 
                     if (existingIndex === -1) {
-                        loadRooms();
+                        // [Fix] setState 내부에서 사이드 이펙트(loadRooms) 호출 금지 -> 무한 루프 원인 가능성
+                        // 방이 없으면 무시하거나 다른 방법으로 처리해야 함. 현재는 무시.
                         return prevRooms;
                     }
 
@@ -305,7 +306,7 @@ const ChatPage = () => {
         sendRead(roomId);
     };
 
-    const handleSendMessage = (content) => {
+    const handleSendMessage = useCallback((content) => {
         if (!activeRoomId || !connected) return;
         const sendingRoomId = activeRoomId;
 
@@ -329,9 +330,9 @@ const ChatPage = () => {
 
         const payload = { chatRoomId: sendingRoomId, content: content };
         publish('/app/chat/message', payload);
-    };
+    }, [activeRoomId, connected, currentUserId, user, publish]);
 
-    const sendRead = (roomId) => {
+    const sendRead = useCallback((roomId) => {
         if (!connected || !roomId) return;
         try {
             publish('/app/chat/read', { chatRoomId: roomId, readAt: new Date().toISOString() });
@@ -354,9 +355,9 @@ const ChatPage = () => {
         } catch (e) {
             console.warn(e);
         }
-    };
+    }, [connected, publish]);
 
-    const handleLeaveRoom = async (roomId) => {
+    const handleLeaveRoom = useCallback(async (roomId) => {
         if (!window.confirm("채팅방을 나가시겠습니까?")) return;
 
         // [Fix] Provider를 통해 구독 해제
@@ -375,7 +376,7 @@ const ChatPage = () => {
             toast.error("나가기 실패, 목록 복구");
             loadRooms();
         }
-    };
+    }, [unsubscribe, activeRoomId, loadRooms]);
 
     useEffect(() => { loadRooms(); }, [loadRooms]);
     // [Removed] subscribeRoom useEffect - 모든 방 자동 구독으로 대체됨
