@@ -72,16 +72,22 @@ export const WebSocketProvider = ({ children }) => {
     };
 
     const updateConnection = async () => {
+      // Always deactivate first if active to ensure clean reconnection
       if (client.active) {
         try {
+          console.log('[WebSocket] Deactivating for token update...');
           await client.deactivate();
+          console.log('[WebSocket] Deactivated successfully');
         } catch (e) {
           console.warn('[WebSocket] Deactivation warning:', e);
         }
         setConnected(false);
       }
 
+      // Then activate with new token
       if (token) {
+        const tokenPreview = token.substring(0, 20) + '...';
+        console.log('[WebSocket] Activating with token:', tokenPreview);
         client.brokerURL = `${WS_BASE_URL}?token=${token}`;
         client.connectHeaders = { Authorization: `Bearer ${token}` };
         client.activate();

@@ -76,7 +76,7 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
 
     return (
         <div className="flex-1 flex flex-col bg-white h-full relative">
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white z-10 shadow-sm">
+            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white z-10 shadow-sm">
                 <div className="flex flex-col">
                     <div className="flex items-center gap-2">
                         <h2 className="text-lg font-bold text-gray-800">{jobPosting.companyName}</h2>

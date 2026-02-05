@@ -35,7 +35,6 @@ def get_fit_score_api(request: RecommendationRequest, db: Session = Depends(get_
         logger.exception(f"점수 계산 중 오류가 발생: report_id={request.report_id}")
         raise HTTPException(status_code=500, detail="점수 계산 중 오류가 발생했습니다.")
 
-# 2단계: AI 추천 사유 생성 API
 @router.post("/reason")
 async def create_reason_api(request: RecommendationRequest, db: Session = Depends(get_db)):
     """
