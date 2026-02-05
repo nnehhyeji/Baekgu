@@ -22,7 +22,6 @@ import ssafy.project.baekgu.payment.repository.PaymentRepository;
 import ssafy.project.baekgu.payment.repository.PromotionHistoryRepository;
 import ssafy.project.baekgu.payment.repository.UserCreditRepository;
 import ssafy.project.baekgu.payment.service.PaymentService;
-import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
@@ -59,7 +58,7 @@ public class PaymentServiceImpl implements PaymentService {
         socialAccountRepository.findByUserId(userId)
                 .orElseThrow(() -> new CustomException("깃허브 연동 사용자만 이용 가능합니다.", ErrorCode.USER_NOT_FOUND));
 
-        String authHeader = "Basic " + Base64.getEncoder().encodeToString((secretKey + ":").getBytes()); // 토스 API 인증 헤더 준비 (SecretKey 암호화)
+        String authHeader = "Basic " + Base64.getEncoder().encodeToString((secretKey + ":").getBytes());
 
         WebClient webClient = WebClient.builder()
                 .baseUrl(confirmUrl)
