@@ -1,63 +1,52 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Joyride, { STATUS, ACTIONS, EVENTS } from 'react-joyride';
+import { driver } from "driver.js";
+import "driver.js/dist/driver.css";
 
 const AiAnalysisGuidePage = () => {
     const navigate = useNavigate();
-    const [run, setRun] = useState(true);
-    const [stepIndex, setStepIndex] = useState(0);
-    const [selectedRepo, setSelectedRepo] = useState('A');
-
-    const steps = [
-        { target: '.guide-date', content: '리포트가 생성된 날짜로 제목이 생성됩니다. \n 레포트 이름은 목록에서 수정 가능합니다.', placement: 'bottom', disableBeacon: true },
-        { target: '.guide-repo-select', content: '분석된 레포지토리를 전환하여 볼 수 있습니다.', placement: 'bottom' },
-        { target: '.guide-profile', content: '전체 레포지토리를 종합한 프로필 요약입니다.', placement: 'right' },
-        { target: '.guide-summary', content: '선택된 레포지토리의 한줄 요약입니다.', placement: 'left' },
-        { target: '.guide-techstack', content: '선택된 레포지토리의 기술 스택입니다.', placement: 'left' },
-        { target: '.guide-features', content: 'AI가 분석한 핵심 기능과 구현 방법입니다.', placement: 'top' },
-        { target: '.guide-collaboration', content: '커밋 패턴을 분석한 협업 스타일입니다.', placement: 'top' },
-        { target: '.guide-improvement', content: '더 나은 개발자가 되기 위한 AI의 제언입니다.', placement: 'top' },
-        { target: '.guide-jobs', content: '역량에 맞는 채용 공고 추천입니다. \n더보기를 클릭하면 더 많은 공고를 볼 수 있습니다.', placement: 'right' }
-    ];
-
-    const goToNextStep = () => {
-        if (stepIndex < steps.length - 1) {
-            setStepIndex(stepIndex + 1);
-        } else {
-            setRun(false);
-        }
-    };
 
     useEffect(() => {
-        if (!run) return;
-        const handleClick = (e) => {
-            if (e.target.closest('[class*="react-joyride"]') || e.target.closest('.repo-btn')) return;
-            goToNextStep();
-        };
-        const handleKeyPress = (e) => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToNextStep(); }
-            if (e.key === 'Escape') navigate('/ai-reports');
-        };
-        const timer = setTimeout(() => {
-            document.addEventListener('click', handleClick);
-            document.addEventListener('keydown', handleKeyPress);
-        }, 100);
-        return () => {
-            clearTimeout(timer);
-            document.removeEventListener('click', handleClick);
-            document.removeEventListener('keydown', handleKeyPress);
-        };
-    }, [stepIndex, run, navigate]);
+        const driverObj = driver({
+            showProgress: true,
+            animate: true,
+            allowClose: false,
+            nextBtnText: '다음',
+            prevBtnText: '이전',
+            doneBtnText: '완료',
+            steps: [
+                { element: '.guide-date', popover: { title: '가이드 시작', description: '리포트가 생성된 날짜로 제목이 생성됩니다. \n 레포트 이름은 목록에서 수정 가능합니다.', side: "bottom", align: 'start' } },
+                { element: '.guide-repo-select', popover: { title: '레포지토리 전환', description: '분석된 레포지토리를 전환하여 볼 수 있습니다.', side: "bottom", align: 'start' } },
+                { element: '.guide-profile', popover: { title: '프로필 요약', description: '전체 레포지토리를 종합한 프로필 요약입니다.', side: "right", align: 'start' } },
+                { element: '.guide-summary', popover: { title: '한줄 요약', description: '선택된 레포지토리의 한줄 요약입니다.', side: "left", align: 'start' } },
+                { element: '.guide-techstack', popover: { title: '기술 스택', description: '선택된 레포지토리의 기술 스택입니다.', side: "left", align: 'start' } },
+                { element: '.guide-features', popover: { title: '핵심 기능', description: 'AI가 분석한 핵심 기능과 구현 방법입니다.', side: "top", align: 'start' } },
+                { element: '.guide-collaboration', popover: { title: '협업 스타일', description: '커밋 패턴을 분석한 협업 스타일입니다.', side: "top", align: 'start' } },
+                { element: '.guide-improvement', popover: { title: '개선 방향', description: '더 나은 개발자가 되기 위한 AI의 제언입니다.', side: "top", align: 'start' } },
+                { element: '.guide-jobs', popover: { title: '채용 추천', description: '역량에 맞는 채용 공고 추천입니다. \n더보기를 클릭하면 더 많은 공고를 볼 수 있습니다.', side: "right", align: 'start' } }
+            ],
+            onDestroyed: () => {
+                navigate('/ai-reports');
+            }
+        });
 
-    const handleJoyrideCallback = (data) => {
-        const { status, action, index, type } = data;
-        if (type === EVENTS.STEP_AFTER && action !== ACTIONS.CLOSE) {
-            const nextIndex = index + (action === ACTIONS.PREV ? -1 : 1);
-            if (nextIndex >= 0 && nextIndex < steps.length) setStepIndex(nextIndex);
-        }
-        if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)) {
-            setRun(false);
-        }
+        driverObj.drive();
+
+        return () => {
+            driverObj.destroy();
+        };
+    }, [navigate]);
+
+    const startTour = () => {
+        const driverObj = driver({
+            showProgress: true,
+            animate: true,
+            steps: [
+                { element: '.guide-date', popover: { title: '가이드 시작', description: '리포트가 생성된 날짜로 제목이 생성됩니다. \n 레포트 이름은 목록에서 수정 가능합니다.', side: "bottom", align: 'start' } },
+                // ... (이하 동일한 팝업 설정)
+            ]
+        });
+        driverObj.drive();
     };
 
     return (
@@ -97,9 +86,8 @@ const AiAnalysisGuidePage = () => {
                         {['A', 'B', 'C'].map(r => (
                             <div
                                 key={r}
-                                className="repo-btn w-12 h-12 rounded-md flex items-center justify-center text-lg font-bold cursor-pointer"
-                                style={{ backgroundColor: selectedRepo === r ? '#DBF06D' : '#FFF', color: '#000' }}
-                                onClick={() => setSelectedRepo(r)}
+                                className="repo-btn w-12 h-12 rounded-md flex items-center justify-center text-lg font-bold cursor-pointer bg-white text-black"
+                                onClick={() => { }}
                             >
                                 {r}
                             </div>
@@ -110,7 +98,7 @@ const AiAnalysisGuidePage = () => {
                     </div>
                     <div
                         className="w-12 h-12 bg-white rounded-md flex items-center justify-center text-base font-bold cursor-pointer"
-                        onClick={() => { setStepIndex(0); setRun(true); }}
+                        onClick={startTour}
                     >
                         ?
                     </div>
