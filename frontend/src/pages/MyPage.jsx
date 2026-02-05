@@ -96,7 +96,7 @@ const MyPage = () => {
                     </div>
 
                     {/* Credit Charge Section */}
-                    <CreditChargeSection userData={userData} />
+                    <CreditChargeSection userData={userData} onUpdate={fetchMyPageData} />
                 </div>
             </div>
         </div>
