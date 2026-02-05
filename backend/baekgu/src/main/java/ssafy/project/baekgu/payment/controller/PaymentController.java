@@ -2,17 +2,29 @@ package ssafy.project.baekgu.payment.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
+import ssafy.project.baekgu.payment.dto.request.PaymentConfirmRequestDto;
+import ssafy.project.baekgu.payment.service.PaymentService;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/payments")
 public class PaymentController {
 
-//    @PostMapping("/confirm")
-//    @ResponseStatus(HttpStatus.OK)
-//    public SuccessResponse confirmPayment(@RequestBody)
+    private final PaymentService paymentService;
 
+    @PostMapping("/confirm")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse confirmPayment(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @RequestBody PaymentConfirmRequestDto paymentConfirmRequestDto
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        paymentService.confirmPayment(userId, paymentConfirmRequestDto);
+        return SuccessResponse.success("결제가 성공적으로 처리되었습니다.", null);
+    }
 
 }
