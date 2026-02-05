@@ -20,7 +20,7 @@ const CreditChargeSection = ({ userData }) => {
             // 1. 백엔드에 결제 준비 요청
             const readyData = await readyPayment({
                 amount: selectedAmount,
-                paymentMethod: 'VIRTUAL_ACCOUNT' // 기본적으로 카드로 설정
+                paymentMethod: 'VIRTUAL_ACCOUNT'
             });
 
             if (!readyData || !readyData.data) {
