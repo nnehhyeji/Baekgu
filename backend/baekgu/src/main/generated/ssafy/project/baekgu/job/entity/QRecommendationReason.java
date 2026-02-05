@@ -22,6 +22,8 @@ public class QRecommendationReason extends EntityPathBase<RecommendationReason> 
 
     public static final QRecommendationReason recommendationReason1 = new QRecommendationReason("recommendationReason1");
 
+    public final NumberPath<Long> customUserReportId = createNumber("customUserReportId", Long.class);
+
     public final NumberPath<Long> id = createNumber("id", Long.class);
 
     public final QJobPosting jobPosting;

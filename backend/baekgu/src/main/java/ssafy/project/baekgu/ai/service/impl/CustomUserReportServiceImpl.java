@@ -2,6 +2,7 @@ package ssafy.project.baekgu.ai.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -44,6 +45,7 @@ import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -89,8 +91,6 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         if (latestReport.isPresent() && latestReport.get().getBuildStatus() == CustomUserReportAnalysisStatus.COMPLETED) {
             List<RecommendationReason> recommendationList = recommendationReasonRepository.findRecommendationsByScore(userId);
 
-            log.info("추천 공고 발생 유저 id:{}, 맞춤 공고 리포트 id:{}", userId, latestReport.get().getId());
-
             List<RecommendJobPostingResponseDto> dtoList = recommendationList.stream()
                     .map(reason -> RecommendJobPostingResponseDto.of(
                             reason,
@@ -116,7 +116,27 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     }
 
     @Override
-    public Long triggerAnalysis(Long userId, MultiAnalysisRequestDto requestDto, MultipartFile portfolio) {
+    @Transactional(readOnly = true)
+    public RecommendJobPostingListResponseDto getRecommendedJobPostingsByCustomUserReportId(Long userId, Long reportId) {
+        Set<Long> bookmarkedJobIds = (userId != null)
+                ? jobBookmarkRepository.findBookmarkedJobPostingIdsByUserId(userId)
+                : Collections.emptySet();
+
+        List<RecommendationReason> recommendationList =
+                recommendationReasonRepository.findByUserIdAndCustomUserReportIdOrderByScoreDesc(userId, reportId);
+
+        List<RecommendJobPostingResponseDto> dtoList = recommendationList.stream()
+                .map(reason -> RecommendJobPostingResponseDto.of(
+                        reason,
+                        bookmarkedJobIds.contains(reason.getJobPosting().getId())
+                ))
+                .toList();
+
+        return RecommendJobPostingListResponseDto.of(dtoList);
+    }
+
+    @Override
+    public Long triggerAnalysis(Long userId, MultiAnalysisRequestDto requestDto, MultipartFile portfolio) throws IOException {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
@@ -132,13 +152,16 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .build();
         customUserReportRepository.save(report);
 
-        MultiAnalysisRequestDto payloadDto =
-                MultiAnalysisRequestDto.of(
-                        userId,
-                        socialAccount.getGithubAccessToken(),
-                        requestDto,
-                        report.getId()
-                );
+        MultiAnalysisRequestDto payloadDto = MultiAnalysisRequestDto.builder()
+                .userId(userId)
+                .reportId(report.getId())
+                .accessToken(socialAccount.getGithubAccessToken())
+                .ownerList(safeList(requestDto.getOwnerList()))
+                .repoList(safeList(requestDto.getRepoList()))
+                .userInputList(safeList(requestDto.getUserInputList()))
+                .positionList(safeList(requestDto.getPositionList()))
+                .frameworkList(safeList(requestDto.getFrameworkList()))
+                .build();
 
         MultipartBodyBuilder builder = new MultipartBodyBuilder();
 
@@ -149,11 +172,14 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
                 .contentType(MediaType.APPLICATION_JSON);
 
         if (portfolio != null && !portfolio.isEmpty()) {
-            builder.part("portfolio", portfolio.getResource())
-                    .header(
-                            HttpHeaders.CONTENT_DISPOSITION,
-                            "form-data; name=\"portfolio\"; filename=\"" + portfolio.getOriginalFilename() + "\""
-                    );
+            builder.part("portfolio",
+                    new ByteArrayResource(portfolio.getBytes()) {
+                        @Override
+                        public String getFilename() {
+                            return portfolio.getOriginalFilename();
+                        }
+                    }
+            ).contentType(MediaType.APPLICATION_OCTET_STREAM);
         }
 
         fastApiWebClient.post()
@@ -284,6 +310,10 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
         return CustomUserReportAnalysisReasonResponseDto.builder()
                 .userIdentity(report.getUserIdentity())
                 .build();
+    }
+
+    private List<String> safeList(List<String> list) {
+        return list == null ? List.of() : list;
     }
 
     private void saveGithubRepoLink(Long analysisId, User user) {

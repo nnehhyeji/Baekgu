@@ -7,11 +7,13 @@ import ssafy.project.baekgu.ai.dto.request.CustomUserReportNameUpdateRequestDto;
 import ssafy.project.baekgu.ai.dto.request.MultiAnalysisRequestDto;
 import ssafy.project.baekgu.ai.dto.response.*;
 
+import java.io.IOException;
+
 public interface CustomUserReportService {
 
     RecommendJobPostingListResponseDto getRecommendedJobPostings(Long userId);
 
-    Long triggerAnalysis(Long userId, MultiAnalysisRequestDto multiAnalysisRequestDto, MultipartFile portfolio);
+    Long triggerAnalysis(Long userId, MultiAnalysisRequestDto multiAnalysisRequestDto, MultipartFile portfolio) throws IOException;
 
     CustomUserReportListResponseDto getCustomUserReportList(Long userId, Pageable pageable);
 
@@ -25,4 +27,5 @@ public interface CustomUserReportService {
 
     CustomUserReportAnalysisReasonResponseDto getUserReportDetail(Long userId, Long reportId);
 
+    RecommendJobPostingListResponseDto getRecommendedJobPostingsByCustomUserReportId(Long userId, Long reportId);
 }

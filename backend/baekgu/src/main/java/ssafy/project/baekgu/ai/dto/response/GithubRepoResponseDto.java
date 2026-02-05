@@ -7,7 +7,6 @@ import java.time.LocalDateTime;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record GithubRepoResponseDto(
 
-        @JsonProperty(value = "owner", access = JsonProperty.Access.READ_ONLY)
         String ownerName,
 
         @JsonProperty("name")
@@ -23,11 +22,19 @@ public record GithubRepoResponseDto(
         String defaultBranch,
 
         @JsonProperty("updated_at")
-        LocalDateTime updatedAt
+        LocalDateTime updatedAt,
+
+        @JsonProperty("description")
+        String description,
+
+        @JsonProperty("private")
+        boolean isPrivate,
+
+        @JsonProperty("language")
+        String primaryLanguage
 
 ) {
     public GithubRepoResponseDto {
-        // repoFullName(owner/repo)에서 owner 부분만 추출
         if (repoFullName != null && repoFullName.contains("/")) {
             ownerName = repoFullName.split("/")[0];
         } else {
