@@ -186,7 +186,7 @@ async def generate_single_coverletter(
 """.strip()
 
     # 5. AI 호출 및 결과 파싱
-    raw = await call_llm(prompt, temperature=0.2, max_output_tokens=1200)
+    raw = await call_llm(prompt, temperature=0.2, max_output_tokens=max_limit)
 
     try:
         parsed = json.loads(raw)

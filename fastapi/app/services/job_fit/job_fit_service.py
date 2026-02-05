@@ -11,8 +11,10 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
     """
     # 1. 데이터 조회 (User Report & Job Posting)
     report = db.query(CustomUserReport).filter(CustomUserReport.id == report_id).first()
-    ocr = db.query(JobPostingOCR).filter(JobPostingOCR.job_posting_id == job_posting_id).first()
-    
+    if not report:
+        logger.error(f"❌ [Scoring] 리포트를 찾을 수 없습니다: report_id={report_id}")
+        raise HTTPException(status_code=404, detail="해당 리포트 정보를 찾을 수 없습니다.")
+    ocr = db.query(JobPostingOCR).filter(JobPostingOCR.job_posting_id == job_posting_id).first()   
 
 
     # 2. 점수 계산 로직 분기 (OCR 데이터 유무에 따라)
@@ -37,7 +39,8 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
         # Upsert 로직 시작
         existing_record = db.query(RecommendationReason).filter(
             RecommendationReason.user_id == report.user_id,
-            RecommendationReason.posting_id == job_posting_id
+            RecommendationReason.posting_id == job_posting_id,
+            RecommendationReason.custom_user_report_id == report_id
         ).first()
 
         if existing_record:
@@ -45,7 +48,7 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
             existing_record.score = final_score_int
             existing_record.custom_user_report_id = report_id
             existing_record.recommendation_reason = None 
-            print(f"🔄 [Scoring] 세션 업데이트 준비: {final_score_int}점")
+            logger.info(f"🔄 [Scoring] 세션 업데이트 준비: {final_score_int}점")
         else:
             # 데이터가 없으면 신규 객체 생성 후 add
             new_record = RecommendationReason(
@@ -56,35 +59,14 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
                 custom_user_report_id=report_id
             )
             db.add(new_record)
-            print(f"💾 [Scoring] 세션 신규 추가 준비: {final_score_int}점")
-            
-        # ⚠️ 중요: 여기서 db.commit()을 호출하지 않습니다. 
-        # 상위(Router)에서 트랜잭션을 일괄 처리하도록 내버려 둡니다.
+            print(f"💾 [Scoring] 세션 신규 추가 준비: {final_score_int}점")   
+
+        db.commit()                 
         
     except Exception as e:
         # DB 세션 작업 중 예기치 못한 에러 발생 시 로그 출력 및 예외 전파
         print(f"❌ [Scoring] DB 세션 작업 중 오류 발생: {str(e)}")
-        raise e
-
-    if existing_record:
-        # 데이터가 있으면 값만 갱신 (인덱스 및 PK 유지)
-        existing_record.score = final_score_int
-        existing_record.custom_user_report_id = report_id
-        # 점수가 변했으므로 기존 AI 사유는 일단 초기화 (필요에 따라 유지 가능)
-        existing_record.recommendation_reason = None 
-        logger.info(f"🔄 [Scoring] 기존 기록 업데이트: {final_score_int}점")
-    else:
-        # 데이터가 없으면 새로 생성
-        new_record = RecommendationReason(
-            user_id=report.user_id,
-            posting_id=job_posting_id,
-            score=final_score_int,
-            recommendation_reason=None,
-            custom_user_report_id=report_id
-        )
-        db.add(new_record)
-        logger.info(f"💾 [Scoring] 신규 기록 생성: {final_score_int}점")
-    db.commit()
+        raise e    
     
     # 5. 클라이언트 반환용 데이터
     return {
