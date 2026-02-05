@@ -1,12 +1,12 @@
 import api from './axios';
+import { API_BASE_URL } from '@/constants/apiUrls';
 
 /**
  * 결제 준비 API
  */
 export const readyPayment = async (paymentReadyRequestDto) => {
     try {
-        const url = import.meta.env.VITE_PROXY_TARGET;
-        const response = await api.post(`${url}/api/v1/payments/ready`, paymentReadyRequestDto);
+        const response = await api.post(`${API_BASE_URL}/payments/ready`, paymentReadyRequestDto);
         return response.data;
     } catch (error) {
         // 보안 로깅: 민감한 데이터는 제외하고 상태 코드와 메시지만 기록
@@ -32,10 +32,8 @@ export const readyPayment = async (paymentReadyRequestDto) => {
  */
 export const confirmPayment = async (paymentConfirmRequestDto) => {
     try {
-        const url = import.meta.env.VITE_PROXY_TARGET;
-
         const response = await api.post(
-            `${url}/api/v1/payments/confirm`,
+            `${API_BASE_URL}/payments/confirm`,
             paymentConfirmRequestDto,
             { timeout: 300000 } // 결제 승인은 최대 300초까지 대기하도록 설정
         );
