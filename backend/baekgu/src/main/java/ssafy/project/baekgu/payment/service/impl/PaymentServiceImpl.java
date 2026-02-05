@@ -22,7 +22,9 @@ import ssafy.project.baekgu.payment.repository.PaymentRepository;
 import ssafy.project.baekgu.payment.repository.PromotionHistoryRepository;
 import ssafy.project.baekgu.payment.repository.UserCreditRepository;
 import ssafy.project.baekgu.payment.service.PaymentService;
+import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
+import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 
 import java.time.LocalDateTime;
@@ -45,10 +47,18 @@ public class PaymentServiceImpl implements PaymentService {
     private final UserRepository userRepository;
     private final PaymentRepository paymentRepository;
     private final UserCreditRepository userCreditRepository;
+    private final SocialAccountRepository socialAccountRepository;
     private final PromotionHistoryRepository promotionHistoryRepository;
 
     @Override
     public AddCreditResponseDto confirmPayment(Long userId, PaymentConfirmRequestDto dto) {
+
+        userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        socialAccountRepository.findByUserId(userId)
+                .orElseThrow(() -> new CustomException("깃허브 연동 사용자만 이용 가능합니다.", ErrorCode.USER_NOT_FOUND));
+
         String authHeader = "Basic " + Base64.getEncoder().encodeToString((secretKey + ":").getBytes()); // 토스 API 인증 헤더 준비 (SecretKey 암호화)
 
         WebClient webClient = WebClient.builder()
@@ -94,6 +104,9 @@ public class PaymentServiceImpl implements PaymentService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
 
+        socialAccountRepository.findByUserId(userId)
+                .orElseThrow(() -> new CustomException("깃허브 연동 사용자만 이용 가능합니다.", ErrorCode.USER_NOT_FOUND));
+
         Long orderId = Long.parseLong(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS")));
 
         Payment payment = Payment.builder()
@@ -115,6 +128,12 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public AddCreditResponseDto applyPromotionCode(Long userId, PromotionCodeRequestDto promotionCodeRequestDto) {
+
+        userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        socialAccountRepository.findByUserId(userId)
+                .orElseThrow(() -> new CustomException("깃허브 연동 사용자만 이용 가능합니다.", ErrorCode.USER_NOT_FOUND));
 
         PromotionCode promotionCode = Arrays.stream(PromotionCode.values())
                 .filter(pc -> pc.getPromotionCodeName().equals(promotionCodeRequestDto.getPromotionCode()))
