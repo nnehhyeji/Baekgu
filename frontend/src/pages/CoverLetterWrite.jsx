@@ -680,18 +680,19 @@ const CoverLetterWrite = () => {
                         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                             <h3 className="font-bold text-base text-gray-900 mb-4">레포지토리 선택</h3>
                             <div className="flex gap-2 mb-4">
-                                <Dropdown
-                                    title={selectedRepoName}
-                                    options={analyzedRepos.map(r => r.name)}
-                                    selectedValue={selectedRepoName}
-                                    isOpen={isRepoOpen}
-                                    onToggle={() => setIsRepoOpen(!isRepoOpen)}
-                                    onSelect={(name, val) => {
-                                        const repo = analyzedRepos.find(r => r.name === val);
-                                        if (repo) handleRepoSelect(repo.id);
-                                    }}
-                                    className="flex-1 w-full"
-                                />
+                                <div className="flex-1 min-w-0">
+                                    <Dropdown
+                                        title={selectedRepoName}
+                                        options={analyzedRepos.map(r => r.name)}
+                                        selectedValue={selectedRepoName}
+                                        isOpen={isRepoOpen}
+                                        onToggle={() => setIsRepoOpen(!isRepoOpen)}
+                                        onSelect={(name, val) => {
+                                            const repo = analyzedRepos.find(r => r.name === val);
+                                            if (repo) handleRepoSelect(repo.id);
+                                        }}
+                                    />
+                                </div>
                                 <button
                                     onClick={handleAnalyze}
                                     disabled={activeQ.isAnalyzing || analyzedRepos.length === 0}
