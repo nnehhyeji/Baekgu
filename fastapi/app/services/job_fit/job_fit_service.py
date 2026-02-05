@@ -98,8 +98,8 @@ async def create_ai_reason(db: Session, report_id: int, job_posting_id: int):
     if not record:
         raise HTTPException(status_code=400, detail="점수 계산이 먼저 수행되어야 합니다.")
     
-    # 45점 미만은 생성하지않음
-    if record.score < 45: 
+    # 0점은 생성하지않음
+    if record.score == 0: 
         return {"reason": "적합도가 낮아 추천 사유를 생성하지 않습니다."}
 
     # 2. AI 생성 함수 호출 
