@@ -284,7 +284,7 @@ public class AuthServiceImpl implements AuthService {
                 .build());
 
         UserCredit userCredit = UserCredit.builder()
-                .remainingCount(3L)
+                .remainingCount(10000L)
                 .user(newUser)
                 .build();
         userCreditRepository.save(userCredit);
