@@ -89,11 +89,8 @@ public class ChatMessageServiceImpl implements ChatMessageService  {
             Long targetUserId = cm.getUser().getId();
 
             // 벌크 update 직후라 cm.unreadCount가 영속성 컨텍스트에 즉시 반영 안 될 수 있음
-            // 그래서 "sender 제외 +1" 보정해서 UI 정합성 맞춤
+            // -> @Modifying(clearAutomatically = true) 덕분에 최신값 반영됨. 수동 증가 불필요.
             long unread = cm.getUnreadCount();
-            if (!targetUserId.equals(userId)) {
-                unread = unread + 1;
-            }
 
             ChatRoomEventResponseDto event = new ChatRoomEventResponseDto(
                 chatRoom.getId(),

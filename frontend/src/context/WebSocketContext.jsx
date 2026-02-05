@@ -88,6 +88,7 @@ export const WebSocketProvider = ({ children }) => {
       if (token) {
         const tokenPreview = token.substring(0, 20) + '...';
         console.log('[WebSocket] Activating with token:', tokenPreview);
+        // ✅ Handshake Auth: Query Param 추가
         client.brokerURL = `${WS_BASE_URL}?token=${token}`;
         client.connectHeaders = { Authorization: `Bearer ${token}` };
         client.activate();
