@@ -31,6 +31,7 @@ export const API_URLS = {
         LIST: 'ai/recommendations/reports',
         LIST: 'ai/recommendations/reports',
         RECOMMENDED_JOBS: 'ai/recommendations/reports/job-postings',
+        RECOMMENDED_JOBS_CUSTOM: (id) => `ai/recommendations/reports/job-postings/${id}`,
         STATUS: (id) => `ai/recommendations/reports/${id}/status`,
     },
     SINGLE_ANALYSIS: {
