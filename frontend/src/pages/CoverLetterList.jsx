@@ -6,8 +6,6 @@ import CoverLetterListItem from '../components/features/coverLetters/CoverLetter
 import { getCoverLetters, updateCoverLetterName, deleteCoverLetter, updateCoverLetterStatus } from '../api/coverLetterApi';
 import { toast } from 'react-toastify';
 
-
-
 const CoverLetterList = () => {
     const navigate = useNavigate();
 
@@ -122,7 +120,7 @@ const CoverLetterList = () => {
             setEditingId(null);
         } catch (error) {
             console.error("Failed to rename:", error);
-            alert("이름 수정에 실패했습니다.");
+            toast.error("이름 수정에 실패했습니다.");
             setEditingId(null);
         }
     };
@@ -140,15 +138,13 @@ const CoverLetterList = () => {
                 await deleteCoverLetter(id);
                 setCoverLetters(prev => prev.filter(item => item.id !== id));
                 setOpenDropdown(null);
+                toast.success("삭제되었습니다.");
             } catch (error) {
                 console.error("Failed to delete:", error);
-                alert("삭제에 실패했습니다.");
+                toast.error("삭제에 실패했습니다.");
             }
         }
     };
-
-    // Filter Logic
-    const displayCoverLetters = coverLetters;
 
     const handleSortChange = (name, value) => {
         setSortOrder(value);
@@ -171,7 +167,7 @@ const CoverLetterList = () => {
                 item.id === id ? { ...item, status: newStatus } : item
             ));
             setOpenDropdown(null);
-            toast.success("자소서 상태가 변경되었습니다.");
+            toast.success("상태가 변경되었습니다.");
         } catch (error) {
             console.error("Failed to update status:", error);
             toast.error("상태 변경에 실패했습니다.");
@@ -184,32 +180,74 @@ const CoverLetterList = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#FBFAF6] pb-20">
-            {/* Hero Section */}
-            <div className="w-full py-16 px-8 mb-8 border-b border-gray-100 bg-white">
-                <div className="max-w-[1400px] mx-auto">
-                    <h1 className="text-3xl font-serif font-bold text-gray-900 mb-3">
-                        Baekgu AI 자기소개서
-                    </h1>
-                    <p className="text-xl text-gray-700">
-                        준비의 모든 시간을 더 편리하고 자유롭게, 그리고 그 모든 경험을 더 넓은 세상으로.
-                    </p>
+        <div className="min-h-screen bg-black pb-20 overflow-x-hidden">
+            {/* Dark Hero Section - Fixed Height 780px */}
+            <div className="w-full h-[780px] bg-black overflow-hidden relative">
+                <div className="max-w-[1440px] mx-auto h-full relative">
+
+                    {/* 자기소개서 작성 */}
+                    <div className="absolute left-[835px] top-[174px] w-[418px] h-[69px] flex items-center justify-end">
+                        <span className="font-wix font-bold text-[40px] leading-[50px] text-white text-right">
+                            자기소개서 작성
+                        </span>
+                    </div>
+
+                    {/* Motto Subtitle */}
+                    <div className="absolute left-[252px] top-[243px] w-[1008px] h-[76px] flex items-center justify-end">
+                        <span className="font-wix font-normal text-[30px] leading-[38px] text-white text-right">
+                            준비의 모든 시간을 더 편리하고 자유롭게,<br />그리고 그 모든 경험을 더 넓은 세상으로
+                        </span>
+                    </div>
+
+                    {/* Section Label: 작성 중인 자기소개서 목록 */}
+                    <div className="absolute left-[239px] top-[577px] w-[350px] h-[25px] flex items-center">
+                        <span className="font-wix font-normal text-[20px] leading-[25px] text-white">
+                            작성 중인 자기소개서 목록
+                        </span>
+                    </div>
+
+                    {/* Decorative Elements - Unified Container for Better Alignment */}
+                    <div className="absolute left-[164px] top-[380px] flex items-center gap-8">
+
+                        {/* "if" */}
+                        <div className="flex items-center justify-center">
+                            <span className="font-['Fustat'] font-bold text-[130px] leading-[130px] text-white">if</span>
+                        </div>
+
+                        {/* Parentheses with Baekgu inside */}
+                        <div className="relative flex items-center justify-center">
+                            <span className="font-['Fustat'] font-bold text-[130px] leading-[130px] text-white">( )</span>
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <img src="/baekgu.png" alt="Baekgu" className="w-[90px] h-[110px] object-contain" />
+                            </div>
+                        </div>
+
+                        {/* Arrow */}
+                        <div className="flex items-center justify-center">
+                            <span className="font-['Fustat'] font-bold text-[100px] leading-[100px] text-white">→</span>
+                        </div>
+
+                        {/* Earth */}
+                        <div className="flex items-center justify-center">
+                            <img src="/지구.svg" alt="Earth" className="w-[180px] h-[180px] object-contain" />
+                        </div>
+
+                    </div>
+
                 </div>
             </div>
 
-            <div className="max-w-[1080px] mx-auto px-8 relative">
-                {/* Section Header */}
-                <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            {/* List Content Section */}
+            <div className="max-w-[1080px] mx-auto px-8 relative z-30">
+                {/* Section Header & Filters (Positioned at top: 795px roughly) */}
+                <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
                     <div className="flex items-center gap-3">
-                        <div className="w-[59px] h-[63px] bg-[#CCD08F] rounded-[5px] border-[0.5px] border-black/15 flex items-center justify-center scale-y-[-1]">
-                            <svg className="w-6 h-6 text-black scale-y-[-1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                        </div>
-                        <h2 className="text-2xl font-bold text-gray-900 font-['Noto_Sans']">작성 중인 자기소개서</h2>
+                        <h2 className="text-[25px] font-bold text-white font-['Noto_Sans']">
+                            작성 중인 자기소개서
+                        </h2>
                     </div>
 
-                    <div className="flex gap-2 z-20">
+                    <div className="flex gap-3">
                         <Dropdown
                             title="전체 상태"
                             name="statusFilter"
@@ -218,6 +256,12 @@ const CoverLetterList = () => {
                             isOpen={openDropdown === 'statusFilter'}
                             onToggle={toggleDropdown}
                             onSelect={handleFilterChange}
+                            activeClass="bg-white/10 text-white border-white/20 shadow-sm"
+                            inactiveBorderClass="border-white/10"
+                            inactiveTextClass="text-gray-400"
+                            hoverClass="hover:bg-white/5"
+                            optionHoverClass="hover:bg-white/5 hover:text-white"
+                            optionSelectedClass="font-bold text-white bg-white/10"
                         />
                         <Dropdown
                             title="마감일순"
@@ -227,18 +271,34 @@ const CoverLetterList = () => {
                             isOpen={openDropdown === 'sortOrder'}
                             onToggle={toggleDropdown}
                             onSelect={handleSortChange}
+                            activeClass="bg-white/10 text-white border-white/20 shadow-sm"
+                            inactiveBorderClass="border-white/10"
+                            inactiveTextClass="text-gray-400"
+                            hoverClass="hover:bg-white/5"
+                            optionHoverClass="hover:bg-white/5 hover:text-white"
+                            optionSelectedClass="font-bold text-white bg-white/10"
                         />
                     </div>
                 </div>
 
                 {/* List Container */}
-                <div className="flex flex-col gap-4">
-                    {displayCoverLetters.length === 0 && !isLoading ? (
-                        <div className="w-full text-center py-20 text-gray-500 font-['Noto_Sans']">
-                            <p>작성된 자기소개서가 없습니다.</p>
+                <div className="flex flex-col gap-6">
+                    {isLoading ? (
+                        <div className="flex justify-center items-center py-20">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                        </div>
+                    ) : coverLetters.length === 0 ? (
+                        <div className="w-full bg-white rounded-2xl border border-gray-200 text-center py-32 text-gray-400 shadow-sm">
+                            <p className="text-lg">작성된 자기소개서가 없습니다.</p>
+                            <button
+                                onClick={() => navigate('/job-postings')}
+                                className="mt-4 text-sm font-bold text-primary hover:underline"
+                            >
+                                공고 보러가기 →
+                            </button>
                         </div>
                     ) : (
-                        displayCoverLetters.map((item) => (
+                        coverLetters.map((item) => (
                             <CoverLetterListItem
                                 key={item.id}
                                 item={item}
@@ -252,23 +312,23 @@ const CoverLetterList = () => {
                                 handleDelete={handleDelete}
                                 openDropdown={openDropdown}
                                 onToggleDropdown={toggleDropdown}
+                            // Dark 모드 테스쳐를 위해 스타일링된 아이템
                             />
                         ))
                     )}
                 </div>
 
-                {/* Simplified Dynamic Pagination */}
-                <Pagination
-                    page={page}
-                    totalPages={totalPages}
-                    onPageChange={setPage}
-                />
+                {/* Pagination (Black Theme) */}
+                <div className="mt-12 flex justify-center">
+                    <Pagination
+                        page={page}
+                        totalPages={totalPages}
+                        onPageChange={setPage}
+                    />
+                </div>
             </div>
         </div>
     );
 };
 
 export default CoverLetterList;
-
-
-
