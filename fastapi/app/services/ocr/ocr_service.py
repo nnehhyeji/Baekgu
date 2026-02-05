@@ -2,6 +2,7 @@ import os
 import shutil
 import asyncio
 from tempfile import TemporaryDirectory
+from loguru import logger
 from fastapi import UploadFile
 
 from app.services.ocr.pdf_to_image import convert_pdf_to_images
@@ -14,7 +15,7 @@ async def process_portfolio_file(file_path: str):
     """
     # 임시 디렉토리 생성 (함수 끝나면 자동 삭제됨)
     with TemporaryDirectory() as temp_dir:
-        print(f"📂 임시 작업 공간 생성: {temp_dir}")
+        logger.info(f"📂 임시 작업 공간 생성: {temp_dir}")
         
         # 1. PDF -> 이미지 변환 (Blocking IO이므로 비동기 래핑 추천)
         # pdf2image는 CPU를 많이 쓰므로 loop.run_in_executor 사용이 좋음
@@ -33,7 +34,6 @@ async def process_portfolio_file(file_path: str):
 
         # 3. LLM 구조화 (Async IO)
         final_json = await structure_portfolio_data(ocr_result_dict)
-
-        print("✨ 포트폴리오 분석 완료")
-        print(f'{final_json}')
+        logger.info("✨ 포트폴리오 분석 완료")
+        logger.debug(f'{final_json}')
         return final_json

@@ -5,6 +5,7 @@ import os
 from openai import AsyncOpenAI
 from typing import Dict, Any, Optional
 from sqlalchemy.orm import Session, joinedload
+from loguru import logger
 from app.models import CoverLetterQuestion, JobPosting, SingleAnalysis, CoreFeature
 from app.services.coverletter.ai_utills import to_compact_text
 
@@ -25,7 +26,7 @@ def strip_code_fences(text: str) -> str:
 
 async def call_llm(
     prompt: str,
-    model: str = "gpt-4o",
+    model: str = "gpt-4.1",
     temperature: Optional[float] = 0.2,
     max_output_tokens: int = 1200,
     retries: int = 3
@@ -57,29 +58,7 @@ async def call_llm(
 
 def count_chars(text: str) -> int:
     return len(text)
-
-async def enforce_length_via_llm(text: str, limit_chars: int) -> str:
-    if count_chars(text) <= limit_chars:
-        return text
-
-    prompt = f"""
-너는 자소서 문장 다듬기 AI다.
-아래 초안을 의미를 유지한 채로 {limit_chars}자 이내로 줄여라.
-
-규칙:
-- 글자 수를 줄이되, 문장 흐름이 끊기지 않고 내용이 잘리지 않게 마무리
-- 군더더기 제거
-- 한국어 문장만 출력
-- 반드시 {limit_chars}자 이내, {limit_chars-100}자 이상
-
-[초안]
-{text}
-""".strip()
-
-    shortened = await call_llm(prompt, temperature=0.2, max_output_tokens=800)
-    print('자소서 글자 수 줄이기 진행')
-    return shortened[:limit_chars] if count_chars(shortened) > limit_chars else shortened
-
+    
 async def generate_single_coverletter(
     db: Session, 
     user_id: int, 
@@ -207,15 +186,14 @@ async def generate_single_coverletter(
 """.strip()
 
     # 5. AI 호출 및 결과 파싱
-    raw = await call_llm(prompt, temperature=0.2, max_output_tokens=1200)
+    raw = await call_llm(prompt, temperature=0.2, max_output_tokens=max_limit)
 
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError:
         raise ValueError(f"AI가 올바른 JSON 형식을 반환하지 않았습니다: {raw}")
 
-    content = parsed.get("content", "")
-    # content = await enforce_length_via_llm(content, max_limit)
+    content = parsed.get("content", "")    
 
     return {
         "company": company_name,

@@ -5,7 +5,7 @@ import Button from '../components/common/Button';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
 import RepositoryCard from '../components/features/ai-analysis/RepositoryCard';
 import AnalysisSection from '../components/features/ai-analysis/AnalysisSection';
-import { getAiAnalysisDetail, getAiAnalysisSummaryList, getRecommendedJobs, getReportStatus } from '../api/aiApi';
+import { getAiAnalysisDetail, getAiAnalysisSummaryList, getCustomRecommendedJobs, getReportStatus } from '../api/aiApi';
 import AiAnalysisLoading from './AiAnalysisLoading';
 
 const AiAnalysisResult = () => {
@@ -79,7 +79,7 @@ const AiAnalysisResult = () => {
             const [detailRes, summaryRes, jobsRes] = await Promise.allSettled([
                 getAiAnalysisDetail(id),
                 getAiAnalysisSummaryList(id),
-                getRecommendedJobs()
+                getCustomRecommendedJobs(id)
             ]);
 
             // 1. 리포트 본문 (추천 이유)

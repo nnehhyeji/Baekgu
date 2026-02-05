@@ -24,11 +24,6 @@ export const WebSocketProvider = ({ children }) => {
   // key: subKey, value: { destination, callback, headers }
   const desiredSubsRef = useRef(new Map());
 
-  // ✅ Connection state management
-  const isConnectingRef = useRef(false);
-  const pendingTokenRef = useRef(null);
-  const connectionTimeoutRef = useRef(null);
-
   const resubscribeAll = useCallback(() => {
     const client = clientRef.current;
     if (!client?.connected) return;
@@ -54,19 +49,16 @@ export const WebSocketProvider = ({ children }) => {
     client.onConnect = () => {
       console.log('[WebSocket] Connected');
       setConnected(true);
-      isConnectingRef.current = false; // ✅ Clear connecting flag
       resubscribeAll(); // ✅ 재연결 시 구독 복구
     };
 
     client.onStompError = (frame) => {
       console.error('[WebSocket] Broker Error:', frame.headers['message'], frame.body);
-      isConnectingRef.current = false; // ✅ Clear flag on error
     };
 
     client.onWebSocketClose = (evt) => {
       console.log('[WebSocket] Closed event', evt?.code, evt?.reason);
       setConnected(false);
-      isConnectingRef.current = false; // ✅ Clear flag on close
 
       // ✅ live subscription만 정리(원하는 구독(desired)은 유지)
       liveSubsRef.current.forEach((sub) => {
@@ -77,91 +69,36 @@ export const WebSocketProvider = ({ children }) => {
 
     client.onWebSocketError = (evt) => {
       console.error('[WebSocket] WebSocket Error', evt);
-      isConnectingRef.current = false; // ✅ Clear flag on error
     };
 
     const updateConnection = async () => {
-      // ✅ Prevent duplicate calls
-      if (isConnectingRef.current) {
-        console.log('[WebSocket] Connection already in progress, storing pending token');
-        pendingTokenRef.current = token;
-        return;
-      }
-
-      // ✅ No token = disconnect only
-      if (!token) {
-        if (client.active) {
-          console.log('[WebSocket] No token, disconnecting...');
-          isConnectingRef.current = true;
-          try {
-            await client.deactivate();
-          } catch (e) {
-            console.warn('[WebSocket] Deactivation error:', e);
-          }
-          isConnectingRef.current = false;
-          setConnected(false);
-        }
-        return;
-      }
-
-      isConnectingRef.current = true;
-      const tokenToUse = token;
-      const tokenPreview = tokenToUse.substring(0, 20) + '...';
-
-      console.log('[WebSocket] Starting connection update with token:', tokenPreview);
-
-      try {
-        // Step 1: Deactivate if active
-        if (client.active) {
-          console.log('[WebSocket] Deactivating existing connection...');
+      // Always deactivate first if active to ensure clean reconnection
+      if (client.active) {
+        try {
+          console.log('[WebSocket] Deactivating for token update...');
           await client.deactivate();
           console.log('[WebSocket] Deactivated successfully');
-          setConnected(false);
+        } catch (e) {
+          console.warn('[WebSocket] Deactivation warning:', e);
         }
+        setConnected(false);
+      }
 
-        // Step 2: Short delay to ensure complete cleanup
-        await new Promise(resolve => setTimeout(resolve, 100));
-
-        // Step 3: Check if token changed during deactivation
-        if (pendingTokenRef.current && pendingTokenRef.current !== tokenToUse) {
-          console.log('[WebSocket] Token changed during deactivation, using new token');
-          const newTokenPreview = pendingTokenRef.current.substring(0, 20) + '...';
-          console.log('[WebSocket] Activating with new token:', newTokenPreview);
-          client.brokerURL = `${WS_BASE_URL}?token=${pendingTokenRef.current}`;
-          client.connectHeaders = { Authorization: `Bearer ${pendingTokenRef.current}` };
-          pendingTokenRef.current = null;
-        } else {
-          console.log('[WebSocket] Activating with token:', tokenPreview);
-          client.brokerURL = `${WS_BASE_URL}?token=${tokenToUse}`;
-          client.connectHeaders = { Authorization: `Bearer ${tokenToUse}` };
-        }
-
-        // Step 4: Activate
+      // Then activate with new token
+      if (token) {
+        const tokenPreview = token.substring(0, 20) + '...';
+        console.log('[WebSocket] Activating with token:', tokenPreview);
+        client.brokerURL = `${WS_BASE_URL}?token=${token}`;
+        client.connectHeaders = { Authorization: `Bearer ${token}` };
         client.activate();
-        
-      } catch (e) {
-        console.error('[WebSocket] Connection update failed:', e);
-        isConnectingRef.current = false;
       }
     };
 
-    // ✅ Clear any pending timeout
-    if (connectionTimeoutRef.current) {
-      clearTimeout(connectionTimeoutRef.current);
-    }
-
-    // ✅ Debounce: Wait 200ms before executing
-    connectionTimeoutRef.current = setTimeout(() => {
-      updateConnection();
-    }, 200);
+    updateConnection();
 
     return () => {
-      if (connectionTimeoutRef.current) {
-        clearTimeout(connectionTimeoutRef.current);
-      }
       client.deactivate();
       setConnected(false);
-      isConnectingRef.current = false;
       liveSubsRef.current.forEach((sub) => {
         try { sub.unsubscribe(); } catch (_) {}
       });

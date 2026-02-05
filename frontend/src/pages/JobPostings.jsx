@@ -5,7 +5,7 @@ import JobCard from '../components/features/jobs/JobCard';
 import JobFilter from '../components/features/jobs/JobFilter';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
 import { searchJobPostings, getJobPostingDetail } from '../api/jobApi';
-import { getRecommendedJobs } from '../api/aiApi'; // 추천 공고 API 추가
+import { getRecommendedJobs } from '../api/aiApi';
 import jobDetailImg from '../assets/job_detail_example.png';
 import {
     convertCompanyType,
@@ -41,17 +41,17 @@ const JobPostings = () => {
 
             if (isDefaultState) {
                 try {
-                    // 기본 상태일 때 추천 공고를 시도
+                    // 백엔드에서 최신 리포트 기반 맞춤 공고를 자동으로 반환함
+                    // (내부적으로 findTopByUserIdOrderByCreatedAtDesc 사용)
                     const response = await getRecommendedJobs();
-                    const jobsData = response?.data?.jobPostings || response?.data?.bookmarks || response?.data;
+                    const jobsData = response?.data?.jobPostings || response?.data;
 
                     if (Array.isArray(jobsData) && jobsData.length > 0) {
                         showRecommendations = true;
                         data = jobsData;
                     }
-                    // 추천 공고가 없거나 실패하면 아래 else 블록의 일반 검색으로 넘어감 (data가 undefined 상태)
+                    // 실패 시 아래 else 블록의 일반 검색으로 자동 폴백
                 } catch (ignore) {
-                    // 인증되지 않았거나 분석 데이터가 없으면 무시하고 일반 검색 진행
                 }
             } else if (showRecommendations) {
                 // 명시적으로 정렬을 요청한 경우

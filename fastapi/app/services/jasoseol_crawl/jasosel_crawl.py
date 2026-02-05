@@ -14,6 +14,7 @@ from app.database import SessionLocal
 from app import models
 from app.services.jasoseol_crawl.recruit_ocr import process_ocr_analysis
 from app.services.jasoseol_crawl.check_it import is_it_job_role
+from loguru import logger
 
 # ==============================
 # 유틸 & 설정
@@ -52,7 +53,7 @@ async def download_recruit_image(client: httpx.AsyncClient, url: str, rid: str) 
                 f.write(res.content)
         return save_path
     except Exception as e:
-        print(f"⚠️ 이미지 다운로드 실패 ({rid}: {e})")
+        logger.warning(f"⚠️ 이미지 다운로드 실패 ({rid}: {e})")
         return ""
 
 # ==============================
@@ -104,7 +105,7 @@ async def crawl_employment_questions(page) -> List[dict]:
     items = page.locator("li").filter(has=page.locator("button", has_text=re.compile(r"자소서|자기소개서")))
     count = await items.count()
     
-    print(f"   🔎 '자기소개서 쓰기' 버튼 발견: {count}개")
+    logger.info(f"   🔎 '자기소개서 쓰기' 버튼 발견: {count}개")
 
     for i in range(count):
         item = items.nth(i)
@@ -180,7 +181,7 @@ async def crawl_employment_questions(page) -> List[dict]:
                 break
         
         if is_invalid:
-            print(f"   🚫 [Skip] '문항 없음' 메시지 발견되어 저장하지 않음")
+            logger.info(f"   🚫 [Skip] '문항 없음' 메시지 발견되어 저장하지 않음")
             continue  # questions.append()를 하지 않고 다음 루프로 넘어감
 
         # ---------------------------------------------------------
@@ -225,12 +226,12 @@ async def save_posting(item: Dict[str, Any]):
     """
     # 자소서 문항 없으면 스킵
     if not item.get("question_text"):
-        print(f"⏩ [Skip] {item.get('company_name')} - 자소서 문항 없음 (DB 저장 안 함)")
+        logger.info(f"⏩ [Skip] {item.get('company_name')} - 자소서 문항 없음 (DB 저장 안 함)")
         return
     # it 관련 직무 아니면 스킵
     it_job = await is_it_job_role(item.get("job_role"))
     if not it_job:
-        print(f"⏩ [Skip] {item.get('job_role')} - IT 관련 직무 아님 (DB 저장 안 함)")
+        logger.info(f"⏩ [Skip] {item.get('job_role')} - IT 관련 직무 아님 (DB 저장 안 함)")
         return
     
     db: Session = SessionLocal()
@@ -306,11 +307,11 @@ async def save_posting(item: Dict[str, Any]):
             ))
             
         db.commit()
-        print(f"💾 [저장 완료] {item['company_name']} - {target_title}")
+        logger.info(f"💾 [저장 완료] {item['company_name']} - {target_title}")
 
     except Exception as e:
         db.rollback()
-        print(f"❌ 저장 실패 ({item.get('jasoseol_id')}): {e}")
+        logger.error(f"❌ 저장 실패 ({item.get('jasoseol_id')}): {e}")
     finally:
         db.close()
 
@@ -331,7 +332,7 @@ async def run_recruit_crawl() -> str:
     # -------------------------------
     # 1. 리스트 페이지 수집 (httpx)
     # -------------------------------
-    print("▶️ 리스트 페이지 수집 시작...")
+    logger.info("▶️ 리스트 페이지 수집 시작...")
     async with httpx.AsyncClient(headers=HEADERS) as client:
         while True:
             params = {"page": page_num, "dutyGroupIds": DUTY_IDS, "excludeClosed": "true"}
@@ -374,11 +375,11 @@ async def run_recruit_crawl() -> str:
                             "company_type": company_type,
                             "detail_url": f"{DETAIL_BASE_URL}/{rid}"
                         }                                   
-                print(f"📄 리스트 {page_num}페이지 완료 (누적 {len(recruit_map)}건)")
+                logger.info(f"📄 리스트 {page_num}페이지 완료 (누적 {len(recruit_map)}건)")
                 page_num += 1
                 await asyncio.sleep(0.3)
             except Exception as e:
-                print(f"⚠️ 리스트 크롤링 중 에러 (Page {page_num}): {e}")
+                logger.error(f"⚠️ 리스트 크롤링 중 에러 (Page {page_num}): {e}")
                 break
 
     # -------------------------------
@@ -386,7 +387,7 @@ async def run_recruit_crawl() -> str:
     # -------------------------------
     ocr_cache = {} # OCR 중복 호출 방지 캐시
     
-    print(f"▶️ 상세 페이지 수집 시작 (총 {len(recruit_map)}건)")
+    logger.info(f"▶️ 상세 페이지 수집 시작 (총 {len(recruit_map)}건)")
     
     async with async_playwright() as p:
         browser = await p.chromium.launch(
@@ -409,10 +410,10 @@ async def run_recruit_crawl() -> str:
                 db.close()
 
                 if is_complete:
-                    print(f"⏭️ [완전 중복] ID {rid}: 스킵")
+                    logger.info(f"⏭️ [완전 중복] ID {rid}: 스킵")
                     continue
                 
-                print(f"➡️ 상세 처리 중: {rid} ({base['company_name']})")
+                logger.info(f"➡️ 상세 처리 중: {rid} ({base['company_name']})")
                 
                 try:
                     # 1. 상세 페이지 이동
@@ -490,12 +491,12 @@ async def run_recruit_crawl() -> str:
                     is_text_posting = await has_meaningful_text_in_html_container(page)
 
                     if is_text_posting:
-                        print(f"⏩ 텍스트 공고라 OCR 스킵: {rid}")
+                        logger.info(f"⏩ 텍스트 공고라 OCR 스킵: {rid}")
                         continue                                      
                     
                     else:              
                         if rid in ocr_cache:
-                            print(f"[OCR] 캐시 사용: {rid}")                            
+                            logger.info(f"[OCR] 캐시 사용: {rid}")                            
                             ocr_res = ocr_cache[rid]["result"]
                         elif recruit_image_url:
                             try:
@@ -511,12 +512,12 @@ async def run_recruit_crawl() -> str:
                                     )
                                     ocr_cache[rid] = {"result": ocr_res}
                             except Exception as e:
-                                print(f"❌ OCR 처리 중 에러: {e}")
+                                logger.error(f"❌ OCR 처리 중 에러: {e}")
                             finally:
                                 # [핵심] 분석이 끝난 후 파일 삭제
                                 if temp_image_path and os.path.exists(temp_image_path):
                                     os.remove(temp_image_path)
-                                    print(f"🗑️ 임시 이미지 삭제 완료: {temp_image_path}")
+                                    logger.info(f"🗑️ 임시 이미지 삭제 완료: {temp_image_path}")
 
 
                     # 5. [저장] 직무(Question Set) 별로 데이터 구성 후 즉시 저장
@@ -541,7 +542,7 @@ async def run_recruit_crawl() -> str:
                     await asyncio.sleep(0.3)
                     
                 except Exception as e:
-                    print(f"❌ 상세 처리 중 에러 ({rid}): {e}")
+                    logger.error(f"❌ 상세 처리 중 에러 ({rid}): {e}")
                     continue
         
         await browser.close()

@@ -594,7 +594,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                                 <p className="animate-pulse font-medium">AI가 추천 사유를 생성중입니다.</p>
                                             </div>
                                         ) : recommendationInfo ? (
-                                            (recommendationInfo.score !== undefined && recommendationInfo.score < 60) ? (
+                                            (recommendationInfo.score !== undefined && recommendationInfo.score < 45) ? (
                                                 <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
                                                     <p>적합도가 낮아</p>
                                                     <p>추천 사유를 생성하지 않습니다.</p>

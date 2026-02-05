@@ -31,6 +31,7 @@ export const API_URLS = {
         LIST: 'ai/recommendations/reports',
         LIST: 'ai/recommendations/reports',
         RECOMMENDED_JOBS: 'ai/recommendations/reports/job-postings',
+        RECOMMENDED_JOBS_CUSTOM: (id) => `ai/recommendations/reports/job-postings/${id}`,
         STATUS: (id) => `ai/recommendations/reports/${id}/status`,
     },
     SINGLE_ANALYSIS: {
@@ -62,7 +63,22 @@ export const API_URLS = {
         DRAFT_CREATE: (clId, qId) => `cover-letters/${clId}/questions/${qId}/first`,
         REVISE: (clId, qId) => `cover-letters/${clId}/questions/${qId}/revise`,
     },
+    PAYMENTS: {
+        READY: 'payments/ready',
+        CONFIRM: 'payments/confirm',
+    },
 };
 
-// 웹소켓 URL: API_BASE_URL의 프로토콜/호스트만 가져와서 /ws 붙임
-export const WS_BASE_URL = new URL(API_BASE_URL).origin.replace(/^http/, 'ws') + '/ws';
+// 웹소켓 URL: API_BASE_URL이 상대 경로일 경우 window.location.origin을 기준으로 설정
+export const WS_BASE_URL = (() => {
+    try {
+        // 절대 경로인 경우
+        return new URL(API_BASE_URL).origin.replace(/^http/, 'ws') + '/ws';
+    } catch (e) {
+        // 상대 경로인 경우 (로컬 프록시 등)
+        if (typeof window !== 'undefined') {
+            return window.location.origin.replace(/^http/, 'ws') + '/ws';
+        }
+        return '';
+    }
+})();

@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from openai import AsyncOpenAI
 import asyncio
 import traceback
+from loguru import logger
 from pydantic import BaseModel
 from typing import Optional
 from app.services.github.github_clone import collect_github_commits
@@ -58,14 +59,14 @@ async def run_github_single_analysis(owner, repo, user_input, user_id, position,
         repo_root = os.path.join(BASE_REPO_DIR, owner, repo)
 
         if not os.path.exists(repo_root) or not os.path.exists(os.path.join(repo_root, ".git")):
-            print(f"📦 [0/5] 레포지토리를 찾을 수 없음. 수집 시작: {owner}/{repo}")
+            logger.info(f"📦 [0/5] 레포지토리를 찾을 수 없음. 수집 시작: {owner}/{repo}")
             # RepoRequest 객체 생성 (제공해주신 pydantic 모델 활용)
             req = RepoRequest(owner=owner, repo=repo, access_token=access_token, base_dir=BASE_REPO_DIR)
             # 클론 및 커밋 수집 실행
             # 💡 Blocking IO인 git clone과 커밋 수집은 스레드풀에서 실행
             repo_root = await asyncio.get_running_loop().run_in_executor(None, collect_github_commits, req)
         else:
-            print(f"✅ [0/5] 로컬 레포지토리 확인됨: {repo_root}")        
+            logger.info(f"✅ [0/5] 로컬 레포지토리 확인됨: {repo_root}")        
        
 
         # 1️⃣ 파일 수집
@@ -104,7 +105,7 @@ async def run_github_single_analysis(owner, repo, user_input, user_id, position,
             selected_files = collect_frontend_files(repo_root=repo_root)
 
         if not selected_files:
-            print(f"⚠️ [1/5] 프레임워크별({framework}) 파일 수집 실패. 일반 수집 시도...")
+            logger.warning(f"⚠️ [1/5] 프레임워크별({framework}) 파일 수집 실패. 일반 수집 시도...")
             if position == 'frontend':
                 selected_files = collect_frontend_files(repo_root=repo_root)
             elif position == 'backend':
@@ -115,7 +116,7 @@ async def run_github_single_analysis(owner, repo, user_input, user_id, position,
         if not selected_files:
             raise ValueError(f"분석할 파일을 수집하지 못했습니다. (Position: {position}, Framework: {framework}, Path: {repo_root})")
         
-        print(f"📂 [2/5] 파일 수집 완료 ({len(selected_files)}개)")
+        logger.info(f"📂 [2/5] 파일 수집 완료 ({len(selected_files)}개)")
 
         # 2️⃣ 개별 파일 요약 (병렬 비동기 처리)
         summary_tasks = []
@@ -148,7 +149,7 @@ async def run_github_single_analysis(owner, repo, user_input, user_id, position,
         batch_semantic_summaries = await asyncio.gather(*batch_tasks, return_exceptions=True)
         batch_semantic_summaries = [b for b in batch_semantic_summaries if not isinstance(b, Exception)]
         
-        print(f"🧠 [3/5] 배치 요약 완료")
+        logger.info(f"🧠 [3/5] 배치 요약 완료")
 
         # 4️⃣ 최종 분석 결과 취합
         final_result = await analyze_project_from_batches(
@@ -173,12 +174,12 @@ async def run_github_single_analysis(owner, repo, user_input, user_id, position,
                     commit_metadata=commit_metadata,
                     client=client
                 )
-                print(f"📈 [4/5] 커밋 스타일 분석 완료")
+                logger.info(f"📈 [4/5] 커밋 스타일 분석 완료")
             except Exception as e:
-                print(f"⚠️ 커밋 분석 실패: {str(e)}")
+                logger.warning(f"⚠️ 커밋 분석 실패: {str(e)}")
 
         # 6️⃣ DB 저장
-        print(f"💾 [5/5] DB 저장 시작: {owner}/{repo}")
+        logger.info(f"💾 [5/5] DB 저장 시작: {owner}/{repo}")
         
         new_analysis = SingleAnalysis(
             user_id=user_id,
@@ -205,14 +206,14 @@ async def run_github_single_analysis(owner, repo, user_input, user_id, position,
             ))
         
         db.commit()
-        print(f"✅ 분석 및 DB 저장 완료! (ID: {new_analysis.id})")
+        logger.info(f"✅ 분석 및 DB 저장 완료! (ID: {new_analysis.id})")
         return new_analysis.id
     
     except Exception as e:
         db.rollback()
-        print(f"\n❌ [ERROR] {owner}/{repo} 분석 중 오류 발생")
+        logger.error(f"\n❌ [ERROR] {owner}/{repo} 분석 중 오류 발생")
         traceback.print_exc()
         return None
     finally:
         db.close()
-        print(f"🏁 분석 프로세스 종료")
+        logger.info(f"🏁 분석 프로세스 종료")

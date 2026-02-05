@@ -4,6 +4,7 @@ import shutil
 import stat
 import httpx 
 import traceback
+from loguru import logger
 from pathlib import Path
 from fastapi import BackgroundTasks, HTTPException
 from app.database import SessionLocal 
@@ -32,7 +33,7 @@ def safe_remove_repo(repo_path: str):
             if os.path.exists(parent_dir) and not os.listdir(parent_dir):
                 os.rmdir(parent_dir)
     except Exception as e:
-        print(f"⚠️ 파일 정리 중 오류 발생: {e}")
+        logger.warning(f"⚠️ 파일 정리 중 오류 발생: {e}")
 
 def run_batch_scoring(report_id: int, posting_ids: list):
     """
@@ -45,7 +46,7 @@ def run_batch_scoring(report_id: int, posting_ids: list):
     total = len(posting_ids)
     
     try:
-        print(f"🔄 [Scoring Worker] {total}개 공고 점수 계산 백그라운드 작업 시작...")
+        logger.info(f"🔄 [Scoring Worker] {total}개 공고 점수 계산 백그라운드 작업 시작...")
         for idx, p_id in enumerate(posting_ids):
             try:
                 # 개별 건 처리 (내부 commit 포함)
@@ -54,12 +55,12 @@ def run_batch_scoring(report_id: int, posting_ids: list):
             except Exception as e:
                 db.rollback()
                 # 과도한 로그 방지를 위해 10개 단위 혹은 에러시에만 출력 등을 고려할 수 있음
-                print(f"⚠️ [Scoring] {idx}번째 공고 {p_id} 실패: {e}")
+                logger.warning(f"⚠️ [Scoring] {idx}번째 공고 {p_id} 실패: {e}")
                 continue
                 
-        print(f"✅ [Scoring Worker] 배치 작업 완료: {success_count}/{total} 성공")
+        logger.info(f"✅ [Scoring Worker] 배치 작업 완료: {success_count}/{total} 성공")
     except Exception as e:
-        print(f"❌ [Scoring Worker] 치명적 오류: {e}")
+        logger.error(f"❌ [Scoring Worker] 치명적 오류: {e}")
     finally:
         db.close()
 
@@ -182,14 +183,14 @@ async def _analysis_pipeline_worker(
 
         # [Step 2] 포트폴리오 OCR
         if portfolio_path and os.path.exists(portfolio_path):
-            print(f"📄 [Worker] 포트폴리오 분석 시도: {portfolio_path}")
+            logger.info(f"📄 [Worker] 포트폴리오 분석 시도: {portfolio_path}")
             await notify_spring(report_id, 45, "PROCESSING")
             try:
                 portfolio_json = await process_portfolio_file(portfolio_path)
                 if "error" not in portfolio_json:
                     portfolio_data_str = json.dumps(portfolio_json, ensure_ascii=False, indent=2)
             except Exception as e:
-                print(f"❌ 포트폴리오 에러(무시): {e}")
+                logger.warning(f"❌ 포트폴리오 에러(무시): {e}")
         
         await notify_spring(report_id, 60, "PROCESSING")
 
@@ -226,7 +227,7 @@ async def _analysis_pipeline_worker(
             return
 
         # [Step 4] AI 통합 분석
-        print(f"📊 [Worker] 통합 분석 시작...")
+        logger.info(f"📊 [Worker] 통합 분석 시작...")
         user_identity_result = await run_multi_repo_identity_analysis(owner_list, repo_list, user_input_list, position_list)
         await notify_spring(report_id, 80, "PROCESSING")
         
@@ -249,7 +250,7 @@ async def _analysis_pipeline_worker(
             
             # 입력받은 user_id로 리포트 소유자 강제 동기화
             if report.user_id != user_id:
-                print(f"⚠️ [Worker] 리포트 User ID 불일치 수정: {report.user_id} -> {user_id}")
+                logger.warning(f"⚠️ [Worker] 리포트 User ID 불일치 수정: {report.user_id} -> {user_id}")
                 report.user_id = user_id
             
             report.progress = 95
@@ -278,7 +279,7 @@ async def _analysis_pipeline_worker(
             
             db.commit() 
             db.refresh(report) #
-            print(f"💾 [Worker] 리포트 결과 저장 완료 (ID: {report_id})")
+            logger.info(f"💾 [Worker] 리포트 결과 저장 완료 (ID: {report_id})")
         else:
             # 리포트가 없으면 에러를 띄워서 로그에 남겨야 함 
             raise Exception(f"리포트 ID {report_id}를 DB에서 찾을 수 없습니다. Orchestrator 저장 실패 의심.")
@@ -286,7 +287,7 @@ async def _analysis_pipeline_worker(
         # ---------------------------------------------------
         # [Step 6] 모든 채용 공고 Fit Score 계산
         # ---------------------------------------------------
-        print(f"🎯 [Worker] 점수 계산 시작 (Report ID: {report_id})")
+        logger.info(f"🎯 [Worker] 점수 계산 시작 (Report ID: {report_id})")
         
         # 전체 공고 ID 가져오기
         posting_ids = [p[0] for p in db.query(JobPosting.id).all()]
@@ -312,11 +313,11 @@ async def _analysis_pipeline_worker(
             "analysisId3": report.analysis_id_3 if report.analysis_id_3 else None,
         }
         await notify_spring(report_id, 100, "COMPLETED", result=analysis_result_for_spring)
-        print("✨ [Worker] 모든 프로세스 정상 종료")
+        logger.info("✨ [Worker] 모든 프로세스 정상 종료")
 
     except Exception as e:
         if db: db.rollback()
-        print(f"❌ [Worker Error] 발생: {str(e)}")
+        logger.error(f"❌ [Worker Error] 발생: {str(e)}")
         traceback.print_exc()
         await notify_spring(report_id, 0, "FAILED")
     finally:
@@ -328,6 +329,6 @@ async def _analysis_pipeline_worker(
         if portfolio_path and os.path.exists(portfolio_path):
             try:
                 os.remove(portfolio_path)
-                print(f"🗑️ [Worker] 임시 포트폴리오 파일 삭제 완료: {portfolio_path}")
+                logger.info(f"🗑️ [Worker] 임시 포트폴리오 파일 삭제 완료: {portfolio_path}")
             except Exception as e:
-                print(f"⚠️ [Worker] 포트폴리오 파일 삭제 실패: {e}")
+                logger.warning(f"⚠️ [Worker] 포트폴리오 파일 삭제 실패: {e}")
