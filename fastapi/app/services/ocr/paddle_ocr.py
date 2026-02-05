@@ -1,10 +1,10 @@
-import os
 from paddleocr import PaddleOCR
+from loguru import logger
 
 # 전역 객체로 한 번만 로드 (메모리 절약)
 # 서버 시작 시 로딩됩니다.
 try:
-    print("🔄 PaddleOCR 모델 로딩 중...")
+    logger.info("🔄 PaddleOCR 모델 로딩 중...")
     ocr_engine = PaddleOCR(
         lang="korean",        
         use_gpu=False,      
@@ -14,9 +14,9 @@ try:
         enable_mkldnn=False, 
         show_log=False       
     )
-    print("✅ PaddleOCR 모델 로딩 완료")
+    logger.info("✅ PaddleOCR 모델 로딩 완료")
 except Exception as e:
-    print(f"⚠️ PaddleOCR 로딩 실패 (OCR 기능 불가): {e}")
+    logger.error(f"⚠️ PaddleOCR 로딩 실패 (OCR 기능 불가): {e}")
     ocr_engine = None
 
 def extract_text_from_images(image_paths: list[str]) -> dict:
@@ -32,7 +32,7 @@ def extract_text_from_images(image_paths: list[str]) -> dict:
     # 페이지 순서 보장을 위해 정렬된 리스트를 순회
     for img_path in image_paths:
         file_name = os.path.basename(img_path)
-        print(f"🔍 OCR 분석 중: {file_name}")
+        logger.info(f"🔍 OCR 분석 중: {file_name}")
         
         try:
             # cls=False가 더 빠름
@@ -48,7 +48,7 @@ def extract_text_from_images(image_paths: list[str]) -> dict:
             results[file_name] = texts
             
         except Exception as e:
-            print(f"⚠️ OCR 실패 ({file_name}): {e}")
+            logger.error(f"⚠️ OCR 실패 ({file_name}): {e}")
             results[file_name] = []
 
     return results

@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import List, Dict
 from openai import AsyncOpenAI
 import asyncio
+from loguru import logger
 
 client = AsyncOpenAI(
     api_key=os.getenv("GMS_API_KEY"),
@@ -52,7 +53,7 @@ def safe_json_loads(text: str) -> dict:
             
             return json.loads(json_str_fixed)
         except Exception as second_err:
-            print(f"DEBUG: 파싱 실패한 원문 일부 -> {json_str[:100]}...")
+            logger.debug(f"DEBUG: 파싱 실패한 원문 일부 -> {json_str[:100]}...")
             raise ValueError(f"JSON 최종 파싱 실패: {str(second_err)}")
 ########################################################################################
 

@@ -1,5 +1,5 @@
-import os
 from openai import AsyncOpenAI
+from loguru import logger
 
 
 client = AsyncOpenAI(
@@ -61,5 +61,5 @@ async def is_it_job_role(job_role: str) -> bool:
         return result
 
     except Exception as e:
-        print(f"⚠️ 직무 분류 중 에러 발생: {e}")
-        return False 
+        logger.error(f"⚠️ 직무 분류 중 에러 발생: {e}")
+        return False

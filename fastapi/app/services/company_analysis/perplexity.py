@@ -2,6 +2,7 @@ import json
 import re
 import os
 from openai import AsyncOpenAI
+from loguru import logger
 
 perplexity_client = AsyncOpenAI(
     api_key=os.getenv("PERPLEXITY_API_KEY"),
@@ -94,5 +95,5 @@ async def run_perplexity_analysis(company: str) -> dict | None:
         return result_data
 
     except Exception as e:
-        print(f"[PERPLEXITY ERROR] {company}: {e}")
+        logger.error(f"[PERPLEXITY ERROR] {company}: {e}")
         return None
