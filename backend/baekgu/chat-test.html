@@ -234,18 +234,56 @@
         roomTopicSub = null;
       }
 
+      // 1. Snapshot Unread Count for "New Messages" Divider
+      // Find room in the list to get current unread count
+      const roomEl = document.getElementById(`room-item-${roomId}`);
+      let unread = 0;
+      if(roomEl) {
+        const badge = roomEl.querySelector('.badge');
+        if(badge) unread = parseInt(badge.innerText);
+      }
+      
+      // Store unread count to fallback/render logic
+      // We will pass this to loadHistory or handle it there.
+      // Let's store globally for this 'session' of opening the room.
+      window.activeRoomUnreadSnapshot = unread;
+      console.log(`[Room ${roomId}] Opening with ${unread} unread messages.`);
+
       currentRoomId = roomId;
       document.getElementById('currentRoom').value = roomId;
       document.getElementById('actionRoomId').value = roomId;
 
+      // 2. Subscribe
       const topic = `/topic/chat/room/${roomId}`;
       roomTopicSub = stompClient.subscribe(topic, (message) => {
-        console.log(`[Room ${roomId}] Received:`, message.body);
         const msgBody = JSON.parse(message.body);
+        
+        // 3. If active, Mark Read Immediately (prevent unread increment)
+        // Note: The sender also gets this message. Sender doesn't need to mark read (already read).
+        // But for simplicity, we can just trigger it if we are the receiver.
+        const myId = parseJwt(document.getElementById('jwtToken').value).sub;
+        if(msgBody.senderId != myId) {
+             markAsReadWs(roomId); 
+        }
+
         logMessage(`User ${msgBody.senderId ?? 'Unknown'}`, msgBody.content ?? message.body, 'received');
       });
 
       logMessage('System', `Opened Room ${roomId} (Subscribed ${topic})`);
+
+      // 4. Load History (which will render the divider)
+      // Reset cursor for new room
+      document.getElementById('cursor').value = ''; 
+      loadHistory(true); 
+
+      // 5. Mark As Read Initial (to clear DB count)
+      markAsReadWs(roomId);
+      
+      // 6. UI: Clear local badge immediately
+      if(roomEl) {
+          const badge = roomEl.querySelector('.badge');
+          if(badge) badge.remove();
+      }
     }
 
     // ----------------------------
@@ -338,12 +376,22 @@
     // ----------------------------
     // History (REST)
     // ----------------------------
-    function loadHistory() {
+    function loadHistory(isInitialOpen = false) {
       const token = document.getElementById('jwtToken').value.trim();
+      // For history, we need JobPostingId. But we usually map Room -> Job.
+      // Simplified: We assume usage of the '3. Load History' input for JobID if explicit, 
+      // OR we need to fetch Room Info to get JobID.
+      // Since this is a test page, let's just use the Input Field 'histJobId'.
       const jobId = document.getElementById('histJobId').value.trim();
       const cursor = document.getElementById('cursor').value.trim();
 
       if (!token || !jobId) {
+        // If triggered by openRoom and missing JobId, warn
+        if(isInitialOpen) {
+            console.warn("⚠️ Cannot load history automatically without Job Posting ID. Please enter Job ID in Section 3.");
+            logMessage('System', '⚠️ Enter Job ID in Section 3 to load history.', 'system');
+            return;
+        }
         alert('Token and Job Posting ID are required.');
         return;
       }
@@ -369,13 +417,54 @@
           document.getElementById('cursor').value = data.nextCursor || '';
 
           if (data.chatMessageResponseDtos && data.chatMessageResponseDtos.length > 0) {
-            // oldest -> newest
+            // Server returns [Newest ... Oldest] usually (or Oldest ... Newest depending on impl).
+            // impl: findMessagesByCursor ... OrderByIdDesc?
+            // Usually cursor pagination returns DESC order (Newest first).
+            // We want to display: Oldest (Top) -> Newest (Bottom).
+            
+            // So we reverse the incoming list:
             const reversed = [...data.chatMessageResponseDtos].reverse();
-
+            // Now: [Oldest, ..., Newest]
+            
             const messagesDiv = document.getElementById('messages');
-            const fragment = document.createDocumentFragment();
+            if(isInitialOpen) messagesDiv.innerHTML = ''; // Clear for new room
 
-            reversed.forEach(msg => {
+            const fragment = document.createDocumentFragment();
+            
+            // Logic for "Unread Divider"
+            // We have `window.activeRoomUnreadSnapshot` = N.
+            // It means the TOP N messages (in the original DESC list) are unread.
+            // In the reversed list (ASC), these are the LAST N messages.
+            
+            // e.g. Unread=2. List(Desc)=[M5, M4, M3]. 
+            // Reversed=[M3, M4, M5].
+            // Unread are M5, M4. 
+            // Divider should go before M4. (M3 | M4, M5)
+            
+            // Warning: If we loaded 40 messages, and Unread=50.
+            // Then ALL 40 are unread. Divider is before the first one.
+            // If Unread=2.
+            // The unread messages are the last 2 items in `reversed`.
+            // Index to insert divider = length - unread.
+            
+            let unreadCount = window.activeRoomUnreadSnapshot || 0;
+            // Only draw divider if we are on the first page load and have unread
+            const shouldDrawDivider = isInitialOpen && unreadCount > 0;
+            
+            // If more unread than fetched, divider is at 0 (or technically before this batch).
+            // If unread=0, index=length (no divider).
+            let dividerIndex = reversed.length - unreadCount; 
+            if(dividerIndex < 0) dividerIndex = 0;
+            
+            reversed.forEach((msg, idx) => {
+              if(shouldDrawDivider && idx === dividerIndex) {
+                  const div = document.createElement('div');
+                  div.style.textAlign = 'center';
+                  div.style.margin = '10px 0';
+                  div.innerHTML = '<span style="background:#e74c3c; color:white; padding:2px 8px; font-size:0.7em; border-radius:10px;">여기까지 읽었습니다</span>';
+                  fragment.appendChild(div);
+              }
+              
               const el = createMessageElement(
                 `User ${msg.senderNickname || 'Unknown'}`,
                 msg.content,
@@ -385,8 +474,20 @@
               fragment.appendChild(el);
             });
 
-            messagesDiv.insertBefore(fragment, messagesDiv.firstChild);
-            logMessage('System', `Loaded ${data.chatMessageResponseDtos.length} messages (Next Cursor: ${data.nextCursor})`, 'received');
+            if (isInitialOpen) {
+                 messagesDiv.appendChild(fragment);
+                 // Scroll to bottom (or to divider?)
+                 // Usually stick to bottom for chat.
+                 messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                 
+                 // Reset snapshot so pagination doesn't draw it again
+                 window.activeRoomUnreadSnapshot = 0; 
+            } else {
+                 // Pagination Load (Prepend)
+                 messagesDiv.insertBefore(fragment, messagesDiv.firstChild);
+            }
+            
+            logMessage('System', `Loaded ${data.chatMessageResponseDtos.length} messages.`, 'received');
           } else {
             logMessage('System', 'No more messages.', 'received');
           }
@@ -415,16 +516,15 @@
       });
     }
 
-    function markAsReadWs() {
-      const roomId = document.getElementById('actionRoomId').value.trim();
+    function markAsReadWs(id) {
+      const roomId = id || document.getElementById('actionRoomId').value.trim();
       if (!roomId) return;
 
       stompClient.publish({
         destination: '/app/chat/read',
         body: JSON.stringify({ chatRoomId: parseInt(roomId, 10) })
       });
-
-      logMessage('System', `Sent Mark as Read for Room ${roomId} (WS)`, 'sent');
+      // console.log(`[System] Sent MarkRead for ${roomId}`);
     }
 
     function leaveRoom() {
@@ -438,6 +538,13 @@
       }).then(async res => {
         if (res.ok) {
           logMessage('System', `Left Room ${roomId}`, 'sent');
+          // Clear active logic
+          if(currentRoomId == roomId) {
+              currentRoomId = null;
+              if (roomTopicSub) { roomTopicSub.unsubscribe(); roomTopicSub=null; }
+              document.getElementById('currentRoom').value = '';
+              document.getElementById('messages').innerHTML = '';
+          }
         } else {
           const t = await res.text();
           alert('Fail: ' + t);
@@ -463,12 +570,31 @@
       }
     }
 
+    // parseJWT helper
+    function parseJwt (token) {
+        try {
+            var base64Url = token.split('.')[1];
+            var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            var jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            return JSON.parse(jsonPayload);
+        } catch(e) { return {}; }
+    }
+
     function updateRoomList(roomData, prepend = true) {
       const listDiv = document.getElementById('roomList');
       if (listDiv.innerText.includes('Wait') || listDiv.innerText.includes('Click')) listDiv.innerHTML = '';
 
       const roomId = roomData.chatRoomId || roomData.id;
       if (!roomId) return;
+
+      // Unread Suppression for Active Room
+      // If we are currently inside this room, FORCE unread to 0
+      // (The backend sends unread=1 for new message, but we just read it)
+      if (currentRoomId && String(currentRoomId) === String(roomId)) {
+          roomData.unreadCount = 0;
+      }
 
       // 기존 항목 제거(맨 위로 올리기)
       let existing = document.getElementById(`room-item-${roomId}`);
@@ -513,7 +639,7 @@
         </div>
         <div style="text-align:right; min-width:110px;">
           <small style="color:#999;">${timeStr}</small><br/>
-          ${unread > 0 ? `<span class="badge">${unread}</span>` : ``}
+          ${unread > 0 ? `<span class="badge" style="background:red; color:white; border-radius:10px; padding:2px 8px;">${unread}</span>` : ``}
         </div>
       `;
 
