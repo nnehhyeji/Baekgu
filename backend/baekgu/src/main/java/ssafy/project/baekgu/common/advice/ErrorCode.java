@@ -290,6 +290,12 @@ public enum ErrorCode {
     /**
      * 보유 크레딧이 부족하여 서비스를 이용할 수 없을 때 (AI 분석 등)
      */
+    PAYMENT_ACCEPTED_ERROR(HttpStatus.PAYMENT_REQUIRED, "PAYMENT_ACCEPTED_ERROR"),
+
+
+    /**
+     * 보유 크레딧이 부족하여 서비스를 이용할 수 없을 때 (AI 분석 등)
+     */
     INSUFFICIENT_CREDITS(HttpStatus.PAYMENT_REQUIRED, "INSUFFICIENT_CREDITS"),
 
     /**
