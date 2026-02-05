@@ -19,6 +19,8 @@ import GithubCallback from './pages/GithubCallback';
 
 import ChatPage from './pages/ChatPage';
 import BookmarkFolderPage from './pages/BookmarkFolderPage';
+import PaymentSuccess from './pages/PaymentSuccess';
+import PaymentFail from './pages/PaymentFail';
 
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -85,6 +87,10 @@ function App() {
 
             {/* Chat */}
             <Route path="/chat" element={<ChatPage />} />
+
+            {/* Payment */}
+            <Route path="/payment/success" element={<PaymentSuccess />} />
+            <Route path="/payment/fail" element={<PaymentFail />} />
           </Route>
 
         </Routes>

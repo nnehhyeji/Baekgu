@@ -12,6 +12,7 @@
   "dependencies": {
     "@stomp/stompjs": "^7.3.0",
     "@tailwindcss/vite": "^4.1.18",
+    "@tosspayments/payment-sdk": "^1.9.2",
     "axios": "^1.13.4",
     "lodash": "^4.17.23",
     "lucide-react": "^0.563.0",
