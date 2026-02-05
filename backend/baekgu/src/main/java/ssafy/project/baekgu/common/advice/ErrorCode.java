@@ -290,6 +290,15 @@ public enum ErrorCode {
     /**
      * 보유 크레딧이 부족하여 서비스를 이용할 수 없을 때 (AI 분석 등)
      */
+    PAYMENT_ACCEPTED_ERROR(HttpStatus.PAYMENT_REQUIRED, "PAYMENT_ACCEPTED_ERROR"),
+
+    ALREADY_USED_PROMOTION(HttpStatus.BAD_REQUEST, "이미 사용된 프로모션 코드입니다."),
+
+    INVALID_PROMOTION_CODE(HttpStatus.NOT_FOUND, "유효하지 않은 프로모션 코드입니다."),
+
+    /**
+     * 보유 크레딧이 부족하여 서비스를 이용할 수 없을 때 (AI 분석 등)
+     */
     INSUFFICIENT_CREDITS(HttpStatus.PAYMENT_REQUIRED, "INSUFFICIENT_CREDITS"),
 
     /**

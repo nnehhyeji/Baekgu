@@ -5,6 +5,7 @@ import ActivityGraph from '../components/features/mypage/ActivityGraph';
 import StatsSection from '../components/features/mypage/StatsSection';
 import ResumeList from '../components/features/mypage/ResumeList';
 import BookmarkList from '../components/features/mypage/BookmarkList';
+import CreditChargeSection from '../components/features/mypage/CreditChargeSection';
 import { getMyPage } from '../api/userApi';
 import { getCoverLetters } from '../api/coverLetterApi';
 import { toast } from 'react-toastify';
@@ -93,6 +94,9 @@ const MyPage = () => {
                     <div id="bookmark-section">
                         <BookmarkList />
                     </div>
+
+                    {/* Credit Charge Section */}
+                    <CreditChargeSection userData={userData} onUpdate={fetchMyPageData} />
                 </div>
             </div>
         </div>

@@ -38,6 +38,8 @@ import ssafy.project.baekgu.job.entity.JobPosting;
 import ssafy.project.baekgu.job.entity.PostingQuestion;
 import ssafy.project.baekgu.job.repository.JobPostingRepository;
 import ssafy.project.baekgu.job.repository.PostingQuestionRepository;
+import ssafy.project.baekgu.payment.entity.UserCredit;
+import ssafy.project.baekgu.payment.repository.UserCreditRepository;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
@@ -67,6 +69,7 @@ public class CoverLetterServiceImpl implements CoverLetterService {
     private final GithubRepositoryRepo githubRepositoryRepo;
     private final CustomUserReportRepository customUserReportRepository;
     private final WebClient webClient;
+    private final UserCreditRepository userCreditRepository;
 
 
     @Override
@@ -190,6 +193,12 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         socialAccountRepository.findByUserId(userId)
                 .orElseThrow(() -> new CustomException("연동된 깃허브 계정이 없습니다.", ErrorCode.IS_NOT_GITHUB_USER));
 
+        UserCredit userCredit = userCreditRepository.findByUserId(userId)
+                .orElseThrow(() -> new CustomException("사용자의 크레딧을 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        // 더티 체킹
+        userCredit.useCredit(2000L); // 자소서 초안 작성 2000 크레딧 소모
+
         // 3. Question & CoverLetter Validation
         CoverLetterQuestion clQuestion = coverLetterQuestionRepository.findById(questionId)
                 .orElseThrow(() -> new CustomException("해당 자소서 문항이 존재하지 않습니다.", ErrorCode.QUESTION_NOT_FOUND));
@@ -269,6 +278,13 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         // 2. GitHub Check
         socialAccountRepository.findByUserId(userId)
                 .orElseThrow(() -> new CustomException("연동된 깃허브 계정이 없습니다.", ErrorCode.IS_NOT_GITHUB_USER));
+
+        UserCredit userCredit = userCreditRepository.findByUserId(userId)
+                .orElseThrow(() -> new CustomException("사용자의 크레딧을 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        // 더티 체킹
+        userCredit.useCredit(1000L); // 자소서 내용 수정 1000 크레딧 소모
+
 
         // 3. Question & CoverLetter Validation
         CoverLetterQuestion clQuestion = coverLetterQuestionRepository.findById(questionId)
