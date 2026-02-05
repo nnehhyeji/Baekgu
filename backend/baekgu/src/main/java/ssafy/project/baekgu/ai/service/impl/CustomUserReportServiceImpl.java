@@ -38,6 +38,8 @@ import ssafy.project.baekgu.job.entity.RecommendationReason;
 import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
 import ssafy.project.baekgu.job.repository.JobPostingRepository;
 import ssafy.project.baekgu.job.repository.RecommendationReasonRepository;
+import ssafy.project.baekgu.payment.entity.UserCredit;
+import ssafy.project.baekgu.payment.repository.UserCreditRepository;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
@@ -68,6 +70,7 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
     private final GithubRepositoryRepo githubRepositoryRepo;
     private final BlackListService blackListService;
     private final RecommendationReasonRepository recommendationReasonRepository;
+    private final UserCreditRepository userCreditRepository;
 
 
     // 비 로그인 회원 - 단순 공고만 추출 -> 그냥DB에서 꺼내줌
@@ -143,6 +146,12 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
 
         SocialAccount socialAccount = socialAccountRepository.findByUserId(userId)
                 .orElseThrow(() -> new CustomException("깃허브 사용자를 찾을 수 없습니다.", ErrorCode.USER_NOT_FOUND));
+
+        UserCredit userCredit = userCreditRepository.findByUserId(userId)
+                .orElseThrow(() -> new CustomException("사용자의 크레딧을 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        // 더티 체킹
+        userCredit.useCredit(3000L); // 맞춤 공고 분석은 3000 크레딧 소모
 
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
