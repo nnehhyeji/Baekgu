@@ -2,16 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../../../constants/apiUrls';
 
-const Sidebar = ({ userData }) => {
+const Sidebar = ({ userData, customMenus, onCustomClick, activeId }) => {
     const navigate = useNavigate();
     const location = useLocation();
 
     // 현재 활성화된 섹션 ID 상태 관리
     const [activeSection, setActiveSection] = useState('profile-section');
 
-    // 메뉴 설정
-    // type: 'scroll' (내부 스크롤), 'link' (페이지 이동), 'action' (함수 실행)
-    const menus = [
+    // 기본 메뉴 설정
+    const defaultMenus = [
         { name: "프로필", id: "profile-section", type: "scroll" },
         { name: "소셜 계정 연동", id: "social-link", type: "action" },
         { name: "정보 수정", id: "edit-profile", type: "link", path: "/mypage/edit" },
@@ -19,10 +18,17 @@ const Sidebar = ({ userData }) => {
         { name: "북마크한 채용공고", id: "bookmark-section", type: "scroll" },
     ];
 
+    // customMenus가 있으면 그것을 사용, 아니면 defaultMenus 사용
+    const menus = customMenus || defaultMenus;
+    // 외부에서 activeId가 주어지면 그것을 우선 사용
+    const currentActive = activeId || activeSection;
+
     const isEditPage = location.pathname === '/mypage/edit';
 
-    // 스크롤 감지 로직 (메인 페이지일 때만 동작)
+    // 스크롤 감지 로직 (커스텀 메뉴가 없고, 메인 페이지일 때만 동작)
     useEffect(() => {
+        if (customMenus) return; // 커스텀 메뉴 모드에서는 스크롤 로직 비활성화
+
         if (isEditPage) {
             setActiveSection('edit-profile');
             return;
@@ -30,62 +36,58 @@ const Sidebar = ({ userData }) => {
 
         const handleScroll = () => {
             const sections = ['profile-section', 'resume-section', 'bookmark-section'];
-
-            // 현재 뷰포트 상단에서 약간 아래 지점
             const scrollPosition = window.scrollY + 200;
 
-            // 현재 위치에 해당하는 섹션 찾기
             let current = 'profile-section'; // default
             for (const sectionId of sections) {
                 const element = document.getElementById(sectionId);
                 if (element) {
                     const { offsetTop, offsetHeight } = element;
-                    // 스크롤 위치가 섹션 영역 안에 있으면
                     if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight + 50) {
                         current = sectionId;
                     }
                 }
             }
 
-            // 발견된 섹션이 있으면 상태 업데이트 
             if (current) {
                 setActiveSection(current);
             }
         };
 
         window.addEventListener('scroll', handleScroll);
-        handleScroll(); // 초기 실행
+        handleScroll();
 
         return () => window.removeEventListener('scroll', handleScroll);
-    }, [isEditPage]);
+    }, [isEditPage, customMenus]);
 
     const handleMenuClick = (menu) => {
         if (menu.type === 'link') {
             navigate(menu.path);
-        } else if (menu.type === 'action') {
+            return;
+        }
+
+        // 커스텀 핸들러가 있으면 우선 실행 (링크가 아닌 경우)
+        if (onCustomClick) {
+            onCustomClick(menu.id);
+            return;
+        }
+
+        if (menu.type === 'action') {
             if (menu.name === "소셜 계정 연동") {
-                // 이미 연동된 경우 (userData.githubUrl 존재)
                 if (userData && userData.githubUrl) {
                     alert("이미 깃허브 계정과 연동되어 있습니다.");
                     return;
                 }
-
-                // 연동 프로세스 시작
                 const confirmLink = window.confirm("깃허브와 연동하시겠습니까?");
                 if (confirmLink) {
                     localStorage.setItem('oauth_origin', '/mypage');
-                    // 백엔드 OAuth 엔드포인트로 이동
                     const redirectUri = encodeURIComponent(`${window.location.origin}/login/callback`);
                     window.location.href = `${API_BASE_URL}/auth/oauth/github?redirect_uri=${redirectUri}`;
                 }
             }
         } else {
-            // type === 'scroll'
             if (isEditPage) {
-                // 수정 페이지에서 스크롤 메뉴 클릭 시 메인으로 이동
                 navigate('/mypage');
-                // 필요 시: 메인 이동 후 해당 섹션으로 자동 스크롤 로직 추가 가능
-                // (현재는 간단히 메인으로 이동만 처리)
             } else {
                 handleScrollTo(menu.id);
             }
@@ -95,7 +97,7 @@ const Sidebar = ({ userData }) => {
     const handleScrollTo = (id) => {
         const element = document.getElementById(id);
         if (element) {
-            const headerOffset = 100; // 좀 더 여유있게
+            const headerOffset = 100;
             const elementPosition = element.getBoundingClientRect().top;
             const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
@@ -103,7 +105,6 @@ const Sidebar = ({ userData }) => {
                 top: offsetPosition,
                 behavior: "smooth"
             });
-            // 클릭 시 즉시 활성화 상태 업데이트
             setActiveSection(id);
         }
     };
@@ -112,29 +113,26 @@ const Sidebar = ({ userData }) => {
         <aside className="w-full sticky top-24">
             <nav className="flex flex-col space-y-4">
                 {menus.map((menu, index) => {
-                    let isActive = activeSection === menu.id;
+                    let isActive = currentActive === menu.id;
 
-                    // 수정 페이지에서는 '정보 수정'만 활성화
-                    if (isEditPage) {
-                        if (menu.id === 'edit-profile') isActive = true;
-                        else isActive = false;
+                    // 기본 모드에서 수정 페이지일 때 '정보 수정' 강제 활성화 처리 (위 로직과 중복되지만 안전장치)
+                    if (!customMenus && isEditPage && menu.id === 'edit-profile') {
+                        isActive = true;
                     }
 
-                    return (
-                        <button
-                            key={index}
-                            onClick={() => handleMenuClick(menu)}
-                            className={`text-left text-sm transition-all duration-300 ease-in-out ${isActive
-                                ? 'font-bold text-gray-900 border-b-2 border-gray-900 w-fit pb-0.5 translate-x-1'
-                                : 'text-gray-500 hover:text-gray-800 font-medium border-b-2 border-transparent pb-0.5'
-                                }`}
-                        >
-                            {menu.name}
-                        </button>
-                    );
+                    return <button
+                        key={index}
+                        onClick={() => handleMenuClick(menu)}
+                        className={`text-left text-sm transition-all duration-300 ease-in-out ${isActive
+                            ? 'font-bold text-[#DBF06D] border-b-2 border-[#DBF06D] w-fit pb-0.5 translate-x-1'
+                            : 'text-white hover:text-[#DBF06D]/80 font-medium border-b-2 border-transparent pb-0.5'
+                            }`}
+                    >
+                        {menu.name}
+                    </button>
                 })}
             </nav>
-        </aside>
+        </aside >
     );
 };
 
