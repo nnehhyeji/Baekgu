@@ -41,4 +41,10 @@ public class Payment {
     @Enumerated(EnumType.STRING)
     @Column(name = "method")
     private PaymentMethod method;
+
+    public void completePayment(String paymentKey) {
+        this.paymentKey = paymentKey;
+        this.payStatus = PayStatus.DONE;
+    }
+
 }
