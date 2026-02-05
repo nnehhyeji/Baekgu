@@ -8,6 +8,8 @@ import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.payment.dto.request.PaymentConfirmRequestDto;
 import ssafy.project.baekgu.payment.dto.request.PaymentReadyRequestDto;
+import ssafy.project.baekgu.payment.dto.request.PromotionCodeRequestDto;
+import ssafy.project.baekgu.payment.dto.response.AddCreditResponseDto;
 import ssafy.project.baekgu.payment.dto.response.PaymentReadyResponseDto;
 import ssafy.project.baekgu.payment.service.PaymentService;
 
@@ -36,8 +38,19 @@ public class PaymentController {
             @RequestBody PaymentConfirmRequestDto paymentConfirmRequestDto
     ) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
-        paymentService.confirmPayment(userId, paymentConfirmRequestDto);
-        return SuccessResponse.success("결제가 성공적으로 처리되었습니다.", null);
+        AddCreditResponseDto addCreditResponseDto = paymentService.confirmPayment(userId, paymentConfirmRequestDto);
+        return SuccessResponse.success("결제가 성공적으로 처리되었습니다.", addCreditResponseDto);
+    }
+
+    @PostMapping("/promotions")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse applyPromotionCode(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @RequestBody PromotionCodeRequestDto promotionCodeRequestDto
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        AddCreditResponseDto addCreditResponseDto = paymentService.applyPromotionCode(userId, promotionCodeRequestDto);
+        return SuccessResponse.success("프로모션 크레딧 추가 완료! 마이페이지에서 확인해주세요!.", addCreditResponseDto);
     }
 
 }

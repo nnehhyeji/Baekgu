@@ -14,19 +14,20 @@ import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.payment.dto.request.PaymentConfirmRequestDto;
 import ssafy.project.baekgu.payment.dto.request.PaymentReadyRequestDto;
+import ssafy.project.baekgu.payment.dto.request.PromotionCodeRequestDto;
+import ssafy.project.baekgu.payment.dto.response.AddCreditResponseDto;
 import ssafy.project.baekgu.payment.dto.response.PaymentReadyResponseDto;
-import ssafy.project.baekgu.payment.entity.PayStatus;
-import ssafy.project.baekgu.payment.entity.Payment;
-import ssafy.project.baekgu.payment.entity.UserCredit;
+import ssafy.project.baekgu.payment.entity.*;
 import ssafy.project.baekgu.payment.repository.PaymentRepository;
+import ssafy.project.baekgu.payment.repository.PromotionHistoryRepository;
 import ssafy.project.baekgu.payment.repository.UserCreditRepository;
 import ssafy.project.baekgu.payment.service.PaymentService;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.repository.UserRepository;
 
-import javax.print.attribute.standard.Media;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.Base64;
 
 @Slf4j
@@ -44,9 +45,10 @@ public class PaymentServiceImpl implements PaymentService {
     private final UserRepository userRepository;
     private final PaymentRepository paymentRepository;
     private final UserCreditRepository userCreditRepository;
+    private final PromotionHistoryRepository promotionHistoryRepository;
 
     @Override
-    public void confirmPayment(Long userId, PaymentConfirmRequestDto dto) {
+    public AddCreditResponseDto confirmPayment(Long userId, PaymentConfirmRequestDto dto) {
         String authHeader = "Basic " + Base64.getEncoder().encodeToString((secretKey + ":").getBytes()); // 토스 API 인증 헤더 준비 (SecretKey 암호화)
 
         WebClient webClient = WebClient.builder()
@@ -72,9 +74,13 @@ public class PaymentServiceImpl implements PaymentService {
             UserCredit credit = userCreditRepository.findByUserId(userId)
                     .orElseThrow(() -> new CustomException("크레딧 정보를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
 
-            credit.addCredit(dto.getAmount() / 500);
+            credit.addCredit(dto.getAmount());
 
             log.info("✅ 결제 성공 및 크레딧 충전 완료 - User: {}, Amount: {}", userId, dto.getAmount());
+
+            return AddCreditResponseDto.builder()
+                    .creditAmount(dto.getAmount())
+                    .build();
 
         } catch (Exception e) {
             log.error("❌ 결제 처리 중 오류 발생: {}", e.getMessage());
@@ -103,6 +109,37 @@ public class PaymentServiceImpl implements PaymentService {
                 .orderId(orderId.toString())
                 .amount(dto.getAmount())
                 .orderName("백구 크레딧 충전")
+                .build();
+
+    }
+
+    @Override
+    public AddCreditResponseDto applyPromotionCode(Long userId, PromotionCodeRequestDto promotionCodeRequestDto) {
+
+        PromotionCode promotionCode = Arrays.stream(PromotionCode.values())
+                .filter(pc -> pc.getPromotionCodeName().equals(promotionCodeRequestDto.getPromotionCode()))
+                .findFirst()
+                .orElseThrow(() -> new CustomException("유효하지 않은 프로모션 코드입니다.", ErrorCode.INVALID_PROMOTION_CODE));
+
+        if (promotionHistoryRepository.existsByUserIdAndPromotionCode(userId, promotionCode)) {
+            throw new CustomException("이미 사용된 프로모션 코드입니다.", ErrorCode.ALREADY_USED_PROMOTION);
+        }
+
+        UserCredit userCredit = userCreditRepository.findByUserId(userId)
+                .orElseThrow(() -> new CustomException("크레딧 정보를 찾을 수 없습니다.", ErrorCode.BAD_REQUEST));
+
+        userCredit.addCredit(promotionCode.getPromotionAddCount());
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("사용자를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        promotionHistoryRepository.save(PromotionHistory.builder()
+                .user(user)
+                .promotionCode(promotionCode)
+                .build());
+
+        return AddCreditResponseDto.builder()
+                .creditAmount(promotionCode.getPromotionAddCount())
                 .build();
 
     }
