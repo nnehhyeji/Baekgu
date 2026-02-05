@@ -127,11 +127,15 @@ const AiAnalysisSetting = () => {
         for (const repo of selectedRepos) {
             const config = configs[repo.id];
             if (!config.position) {
-                alert(`'${repo.name}'의 포지션을 선택해주세요.`);
+                toast.warn(`'${repo.name}'의 포지션을 선택해주세요.`);
                 return;
             }
             if (config.position !== 'ai' && !config.framework) {
-                alert(`'${repo.name}'의 프레임워크를 선택해주세요.`);
+                toast.warn(`'${repo.name}'의 프레임워크를 선택해주세요.`);
+                return;
+            }
+            if (!config.description || !config.description.trim()) {
+                toast.warn(`'${repo.name}'의 역할/기능 설명을 입력해주세요.`);
                 return;
             }
         }
@@ -266,7 +270,9 @@ const AiAnalysisSetting = () => {
                         <div className="flex flex-col min-w-0">
                             <div className="flex items-center gap-2">
                                 <span className="font-bold text-gray-800 text-lg truncate">{repo.name}</span>
-                                <span className="border border-gray-300 px-2 py-0.5 text-[10px] text-gray-500 font-medium rounded-none">Public</span>
+                                <span className="border border-gray-300 px-2 py-0.5 text-[10px] text-gray-500 font-medium rounded-none">
+                                    {repo.isPrivate ? 'Private' : 'Public'}
+                                </span>
                             </div>
                             <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">
                                 {repo.description || '설명이 없습니다.'}
@@ -275,10 +281,10 @@ const AiAnalysisSetting = () => {
                     </div>
                     <div className="flex items-center gap-4 text-xs text-gray-600 mt-2">
                         <div className="flex items-center gap-1">
-                            <span className="w-3 h-3 bg-yellow-600 block rounded-none"></span>
-                            <span>{repo.lang || 'Java'}</span>
+                            <span className={`w-3 h-3 block rounded-full ${repo.language ? 'bg-yellow-600' : 'bg-gray-300'}`}></span>
+                            <span>{repo.language || 'Unknown'}</span>
                         </div>
-                        {repo.star && (
+                        {repo.star !== undefined && (
                             <div className="flex items-center gap-1">
                                 <span>★</span>
                                 <span>{repo.star}</span>
