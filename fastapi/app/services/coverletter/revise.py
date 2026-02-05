@@ -24,29 +24,7 @@ def strip_code_fences(text: str) -> str:
     return text.strip()
 
 def count_chars(text: str) -> int:
-    return len(text)
-               
-# 글자수 보정
-async def enforce_length_via_llm(text: str, limit_chars: int) -> str:
-    if count_chars(text) <= limit_chars:
-        return text
-
-    prompt = f"""
-너는 자소서 문장 다듬기 AI다.
-아래 초안을 의미를 유지한 채로 {limit_chars}자 이내로 줄여라.
-
-규칙:
-- 군더더기 제거
-- 문장 흐름 유지
-- 한국어만 출력
-- 반드시 {limit_chars}자 이내, {limit_chars-100}자 이상
-
-[초안]
-{text}
-""".strip()
-
-    shortened = await call_llm(prompt, temperature=0.2, max_output_tokens=800)
-    return shortened[:limit_chars] if count_chars(shortened) > limit_chars else shortened
+    return len(text)            
 
 async def call_llm(
     prompt: str,    
@@ -219,8 +197,7 @@ async def revise_coverletter(
     except json.JSONDecodeError:
         raise ValueError(f"LLM 출력이 JSON이 아닙니다:\n{raw}")
     
-    revised_content = parsed.get("content", "")
-    # revised_content = await enforce_length_via_llm(revised_content, max_limit)    
+    revised_content = parsed.get("content", "")    
 
     return {        
         "company": company_name,

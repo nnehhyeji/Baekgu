@@ -7,6 +7,7 @@ from pydantic import BaseModel, field_validator
 from openai import AsyncOpenAI
 from google.cloud import vision
 from dotenv import load_dotenv
+from loguru import logger
 
 # 환경변수 로드
 load_dotenv()
@@ -25,16 +26,16 @@ client = AsyncOpenAI(
 cred_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
 if not cred_path or not os.path.exists(cred_path):
     # 에러를 내지 않고 경고만 출력 (서버 실행 자체를 막지 않기 위해)
-    print(f"⚠️ [경고] GOOGLE_APPLICATION_CREDENTIALS 경로가 없거나 잘못됨: {cred_path}")
+    logger.warning(f"⚠️ [경고] GOOGLE_APPLICATION_CREDENTIALS 경로가 없거나 잘못됨: {cred_path}")
     vision_client = None
 else:
     try:
         # 🔥 [핵심 수정] 클라이언트를 여기서 한 번만 생성합니다!
-        print("✅ Google Vision API 클라이언트 초기화 중...")
+        logger.info("✅ Google Vision API 클라이언트 초기화 중...")
         vision_client = vision.ImageAnnotatorClient()
-        print("✅ Google Vision API 클라이언트 준비 완료")
+        logger.info("✅ Google Vision API 클라이언트 준비 완료")
     except Exception as e:
-        print(f"❌ Google Vision Client 생성 실패: {e}")
+        logger.error(f"❌ Google Vision Client 생성 실패: {e}")
         vision_client = None
 
 
@@ -99,7 +100,7 @@ def _run_google_vision_ocr_sync(image_path: str) -> str:
         return response.text_annotations[0].description if response.text_annotations else ""
         
     except Exception as e:
-        print(f"❌ Google Vision OCR 실패: {e}")
+        logger.error(f"❌ Google Vision OCR 실패: {e}")
         raise e
 
 
@@ -109,12 +110,12 @@ def _run_google_vision_ocr_sync(image_path: str) -> str:
 async def process_ocr_analysis(image_path: str, company_name: str, job_roles: List[str]) -> Optional[dict]:
     # 1. 파일 경로 체크
     if not os.path.exists(image_path):
-        print(f"⚠️ 이미지가 존재하지 않습니다: {image_path}")
+        logger.warning(f"⚠️ 이미지가 존재하지 않습니다: {image_path}")
         return None
     
     # 2. 폴더인지 체크 (안전장치)
     if os.path.isdir(image_path):
-        print(f"❌ [Error] 입력된 경로는 파일이 아니라 폴더입니다: {image_path}")
+        logger.error(f"❌ [Error] 입력된 경로는 파일이 아니라 폴더입니다: {image_path}")
         return None
 
     try:
@@ -177,5 +178,6 @@ async def process_ocr_analysis(image_path: str, company_name: str, job_roles: Li
         return validated_data.model_dump()
 
     except Exception as e:
-        print(f"❌ OCR 분석 프로세스 중 오류 발생: {e}")
+        logger.error(f"❌ OCR 분석 프로세스 중 오류 발생: {e}")
         return None
+```

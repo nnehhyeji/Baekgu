@@ -1,4 +1,5 @@
 from fastapi import APIRouter, BackgroundTasks
+from loguru import logger
 from pydantic import BaseModel
 from app.services.github.github_clone import run_github_analysis
 
@@ -19,6 +20,7 @@ async def clone_repo(request: RepoRequest, background_tasks: BackgroundTasks):
     GitHub 레포 클론 + 커밋 수집
     background_tasks를 이용해 비동기로 수행 가능
     """
+    logger.info(f"깃허브 클론 작업 시작: {request.owner}/{request.repo}")
     background_tasks.add_task(
         run_github_analysis,
         owner=request.owner,

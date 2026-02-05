@@ -1,5 +1,5 @@
-from sqlalchemy.orm import Session
 from fastapi import HTTPException
+from loguru import logger
 from app.models import CustomUserReport, JobPostingOCR, RecommendationReason
 from app.services.job_fit.job_fit_score import calculate_score
 from app.services.job_fit.job_fit_reason import generate_reason_async 
@@ -27,7 +27,7 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
         missing_skills = calc_result["missing"]
     else:
         # ⚠️ OCR 데이터가 없으면 0점 처리 (에러 발생 X)
-        print(f"⚠️ [Scoring] 공고(ID: {job_posting_id})의 OCR 데이터가 없습니다. 점수를 0점으로 처리합니다.")
+        logger.warning(f"⚠️ [Scoring] 공고(ID: {job_posting_id})의 OCR 데이터가 없습니다. 점수를 0점으로 처리합니다.")
         final_score_int = 0
         matched_skills = []
         missing_skills = []
@@ -65,6 +65,27 @@ def evaluate_fit_score(db: Session, report_id: int, job_posting_id: int):
         print(f"❌ [Scoring] DB 세션 작업 중 오류 발생: {str(e)}")
         raise e
 
+    if existing_record:
+        # 데이터가 있으면 값만 갱신 (인덱스 및 PK 유지)
+        existing_record.score = final_score_int
+        existing_record.custom_user_report_id = report_id
+        # 점수가 변했으므로 기존 AI 사유는 일단 초기화 (필요에 따라 유지 가능)
+        existing_record.recommendation_reason = None 
+        logger.info(f"🔄 [Scoring] 기존 기록 업데이트: {final_score_int}점")
+    else:
+        # 데이터가 없으면 새로 생성
+        new_record = RecommendationReason(
+            user_id=report.user_id,
+            posting_id=job_posting_id,
+            score=final_score_int,
+            recommendation_reason=None,
+            custom_user_report_id=report_id
+        )
+        db.add(new_record)
+        logger.info(f"💾 [Scoring] 신규 기록 생성: {final_score_int}점")
+    db.commit()
+    
+    # 5. 클라이언트 반환용 데이터
     return {
         "report_id": report_id,
         "job_posting_id": job_posting_id,
