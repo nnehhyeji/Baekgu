@@ -191,7 +191,7 @@ async def revise_coverletter(
     ) 
 
     # 3. LLM 호출
-    raw = await call_llm(prompt, temperature=0.2, max_output_tokens=1200)
+    raw = await call_llm(prompt, temperature=0.2, max_output_tokens=max_limit)
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError:
