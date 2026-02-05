@@ -2,544 +2,539 @@
 <html lang="ko">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chat WebSocket Test</title>
-    <!-- STOMP library -->
-    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
-    <style>
-        body {
-            font-family: sans-serif;
-            padding: 20px;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baekgu Chat WebSocket Test (RoomList via /user/queue only)</title>
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
+  <!-- STOMP library -->
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
 
-        .box {
-            border: 1px solid #ccc;
-            padding: 15px;
-            margin-bottom: 15px;
-            border-radius: 5px;
-        }
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .box { border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 6px; }
+    .input-group { margin-bottom: 10px; }
+    label { display: inline-block; width: 120px; font-weight: bold; }
+    input[type="text"] { width: 420px; padding: 6px; }
+    button { padding: 6px 14px; cursor: pointer; }
+    #messages { height: 300px; overflow-y: auto; border: 1px solid #eee; padding: 10px; background: #f9f9f9; }
+    .msg { margin-bottom: 6px; padding: 6px; border-bottom: 1px solid #eee; }
+    .msg.sent { background-color: #e3f2fd; }
+    .msg.received { background-color: #fff; }
+    .status { font-weight: bold; margin-left: 10px; }
+    .status.connected { color: green; }
+    .status.disconnected { color: red; }
 
-        .input-group {
-            margin-bottom: 10px;
-        }
-
-        label {
-            display: inline-block;
-            width: 100px;
-            font-weight: bold;
-        }
-
-        input[type="text"] {
-            width: 300px;
-            padding: 5px;
-        }
-
-        button {
-            padding: 5px 15px;
-            cursor: pointer;
-        }
-
-        #messages {
-            height: 300px;
-            overflow-y: auto;
-            border: 1px solid #eee;
-            padding: 10px;
-            background: #f9f9f9;
-        }
-
-        .msg {
-            margin-bottom: 5px;
-            padding: 5px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .msg.sent {
-            background-color: #e3f2fd;
-        }
-
-        .msg.received {
-            background-color: #fff;
-        }
-
-        .status {
-            font-weight: bold;
-        }
-
-        .status.connected {
-            color: green;
-        }
-
-        .status.disconnected {
-            color: red;
-        }
-    </style>
+    #roomList { border: 1px solid #ddd; height: 220px; overflow-y: auto; margin-top: 10px; }
+    .room-item { border-bottom: 1px solid #eee; padding: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+    .room-item:hover { background: #f0f8ff; }
+    .badge { background: red; color: white; border-radius: 10px; padding: 2px 8px; font-size: 0.8em; display: inline-block; margin-top: 4px; }
+    .muted { color: #999; font-size: 0.9em; }
+  </style>
 </head>
 
 <body>
-    <div class="container">
-        <h2>🐶 Baekgu Chat Test</h2>
+  <div class="container">
+    <h2>🐶 Baekgu Chat Test</h2>
 
-        <div class="box">
-            <h3>1. Join Room (REST API)</h3>
-            <p>채팅방에 먼저 참여해야 메시지를 보낼 수 있습니다.</p>
-            <div class="input-group">
-                <label>Job Posting ID:</label>
-                <input type="text" id="jobPostingId" placeholder="공고 ID (숫자)">
-            </div>
-            <div class="input-group">
-                <label>JWT Token:</label>
-                <input type="text" id="apiToken" placeholder="Bearer 제외하고 토큰값만 입력 (eyJh...)">
-            </div>
-            <button onclick="joinRoom()">Join Room</button>
-            <div id="joinResult"></div>
-        </div>
-
-        <div class="box">
-            <h3>2. Connection & Auth</h3>
-            <div class="input-group">
-                <label>Server URL:</label>
-                <input type="text" id="serverUrl" value="ws://localhost:8080/ws">
-            </div>
-            <div class="input-group">
-                <label>JWT Token:</label>
-                <input type="text" id="jwtToken" placeholder="Bearer 제외하고 토큰값만 입력 (eyJh...)">
-            </div>
-            <div class="input-group">
-                <label>Room ID:</label>
-                <input type="text" id="roomId" placeholder="Chat Room ID (숫자)">
-            </div>
-            <button onclick="connect()" id="btnConnect">Connect & Subscribe</button>
-            <button onclick="disconnect()" id="btnDisconnect" disabled>Disconnect</button>
-            <span id="status" class="status disconnected">Disconnected</span>
-        </div>
-
-        </div>
-
-        
-        <div class="box">
-            <h3>🗂️ Room List (List API + Real-time)</h3>
-            <p><small>목록 조회 API + 실시간 웹소켓 이벤트가 통합된 목록입니다.</small></p>
-            <button onclick="loadRoomList()">Load My Room List</button>
-            <div id="roomList" style="border:1px solid #ddd; height:200px; overflow-y:auto; margin-top:10px;">
-                <div style="padding:10px; color:#999; text-align:center;">Click 'Load My Room List' or Wait for events...</div>
-            </div>
-        </div>
-
-        <div class="box">
-            <h3>3. Load History (REST API)</h3>
-            <div class="input-group">
-                <label>Job Posting ID:</label>
-                <input type="text" id="histJobId" placeholder="Job Posting ID">
-            </div>
-            <div class="input-group">
-                <label>Cursor:</label>
-                <input type="text" id="cursor" placeholder="Next Cursor">
-            </div>
-            <button onclick="loadHistory()">Load Previous Messages</button>
-        </div>
-
-        <div class="box">
-            <h3>4. Send Message</h3>
-            <div class="input-group">
-                <label>Message:</label>
-                <input type="text" id="message" placeholder="Type a message...">
-                <button onclick="sendMessage()" id="btnSend" disabled>Send</button>
-            </div>
-        </div>
-
-        <div class="box">
-            <h3>5. Room Actions (API)</h3>
-            <div class="input-group">
-                <label>Room ID:</label>
-                <input type="text" id="actionRoomId" placeholder="Room ID for actions">
-            </div>
-            <button onclick="markAsRead()">Mark as Read (API)</button>
-            <button onclick="markAsReadWs()">Mark as Read (WS)</button>
-            <button onclick="leaveRoom()">Leave Room</button>
-        </div>
-
-        <div class="box">
-            <h3>Messages / Events</h3>
-            <div id="messages"></div>
-        </div>
+    <div class="box">
+      <h3>1. Join Room (REST API)</h3>
+      <p>채팅방에 먼저 참여해야 메시지를 보낼 수 있습니다.</p>
+      <div class="input-group">
+        <label>Job Posting ID:</label>
+        <input type="text" id="jobPostingId" placeholder="공고 ID (숫자)" />
+      </div>
+      <div class="input-group">
+        <label>JWT Token:</label>
+        <input type="text" id="apiToken" placeholder="Bearer 제외하고 토큰값만 입력 (eyJh...)" />
+      </div>
+      <button onclick="joinRoom()">Join Room</button>
+      <div id="joinResult"></div>
     </div>
 
-    <script>
-        const stompClient = new StompJs.Client({
-            brokerURL: 'ws://localhost:8080/ws',
+    <div class="box">
+      <h3>2. Connection & Auth</h3>
+      <div class="input-group">
+        <label>Server URL:</label>
+        <input type="text" id="serverUrl" value="ws://localhost:8080/ws" />
+      </div>
+      <div class="input-group">
+        <label>JWT Token:</label>
+        <input type="text" id="jwtToken" placeholder="Bearer 제외하고 토큰값만 입력 (eyJh...)" />
+      </div>
+      <button onclick="connect()" id="btnConnect">Connect</button>
+      <button onclick="disconnect()" id="btnDisconnect" disabled>Disconnect</button>
+      <span id="status" class="status disconnected">Disconnected</span>
+      <p class="muted" style="margin-top:10px;">
+        ✅ 방 목록은 <code>/user/queue/chat-rooms</code> 1개만 구독해서 “모든 방” 실시간 갱신됩니다.<br />
+        ✅ 채팅 메시지는 “현재 열어본 방”만 <code>/topic/chat/room/{id}</code> 구독합니다.
+      </p>
+    </div>
+
+    <div class="box">
+      <h3>🗂️ Room List (List API + Real-time via /user/queue)</h3>
+      <p><small>목록 조회 API + 개인 큐(<code>/user/queue/chat-rooms</code>) 실시간 이벤트가 통합된 목록입니다.</small></p>
+      <button onclick="loadRoomList()">Load My Room List</button>
+      <div id="roomList">
+        <div style="padding:10px; color:#999; text-align:center;">Click 'Load My Room List' or Wait for events...</div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>3. Load History (REST API)</h3>
+      <div class="input-group">
+        <label>Job Posting ID:</label>
+        <input type="text" id="histJobId" placeholder="Job Posting ID" />
+      </div>
+      <div class="input-group">
+        <label>Cursor:</label>
+        <input type="text" id="cursor" placeholder="Next Cursor" />
+      </div>
+      <button onclick="loadHistory()">Load Previous Messages</button>
+      <p class="muted">※ 히스토리는 정책상 “로그인한 유저면 누구나 조회 가능”</p>
+    </div>
+
+    <div class="box">
+      <h3>4. Send Message (WS)</h3>
+      <p class="muted">※ 쓰기는 “채팅방 참여자만 허용” (서버 서비스에서 검증)</p>
+      <div class="input-group">
+        <label>Current Room:</label>
+        <input type="text" id="currentRoom" placeholder="방 목록에서 클릭하면 자동 설정" disabled />
+      </div>
+      <div class="input-group">
+        <label>Message:</label>
+        <input type="text" id="message" placeholder="Type a message..." />
+        <button onclick="sendMessage()" id="btnSend" disabled>Send</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>5. Room Actions (API / WS)</h3>
+      <div class="input-group">
+        <label>Room ID:</label>
+        <input type="text" id="actionRoomId" placeholder="Room ID for actions (auto set when you click a room)" />
+      </div>
+      <button onclick="markAsRead()">Mark as Read (API)</button>
+      <button onclick="markAsReadWs()">Mark as Read (WS)</button>
+      <button onclick="leaveRoom()">Leave Room</button>
+    </div>
+
+    <div class="box">
+      <h3>Messages / Events</h3>
+      <div id="messages"></div>
+    </div>
+  </div>
+
+  <script>
+    // ----------------------------
+    // STOMP Client
+    // ----------------------------
+    const stompClient = new StompJs.Client({
+      brokerURL: 'ws://localhost:8080/ws',
+      reconnectDelay: 3000, // 자동 재연결(원하면 0으로)
+      debug: (str) => console.log(str),
+    });
+
+    // ✅ A안: 개인 큐 1개 + 현재 열린 방 1개만 구독
+    let roomListSub = null;   // /user/queue/chat-rooms
+    let roomTopicSub = null;  // /topic/chat/room/{id}
+    let currentRoomId = null;
+
+    stompClient.onConnect = (frame) => {
+        setConnected(true);
+        console.log('[onConnect] fired', frame);
+
+        // ✅ 개인 큐(방 목록 이벤트) 구독은 "무조건" 건다
+        console.log('[onConnect] subscribing -> /user/queue/chat-rooms');
+
+        // 기존 구독 있으면 제거(중복 방지)
+        try { roomListSub?.unsubscribe(); } catch (e) {}
+        roomListSub = stompClient.subscribe('/user/queue/chat-rooms', (message) => {
+          console.log('✅ [ROOMLIST EVENT RECEIVED]', message);
+          console.log('✅ [ROOMLIST EVENT BODY]', message.body);
+
+          let event;
+          try { event = JSON.parse(message.body); }
+          catch(e) { console.error('JSON parse fail', e); return; }
+
+          console.log('✅ [ROOMLIST EVENT JSON]', event);
+
+          updateRoomList(event, true);
         });
 
-        let subscription = null;
+        logMessage('System', 'Subscribed: /user/queue/chat-rooms');
+    };
 
-        stompClient.onConnect = (frame) => {
-            setConnected(true);
-            console.log('Connected: ' + frame);
-            logMessage('System', 'Connected to WebSocket');
 
-            const roomId = document.getElementById('roomId').value;
-            if (!roomId) {
-                logMessage('System', '⚠️ Room ID가 없어서 구독하지 못했습니다.');
-                return;
-            }
+    stompClient.onWebSocketError = (error) => {
+      console.error('WebSocket Error', error);
+      logMessage('Error', 'WebSocket Error. Check console.');
+    };
 
-            // Subscribe
-            const topic = `/topic/chat/room/${roomId}`;
-            subscription = stompClient.subscribe(topic, (message) => {
-                console.log('Received:', message.body);
-                const msgBody = JSON.parse(message.body);
-                // Customize display based on your response DTO structure
-                logMessage(`User ${msgBody.senderId || 'Unknown'}`, msgBody.content || message.body, 'received');
-            });
-            logMessage('System', `Subscribed to ${topic}`);
+    stompClient.onStompError = (frame) => {
+      console.error('STOMP Error:', frame.headers['message']);
+      console.error('Details:', frame.body);
+      logMessage('Error', 'STOMP Error: ' + frame.headers['message']);
+    };
 
-            // Subscribe to Private Channel (Room List Updates / Read Receipts)
-            stompClient.subscribe('/user/queue/chat-rooms', (message) => {
-                console.log('Private Event:', message.body);
-                const msgBody = JSON.parse(message.body);
-                logMessage('📢 Private Event', JSON.stringify(msgBody), 'received');
-                
-                // Update Room List UI
-                updateRoomList(msgBody);
-            });
-            logMessage('System', 'Subscribed to /user/queue/chat-rooms');
-        };
+    async function connect() {
+        const token = document.getElementById('jwtToken').value.trim();
+        const url = document.getElementById('serverUrl').value.trim();
 
-        stompClient.onWebSocketError = (error) => {
-            console.error('Error with websocket', error);
-            logMessage('Error', 'WebSocket Error. Check console.');
-        };
-
-        stompClient.onStompError = (frame) => {
-            console.error('Broker reported error: ' + frame.headers['message']);
-            console.error('Additional details: ' + frame.body);
-            logMessage('Error', 'STOMP Error: ' + frame.headers['message']);
-        };
-
-        function connect() {
-            const token = document.getElementById('jwtToken').value.trim();
-            const url = document.getElementById('serverUrl').value.trim();
-
-            if (!token) {
-                alert('JWT Token을 입력해주세요.');
-                return;
-            }
-
-            // Configure client
-            stompClient.brokerURL = url;
-            stompClient.connectHeaders = {
-                Authorization: `Bearer ${token}`
-            };
-
-            console.log('Attempting to connect...');
-            stompClient.activate();
+        if (!token) {
+            alert('JWT Token을 입력해주세요.');
+            return;
         }
 
-        function disconnect() {
-            stompClient.deactivate();
-            setConnected(false);
-            logMessage('System', 'Disconnected');
+        // ✅ 혹시 살아있으면 먼저 내리고 다시 올리기(꼬임 방지)
+        if (stompClient.active) {
+            await stompClient.deactivate();
         }
 
-        function sendMessage() {
-            const messageInput = document.getElementById('message');
-            const content = messageInput.value.trim();
-            const roomId = document.getElementById('roomId').value;
+        // ✅ Handshake 단계에서 인증하기 위해 Query Param 추가
+        // (JwtChannelInterceptor도 동작하지만, SimpUserRegistry 등록 타이밍 이슈 방지)
+        stompClient.brokerURL = `${url}?token=${token}`;
+        stompClient.connectHeaders = { Authorization: `Bearer ${token}` };
 
-            if (!content) return;
+        console.log('Attempting to connect...');
+        stompClient.activate();
+    }
 
-            // Publish
-            const destination = '/app/chat/message';
-            const payload = {
-                chatRoomId: parseInt(roomId),
-                content: content
-            };
 
-            stompClient.publish({
-                destination: destination,
-                body: JSON.stringify(payload)
-            });
+    function disconnect() {
+      stompClient.deactivate();
+      setConnected(false);
+      logMessage('System', 'Disconnected');
 
-            // logMessage('Me', content, 'sent'); // 서버가 broadcast 해주므로 여기선 로그 안 찍어도 됨.
-            messageInput.value = '';
+      // 구독 정리
+      roomListSub = null;
+      if (roomTopicSub) {
+        roomTopicSub.unsubscribe();
+        roomTopicSub = null;
+      }
+      currentRoomId = null;
+      document.getElementById('currentRoom').value = '';
+    }
+
+    // ----------------------------
+    // Room open = subscribe only that room
+    // ----------------------------
+    function openRoom(roomId) {
+      if (!stompClient.connected) {
+        alert('먼저 Connect 하세요.');
+        return;
+      }
+
+      roomId = String(roomId);
+      if (currentRoomId === roomId) return;
+
+      // 이전 방 구독 해제
+      if (roomTopicSub) {
+        roomTopicSub.unsubscribe();
+        roomTopicSub = null;
+      }
+
+      currentRoomId = roomId;
+      document.getElementById('currentRoom').value = roomId;
+      document.getElementById('actionRoomId').value = roomId;
+
+      const topic = `/topic/chat/room/${roomId}`;
+      roomTopicSub = stompClient.subscribe(topic, (message) => {
+        console.log(`[Room ${roomId}] Received:`, message.body);
+        const msgBody = JSON.parse(message.body);
+        logMessage(`User ${msgBody.senderId ?? 'Unknown'}`, msgBody.content ?? message.body, 'received');
+      });
+
+      logMessage('System', `Opened Room ${roomId} (Subscribed ${topic})`);
+    }
+
+    // ----------------------------
+    // Send message (WS)
+    // ----------------------------
+    function sendMessage() {
+      const content = document.getElementById('message').value.trim();
+      if (!content) return;
+
+      if (!currentRoomId) {
+        alert('먼저 방 목록에서 방을 클릭해서 열어주세요.');
+        return;
+      }
+
+      stompClient.publish({
+        destination: '/app/chat/message',
+        body: JSON.stringify({
+          chatRoomId: parseInt(currentRoomId, 10),
+          content
+        })
+      });
+
+      document.getElementById('message').value = '';
+    }
+
+    // ----------------------------
+    // Join Room (REST)
+    // ----------------------------
+    function joinRoom() {
+      const token = document.getElementById('apiToken').value.trim();
+      const jobId = document.getElementById('jobPostingId').value.trim();
+      const resultDiv = document.getElementById('joinResult');
+
+      if (!token || !jobId) {
+        alert('Token과 Job Posting ID를 입력하세요.');
+        return;
+      }
+
+      fetch(`http://localhost:8080/api/v1/chat-rooms/${jobId}/join`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
         }
+      })
+        .then(async (response) => {
+          if (response.ok) {
+            resultDiv.innerHTML = '<span style="color:green">참여 성공! 이제 Room List를 불러오고 방을 클릭해서 열어보세요.</span>';
+            document.getElementById('jwtToken').value = token; // 편의 복사
+          } else {
+            const text = await response.text();
+            resultDiv.innerHTML = `<span style="color:red">실패: ${text}</span>`;
+          }
+        })
+        .catch(err => {
+          resultDiv.innerHTML = `<span style="color:red">에러: ${err}</span>`;
+        });
+    }
 
-        function joinRoom() {
-            const token = document.getElementById('apiToken').value.trim();
-            const jobId = document.getElementById('jobPostingId').value.trim();
-            const resultDiv = document.getElementById('joinResult');
+    // ----------------------------
+    // Room List (REST)
+    // ----------------------------
+    function loadRoomList() {
+      const token = document.getElementById('jwtToken').value.trim();
+      if (!token) { alert('Token required'); return; }
 
-            if (!token || !jobId) {
-                alert('Token과 Job Posting ID를 입력하세요.');
-                return;
-            }
+      fetch('http://localhost:8080/api/v1/chat-rooms', {
+        method: 'GET',
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+        .then(res => res.json())
+        .then(res => {
+          console.log('Room List API:', res);
+          const listDiv = document.getElementById('roomList');
+          listDiv.innerHTML = '';
 
-            fetch(`http://localhost:8080/api/v1/chat-rooms/${jobId}/join`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                }
-            })
-                .then(async response => {
-                    if (response.ok) {
-                        resultDiv.innerHTML = '<span style="color:green">참여 성공! 이제 Chat Room ID를 확인하고 연결하세요.</span>';
-                        // 편의를 위해 연결 토큰 입력창에도 복사
-                        document.getElementById('jwtToken').value = token;
-                    } else {
-                        const text = await response.text();
-                        resultDiv.innerHTML = `<span style="color:red">실패: ${text}</span>`;
-                    }
-                })
-                .catch(err => {
-                    resultDiv.innerHTML = `<span style="color:red">에러: ${err}</span>`;
-                });
-        }
+          // DTO: res.data.chatRoomResponseDtos
+          const list = res?.data?.chatRoomResponseDtos ?? [];
+          if (list.length === 0) {
+            listDiv.innerHTML = '<div style="padding:10px; color:#999; text-align:center;">No rooms</div>';
+            return;
+          }
 
-        function setConnected(connected) {
-            document.getElementById('btnConnect').disabled = connected;
-            document.getElementById('btnDisconnect').disabled = !connected;
-            document.getElementById('btnSend').disabled = !connected;
-            const statusSpan = document.getElementById('status');
-            if (connected) {
-                statusSpan.textContent = 'Connected';
-                statusSpan.className = 'status connected';
-            } else {
-                statusSpan.textContent = 'Disconnected';
-                statusSpan.className = 'status disconnected';
-            }
-        }
+          list.forEach(room => updateRoomList(room, false));
+          logMessage('System', `Loaded ${list.length} rooms from API`, 'received');
+        })
+        .catch(err => console.error(err));
+    }
 
-        function loadHistory() {
-            const token = document.getElementById('jwtToken').value.trim();
-            const jobId = document.getElementById('histJobId').value.trim();
-            const cursor = document.getElementById('cursor').value.trim();
-            
-            if (!token || !jobId) {
-                alert('Token and Job Posting ID are required.');
-                return;
-            }
-            
-            let url = `http://localhost:8080/api/v1/chat-rooms/${jobId}/messages`;
-            if (cursor) {
-                url += `?cursor=${cursor}`;
-            }
-            
-            fetch(url, {
-                method: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            })
-            .then(async response => {
-                if (response.ok) {
-                    const res = await response.json();
-                    const data = res.data;
-                    console.log('History:', data);
-                    
-                    // Update cursor input for next call
-                    document.getElementById('cursor').value = data.nextCursor || '';
-                    
-                    // Display messages (prepend)
-                    if (data.chatMessageResponseDtos && data.chatMessageResponseDtos.length > 0) {
-                         // Reverse the array to iterate oldest to newest
-                         const reversed = [...data.chatMessageResponseDtos].reverse();
-                         
-                         const messagesDiv = document.getElementById('messages');
-                         const fragment = document.createDocumentFragment();
-                         
-                         reversed.forEach(msg => {
-                             const el = createMessageElement(`User ${msg.senderNickname || 'Unknown'}`, msg.content, 'received', msg.chatMessageId);
-                             fragment.appendChild(el);
-                         });
-                         
-                         // Insert before the first child
-                         messagesDiv.insertBefore(fragment, messagesDiv.firstChild);
-                         
-                         // If it's the first load (empty chat), scroll to bottom?
-                         // User might want to see history.
-                         // Let's just log "Loaded X messages".
-                         logMessage('System', `Loaded ${data.chatMessageResponseDtos.length} messages (Next Cursor: ${data.nextCursor})`, 'received');
-                    } else {
-                        logMessage('System', 'No more messages.', 'received');
-                    }
-                } else {
-                    const text = await response.text();
-                    alert('Failed to load history: ' + text);
-                }
-            })
-            .catch(err => console.error(err));
-        }
+    // ----------------------------
+    // History (REST)
+    // ----------------------------
+    function loadHistory() {
+      const token = document.getElementById('jwtToken').value.trim();
+      const jobId = document.getElementById('histJobId').value.trim();
+      const cursor = document.getElementById('cursor').value.trim();
 
-        function markAsRead() {
-            const token = document.getElementById('jwtToken').value.trim();
-            const roomId = document.getElementById('actionRoomId').value.trim();
-            if(!token || !roomId) { alert('Token/RoomID required'); return; }
+      if (!token || !jobId) {
+        alert('Token and Job Posting ID are required.');
+        return;
+      }
 
-            fetch(`http://localhost:8080/api/chat-rooms/${roomId}/read`, {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${token}` }
-            }).then(res => {
-                if(res.ok) logMessage('System', `Marked Room ${roomId} as Read`, 'sent');
-                else res.text().then(t => alert(t));
-            });
-        }
+      let url = `http://localhost:8080/api/v1/chat-rooms/${jobId}/messages`;
+      if (cursor) url += `?cursor=${cursor}`;
 
-        function leaveRoom() {
-            const token = document.getElementById('jwtToken').value.trim();
-            const roomId = document.getElementById('actionRoomId').value.trim();
-            if(!token || !roomId) { alert('Token/RoomID required'); return; }
+      fetch(url, {
+        method: 'GET',
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+        .then(async response => {
+          if (!response.ok) {
+            const text = await response.text();
+            alert('Failed to load history: ' + text);
+            return;
+          }
 
-            fetch(`http://localhost:8080/api/v1/chat-rooms/${roomId}`, {
-                method: 'PATCH',
-                headers: { 'Authorization': `Bearer ${token}` }
-            }).then(async res => {
-                if(res.ok) {
-                    logMessage('System', `Left Room ${roomId}`, 'sent');
-                } else {
-                    const t = await res.text();
-                    alert('Fail: ' + t);
-                }
-            });
-        }
+          const res = await response.json();
+          const data = res.data;
+          console.log('History:', data);
 
-        function markAsReadWs() {
-            const roomId = document.getElementById('actionRoomId').value;
-            if(!roomId) return;
+          document.getElementById('cursor').value = data.nextCursor || '';
 
-            const payload = {
-                chatRoomId: parseInt(roomId)
-            };
+          if (data.chatMessageResponseDtos && data.chatMessageResponseDtos.length > 0) {
+            // oldest -> newest
+            const reversed = [...data.chatMessageResponseDtos].reverse();
 
-            stompClient.publish({
-                destination: '/app/chat/read',
-                body: JSON.stringify(payload)
-            });
-            logMessage('System', `Sent Mark as Read for Room ${roomId}`, 'sent');
-        }
-
-        function loadRoomList() {
-            const token = document.getElementById('jwtToken').value.trim();
-            if(!token) { alert('Token required'); return; }
-
-            fetch('http://localhost:8080/api/v1/chat-rooms', {
-                method: 'GET',
-                headers: { 'Authorization': `Bearer ${token}` }
-            })
-            .then(res => res.json())
-            .then(res => {
-                console.log('Room List API:', res);
-                // Correct field name from DTO analysis: chatRoomResponseDtos
-                if(res.data && res.data.chatRoomResponseDtos) {
-                    const list = res.data.chatRoomResponseDtos;
-                    
-                    const listDiv = document.getElementById('roomList');
-                    listDiv.innerHTML = ''; // Clear placeholder
-                    
-                    // Render each
-                    list.forEach(room => updateRoomList(room, false)); 
-                    logMessage('System', `Loaded ${list.length} rooms from API`, 'received');
-                } else {
-                     alert('No rooms found or invalid response');
-                }
-            })
-            .catch(err => console.error(err));
-        }
-
-        function updateRoomList(roomData, prepend = true) {
-            const listDiv = document.getElementById('roomList');
-            if(listDiv.innerText.includes('Wait') || listDiv.innerText.includes('Click')) listDiv.innerHTML = '';
-
-            const roomId = roomData.chatRoomId || roomData.id; 
-            if(!roomId) return;
-
-            // Remove existing if any (to re-insert at top)
-            let existing = document.getElementById(`room-item-${roomId}`);
-            let existingCompany = '';
-            if(existing) {
-                // Try to preserve company name if event update doesn't have it
-                const companySpan = existing.querySelector('.company-name');
-                if(companySpan) existingCompany = companySpan.innerText;
-                existing.remove();
-            }
-
-            // Normalize Data
-            let content = '';
-            let timeVal = '';
-            let unread = 0;
-            let companyName = existingCompany;
-
-            if (roomData.lastMessageDto) {
-                // API Source
-                content = roomData.lastMessageDto.content;
-                timeVal = roomData.lastMessageDto.createAt;
-                if(roomData.jobPostingDto) companyName = roomData.jobPostingDto.companyName;
-                unread = roomData.unreadCount;
-            } else {
-                // Event Source
-                content = roomData.content || roomData.lastMessageContent || '(No content)';
-                timeVal = roomData.createdAt || roomData.lastMessageCreatedAt;
-                unread = roomData.unreadCount;
-                // Event doesn't have company name typically, keep existing or ignore
-            }
-
-            const timeStr = timeVal ? new Date(timeVal).toLocaleTimeString() : '';
-
-            const roomDiv = document.createElement('div');
-            roomDiv.id = `room-item-${roomId}`;
-            roomDiv.className = 'room-item';
-            roomDiv.style.borderBottom = '1px solid #eee';
-            roomDiv.style.padding = '8px';
-            roomDiv.style.cursor = 'pointer';
-            roomDiv.style.display = 'flex';
-            roomDiv.style.justifyContent = 'space-between';
-            roomDiv.style.alignItems = 'center';
-            roomDiv.style.backgroundColor = '#fff';
-            roomDiv.onmouseover = () => roomDiv.style.backgroundColor = '#f0f8ff';
-            roomDiv.onmouseout = () => roomDiv.style.backgroundColor = '#fff';
-            
-            roomDiv.onclick = () => {
-                    document.getElementById('roomId').value = roomId;
-                    document.getElementById('actionRoomId').value = roomId;
-            };
-
-            roomDiv.innerHTML = `
-                <div>
-                    <strong>Room ${roomId}</strong> <small class="company-name" style="color:#aaa;">${companyName || ''}</small><br>
-                    <span style="color:#666; font-size:0.9em;">${content || ''}</span>
-                </div>
-                <div style="text-align:right;">
-                    <small style="color:#999;">${timeStr}</small><br>
-                    ${unread > 0 ? `<span style="background:red; color:white; border-radius:10px; padding:2px 8px; font-size:0.8em; margin-top:2px; display:inline-block;">${unread}</span>` : ''}
-                </div>
-            `;
-
-            if(prepend) {
-                listDiv.prepend(roomDiv);
-            } else {
-                listDiv.appendChild(roomDiv);
-            }
-        }
-
-        function createMessageElement(sender, msg, type, id) {
-            const msgElement = document.createElement('div');
-            msgElement.className = `msg ${type}`;
-            msgElement.innerHTML = `<strong>${id ? id + '. ':''}${sender}:</strong> ${msg}`;
-            return msgElement;
-        }
-
-        function logMessage(sender, msg, type = 'received') {
             const messagesDiv = document.getElementById('messages');
-            const msgElement = createMessageElement(sender, msg, type);
-            messagesDiv.appendChild(msgElement);
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            const fragment = document.createDocumentFragment();
+
+            reversed.forEach(msg => {
+              const el = createMessageElement(
+                `User ${msg.senderNickname || 'Unknown'}`,
+                msg.content,
+                'received',
+                msg.chatMessageId
+              );
+              fragment.appendChild(el);
+            });
+
+            messagesDiv.insertBefore(fragment, messagesDiv.firstChild);
+            logMessage('System', `Loaded ${data.chatMessageResponseDtos.length} messages (Next Cursor: ${data.nextCursor})`, 'received');
+          } else {
+            logMessage('System', 'No more messages.', 'received');
+          }
+        })
+        .catch(err => console.error(err));
+    }
+
+    // ----------------------------
+    // Mark as Read (API / WS)
+    // ----------------------------
+    function markAsRead() {
+      const token = document.getElementById('jwtToken').value.trim();
+      const roomId = document.getElementById('actionRoomId').value.trim();
+      if (!token || !roomId) { alert('Token/RoomID required'); return; }
+
+      fetch(`http://localhost:8080/api/chat-rooms/${roomId}/read`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      }).then(async res => {
+        if (res.ok) {
+          logMessage('System', `Marked Room ${roomId} as Read (API)`, 'sent');
+        } else {
+          const t = await res.text();
+          alert(t);
         }
-    </script>
+      });
+    }
+
+    function markAsReadWs() {
+      const roomId = document.getElementById('actionRoomId').value.trim();
+      if (!roomId) return;
+
+      stompClient.publish({
+        destination: '/app/chat/read',
+        body: JSON.stringify({ chatRoomId: parseInt(roomId, 10) })
+      });
+
+      logMessage('System', `Sent Mark as Read for Room ${roomId} (WS)`, 'sent');
+    }
+
+    function leaveRoom() {
+      const token = document.getElementById('jwtToken').value.trim();
+      const roomId = document.getElementById('actionRoomId').value.trim();
+      if (!token || !roomId) { alert('Token/RoomID required'); return; }
+
+      fetch(`http://localhost:8080/api/v1/chat-rooms/${roomId}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}` }
+      }).then(async res => {
+        if (res.ok) {
+          logMessage('System', `Left Room ${roomId}`, 'sent');
+        } else {
+          const t = await res.text();
+          alert('Fail: ' + t);
+        }
+      });
+    }
+
+    // ----------------------------
+    // UI helpers
+    // ----------------------------
+    function setConnected(connected) {
+      document.getElementById('btnConnect').disabled = connected;
+      document.getElementById('btnDisconnect').disabled = !connected;
+      document.getElementById('btnSend').disabled = !connected;
+
+      const statusSpan = document.getElementById('status');
+      if (connected) {
+        statusSpan.textContent = 'Connected';
+        statusSpan.className = 'status connected';
+      } else {
+        statusSpan.textContent = 'Disconnected';
+        statusSpan.className = 'status disconnected';
+      }
+    }
+
+    function updateRoomList(roomData, prepend = true) {
+      const listDiv = document.getElementById('roomList');
+      if (listDiv.innerText.includes('Wait') || listDiv.innerText.includes('Click')) listDiv.innerHTML = '';
+
+      const roomId = roomData.chatRoomId || roomData.id;
+      if (!roomId) return;
+
+      // 기존 항목 제거(맨 위로 올리기)
+      let existing = document.getElementById(`room-item-${roomId}`);
+      let existingCompany = '';
+      if (existing) {
+        const companySpan = existing.querySelector('.company-name');
+        if (companySpan) existingCompany = companySpan.innerText;
+        existing.remove();
+      }
+
+      // Normalize data
+      let content = '';
+      let timeVal = '';
+      let unread = 0;
+      let companyName = existingCompany;
+
+      if (roomData.lastMessageDto) {
+        // API response shape
+        content = roomData.lastMessageDto.content;
+        timeVal = roomData.lastMessageDto.createdAt || roomData.lastMessageDto.createAt; // 둘 다 대비
+        if (roomData.jobPostingDto) companyName = roomData.jobPostingDto.companyName;
+        unread = roomData.unreadCount ?? 0;
+      } else {
+        // WS event shape
+        content = roomData.content || roomData.lastMessageContent || '(No content)';
+        timeVal = roomData.createdAt || roomData.lastMessageCreatedAt || '';
+        unread = roomData.unreadCount ?? 0;
+      }
+
+      const timeStr = timeVal ? new Date(timeVal).toLocaleTimeString() : '';
+
+      const roomDiv = document.createElement('div');
+      roomDiv.id = `room-item-${roomId}`;
+      roomDiv.className = 'room-item';
+      roomDiv.onclick = () => openRoom(roomId);
+
+      roomDiv.innerHTML = `
+        <div>
+          <strong>Room ${roomId}</strong>
+          <small class="company-name" style="color:#aaa; margin-left:6px;">${companyName || ''}</small><br/>
+          <span style="color:#666; font-size:0.92em;">${content || ''}</span>
+        </div>
+        <div style="text-align:right; min-width:110px;">
+          <small style="color:#999;">${timeStr}</small><br/>
+          ${unread > 0 ? `<span class="badge">${unread}</span>` : ``}
+        </div>
+      `;
+
+      if (prepend) listDiv.prepend(roomDiv);
+      else listDiv.appendChild(roomDiv);
+    }
+
+    function createMessageElement(sender, msg, type, id) {
+      const msgElement = document.createElement('div');
+      msgElement.className = `msg ${type}`;
+      msgElement.innerHTML = `<strong>${id ? id + '. ' : ''}${sender}:</strong> ${msg}`;
+      return msgElement;
+    }
+
+    function logMessage(sender, msg, type = 'received') {
+      const messagesDiv = document.getElementById('messages');
+      const el = createMessageElement(sender, msg, type);
+      messagesDiv.appendChild(el);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+  </script>
 </body>
 
 </html>
