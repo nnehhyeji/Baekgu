@@ -74,11 +74,44 @@ class CoverletterReviseRequest(BaseModel):
 
 @router.post("/revise")
 async def handle_revise_coverletter(req: CoverletterReviseRequest, db: Session = Depends(get_db)):
+    """
+    기존 자기소개서를 바탕으로 사용자의 피드백을 반영하여 수정본을 생성합니다.
+    """
     try:
+        # 요청 데이터 로그 출력 (디버깅용)
+        print(f"👉 [Revise] 요청 데이터: {req}")
+
         result = await revise_coverletter(
-            db, req.user_id, req.posting_id, req.question_id, 
-            req.current_content, req.user_feedback, req.analysis_id
+            db=db,
+            user_id=req.user_id,
+            posting_id=req.posting_id,
+            question_id=req.question_id,
+            content=req.current_content,
+            user_input_text=req.user_feedback,
+            analysis_id=req.analysis_id
         )
-        return {"status": "success", "data": result}
+        return {
+            "status": "success",
+            "data": result
+        }
+
+    except ValueError as ve:
+        # 데이터가 없거나 잘못된 경우 (400)
+        print(f"❌ [ValueError 발생] 원인: {str(ve)}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(ve)
+        )
+    except HTTPException as he:
+        # 서비스 레이어에서 발생한 명시적 HTTP 예외 처리
+        print(f"❌ [HTTPException 발생] 상태코드: {he.status_code}, 상세: {he.detail}")
+        raise he
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        # 기타 예상치 못한 오류
+        import traceback
+        print(f"❌ [Unexpected Error] {str(e)}")
+        print(traceback.format_exc())
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"자소서 수정 중 오류가 발생했습니다: {str(e)}"
+        )
