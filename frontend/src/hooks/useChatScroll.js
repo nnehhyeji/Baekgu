@@ -2,7 +2,16 @@
 import { useState, useRef, useLayoutEffect, useEffect, useCallback } from 'react';
 
 // 커스텀 훅: 채팅 스크롤 로직 분리
-export const useChatScroll = ({ messages, activeRoom, onLoadOlderMessages, currentUserId, unreadDividerRef, messagesEndRef, onReadUpdate }) => {
+export const useChatScroll = ({
+    messages,
+    activeRoom,
+    onLoadOlderMessages,
+    currentUserId,
+    unreadDividerRef,
+    messagesEndRef,
+    onReadUpdate,
+    hasUnread, // 최초 진입 시 읽지 않은 메시지가 있는지 여부 (firstUnreadMessageId 기반)
+}) => {
     const scrollContainerRef = useRef(null);
     const [isLoadingOld, setIsLoadingOld] = useState(false);
     const [hasMore, setHasMore] = useState(true);
@@ -10,7 +19,6 @@ export const useChatScroll = ({ messages, activeRoom, onLoadOlderMessages, curre
     const isAtBottomRef = useRef(true);
     const isInitializedRef = useRef(false);
     const currentRoomIdRef = useRef(null);
-    const [isDividerVisible, setIsDividerVisible] = useState(true);
 
     const scrollToBottom = useCallback(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -58,25 +66,6 @@ export const useChatScroll = ({ messages, activeRoom, onLoadOlderMessages, curre
         }
     }, [messages, isLoadingOld]);
 
-    useEffect(() => {
-        const observerTarget = unreadDividerRef.current;
-        if (!observerTarget || !isDividerVisible) return;
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting && entry.boundingClientRect.top < 0) {
-                    setIsDividerVisible(false);
-                }
-            });
-        }, {
-            root: scrollContainerRef.current,
-            threshold: 0
-        });
-
-        observer.observe(observerTarget);
-        return () => observer.disconnect();
-    }, [isDividerVisible, messages, unreadDividerRef]);
-
     // 1. 방 변경 초기화 (useEffect 분리)
     useEffect(() => {
         const roomId = activeRoom?.chatRoomId;
@@ -86,7 +75,6 @@ export const useChatScroll = ({ messages, activeRoom, onLoadOlderMessages, curre
             setIsLoadingOld(false);
             setHasMore(true);
             isAtBottomRef.current = true;
-            setIsDividerVisible(true);
         }
     }, [activeRoom?.chatRoomId]);
 
@@ -96,27 +84,25 @@ export const useChatScroll = ({ messages, activeRoom, onLoadOlderMessages, curre
 
         // 초기 진입 (Initial Load)
         if (!isInitializedRef.current) {
-            const hasUnread = activeRoom?.unreadCount > 0;
+            const hasInitialUnread = !!hasUnread;
 
             let isActionTaken = false;
 
-            if (hasUnread) {
+            if (hasInitialUnread) {
                 if (unreadDividerRef.current) {
                     try {
                         unreadDividerRef.current.scrollIntoView({ block: 'center', behavior: 'auto' });
                         isActionTaken = true;
                         isAtBottomRef.current = false;
-                    } catch (e) { }
+                    } catch (e) { /* no-op */ }
                 } else {
                     isActionTaken = true;
                     isAtBottomRef.current = false;
                 }
-            } else {
-                if (messagesEndRef.current) {
-                    messagesEndRef.current.scrollIntoView({ behavior: 'auto' });
-                    isActionTaken = true;
-                    isAtBottomRef.current = true;
-                }
+            } else if (messagesEndRef.current) {
+                messagesEndRef.current.scrollIntoView({ behavior: 'auto' });
+                isActionTaken = true;
+                isAtBottomRef.current = true;
             }
 
             if (isActionTaken) {
@@ -124,18 +110,16 @@ export const useChatScroll = ({ messages, activeRoom, onLoadOlderMessages, curre
             }
         }
         // 일반 업데이트 (New Message)
-        else {
-            if (!isLoadingOld) {
-                const lastMsg = messages[messages.length - 1];
-                const isMyMessage = lastMsg && String(lastMsg.senderId) === String(currentUserId);
-                const wasAtBottom = isAtBottomRef.current;
+        else if (!isLoadingOld) {
+            const lastMsg = messages[messages.length - 1];
+            const isMyMessage = lastMsg && String(lastMsg.senderId) === String(currentUserId);
+            const wasAtBottom = isAtBottomRef.current;
 
-                if (isMyMessage || wasAtBottom) {
-                    scrollToBottom();
-                }
+            if (isMyMessage || wasAtBottom) {
+                scrollToBottom();
             }
         }
-    }, [messages, activeRoom?.unreadCount, currentUserId, unreadDividerRef, messagesEndRef, isLoadingOld, scrollToBottom]);
+    }, [messages, hasUnread, currentUserId, unreadDividerRef, messagesEndRef, isLoadingOld, scrollToBottom]);
 
     // 3. Cleanup (Encapsulated)
     useEffect(() => {
@@ -151,7 +135,6 @@ export const useChatScroll = ({ messages, activeRoom, onLoadOlderMessages, curre
         handleScroll,
         isLoadingOld,
         hasMore,
-        isDividerVisible,
         scrollToBottom
     };
 };
