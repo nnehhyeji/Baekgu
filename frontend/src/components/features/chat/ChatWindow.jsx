@@ -3,7 +3,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import { formatMessageTime } from '../../../utils/dateUtils';
 import { useChatScroll } from '../../../hooks/useChatScroll';
 
-const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeaveRoom, firstUnreadMessageId, onReadUpdate, onLoadOlderMessages }) => {
+const ChatWindow = ({
+    activeRoom,
+    messages,
+    currentUserId,
+    onSendMessage,
+    onLeaveRoom,
+    firstUnreadMessageId,
+    onReadUpdate,
+    onLoadOlderMessages,
+}) => {
     const [inputText, setInputText] = useState('');
     const messagesEndRef = useRef(null);
     const textareaRef = useRef(null);
@@ -15,8 +24,7 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
         handleScroll,
         isLoadingOld,
         hasMore,
-        isDividerVisible,
-        scrollToBottom
+        scrollToBottom,
     } = useChatScroll({
         messages,
         activeRoom,
@@ -24,7 +32,8 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
         currentUserId,
         unreadDividerRef,
         messagesEndRef,
-        onReadUpdate // Hook 내부로 전달하여 캡슐화
+        onReadUpdate, // Hook 내부로 전달하여 캡슐화
+        hasUnread: !!firstUnreadMessageId, // '여기까지 읽음' 기준 메시지가 존재하면 읽지 않은 메시지 존재
     });
 
     const handleSend = () => {
@@ -62,12 +71,7 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
     const jobPosting = activeRoom.jobPostingDto || {};
 
     const dividerStyle = {
-        transition: 'opacity 0.5s ease-out, height 0.5s ease-out, margin 0.5s ease-out',
-        opacity: isDividerVisible ? 1 : 0,
-        height: isDividerVisible ? 'auto' : 0,
-        margin: isDividerVisible ? '1.5rem 0' : 0,
-        overflow: 'hidden',
-        pointerEvents: isDividerVisible ? 'auto' : 'none'
+        margin: '1.5rem 0',
     };
 
     return (
@@ -124,7 +128,7 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
                             {showDivider && (
                                 <div ref={unreadDividerRef} style={dividerStyle} className="flex items-center justify-center animate-fade-in-up">
                                     <div className="h-[1px] bg-red-200 w-full max-w-[80px]"></div>
-                                    <span className="mx-3 text-xs font-medium text-red-500 bg-red-50 px-3 py-1.5 rounded-full border border-red-100 shadow-sm">
+                                    <span className="mx-3 text-xs font-medium text-black bg-red-50 px-3 py-1.5 rounded-full border border-red-100 shadow-sm">
                                         여기까지 읽으셨습니다
                                     </span>
                                     <div className="h-[1px] bg-red-200 w-full max-w-[80px]"></div>
