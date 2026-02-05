@@ -16,15 +16,13 @@ import java.util.Base64;
 @Transactional
 @RequiredArgsConstructor
 public class PaymentServiceImpl implements PaymentService {
-//    toss:
-//    secret-key: test_sk_0RnYX2w5327yOENOZkqlVNeyqApQ
-//    confirm-url: https://api.tosspayments.com/v1/payments/confirm
 
-//    @Value("${toss.secret-key}")
-//    private final String secretKey;
-//
-//    @Value("${toss.confirm-url}")
-//    private final String confirmUrl;
+
+    @Value("${toss.secret-key}")
+    private String secretKey;
+
+    @Value("${toss.confirm-url}")
+    private String confirmUrl;
 
     private final PaymentRepository paymentRepository;
     private final UserCreditRepository userCreditRepository;

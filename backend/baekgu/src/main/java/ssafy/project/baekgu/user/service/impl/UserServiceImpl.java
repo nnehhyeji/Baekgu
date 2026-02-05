@@ -19,6 +19,8 @@ import ssafy.project.baekgu.coverLetter.repository.CoverLetterRepository;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
 import ssafy.project.baekgu.job.repository.JobBookmarkFolderRepository;
 import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
+import ssafy.project.baekgu.payment.entity.UserCredit;
+import ssafy.project.baekgu.payment.repository.UserCreditRepository;
 import ssafy.project.baekgu.user.dto.request.*;
 import ssafy.project.baekgu.user.dto.response.*;
 import ssafy.project.baekgu.user.entity.SocialAccount;
@@ -49,6 +51,7 @@ public class UserServiceImpl implements UserService {
     private final CoverLetterRepository coverLetterRepository;
     private final CustomUserReportRepository customUserReportRepository;
     private final BlackListUserRepository blackListUserRepository;
+    private final UserCreditRepository userCreditRepository;
 
     private final StringRedisTemplate redisTemplate;
     private final JavaMailSender mailSender;
@@ -61,7 +64,7 @@ public class UserServiceImpl implements UserService {
         String email = signupRequestDto.getEmail();
         String isVerified = redisTemplate.opsForValue().get(VERIFIED_PREFIX + email);
 
-        if(blackListUserRepository.existsByEmail(signupRequestDto.getEmail())){
+        if (blackListUserRepository.existsByEmail(signupRequestDto.getEmail())) {
             throw new CustomException("해당 이메일은 차단된 사용자 이메일입니다.", ErrorCode.FORBIDDEN);
         }
 
@@ -83,11 +86,16 @@ public class UserServiceImpl implements UserService {
                 .email(signupRequestDto.getEmail())
                 .password(encodedPassword)
                 .nickname(signupRequestDto.getNickname())
-                .userRole(UserRole.USER); // 기본 유저 권한  USER
-
+                .userRole(UserRole.USER);
 
         User user = userBuilder.build();
         userRepository.save(user);
+
+        UserCredit userCredit = UserCredit.builder()
+                .user(user)
+                .remainingCount(3L)
+                .build();
+        userCreditRepository.save(userCredit);
 
         jobBookmarkFolderRepository.save(JobBookmarkFolder.builder() // 기본 이름 북마크 폴더 생성
                 .user(user)
