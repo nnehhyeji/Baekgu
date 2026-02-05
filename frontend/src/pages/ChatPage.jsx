@@ -108,27 +108,46 @@ const ChatPage = () => {
         subscribe('/user/queue/chat-rooms', (message) => {
             try {
                 const payload = JSON.parse(message.body);
+
                 setRooms(prevRooms => {
                     const targetId = Number(payload.chatRoomId);
-                    const existingIndex = prevRooms.findIndex(r => Number(r.chatRoomId || r.id) === targetId);
+                    const existingIndex = prevRooms.findIndex(
+                        r => Number(r.chatRoomId || r.id) === targetId
+                    );
 
                     if (existingIndex === -1) {
-                        // [Fix] setState 내부에서 사이드 이펙트(loadRooms) 호출 금지 -> 무한 루프 원인 가능성
-                        // 방이 없으면 무시하거나 다른 방법으로 처리해야 함. 현재는 무시.
+                        // 해당 방이 현재 목록에 없으면 무시 (필요 시 전체 재조회로 보완)
                         return prevRooms;
                     }
 
                     const isCurrentRoom = (targetId === Number(activeRoomRef.current));
                     const newUnread = isCurrentRoom ? 0 : Number(payload.unreadCount);
 
+                    const isMessageEvent = payload.memberCount !== null && payload.memberCount !== undefined;
+
+                    // ✅ 읽음 처리 이벤트(단순 unreadCount 변경): 정렬 유지
+                    if (!isMessageEvent) {
+                        const updatedRoom = {
+                            ...prevRooms[existingIndex],
+                            unreadCount: newUnread,
+                        };
+                        const next = [...prevRooms];
+                        next[existingIndex] = updatedRoom;
+                        return next;
+                    }
+
+                    // ✅ 메시지 전송/수신 이벤트: 마지막 메시지 정보 갱신 + 해당 방을 상단으로 이동
+                    const prevRoom = prevRooms[existingIndex];
                     const updatedRoom = {
-                        ...prevRooms[existingIndex],
+                        ...prevRoom,
                         lastMessageDto: {
+                            messageId: payload.lastMessageId ?? prevRoom?.lastMessageDto?.messageId,
                             content: payload.content,
-                            createAt: payload.createdAt
+                            createAt: payload.createdAt,
                         },
                         unreadCount: newUnread,
                     };
+
                     const otherRooms = prevRooms.filter((_, idx) => idx !== existingIndex);
                     return [updatedRoom, ...otherRooms];
                 });
@@ -263,8 +282,12 @@ const ChatPage = () => {
         setFirstUnreadMessageId(null); // 초기화
 
         try {
-            // 1. Load latest messages
-            const res = await getChatMessages(apiTargetId);
+            // 1. Load latest messages with dynamic size
+            const unread = targetRoom?.unreadCount || 0;
+            const fetchSize = unread > 40 ? Math.min(unread + 5, 100) : 40;
+            console.log(`[Chat] Dynamic Fetch: unread=${unread}, size=${fetchSize}`);
+
+            const res = await getChatMessages(apiTargetId, { size: fetchSize });
             let initialMessages = parseMessageResponse(res);
 
             if (String(activeRoomRef.current) !== String(roomId)) return;
@@ -274,19 +297,20 @@ const ChatPage = () => {
                 initialMessages.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
 
                 // 2. Unread Snapshot Logic
-                const unread = targetRoom?.unreadCount || 0;
                 if (unread > 0) {
-                    // e.g. 10 msgs, 2 unread. Unread are index 8, 9.
-                    // First unread is at length - unread.
-                    // If unread > length, then all loaded are unread.
                     let firstUnreadIndex = initialMessages.length - unread;
+                    // 안 읽은 게 로딩된 것보다 더 많으면 맨 위 메시지를 기준으로 잡음
                     if (firstUnreadIndex < 0) firstUnreadIndex = 0;
                     
                     const firstMsg = initialMessages[firstUnreadIndex];
                     if (firstMsg) {
                          setFirstUnreadMessageId(firstMsg.chatMessageId);
-                         console.log(`[Chat] Unread Snapshot: ${unread}, First Unread Msg ID: ${firstMsg.chatMessageId}`);
+                         console.log(`[Chat] Unread Snapshot: ${unread}, First Unread Msg ID: ${firstMsg.chatMessageId}, Index: ${firstUnreadIndex}`);
                     }
+                } else if (unread === 0 && initialMessages.length > 0) {
+                     // unread가 0이어도 마지막 메시지 읽음 처리를 확실히 하기 위해 로직상 추가 가능하지만
+                     // 구분선은 안 보임
+                     setFirstUnreadMessageId(null);
                 }
 
                 const history = initialMessages.map(msg => ({

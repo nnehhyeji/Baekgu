@@ -104,8 +104,7 @@ const JobDetailModal = ({ job, onClose }) => {
 
 
     const handleSiteClick = () => {
-        // 백엔드 DTO 확인 결과 필드명: careerSiteUrl
-        const url = job.careerSiteUrl;
+        const url = detailJob?.careerSiteUrl;
         if (url && url !== 'null' && url !== 'undefined') {
             window.open(url, '_blank', 'noopener,noreferrer');
         } else {

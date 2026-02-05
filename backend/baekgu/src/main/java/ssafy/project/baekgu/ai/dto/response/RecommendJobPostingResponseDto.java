@@ -16,7 +16,8 @@ public record RecommendJobPostingResponseDto(
         EmploymentType employmentType,
         LocalDateTime employmentStartDate,
         LocalDateTime employmentEndDate,
-        Boolean isBookmarked
+        Boolean isBookmarked,
+        Long viewCount
 ) {
     // 추천 로직이 작동했을 때 (RecommendationReason 엔티티 기반)
     public static RecommendJobPostingResponseDto of(RecommendationReason reason, boolean isBookmarked) {
@@ -31,6 +32,7 @@ public record RecommendJobPostingResponseDto(
                 .employmentStartDate(job.getEmploymentStartDate())
                 .employmentEndDate(job.getEmploymentEndDate())
                 .isBookmarked(isBookmarked)
+                .viewCount(job.getViewCount())
                 .build();
     }
 
@@ -46,6 +48,7 @@ public record RecommendJobPostingResponseDto(
                 .employmentStartDate(job.getEmploymentStartDate())
                 .employmentEndDate(job.getEmploymentEndDate())
                 .isBookmarked(isBookmarked)
+                .viewCount(job.getViewCount())
                 .build();
     }
 }

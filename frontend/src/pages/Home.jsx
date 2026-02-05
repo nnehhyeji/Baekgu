@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import JobCard from '../components/features/jobs/JobCard';
+import JobDetailModal from '../components/features/jobs/JobDetailModal';
 import jobDetailImg from '../assets/job_detail_example.png';
 import { getRecommendedJobs } from '../api/aiApi';
 import { searchJobPostings } from '../api/jobApi';
@@ -53,7 +54,10 @@ const DeadlineCard = ({ job, onClick }) => {
             className="w-full h-[180px] bg-white rounded-[10px] flex flex-col items-center justify-center p-4 cursor-pointer hover:shadow-lg transition-shadow"
         >
             {/* D-Day / Timer Badge */}
-            <div className="mb-4 px-4 py-1 rounded-full bg-[#FF6E70] text-[#FFF4F4] font-noto font-medium text-[16px]">
+            <div className={`mb-4 px-4 py-1 rounded-full font-noto font-medium text-[16px] ${isUrgent
+                    ? 'bg-[#FF6E70] text-[#FFF4F4]'
+                    : 'bg-[#FF6E70] text-[#FFF4F4]' // 요청대로 항상 이 색상 유지
+                }`}>
                 {timeLeft}
             </div>
 
@@ -70,19 +74,19 @@ const DeadlineCard = ({ job, onClick }) => {
 
 const Home = () => {
     const [isRefreshing, setIsRefreshing] = useState(false);
-    // Add state for matchedJobs and deadlineJobs
     const [matchedJobs, setMatchedJobs] = useState([]);
     const [deadlineJobs, setDeadlineJobs] = useState([]);
-    const navigate = useNavigate(); // Assuming navigate is used later
+    const [selectedJob, setSelectedJob] = useState(null);
+    const navigate = useNavigate();
 
     const fetchDeadlineJobs = async () => {
         try {
-            // 마감일이 있는 공고를 가져오기 위해 일반 검색 활용
-            // 정렬 기준: 조회수(viewCount) 내림차순
-            // excludeEndDate: true (마감된 것 제외)
+            // [인기 공고를 지원할 마지막 기회 !]
+            // 채용 공고 목록 API 연결
+            // 타임아웃 방지를 위해 size를 적절히 조절(60)하고, 백엔드 정렬 대신 프론트엔드 정렬 사용
             const response = await searchJobPostings({
                 excludeEndDate: true,
-                size: 100
+                size: 60
             });
 
             let jobsData = [];
@@ -92,15 +96,14 @@ const Home = () => {
                 jobsData = response;
             }
 
-            // endDate가 유효하고 현재 시간보다 뒤인 것 필터
+            // 마감일이 지나지 않은 공고만 필터링
             const now = new Date();
             const validJobs = jobsData.filter(job => {
                 if (!job.endDate) return false;
-                const end = new Date(job.endDate);
-                return end > now;
+                return new Date(job.endDate) > now;
             });
 
-            // 인기순(조회수) 내림차순 정렬 (동점 시 마감 임박순)
+            // 정렬: 조회수 내림차순 -> 마감임박 오름차순
             validJobs.sort((a, b) => {
                 const viewA = a.viewCount || 0;
                 const viewB = b.viewCount || 0;
@@ -108,9 +111,7 @@ const Home = () => {
                 return new Date(a.endDate) - new Date(b.endDate);
             });
 
-            // 상위 10개만
             setDeadlineJobs(validJobs.slice(0, 10));
-
         } catch (error) {
             console.error("Failed to fetch deadline jobs:", error);
         }
@@ -120,33 +121,43 @@ const Home = () => {
         if (isRefreshing) return;
         setIsRefreshing(true);
         await fetchDeadlineJobs();
-        // 너무 빨리 끝나면 갱신된 느낌이 안 나므로 약간의 지연 추가
         setTimeout(() => setIsRefreshing(false), 500);
     };
 
     useEffect(() => {
         const fetchMatchedJobs = async () => {
             try {
-                // 1. 추천 공고 시도 (로그인 + 분석된 유저)
+                // [추천 채용 공고 !]
+                // 1. 로그인 + 깃 연결 + 분석 완료 사용자:
+                //    분석 리포트의 추천 API(getRecommendedJobs)와 동일한 결과를 가져옵니다.
                 let data = null;
+
                 try {
                     const response = await getRecommendedJobs();
-                    // ... (기존 로직 동일) ...
-                    const jobsData = response?.data?.jobPostings || response?.data;
+                    // 응답 데이터 구조 유연하게 처리
+                    const jobsData = response?.data?.jobPostings || response?.data || response;
+
                     if (Array.isArray(jobsData) && jobsData.length > 0) {
                         data = jobsData;
                     }
-                } catch (e) { }
+                } catch (e) {
+                    // 2. 비로그인 / 깃 미연결 / 분석 리포트 없음:
+                    //    위 API 호출이 실패하거나(401/404), 권한이 없으므로 아래 폴백 로직으로 이동합니다.
+                    console.log("맞춤 공고 조회가 불가능하여 일반 공고로 대체합니다.");
+                }
 
-                // 2. 데이터가 없으면 일반 공고 조회
+                // 3. 일반 공고 (Fallback):
+                //    위 조건에 해당하지 않는 모든 사용자에게는 최근 채용 공고를 대신 보여줍니다.
                 if (!data) {
-                    const response = await searchJobPostings({ excludeEndDate: true });
-                    if (response && response.jobPostingResponseDtos) {
-                        data = response.jobPostingResponseDtos;
+                    const fallbackResponse = await searchJobPostings({ excludeEndDate: true, size: 4 });
+                    if (fallbackResponse && fallbackResponse.jobPostingResponseDtos) {
+                        data = fallbackResponse.jobPostingResponseDtos;
+                    } else if (Array.isArray(fallbackResponse)) {
+                        data = fallbackResponse;
                     }
                 }
 
-                if (data) {
+                if (Array.isArray(data)) {
                     const mappedJobs = data.slice(0, 4).map(job => ({
                         id: job.jobPostingId || job.postingId,
                         company: job.companyName,
@@ -156,7 +167,8 @@ const Home = () => {
                             convertCompanyType(job.companyType),
                             convertCareerType(job.careerType)
                         ].filter(Boolean),
-                        ...job
+                        ...job,
+                        viewCount: job.viewCount
                     }));
                     setMatchedJobs(mappedJobs);
                 }
@@ -167,7 +179,7 @@ const Home = () => {
         };
 
         fetchMatchedJobs();
-        fetchDeadlineJobs(); // Call deadline fetch as well
+        fetchDeadlineJobs();
     }, []);
 
     return (
@@ -175,7 +187,6 @@ const Home = () => {
 
             {/* ====== Section 1: Main Visual ====== */}
             <section className="w-full bg-black min-h-[1100px] flex flex-col items-center relative overflow-visible z-30">
-                {/* ... Section 1 Content ... */}
                 <div className="w-full max-w-[1440px] h-[1100px] relative mx-auto scale-[0.9] origin-top -translate-y-[80px] z-20">
 
                     {/* NEW ERA OF */}
@@ -218,7 +229,7 @@ const Home = () => {
             </section>
 
             {/* ====== Section 2: Service Info & Recommendations ====== */}
-            <div className="w-full min-h-screen relative flex flex-col justify-start py-20 bg-black pt-[350px]"> {/* 상단 여백 조절 */}
+            <div className="w-full min-h-screen relative flex flex-col justify-start py-20 bg-black pt-[350px]">
                 <div className="max-w-[1440px] w-full mx-auto px-8 relative scale-[0.9] origin-top">
 
                     {/* Top Area: Text + Developer Box */}
@@ -235,7 +246,6 @@ const Home = () => {
 
                         {/* Right: DEVELoOPER Typography */}
                         <div className="relative w-[482px] h-[415px] mt-10 lg:mt-0 lg:ml-auto hidden lg:block">
-                            {/* ... Boxes ... */}
                             {/* Box 1: DEV- */}
                             <div className="absolute top-0 right-0 w-[341px] h-[138px] bg-white flex items-center justify-center">
                                 <span className="font-pixelify font-normal text-[130px] leading-none tracking-[0.04em] text-black pt-2">
@@ -297,7 +307,7 @@ const Home = () => {
                                     <JobCard
                                         key={job.id}
                                         job={job}
-                                        onClick={() => navigate(`/job-postings?jobId=${job.id}`)}
+                                        onClick={() => setSelectedJob(job)}
                                     />
                                 ))}
                             </div>
@@ -344,7 +354,7 @@ const Home = () => {
                                 <DeadlineCard
                                     key={job.postingId || index}
                                     job={job}
-                                    onClick={() => navigate(`/job-postings?jobId=${job.postingId}`)}
+                                    onClick={() => setSelectedJob(job)}
                                 />
                             ))
                         ) : (
@@ -356,6 +366,13 @@ const Home = () => {
                 </div>
             </div>
 
+            {/* Job Detail Modal */}
+            {selectedJob && (
+                <JobDetailModal
+                    job={selectedJob}
+                    onClose={() => setSelectedJob(null)}
+                />
+            )}
         </div >
     );
 };
