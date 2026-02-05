@@ -54,3 +54,16 @@ export const confirmPayment = async (paymentConfirmRequestDto) => {
         throw error;
     }
 };
+
+/**
+ * 프로모션 코드 적용 API
+ */
+export const applyPromotionCode = async (promotionCode) => {
+    try {
+        const response = await api.post(`${API_BASE_URL}/payments/promotions`, { promotionCode });
+        return response.data;
+    } catch (error) {
+        console.error("[applyPromotionCode Failed]:", error.response?.data || error.message);
+        throw error;
+    }
+};
