@@ -5,7 +5,7 @@ import asyncio
 from fastapi import HTTPException
 from openai import AsyncOpenAI
 from sqlalchemy.orm import Session, joinedload
-from app.models import JobPosting, SingleAnalysis, CoverLetterQuestion
+from app.models import JobPosting, SingleAnalysis, CoverLetterQuestion, JobPostingOCR
 from app.services.coverletter.ai_utills import to_compact_text
 
 def get_client() -> AsyncOpenAI:
@@ -66,6 +66,7 @@ def build_revision_prompt(
     user_ctx: dict,
     content: str,
     user_input_text: str,
+    job_info_ctx: str
 ) -> str:
 
     return f"""
@@ -106,6 +107,8 @@ def build_revision_prompt(
 {user_ctx}
 [직무]
 {job_role}
+[직무 상세]
+{job_info_ctx}
 """.strip()
 
 # 자소서 수정 함수
@@ -178,6 +181,17 @@ async def revise_coverletter(
 3. 핵심 기능 상세 구현 내용
 {features_context}
     """.strip()),max_chars=9000)
+
+    ocr_result = db.query(JobPostingOCR).filter(
+        JobPostingOCR.job_posting_id == posting_id
+    ).first()
+
+    # job_info가 존재하면 compact_text로 변환, 없으면 빈 값 처리
+    if ocr_result and ocr_result.job_info:
+        # 리스트 형태의 job_info를 사람이 읽기 좋은 텍스트나 JSON 문자열로 압축
+        job_info_ctx = to_compact_text(ocr_result.job_info, max_chars=2000)
+    else:
+        job_info_ctx = "상세 직무 정보 없음"
     # 2. 프롬프트 구성
     prompt = build_revision_prompt(
         company=company_name,
@@ -188,6 +202,7 @@ async def revise_coverletter(
         user_ctx=user_ctx,
         content=content,
         user_input_text=user_input_text,
+        job_info_ctx=job_info_ctx
     ) 
 
     # 3. LLM 호출
