@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.*;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.payment.dto.request.PaymentConfirmRequestDto;
+import ssafy.project.baekgu.payment.dto.request.PaymentReadyRequestDto;
+import ssafy.project.baekgu.payment.dto.response.PaymentReadyResponseDto;
 import ssafy.project.baekgu.payment.service.PaymentService;
 
 @RestController
@@ -15,6 +17,17 @@ import ssafy.project.baekgu.payment.service.PaymentService;
 public class PaymentController {
 
     private final PaymentService paymentService;
+
+    @PostMapping("/ready")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse readyPayment(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @RequestBody PaymentReadyRequestDto paymentReadyRequestDto
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        PaymentReadyResponseDto paymentReadyResponseDto = paymentService.readyPayment(userId, paymentReadyRequestDto);
+        return SuccessResponse.success("결제가 성공적으로 처리되었습니다.", paymentReadyResponseDto);
+    }
 
     @PostMapping("/confirm")
     @ResponseStatus(HttpStatus.OK)
