@@ -3,6 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 
+const steps = [
+    { element: '.guide-date', popover: { title: '가이드 시작', description: '리포트가 생성된 날짜로 제목이 생성됩니다. \n 레포트 이름은 목록에서 수정 가능합니다.', side: "bottom", align: 'start' } },
+    { element: '.guide-repo-select', popover: { title: '레포지토리 전환', description: '분석된 레포지토리를 전환하여 볼 수 있습니다.', side: "bottom", align: 'start' } },
+    { element: '.guide-profile', popover: { title: '프로필 요약', description: '전체 레포지토리를 종합한 프로필 요약입니다.', side: "right", align: 'start' } },
+    { element: '.guide-summary', popover: { title: '한줄 요약', description: '선택된 레포지토리의 한줄 요약입니다.', side: "left", align: 'start' } },
+    { element: '.guide-techstack', popover: { title: '기술 스택', description: '선택된 레포지토리의 기술 스택입니다.', side: "left", align: 'start' } },
+    { element: '.guide-features', popover: { title: '핵심 기능', description: 'AI가 분석한 핵심 기능과 구현 방법입니다.', side: "top", align: 'start' } },
+    { element: '.guide-collaboration', popover: { title: '협업 스타일', description: '커밋 패턴을 분석한 협업 스타일입니다.', side: "top", align: 'start' } },
+    { element: '.guide-improvement', popover: { title: '개선 방향', description: '더 나은 개발자가 되기 위한 AI의 제언입니다.', side: "top", align: 'start' } },
+    { element: '.guide-jobs', popover: { title: '채용 추천', description: '역량에 맞는 채용 공고 추천입니다. \n더보기를 클릭하면 더 많은 공고를 볼 수 있습니다.', side: "right", align: 'start' } }
+];
+
 const AiAnalysisGuidePage = () => {
     const navigate = useNavigate();
 
@@ -14,17 +26,7 @@ const AiAnalysisGuidePage = () => {
             nextBtnText: '다음',
             prevBtnText: '이전',
             doneBtnText: '완료',
-            steps: [
-                { element: '.guide-date', popover: { title: '가이드 시작', description: '리포트가 생성된 날짜로 제목이 생성됩니다. \n 레포트 이름은 목록에서 수정 가능합니다.', side: "bottom", align: 'start' } },
-                { element: '.guide-repo-select', popover: { title: '레포지토리 전환', description: '분석된 레포지토리를 전환하여 볼 수 있습니다.', side: "bottom", align: 'start' } },
-                { element: '.guide-profile', popover: { title: '프로필 요약', description: '전체 레포지토리를 종합한 프로필 요약입니다.', side: "right", align: 'start' } },
-                { element: '.guide-summary', popover: { title: '한줄 요약', description: '선택된 레포지토리의 한줄 요약입니다.', side: "left", align: 'start' } },
-                { element: '.guide-techstack', popover: { title: '기술 스택', description: '선택된 레포지토리의 기술 스택입니다.', side: "left", align: 'start' } },
-                { element: '.guide-features', popover: { title: '핵심 기능', description: 'AI가 분석한 핵심 기능과 구현 방법입니다.', side: "top", align: 'start' } },
-                { element: '.guide-collaboration', popover: { title: '협업 스타일', description: '커밋 패턴을 분석한 협업 스타일입니다.', side: "top", align: 'start' } },
-                { element: '.guide-improvement', popover: { title: '개선 방향', description: '더 나은 개발자가 되기 위한 AI의 제언입니다.', side: "top", align: 'start' } },
-                { element: '.guide-jobs', popover: { title: '채용 추천', description: '역량에 맞는 채용 공고 추천입니다. \n더보기를 클릭하면 더 많은 공고를 볼 수 있습니다.', side: "right", align: 'start' } }
-            ],
+            steps: steps,
             onDestroyed: () => {
                 navigate('/ai-reports');
             }
@@ -32,40 +34,40 @@ const AiAnalysisGuidePage = () => {
 
         driverObj.drive();
 
+        const handleKeyDown = (e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                driverObj.moveNext();
+            }
+            if (e.key === 'Escape') {
+                driverObj.destroy();
+                navigate('/ai-reports');
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+
         return () => {
             driverObj.destroy();
+            window.removeEventListener('keydown', handleKeyDown);
         };
     }, [navigate]);
 
-    const startTour = () => {
+    const startTour = (e) => {
+        if (e) e.stopPropagation();
         const driverObj = driver({
             showProgress: true,
             animate: true,
-            steps: [
-                { element: '.guide-date', popover: { title: '가이드 시작', description: '리포트가 생성된 날짜로 제목이 생성됩니다. \n 레포트 이름은 목록에서 수정 가능합니다.', side: "bottom", align: 'start' } },
-                // ... (이하 동일한 팝업 설정)
-            ]
+            nextBtnText: '다음',
+            prevBtnText: '이전',
+            doneBtnText: '완료',
+            steps: steps
         });
         driverObj.drive();
     };
 
     return (
         <div className="min-h-screen bg-black">
-            <Joyride
-                steps={steps}
-                run={run}
-                stepIndex={stepIndex}
-                continuous={true}
-                showProgress={true}
-                showSkipButton={true}
-                callback={handleJoyrideCallback}
-                disableOverlayClose={true}
-                locale={{ next: '다음', back: '이전', close: '닫기', last: '완료', skip: '건너뛰기' }}
-                styles={{
-                    options: { primaryColor: '#DBF06D', backgroundColor: '#000', textColor: '#FFF', zIndex: 10002 },
-                    buttonNext: { backgroundColor: '#DBF06D', color: '#000', borderRadius: '4px', fontSize: '14px', fontWeight: 'bold' },
-                }}
-            />
 
             <div className="max-w-[1000px] mx-auto px-5 py-8">
                 <div className="flex items-center justify-between mb-6">
