@@ -680,7 +680,7 @@ const CoverLetterWrite = () => {
                         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                             <h3 className="font-bold text-base text-gray-900 mb-4">레포지토리 선택</h3>
                             <div className="flex gap-2 mb-4">
-                                <div className="flex-1 min-w-0">
+                                <div className="flex-1 min-w-0 w-full">
                                     <Dropdown
                                         title={selectedRepoName}
                                         options={analyzedRepos.map(r => r.name)}
