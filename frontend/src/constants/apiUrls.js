@@ -63,6 +63,10 @@ export const API_URLS = {
         DRAFT_CREATE: (clId, qId) => `cover-letters/${clId}/questions/${qId}/first`,
         REVISE: (clId, qId) => `cover-letters/${clId}/questions/${qId}/revise`,
     },
+    PAYMENTS: {
+        READY: 'payments/ready',
+        CONFIRM: 'payments/confirm',
+    },
 };
 
 // 웹소켓 URL: API_BASE_URL이 상대 경로일 경우 window.location.origin을 기준으로 설정
