@@ -11,8 +11,8 @@ const CoverLetterListItem = ({
     handleCardClick,
     handleStatusChange,
     handleDelete,
-    openDropdown,     // passed from parent to control exclusive open
-    onToggleDropdown  // function to toggle global dropdown state
+    openDropdown,
+    onToggleDropdown
 }) => {
     const statusMap = {
         'WRITING': '작성 중',
@@ -22,14 +22,13 @@ const CoverLetterListItem = ({
     };
     const currentStatusText = statusMap[item.status];
     const isEditing = editingId === item.id;
-    // Dropdown open states based on shared parent state
     const isStatusOpen = openDropdown === `item-${item.id}`;
     const isMenuOpen = openDropdown === `menu-${item.id}`;
 
     return (
         <div
             onClick={() => handleCardClick(item.id, item)}
-            className={`w-full bg-white border border-[#D9D9D9] h-[113px] px-8 flex items-center justify-between cursor-pointer hover:shadow-md transition-shadow relative ${isStatusOpen || isMenuOpen ? 'z-50' : 'z-10'}`}
+            className={`w-full bg-white border border-[#D9D9D9] h-[140px] px-10 flex items-center justify-between cursor-pointer hover:shadow-lg transition-all rounded-[15px] group relative ${isStatusOpen || isMenuOpen ? 'z-50' : 'z-10'}`}
         >
             {/* Left Content */}
             <div className="flex flex-col justify-center gap-1 flex-grow">
@@ -40,62 +39,71 @@ const CoverLetterListItem = ({
                             onClick={(e) => e.stopPropagation()}
                             className="flex items-center"
                         >
-                            <span className="font-['Wix_Madefor_Text'] font-bold text-[20px] leading-[25px] text-black whitespace-nowrap">
+                            <span className="font-wix font-bold text-[20px] leading-[25px] text-black whitespace-nowrap">
                                 {item.company} -
                             </span>
                             <input
                                 type="text"
                                 value={editValue}
                                 onChange={(e) => setEditValue(e.target.value)}
-                                className="font-['Wix_Madefor_Text'] font-bold text-[20px] leading-[25px] text-black border-b border-black ml-1 outline-none bg-transparent"
+                                className="font-wix font-bold text-[20px] leading-[25px] text-black border-b border-black ml-1 outline-none bg-transparent"
                                 autoFocus
-                                onBlur={() => {
-                                    // Optional: handle blur
-                                }}
                             />
                         </form>
                     ) : (
-                        <h3 className="font-['Wix_Madefor_Text'] font-bold text-[20px] leading-[25px] text-black">
+                        <h3 className="font-wix font-bold text-[20px] leading-[25px] text-black group-hover:text-primary transition-colors">
                             {item.company} - {item.title}
                         </h3>
                     )}
                 </div>
-                <p className="font-['Wix_Madefor_Text'] font-normal text-[14px] leading-[18px] text-[#838383]">
-                    {item.endDate ? `~ ${new Date(item.endDate).toLocaleDateString()}` : ''}
+                <p className="font-wix font-normal text-[14px] leading-[18px] text-[#A0A0A0]">
+                    마감일: {item.endDate ? new Date(item.endDate).toLocaleDateString() : '상시채용'}
                 </p>
             </div>
 
             {/* Right Content */}
-            <div className="flex items-center gap-4 flex-shrink-0">
-                <span className="font-['Wix_Madefor_Text'] font-normal text-[14px] leading-[18px] text-[#838383]">
+            <div className="flex items-center gap-8 flex-shrink-0">
+                {/* 마지막 수정 시간 */}
+                <span className="font-wix font-normal text-[14px] leading-[18px] text-[#838383]">
                     마지막 수정: {item.lastModified}
                 </span>
 
-                {/* Status Dropdown */}
-                <div onClick={(e) => e.stopPropagation()}>
-                    <Dropdown
-                        title={currentStatusText}
-                        name={`item-${item.id}`}
-                        options={['작성 중', '작성 완료', '합격', '불합격']}
-                        selectedValue={currentStatusText}
-                        isOpen={isStatusOpen}
-                        onToggle={onToggleDropdown}
-                        onSelect={(name, val) => {
-                            const reverseMap = {
-                                '작성 중': 'WRITING',
-                                '작성 완료': 'COMPLETED',
-                                '합격': 'PASSED',
-                                '불합격': 'FAILED'
-                            };
-                            handleStatusChange(null, item.id, reverseMap[val]);
-                        }}
-                    />
+                {/* Status Dropdown - Rectangle 10 Style */}
+                <div onClick={(e) => e.stopPropagation()} className="relative">
+                    <button
+                        onClick={() => onToggleDropdown(`item-${item.id}`)}
+                        className="w-[150px] h-[48px] bg-white border border-[#D6D6D6] rounded-[10px] flex items-center justify-center font-wix font-normal text-[20px] leading-[25px] text-black hover:bg-gray-50 transition-colors"
+                    >
+                        {currentStatusText}
+                    </button>
+
+                    {isStatusOpen && (
+                        <div className="absolute top-[54px] left-0 w-[150px] bg-white border border-[#D6D6D6] rounded-[10px] shadow-xl z-[100] overflow-hidden">
+                            {['작성 중', '작성 완료', '합격', '불합격'].map((opt) => (
+                                <button
+                                    key={opt}
+                                    className={`w-full h-[48px] px-4 text-left text-[16px] hover:bg-gray-50 transition-colors ${opt === currentStatusText ? 'bg-gray-50 font-bold' : ''}`}
+                                    onClick={() => {
+                                        const reverseMap = {
+                                            '작성 중': 'WRITING',
+                                            '작성 완료': 'COMPLETED',
+                                            '합격': 'PASSED',
+                                            '불합격': 'FAILED'
+                                        };
+                                        handleStatusChange(null, item.id, reverseMap[opt]);
+                                    }}
+                                >
+                                    {opt}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
-                {/* Context Menu (Three Dots) */}
+                {/* Context Menu */}
                 <div className="relative" onClick={(e) => e.stopPropagation()}>
                     <button
-                        className="p-1 rounded-full hover:bg-gray-100 text-gray-400"
+                        className="p-2 rounded-full hover:bg-gray-100 text-gray-300 group-hover:text-gray-500 transition-colors"
                         onClick={() => onToggleDropdown(`menu-${item.id}`)}
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -104,15 +112,15 @@ const CoverLetterListItem = ({
                     </button>
 
                     {isMenuOpen && (
-                        <div className="absolute left-full top-0 ml-2 w-32 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50 flex flex-col">
+                        <div className="absolute right-0 top-full mt-2 w-32 bg-white rounded-lg shadow-2xl border border-gray-100 py-2 z-50">
                             <button
-                                className="px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
                                 onClick={(e) => startEditing(e, item)}
                             >
                                 이름 수정
                             </button>
                             <button
-                                className="px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                                className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50"
                                 onClick={(e) => handleDelete(e, item.id)}
                             >
                                 삭제
