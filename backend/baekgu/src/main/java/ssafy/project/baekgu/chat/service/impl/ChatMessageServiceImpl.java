@@ -80,6 +80,9 @@ public class ChatMessageServiceImpl implements ChatMessageService  {
         // 4) 온라인 유저 화면 즉시 갱신용: 참여자들에게 "목록 이벤트" 발행 (/user/queue)
         //    - 온라인인 사람만 받음. 오프라인은 다음 목록조회 API로 정상화됨.
         List<ChatMember> participants = chatMemberRepository.findByChatRoom_IdAndIsParticipatedTrue(chatRoom.getId());
+        log.info("[WS] publish roomListEvent roomId={}, participants={}",
+            chatRoom.getId(), participants.size());
+
         long memberCount = participants.size();
 
         for (ChatMember cm : participants) {

@@ -29,6 +29,8 @@ import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
 import ssafy.project.baekgu.job.repository.JobBookmarkFolderRepository;
+import ssafy.project.baekgu.payment.entity.UserCredit;
+import ssafy.project.baekgu.payment.repository.UserCreditRepository;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
@@ -52,6 +54,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final SocialAccountRepository socialAccountRepository;
     private final JobBookmarkFolderRepository jobBookmarkFolderRepository;
+    private final UserCreditRepository userCreditRepository;
 
     private final RestTemplate restTemplate;
     private final RedisJwtService redisJwtService;
@@ -162,9 +165,12 @@ public class AuthServiceImpl implements AuthService {
         if (existingSocialAccount.isPresent()) {
             // 이미 연동된 유저로 로그인
             user = userRepository.findByEmail(githubEmail)
-                    .orElseGet(() -> registerNewUser(githubInfo));
+                    .orElse(null);
+//                    .orElseGet(() -> registerNewUser(githubInfo));
 
-            linkSocialAccount(user, githubInfo, githubAccessToken);
+            SocialAccount socialAccount = socialAccountRepository.findByUserId(user.getId()).
+                    orElseThrow();
+            socialAccount.updateAccessToken(githubAccessToken);
             user = existingSocialAccount.get().getUser();
         } else {
             // 2-2: 깃허브 이메일로 가입된 유저가 있는지 확인
@@ -276,6 +282,12 @@ public class AuthServiceImpl implements AuthService {
                 .user(savedUser)
                 .folderName("기본")
                 .build());
+
+        UserCredit userCredit = UserCredit.builder()
+                .remainingCount(3L)
+                .user(newUser)
+                .build();
+        userCreditRepository.save(userCredit);
 
         return userRepository.save(newUser);
     }
