@@ -230,13 +230,6 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
                             <span className="font-light">{team}</span>
                         </div>
                     )}
-                    {/* Default location if no team (as per design) - Optional logic */}
-                    {!team && (
-                        <div className="flex items-center gap-3 text-[16px] text-[#E1E1E1]">
-                            <MapPin size={20} className="shrink-0" />
-                            <span className="font-light">서울특별시</span>
-                        </div>
-                    )}
                     <div className="flex items-center gap-3 text-[16px] text-[#E1E1E1]">
                         <Calendar size={20} className="shrink-0" />
                         <span className="font-light">{formattedDate}</span>
