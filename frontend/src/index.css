@@ -56,3 +56,26 @@
 .font-monda {
     font-family: 'Monda', sans-serif;
 }
+/* Premium Scrollbar */
+.premium-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+.premium-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.premium-scrollbar::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 10px;
+}
+.premium-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #444;
+}
+
+/* Scrollbar Hide */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
