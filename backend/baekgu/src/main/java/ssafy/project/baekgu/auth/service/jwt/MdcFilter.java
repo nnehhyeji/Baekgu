@@ -19,10 +19,12 @@ public class MdcFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
+        String uri = request.getRequestURI();
         // 로그에 남길 컨텍스트 저장
-        MDC.put("request_uri", request.getRequestURI());
-        MDC.put("user_ip", request.getRemoteAddr());
-
+        if (uri != null && !uri.startsWith("/ws")) {
+            MDC.put("request_uri", uri);
+            MDC.put("user_ip", request.getRemoteAddr());
+        }
         try {
             filterChain.doFilter(request, response);
         } finally {
