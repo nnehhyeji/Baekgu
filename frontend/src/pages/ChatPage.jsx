@@ -108,27 +108,46 @@ const ChatPage = () => {
         subscribe('/user/queue/chat-rooms', (message) => {
             try {
                 const payload = JSON.parse(message.body);
+
                 setRooms(prevRooms => {
                     const targetId = Number(payload.chatRoomId);
-                    const existingIndex = prevRooms.findIndex(r => Number(r.chatRoomId || r.id) === targetId);
+                    const existingIndex = prevRooms.findIndex(
+                        r => Number(r.chatRoomId || r.id) === targetId
+                    );
 
                     if (existingIndex === -1) {
-                        // [Fix] setState 내부에서 사이드 이펙트(loadRooms) 호출 금지 -> 무한 루프 원인 가능성
-                        // 방이 없으면 무시하거나 다른 방법으로 처리해야 함. 현재는 무시.
+                        // 해당 방이 현재 목록에 없으면 무시 (필요 시 전체 재조회로 보완)
                         return prevRooms;
                     }
 
                     const isCurrentRoom = (targetId === Number(activeRoomRef.current));
                     const newUnread = isCurrentRoom ? 0 : Number(payload.unreadCount);
 
+                    const isMessageEvent = payload.memberCount !== null && payload.memberCount !== undefined;
+
+                    // ✅ 읽음 처리 이벤트(단순 unreadCount 변경): 정렬 유지
+                    if (!isMessageEvent) {
+                        const updatedRoom = {
+                            ...prevRooms[existingIndex],
+                            unreadCount: newUnread,
+                        };
+                        const next = [...prevRooms];
+                        next[existingIndex] = updatedRoom;
+                        return next;
+                    }
+
+                    // ✅ 메시지 전송/수신 이벤트: 마지막 메시지 정보 갱신 + 해당 방을 상단으로 이동
+                    const prevRoom = prevRooms[existingIndex];
                     const updatedRoom = {
-                        ...prevRooms[existingIndex],
+                        ...prevRoom,
                         lastMessageDto: {
+                            messageId: payload.lastMessageId ?? prevRoom?.lastMessageDto?.messageId,
                             content: payload.content,
-                            createAt: payload.createdAt
+                            createAt: payload.createdAt,
                         },
                         unreadCount: newUnread,
                     };
+
                     const otherRooms = prevRooms.filter((_, idx) => idx !== existingIndex);
                     return [updatedRoom, ...otherRooms];
                 });
