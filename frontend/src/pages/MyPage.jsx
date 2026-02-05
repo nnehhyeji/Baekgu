@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import Sidebar from '../components/features/mypage/Sidebar';
+import React, { useEffect, useState, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import ProfileSection from '../components/features/mypage/ProfileSection';
 import ActivityGraph from '../components/features/mypage/ActivityGraph';
 import StatsSection from '../components/features/mypage/StatsSection';
@@ -8,12 +8,15 @@ import BookmarkList from '../components/features/mypage/BookmarkList';
 import CreditChargeSection from '../components/features/mypage/CreditChargeSection';
 import { getMyPage } from '../api/userApi';
 import { getCoverLetters } from '../api/coverLetterApi';
-import { toast } from 'react-toastify';
+import { API_BASE_URL } from '../constants/apiUrls';
 
 const MyPage = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
     const [userData, setUserData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [resumeCount, setResumeCount] = useState(0);
+    const creditRef = useRef(null);
 
     const fetchMyPageData = async () => {
         try {
@@ -46,57 +49,119 @@ const MyPage = () => {
         resumeCount: resumeCount
     } : null;
 
+    // Navigation Menu Logic
+    const isGithubLinked = !!(userData && userData.githubUrl);
+
+    const menus = [
+        { name: "프로필", id: "profile-section", type: "scroll", style: "bg-white text-black w-[96px]" },
+        {
+            name: "소셜 계정 연동",
+            id: "social-link",
+            type: "action",
+            style: isGithubLinked
+                ? "bg-[#DBF06D] text-black w-[135px] font-bold"
+                : "bg-white text-black w-[135px] font-bold"
+        },
+        { name: "정보 수정", id: "edit-profile", type: "link", path: "/mypage/edit", style: "bg-white text-black w-[96px]" },
+        { name: "작성 중인 자기소개서", id: "resume-section", type: "scroll", style: "bg-white text-black w-[183px]" },
+        { name: "북마크한 채용공고", id: "bookmark-section", type: "scroll", style: "bg-white text-black w-[169px]" },
+        { name: "크레딧 충전", id: "credit-section", type: "action", style: "bg-white text-black w-[120px]" },
+    ];
+
+    const handleMenuClick = (menu) => {
+        if (menu.type === 'link') {
+            navigate(menu.path);
+        } else if (menu.type === 'action') {
+            if (menu.name === "소셜 계정 연동") {
+                if (userData && userData.githubUrl) {
+                    alert("이미 깃허브 계정과 연동되어 있습니다.");
+                    return;
+                }
+                const confirmLink = window.confirm("깃허브와 연동하시겠습니까?");
+                if (confirmLink) {
+                    localStorage.setItem('oauth_origin', '/mypage');
+                    const redirectUri = encodeURIComponent(`${window.location.origin}/login/callback`);
+                    window.location.href = `${API_BASE_URL}/auth/oauth/github?redirect_uri=${redirectUri}`;
+                }
+            } else if (menu.name === "크레딧 충전") {
+                creditRef.current?.openModal();
+            }
+        } else {
+            handleScrollTo(menu.id);
+        }
+    };
+
+    const handleScrollTo = (id) => {
+        const element = document.getElementById(id);
+        if (element) {
+            const headerOffset = 100;
+            const elementPosition = element.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: "smooth"
+            });
+        }
+    };
+
     if (loading) {
         return (
-            <div className="min-h-screen bg-white flex items-center justify-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+            <div className="min-h-screen bg-black flex items-center justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row gap-12">
-                {/* Left Sidebar - Fixed width on Desktop */}
-                <div className="w-full md:w-48 shrink-0">
-                    <Sidebar userData={userData} />
+        <div className="min-h-screen bg-black text-white">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-32 pb-12 flex flex-col gap-12">
+
+                {/* Top Section: Profile + Graph */}
+                <div id="profile-section" className="flex flex-col lg:flex-row items-center lg:items-start gap-12 lg:gap-20">
+                    {/* userData 전달, 프로필 업데이트 시 새로고침 함수 전달 */}
+                    <div className="shrink-0">
+                        <ProfileSection userData={userData} onProfileUpdate={fetchMyPageData} />
+                    </div>
+
+                    {/* Activity Graph */}
+                    <div className="flex-1 w-full lg:w-auto flex justify-center lg:justify-end">
+                        <ActivityGraph />
+                    </div>
                 </div>
 
-                {/* Main Content */}
-                <div className="flex-1 flex flex-col gap-12 max-w-5xl">
-                    {/* Top Section: Profile + Graph */}
-                    <div id="profile-section" className="flex flex-col lg:flex-row items-start gap-12 lg:gap-20">
-                        {/* userData 전달, 프로필 업데이트 시 새로고침 함수 전달 */}
-                        <ProfileSection userData={userData} onProfileUpdate={fetchMyPageData} />
+                {/* Navigation Buttons Row */}
+                <div className="flex flex-wrap justify-center gap-4 mb-8">
+                    {menus.map((menu, index) => (
+                        <button
+                            key={index}
+                            onClick={() => handleMenuClick(menu)}
+                            className={`${menu.style} font-bold h-[30px] rounded-[7px] flex items-center justify-center text-[17px] hover:opacity-90 transition-opacity shadow-md`}
+                        >
+                            {menu.name}
+                        </button>
+                    ))}
+                </div>
 
-                        {/* 
-                            Activity Graph Wrapper 
-                            - lg:justify-end: 데스크탑에서 우측 정렬
-                            - gap-20으로 프로필과 그래프 사이 간격을 넉넉히 줌 
-                        */}
-                        <div className="flex-1 flex justify-start lg:justify-end lg:pt-4">
-                            <ActivityGraph />
-                        </div>
-                    </div>
+                {/* Stats */}
+                <StatsSection stats={statsData} />
 
-                    {/* Stats */}
-                    <StatsSection stats={statsData} />
+                {/* Divider Line */}
+                <hr className="border-gray-600" />
 
-                    {/* Divider Line */}
-                    <hr className="border-gray-100" />
+                {/* Resumes */}
+                <div id="resume-section">
+                    <ResumeList />
+                </div>
 
-                    {/* Resumes */}
-                    <div id="resume-section">
-                        <ResumeList />
-                    </div>
+                {/* Bookmarks */}
+                <div id="bookmark-section">
+                    <BookmarkList />
+                </div>
 
-                    {/* Bookmarks */}
-                    <div id="bookmark-section">
-                        <BookmarkList />
-                    </div>
-
-                    {/* Credit Charge Section */}
-                    <CreditChargeSection userData={userData} onUpdate={fetchMyPageData} />
+                {/* Credit Charge Section */}
+                <div id="credit-section">
+                    <CreditChargeSection ref={creditRef} userData={userData} onUpdate={fetchMyPageData} />
                 </div>
             </div>
         </div>

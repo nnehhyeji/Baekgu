@@ -21,9 +21,9 @@ const ActivityGraph = () => {
     const percentage = ((passedDays / totalDays) * 100).toFixed(1);
 
     // 시각화를 위한 도트 배열 생성
-    // 이미지 느낌을 살려 가로 18 x 세로 10 = 180개 (약 181일 표현)
-    const columns = 18;
-    const visualTotalDots = 180;
+    // 사용자 요청: 가로 15개
+    const columns = 15;
+    const visualTotalDots = 180; // 15 * 12 = 180
 
     // 진행률에 비례하여 활성화된 도트 수 계산
     const activeDotsCount = Math.floor((passedDays / totalDays) * visualTotalDots);
@@ -45,7 +45,7 @@ const ActivityGraph = () => {
                     {dots.map((dot) => (
                         <div
                             key={dot.id}
-                            className={`w-3 h-3 rounded-full ${dot.active ? 'bg-[#C5D1B8]' : 'bg-gray-500'
+                            className={`w-3 h-3 rounded-full ${dot.active ? 'bg-[#CCD08F]' : 'bg-[#7A7777]'
                                 }`}
                         />
                     ))}
@@ -55,7 +55,7 @@ const ActivityGraph = () => {
             {/* Legend / Status Text */}
             <div className="mt-1 flex items-center justify-end gap-2 text-sm font-medium w-full">
                 <span className="text-[#A3B18A] font-bold">{remainingDays}일 남음</span>
-                <span className="text-gray-400">·</span>
+                <span className="text-gray-600">·</span>
                 <span className="text-gray-500">{percentage}%</span>
             </div>
         </div>
