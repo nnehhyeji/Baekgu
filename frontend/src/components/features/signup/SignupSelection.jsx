@@ -16,7 +16,11 @@ const SignupSelection = ({ onEmailClick }) => {
             <div className="w-full space-y-3">
                 <Button
                     variant="outline-gray"
-                    onClick={() => window.location.href = `${API_BASE_URL}/auth/oauth/github`}
+                    onClick={() => {
+                        localStorage.removeItem('oauth_origin');
+                        const redirectUri = encodeURIComponent(`${window.location.origin}/login/callback`);
+                        window.location.href = `${API_BASE_URL}/auth/oauth/github?redirect_uri=${redirectUri}`;
+                    }}
                 >
                     {/* Github Icon SVG */}
                     <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" xmlns="http://www.w3.org/2000/svg">
