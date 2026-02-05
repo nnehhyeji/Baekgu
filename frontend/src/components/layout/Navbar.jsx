@@ -17,54 +17,54 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="w-full h-16 flex items-center px-8 bg-white border-b border-gray-100 relative z-50">
+    <nav className="w-full h-14 flex items-center px-5 bg-black relative z-50">
       {/* 좌측: 햄버거 메뉴 & 로고 */}
-      <div className="flex items-center gap-4 z-10 shrink-0">
-        {/* 햄버거 아이콘 (항상 노출) */}
+      <div className="flex items-center z-10 shrink-0">
+        {/* 햄버거 아이콘 */}
         <button
-          className="p-1 text-gray-700 hover:text-black focus:outline-none"
+          className="p-1 text-white focus:outline-none"
           onClick={toggleMenu}
           aria-label="Toggle navigation"
         >
           {isMenuOpen ? (
             // X Icon
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-[28px] h-[28px]">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           ) : (
             // Menu Icon
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-[28px] h-[28px]">
               <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
             </svg>
           )}
         </button>
 
         {/* Logo */}
-        <Link to="/" className="text-2xl font-serif font-bold tracking-tighter text-black">
+        <Link to="/" className="font-pixelify text-[30px] leading-[38px] tracking-[-0.1em] text-white ml-6">
           109
         </Link>
       </div>
 
-      {/* 중앙: 데스크톱 네비게이션 (로고 기준 좌측 정렬) */}
-      <div className="hidden md:flex items-center gap-10 text-sm font-medium text-gray-600 ml-16">
-        <Link to="/" className="hover:text-black transition-colors">HOME</Link>
-        <Link to="/job-postings" className="hover:text-black transition-colors">공고</Link>
-        <Link to="/ai-reports" className="hover:text-black transition-colors">AI 분석 리포트</Link>
-        <Link to="/cover-letters" className="hover:text-black transition-colors">AI 자기소개서</Link>
-        <Link to="/chat" className="hover:text-black transition-colors">채팅</Link>
-        <Link to="/mypage" className="hover:text-black transition-colors">마이페이지</Link>
+      {/* 중앙: 데스크톱 네비게이션 */}
+      <div className="hidden md:flex items-center gap-10 ml-16">
+        <Link to="/" className="font-wix text-[15px] text-white hover:text-gray-300 transition-colors">홈</Link>
+        <Link to="/job-postings" className="font-wix text-[15px] text-white hover:text-gray-300 transition-colors">채용공고</Link>
+        <Link to="/ai-reports" className="font-wix text-[15px] text-white hover:text-gray-300 transition-colors">리포트 분석</Link>
+        <Link to="/cover-letters" className="font-wix text-[15px] text-white hover:text-gray-300 transition-colors">자기소개서 작성</Link>
+        <Link to="/chat" className="font-wix text-[15px] text-white hover:text-gray-300 transition-colors">채팅</Link>
+        <Link to="/mypage" className="font-wix text-[15px] text-white hover:text-gray-300 transition-colors">마이페이지</Link>
       </div>
 
-      {/* 우측: 유저 정보 (최우측 배치) */}
-      <div className="hidden md:flex items-center gap-2 z-10 ml-auto">
+      {/* 우측: 유저 정보 */}
+      <div className="hidden md:flex items-center ml-auto relative">
         {user ? (
           <div className="flex items-center gap-3">
-            <Link to="/mypage" className="text-sm text-gray-800 hover:text-black transition-colors font-medium">
+            <Link to="/mypage" className="font-wix text-[15px] text-white hover:text-gray-300 transition-colors">
               {user.nickname || user.email?.split('@')[0] || '사용자'}님
             </Link>
             <button
               onClick={handleLogout}
-              className="text-gray-500 hover:text-gray-800 transition-colors"
+              className="text-gray-400 hover:text-white transition-colors"
               aria-label="Logout"
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
@@ -73,23 +73,37 @@ const Navbar = () => {
             </button>
           </div>
         ) : (
-          <Link to="/login" className="text-sm text-gray-500 hover:text-black transition-colors">로그인이 필요합니다.</Link>
+          <div className='relative'>
+            <Link to="/login" className="font-wix text-[15px] text-white hover:text-gray-300 transition-colors">로그인이 필요합니다.</Link>
+
+            {/* Welcome Tooltip */}
+            <div className="absolute top-8 right-0 flex flex-col items-end pointer-events-none">
+              <div className="relative mt-2 flex flex-col items-end">
+                {/* 꼬리 */}
+                <div className="mr-4 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-b-[8px] border-b-[#DBF06D]"></div>
+                {/* 박스 */}
+                <div className="bg-[#DBF06D] rounded-[3px] px-2 py-1">
+                  <span className="font-wix text-[9px] text-black block leading-[11px]">Welcome !</span>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
       {/* 모바일 메뉴 드롭다운 */}
       {isMenuOpen && (
-        <div className="absolute top-16 left-0 w-full bg-white border-b border-gray-100 shadow-lg flex flex-col p-4 space-y-4 z-40">
-          <Link to="/" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>HOME</Link>
-          <Link to="/job-postings" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>공고</Link>
-          <Link to="/ai-reports" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>AI 분석 리포트</Link>
-          <Link to="/cover-letters" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>AI 자기소개서</Link>
-          <Link to="/chat" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>채팅</Link>
-          <Link to="/mypage" className="text-sm font-medium text-gray-700 hover:text-black" onClick={() => setIsMenuOpen(false)}>마이페이지</Link>
-          <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
+        <div className="absolute top-14 left-0 w-full bg-black border-b border-gray-800 shadow-lg flex flex-col p-4 space-y-4 z-40">
+          <Link to="/" className="text-sm font-medium text-white hover:text-gray-300" onClick={() => setIsMenuOpen(false)}>홈</Link>
+          <Link to="/job-postings" className="text-sm font-medium text-white hover:text-gray-300" onClick={() => setIsMenuOpen(false)}>채용공고</Link>
+          <Link to="/ai-reports" className="text-sm font-medium text-white hover:text-gray-300" onClick={() => setIsMenuOpen(false)}>리포트 분석</Link>
+          <Link to="/cover-letters" className="text-sm font-medium text-white hover:text-gray-300" onClick={() => setIsMenuOpen(false)}>자기소개서 작성</Link>
+          <Link to="/chat" className="text-sm font-medium text-white hover:text-gray-300" onClick={() => setIsMenuOpen(false)}>채팅</Link>
+          <Link to="/mypage" className="text-sm font-medium text-white hover:text-gray-300" onClick={() => setIsMenuOpen(false)}>마이페이지</Link>
+          <div className="pt-2 border-t border-gray-800 flex items-center justify-between">
             {user ? (
               <div className="flex items-center justify-between w-full">
-                <Link to="/mypage" className="text-sm font-medium text-gray-800" onClick={() => setIsMenuOpen(false)}>
+                <Link to="/mypage" className="text-sm font-medium text-white" onClick={() => setIsMenuOpen(false)}>
                   {user.nickname}님
                 </Link>
                 <button
@@ -97,7 +111,7 @@ const Navbar = () => {
                     handleLogout();
                     setIsMenuOpen(false);
                   }}
-                  className="text-sm text-gray-500 hover:text-black flex items-center gap-1"
+                  className="text-sm text-gray-400 hover:text-white flex items-center gap-1"
                 >
                   로그아웃
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
@@ -106,7 +120,7 @@ const Navbar = () => {
                 </button>
               </div>
             ) : (
-              <Link to="/login" className="text-sm text-gray-500 hover:text-black" onClick={() => setIsMenuOpen(false)}>로그인이 필요합니다.</Link>
+              <Link to="/login" className="text-sm text-gray-400 hover:text-white" onClick={() => setIsMenuOpen(false)}>로그인이 필요합니다.</Link>
             )}
           </div>
         </div>
