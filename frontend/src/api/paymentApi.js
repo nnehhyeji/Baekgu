@@ -37,7 +37,7 @@ export const confirmPayment = async (paymentConfirmRequestDto) => {
         const response = await api.post(
             `${url}/api/v1/payments/confirm`,
             paymentConfirmRequestDto,
-            { timeout: 30000 } // 결제 승인은 최대 30초까지 대기하도록 설정
+            { timeout: 300000 } // 결제 승인은 최대 300초까지 대기하도록 설정
         );
 
         return response.data;
