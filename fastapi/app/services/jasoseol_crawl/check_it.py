@@ -1,5 +1,6 @@
 from openai import AsyncOpenAI
 from loguru import logger
+import os
 
 
 client = AsyncOpenAI(

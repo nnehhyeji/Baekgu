@@ -2,6 +2,7 @@ import uuid
 from pdf2image import convert_from_path
 from loguru import logger
 from tempfile import TemporaryDirectory
+import os
 
 # 환경 변수에서 설정 가져오기 (없으면 None)
 POPPLER_PATH = os.getenv("POPPLER_PATH")
