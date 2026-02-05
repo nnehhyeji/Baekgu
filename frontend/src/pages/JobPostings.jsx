@@ -5,7 +5,8 @@ import JobCard from '../components/features/jobs/JobCard';
 import JobFilter from '../components/features/jobs/JobFilter';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
 import { searchJobPostings, getJobPostingDetail } from '../api/jobApi';
-import { getRecommendedJobs } from '../api/aiApi'; // 추천 공고 API 추가
+import useAuthStore from '../store/useAuthStore';
+import { getRecommendedJobs, getCustomRecommendedJobs, getAiAnalysisList } from '../api/aiApi';
 import jobDetailImg from '../assets/job_detail_example.png';
 import {
     convertCompanyType,
@@ -41,17 +42,41 @@ const JobPostings = () => {
 
             if (isDefaultState) {
                 try {
-                    // 기본 상태일 때 추천 공고를 시도
-                    const response = await getRecommendedJobs();
-                    const jobsData = response?.data?.jobPostings || response?.data?.bookmarks || response?.data;
+                    // 로그인 유저 & 분석 이력 있으면 -> 맞춤 추천
+                    const { user } = useAuthStore.getState();
+                    if (user) {
+                        try {
+                            const reportList = await getAiAnalysisList(0, 1);
+                            // reportList 구조: { content: [...], ... } 가정 (Pageable)
+                            // 혹은 { data: { content: [...] } } depending on backend wrapper
+                            // aiApi.js returns response.data.
+                            // Assuming standard Spring Data JPA response or custom wrapper.
+                            // Safest to check both or check AiAnalysisList.
+                            let latestReportId = null;
+                            if (reportList?.data?.content?.[0]?.id) latestReportId = reportList.data.content[0].id;
+                            else if (reportList?.content?.[0]?.id) latestReportId = reportList.content[0].id; // Direct page
+                            else if (Array.isArray(reportList) && reportList[0]?.id) latestReportId = reportList[0].id; // List
 
-                    if (Array.isArray(jobsData) && jobsData.length > 0) {
-                        showRecommendations = true;
-                        data = jobsData;
+                            if (latestReportId) {
+                                const response = await getCustomRecommendedJobs(latestReportId);
+                                const jobsData = response?.data?.jobPostings || response?.data;
+
+                                if (Array.isArray(jobsData) && jobsData.length > 0) {
+                                    showRecommendations = true;
+                                    data = jobsData;
+                                }
+                            }
+                        } catch (innerError) {
+                            // 분석 조회 실패 시 무시하고 일반 검색으로 진행
+                        }
                     }
-                    // 추천 공고가 없거나 실패하면 아래 else 블록의 일반 검색으로 넘어감 (data가 undefined 상태)
+
+                    // 비로그인 or 분석 없음 -> 기존에는 getRecommendedJobs()를 했으나,
+                    // 사용자 요청: "원래처럼 공고를 추천순이 아니라 그냥 뿌려는게 맞고"
+                    // 즉 일반 검색(else 블록)으로 넘어가야 함.
+                    // 따라서 여기서는 data를 설정하지 않음.
+
                 } catch (ignore) {
-                    // 인증되지 않았거나 분석 데이터가 없으면 무시하고 일반 검색 진행
                 }
             } else if (showRecommendations) {
                 // 명시적으로 정렬을 요청한 경우

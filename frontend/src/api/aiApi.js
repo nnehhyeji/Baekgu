@@ -83,6 +83,16 @@ export const getRecommendedJobs = async () => {
     }
 };
 
+// 6.5. 맞춤 공고 조회 (Custom Report ID 기반)
+export const getCustomRecommendedJobs = async (reportId) => {
+    try {
+        const response = await api.get(API_URLS.AI_REPORT.RECOMMENDED_JOBS_CUSTOM(reportId));
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
+};
+
 // 7. 단일 분석 카드 상세 조회 (GET) - 레포 키워드 등 추출용
 export const getSingleAnalysisDetail = async (singleAnalysisId) => {
     try {
