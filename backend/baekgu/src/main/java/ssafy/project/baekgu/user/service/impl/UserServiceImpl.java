@@ -93,7 +93,7 @@ public class UserServiceImpl implements UserService {
 
         UserCredit userCredit = UserCredit.builder()
                 .user(user)
-                .remainingCount(3L)
+                .remainingCount(10000L)
                 .build();
         userCreditRepository.save(userCredit);
 

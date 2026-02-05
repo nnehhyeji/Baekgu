@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { formatMessageTime } from '../../../utils/dateUtils';
 import { useChatScroll } from '../../../hooks/useChatScroll';
 
-const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeaveRoom, lastReadMessageId, onReadUpdate, onLoadOlderMessages }) => {
+const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeaveRoom, firstUnreadMessageId, onReadUpdate, onLoadOlderMessages }) => {
     const [inputText, setInputText] = useState('');
     const messagesEndRef = useRef(null);
     const textareaRef = useRef(null);
@@ -61,10 +61,6 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
 
     const jobPosting = activeRoom.jobPostingDto || {};
 
-    const hasUnread = activeRoom.unreadCount > 0;
-    const hasDividerMatch = messages.some(m => String(m.chatMessageId) === String(lastReadMessageId));
-    const showGhostDivider = hasUnread && !hasDividerMatch && messages.length > 0;
-
     const dividerStyle = {
         transition: 'opacity 0.5s ease-out, height 0.5s ease-out, margin 0.5s ease-out',
         opacity: isDividerVisible ? 1 : 0,
@@ -113,22 +109,13 @@ const ChatWindow = ({ activeRoom, messages, currentUserId, onSendMessage, onLeav
                     </div>
                 )}
 
-                {showGhostDivider && (
-                    <div ref={unreadDividerRef} style={dividerStyle} className="flex items-center justify-center animate-fade-in-up">
-                        <div className="h-[1px] bg-red-200 w-full max-w-[80px]"></div>
-                        <span className="mx-3 text-xs font-medium text-red-500 bg-red-50 px-3 py-1.5 rounded-full border border-red-100 shadow-sm">
-                            여기까지 읽으셨습니다
-                        </span>
-                        <div className="h-[1px] bg-red-200 w-full max-w-[80px]"></div>
-                    </div>
-                )}
-
                 {messages.map((msg, index) => {
                     const isMyMessage = Number(msg.senderId) === Number(currentUserId);
                     const profileImage = msg.senderProfileImageUrl || msg.profileImage || msg.senderProfileImage || msg.userProfileImage || null;
 
+                    // Unread Divider Logic: Show BEFORE the first unread message
                     let showDivider = false;
-                    if (!showGhostDivider && index > 0 && String(messages[index - 1].chatMessageId) === String(lastReadMessageId)) {
+                    if (firstUnreadMessageId && String(msg.chatMessageId) === String(firstUnreadMessageId)) {
                         showDivider = true;
                     }
 
