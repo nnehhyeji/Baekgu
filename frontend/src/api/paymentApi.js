@@ -5,14 +5,25 @@ import api from './axios';
  */
 export const readyPayment = async (paymentReadyRequestDto) => {
     try {
-        // 문자열 뒤에 경로를 직접 붙입니다.
-        // 결과 예시: "/api/v1/payments/ready"
-        const url = import.meta.env.VITE_PROXY_TARGET
+        const url = import.meta.env.VITE_PROXY_TARGET;
         const response = await api.post(`${url}/api/v1/payments/ready`, paymentReadyRequestDto);
         return response.data;
     } catch (error) {
-        console.error("readyPayment 에러 상세:", error.response || error);
-        throw error;
+        // 보안 로깅: 민감한 데이터는 제외하고 상태 코드와 메시지만 기록
+        const errorLog = {
+            status: error.response?.status,
+            code: error.response?.data?.errorCode,
+            message: "결제 준비 중 오류가 발생했습니다." // 사용자용 메시지 고정
+        };
+
+        // 개발 환경에서만 상세 로그 출력 (선택 사항)
+        if (import.meta.env.DEV) {
+            console.error("DEBUG [readyPayment]:", error.response?.data || error.message);
+        } else {
+            console.error("ERROR [readyPayment]:", errorLog);
+        }
+
+        throw error; // 상위(Component)에서 toast 처리를 위해 throw 유지
     }
 };
 
@@ -21,11 +32,27 @@ export const readyPayment = async (paymentReadyRequestDto) => {
  */
 export const confirmPayment = async (paymentConfirmRequestDto) => {
     try {
-        const url = import.meta.env.VITE_PROXY_TARGET
-        const response = await api.post(`${url}/api/v1/payments/confirm`, paymentConfirmRequestDto);
+        const url = import.meta.env.VITE_PROXY_TARGET;
+
+        const response = await api.post(
+            `${url}/api/v1/payments/confirm`,
+            paymentConfirmRequestDto,
+            { timeout: 300000 } // 결제 승인은 최대 300초까지 대기하도록 설정
+        );
+
         return response.data;
     } catch (error) {
-        console.error("confirmPayment 에러 상세:", error.response || error);
+        // 보안 로깅: 민감 정보 노출 방지
+        const status = error.response?.status;
+        const errorCode = error.response?.data?.errorCode;
+
+        console.error(`[confirmPayment Failed] Status: ${status}, Code: ${errorCode}`);
+
+        // 개발 환경(Local)에서만 상세 에러를 볼 수 있게 제한
+        if (import.meta.env.DEV) {
+            console.dir(error.response?.data);
+        }
+
         throw error;
     }
 };
