@@ -6,6 +6,10 @@ import CoverLetterListItem from '../components/features/coverLetters/CoverLetter
 import { getCoverLetters, updateCoverLetterName, deleteCoverLetter, updateCoverLetterStatus } from '../api/coverLetterApi';
 import { toast } from 'react-toastify';
 
+const CARD_COLORS = [
+    '#3F3D56', // 남색
+];
+
 const CoverLetterList = () => {
     const navigate = useNavigate();
 
@@ -181,54 +185,16 @@ const CoverLetterList = () => {
 
     return (
         <div className="min-h-screen bg-black pb-20 overflow-x-hidden">
-            {/* Top Visual Area - Synchronized with AiAnalysisList Style */}
-            <div className="w-full max-w-[1440px] mx-auto h-[600px] relative">
-                {/* Right Top Text */}
-                <div className="absolute right-10 top-16 text-right z-10">
+            {/* Top Visual Area */}
+            <div className="w-full h-[300px] flex items-center">
+                <div className="max-w-[1080px] mx-auto px-8 w-full text-right">
                     <h1 className="text-[40px] font-bold leading-[50px] mb-4 font-['Wix_Madefor_Text'] text-white">
                         자기소개서 작성
                     </h1>
                     <p className="text-[30px] font-normal leading-[38px] opacity-90 font-['Wix_Madefor_Text'] text-white">
-                        준비의 모든 시간을 더 편리하고 자유롭게,<br />
-                        그리고 그 모든 경험을 더 넓은 세상으로
+                        준비의 모든 시간을 더 편리하게,<br />
+                        경험을 더 넓은 세상으로
                     </p>
-                </div>
-
-                {/* Decorative Elements - Fluid Responsive Design */}
-                <div className="absolute top-[60%] left-0 transform -translate-y-1/2 flex items-center justify-center w-full overflow-hidden"
-                    style={{ gap: 'clamp(8px, 2vw, 24px)' }}>
-
-                    {/* if */}
-                    <div className="font-normal leading-none font-['Fustat'] text-white shrink-0"
-                        style={{ fontSize: 'clamp(40px, 9vw, 130px)' }}>
-                        if
-                    </div>
-
-                    {/* ( Dog ) */}
-                    <div className="flex items-center shrink-0">
-                        <span className="font-normal leading-none font-['Fustat'] text-white"
-                            style={{ fontSize: 'clamp(40px, 9vw, 130px)' }}>(</span>
-                        <div className="flex items-center justify-center"
-                            style={{ width: 'clamp(50px, 10vw, 140px)', height: 'clamp(50px, 10vw, 140px)' }}>
-                            <img src="/pixel_dog.svg" alt="Baekgu" className="w-full h-full object-contain" />
-                        </div>
-                        <span className="font-normal leading-none font-['Fustat'] text-white"
-                            style={{ fontSize: 'clamp(40px, 9vw, 130px)' }}>)</span>
-                    </div>
-
-                    {/* Arrow -> */}
-                    <div className="shrink-0 flex items-center"
-                        style={{ transform: 'scale(clamp(0.4, 0.07vw, 1))', transformOrigin: 'left' }}>
-                        <svg width="103" height="55" viewBox="0 0 103 55" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M8 27.5H93M93 27.5L65 10M93 27.5L65 45" stroke="white" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                    </div>
-
-                    {/* Earth */}
-                    <div className="relative flex items-center justify-center shrink-0"
-                        style={{ width: 'clamp(80px, 20vw, 300px)', height: 'clamp(80px, 20vw, 300px)' }}>
-                        <img src="/지구.svg" alt="World" className="w-full h-full object-contain" />
-                    </div>
                 </div>
             </div>
 
@@ -251,12 +217,12 @@ const CoverLetterList = () => {
                             isOpen={openDropdown === 'statusFilter'}
                             onToggle={toggleDropdown}
                             onSelect={handleFilterChange}
-                            activeClass="bg-white/10 text-white border-white/20 shadow-sm"
+                            activeClass="bg-[#3F3D56] text-white border-white/30 shadow-sm"
                             inactiveBorderClass="border-white/10"
-                            inactiveTextClass="text-black font-medium"
+                            inactiveTextClass="text-gray-900 font-medium"
                             hoverClass="hover:bg-gray-100"
-                            optionHoverClass="hover:bg-white/5 hover:text-white"
-                            optionSelectedClass="font-bold text-white bg-white/10"
+                            optionHoverClass="hover:bg-gray-100 hover:text-gray-900"
+                            optionSelectedClass="font-bold text-[#3F3D56] bg-gray-100"
                             roundedClass="rounded-[10px]"
                         />
                         <Dropdown
@@ -267,12 +233,12 @@ const CoverLetterList = () => {
                             isOpen={openDropdown === 'sortOrder'}
                             onToggle={toggleDropdown}
                             onSelect={handleSortChange}
-                            activeClass="bg-white/10 text-white border-white/20 shadow-sm"
+                            activeClass="bg-[#3F3D56] text-white border-white/30 shadow-sm"
                             inactiveBorderClass="border-white/10"
-                            inactiveTextClass="text-black font-medium"
+                            inactiveTextClass="text-gray-900 font-medium"
                             hoverClass="hover:bg-gray-100"
-                            optionHoverClass="hover:bg-white/5 hover:text-white"
-                            optionSelectedClass="font-bold text-white bg-white/10"
+                            optionHoverClass="hover:bg-gray-100 hover:text-gray-900"
+                            optionSelectedClass="font-bold text-[#3F3D56] bg-gray-100"
                             roundedClass="rounded-[10px]"
                         />
                     </div>
@@ -295,23 +261,29 @@ const CoverLetterList = () => {
                             </button>
                         </div>
                     ) : (
-                        coverLetters.map((item) => (
-                            <CoverLetterListItem
-                                key={item.id}
-                                item={item}
-                                editingId={editingId}
-                                editValue={editValue}
-                                setEditValue={setEditValue}
-                                startEditing={startEditing}
-                                handleRenameSubmit={handleRenameSubmit}
-                                handleCardClick={handleCardClick}
-                                handleStatusChange={handleStatusChange}
-                                handleDelete={handleDelete}
-                                openDropdown={openDropdown}
-                                onToggleDropdown={toggleDropdown}
-                            // Dark 모드 테스쳐를 위해 스타일링된 아이템
-                            />
-                        ))
+                        coverLetters.map((item, index) => {
+                            const bgColor = CARD_COLORS[index % CARD_COLORS.length];
+                            const isDark = ['#3F3D56', '#1A4D49'].includes(bgColor);
+
+                            return (
+                                <CoverLetterListItem
+                                    key={item.id}
+                                    item={item}
+                                    bgColor={bgColor}
+                                    isDark={isDark}
+                                    editingId={editingId}
+                                    editValue={editValue}
+                                    setEditValue={setEditValue}
+                                    startEditing={startEditing}
+                                    handleRenameSubmit={handleRenameSubmit}
+                                    handleCardClick={handleCardClick}
+                                    handleStatusChange={handleStatusChange}
+                                    handleDelete={handleDelete}
+                                    openDropdown={openDropdown}
+                                    onToggleDropdown={toggleDropdown}
+                                />
+                            );
+                        })
                     )}
                 </div>
 
