@@ -218,7 +218,10 @@ public class UserServiceImpl implements UserService {
             passRate = ((double) passedCount / totalFinished) * 100;
         }
 
-        return MyPageResponseDto.from(user, socialAccount, bookmarkCount, reportCount, passRate);
+        UserCredit userCredit = userCreditRepository.findByUserId(userId)
+                .orElseThrow(() -> new CustomException("유저 크레딧을 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        return MyPageResponseDto.from(user, socialAccount, bookmarkCount, reportCount, passRate, userCredit);
     }
 
     @Override
