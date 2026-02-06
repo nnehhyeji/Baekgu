@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../store/useAuthStore';
 import Button from '../components/common/Button';
 import { getAiAnalysisDetail, getAiAnalysisSummaryList, getCustomRecommendedJobs, getSingleAnalysisDetail } from '../api/aiApi';
@@ -10,6 +10,7 @@ import AiAnalysisLoading from './AiAnalysisLoading';
 const AiRepoAnalysisResult = () => {
     const { id, repoId } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
     const { user } = useAuthStore();
     const [selectedRepoId, setSelectedRepoId] = useState(repoId);
     const [repoDetail, setRepoDetail] = useState(null);
@@ -53,7 +54,10 @@ const AiRepoAnalysisResult = () => {
                 }));
 
                 const resultData = detailRes.status === 'fulfilled' && detailRes.value ? (detailRes.value.data || detailRes.value) : null;
-                const reportName = resultData?.data?.customUserReportName || resultData?.customUserReportName || "맞춤 공고 리포트";
+                const reportName = location.state?.reportTitle
+                    || resultData?.data?.customUserReportName
+                    || resultData?.customUserReportName
+                    || "맞춤 공고 리포트";
                 const reason = resultData?.userIdentity || resultData?.data?.userIdentity || "분석 내용이 없습니다.";
 
                 let jobsData = [];
