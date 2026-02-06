@@ -10,7 +10,7 @@ public class SlackLogAppender extends UnsynchronizedAppenderBase<ILoggingEvent> 
 
     @Override
     protected void append(ILoggingEvent eventObject) {
-        if (eventObject.getLevel().isGreaterOrEqual(Level.WARN)) {
+        if (eventObject.getLevel().isGreaterOrEqual(Level.INFO)) {
             try {
                 // Spring ApplicationContext가 준비될 때까지 체크
                 if (!springInitialized) {

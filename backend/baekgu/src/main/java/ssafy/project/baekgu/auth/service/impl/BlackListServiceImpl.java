@@ -34,11 +34,22 @@ public class BlackListServiceImpl implements BlackListService {
     private final BlackListManager blackListManager;
     private final RedisTemplate<String, String> redisTemplate;
     private final BlackListUserRepository blackListUserRepository;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void reportInvalidAccess(User user) {
         if (user == null || user.getId() == null) return;
+
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        String clientIp = "N/A";
+        String requestUri = "N/A";
+
+        if (attributes != null) {
+            HttpServletRequest request = attributes.getRequest();
+            clientIp = getClientIp(request);
+            requestUri = request.getRequestURI();
+        }
 
         String key = Commons.VIOLATION_PREFIX + user.getId();
         Long count = redisTemplate.opsForValue().increment(key);
@@ -46,6 +57,8 @@ public class BlackListServiceImpl implements BlackListService {
         MDC.put("user_nickname", user.getNickname());
         MDC.put("user_email", user.getEmail());
         MDC.put("violation_count", String.valueOf(count));
+        MDC.put("user_ip", clientIp);
+        MDC.put("request_uri", requestUri);
 
         if (count != null && count == 1) {
             redisTemplate.expire(key, Commons.BAN_WINDOW_MINUTES, TimeUnit.MINUTES);
@@ -53,17 +66,30 @@ public class BlackListServiceImpl implements BlackListService {
 
         log.warn("[SECURITY VIOLATION] Status: [DETECTED], User: [{}], IP: [{}], URI: [{}], Count: [{}/{}]",
                 user.getNickname(),
-                MDC.get("user_ip"),
-                MDC.get("request_uri"),
+                clientIp,
+                requestUri,
                 count,
                 Commons.MAX_ATTEMPTS);
 
-        // 4. 임계치 도달 시 즉시 차단 및 예외 발생
         if (count != null && count >= Commons.MAX_ATTEMPTS) {
             blackListManager.executeBlacklistSave(user.getId(), user.getEmail());
             throw new CustomException("차단된 사용자입니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
         }
+    }
 
+    // 4. 현업용 IP 추출 메서드 추가
+    private String getClientIp(HttpServletRequest request) {
+        String ip = request.getHeader("X-Forwarded-For");
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("Proxy-Client-IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("WL-Proxy-Client-IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getRemoteAddr();
+        }
+        return ip;
     }
 
     @Override
@@ -72,4 +98,26 @@ public class BlackListServiceImpl implements BlackListService {
         return false;
     }
 
+    @Override
+    public void logUserActivity(User user) {
+        if (user == null || user.getId() == null) return;
+
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes != null) {
+            HttpServletRequest request = attributes.getRequest();
+            String clientIp = getClientIp(request);
+            String requestUri = request.getRequestURI();
+
+            // MDC 데이터 세팅 (이 데이터가 SlackLogService로 전달됨)
+            MDC.put("user_nickname", user.getNickname());
+            MDC.put("user_email", user.getEmail());
+            MDC.put("user_ip", clientIp);
+            MDC.put("request_uri", requestUri);
+            MDC.put("violation_count", "정상접근"); // 일반 활동은 위반 횟수 없음
+
+            // INFO 레벨로 출력 (SlackLogAppender가 INFO 이상을 수집하도록 설정했다면 슬랙으로 전송됨)
+            log.info("[USER ACTIVITY] Nickname: {}, URI: {}, IP: {}",
+                    user.getNickname(), requestUri, clientIp);
+        }
+    }
 }
