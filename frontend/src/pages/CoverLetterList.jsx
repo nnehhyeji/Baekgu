@@ -181,59 +181,54 @@ const CoverLetterList = () => {
 
     return (
         <div className="min-h-screen bg-black pb-20 overflow-x-hidden">
-            {/* Dark Hero Section - Fixed Height 780px */}
-            <div className="w-full h-[780px] bg-black overflow-hidden relative">
-                <div className="max-w-[1440px] mx-auto h-full relative">
+            {/* Top Visual Area - Synchronized with AiAnalysisList Style */}
+            <div className="w-full max-w-[1440px] mx-auto h-[600px] relative">
+                {/* Right Top Text */}
+                <div className="absolute right-10 top-16 text-right z-10">
+                    <h1 className="text-[40px] font-bold leading-[50px] mb-4 font-['Wix_Madefor_Text'] text-white">
+                        자기소개서 작성
+                    </h1>
+                    <p className="text-[30px] font-normal leading-[38px] opacity-90 font-['Wix_Madefor_Text'] text-white">
+                        준비의 모든 시간을 더 편리하고 자유롭게,<br />
+                        그리고 그 모든 경험을 더 넓은 세상으로
+                    </p>
+                </div>
 
-                    {/* 자기소개서 작성 */}
-                    <div className="absolute left-[835px] top-[174px] w-[418px] h-[69px] flex items-center justify-end">
-                        <span className="font-wix font-bold text-[40px] leading-[50px] text-white text-right">
-                            자기소개서 작성
-                        </span>
+                {/* Decorative Elements - Fluid Responsive Design */}
+                <div className="absolute top-[60%] left-0 transform -translate-y-1/2 flex items-center justify-center w-full overflow-hidden"
+                    style={{ gap: 'clamp(8px, 2vw, 24px)' }}>
+
+                    {/* if */}
+                    <div className="font-normal leading-none font-['Fustat'] text-white shrink-0"
+                        style={{ fontSize: 'clamp(40px, 9vw, 130px)' }}>
+                        if
                     </div>
 
-                    {/* Motto Subtitle */}
-                    <div className="absolute left-[252px] top-[243px] w-[1008px] h-[76px] flex items-center justify-end">
-                        <span className="font-wix font-normal text-[30px] leading-[38px] text-white text-right">
-                            준비의 모든 시간을 더 편리하고 자유롭게,<br />그리고 그 모든 경험을 더 넓은 세상으로
-                        </span>
+                    {/* ( Dog ) */}
+                    <div className="flex items-center shrink-0">
+                        <span className="font-normal leading-none font-['Fustat'] text-white"
+                            style={{ fontSize: 'clamp(40px, 9vw, 130px)' }}>(</span>
+                        <div className="flex items-center justify-center"
+                            style={{ width: 'clamp(50px, 10vw, 140px)', height: 'clamp(50px, 10vw, 140px)' }}>
+                            <img src="/pixel_dog.svg" alt="Baekgu" className="w-full h-full object-contain" />
+                        </div>
+                        <span className="font-normal leading-none font-['Fustat'] text-white"
+                            style={{ fontSize: 'clamp(40px, 9vw, 130px)' }}>)</span>
                     </div>
 
-                    {/* Section Label: 작성 중인 자기소개서 목록 */}
-                    <div className="absolute left-[239px] top-[577px] w-[350px] h-[25px] flex items-center">
-                        <span className="font-wix font-normal text-[20px] leading-[25px] text-white">
-                            작성 중인 자기소개서 목록
-                        </span>
+                    {/* Arrow -> */}
+                    <div className="shrink-0 flex items-center"
+                        style={{ transform: 'scale(clamp(0.4, 0.07vw, 1))', transformOrigin: 'left' }}>
+                        <svg width="103" height="55" viewBox="0 0 103 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 27.5H93M93 27.5L65 10M93 27.5L65 45" stroke="white" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
                     </div>
 
-                    {/* Decorative Elements - Unified Container for Better Alignment */}
-                    <div className="absolute left-[164px] top-[380px] flex items-center gap-8">
-
-                        {/* "if" */}
-                        <div className="flex items-center justify-center">
-                            <span className="font-['Fustat'] font-bold text-[130px] leading-[130px] text-white">if</span>
-                        </div>
-
-                        {/* Parentheses with Baekgu inside */}
-                        <div className="relative flex items-center justify-center">
-                            <span className="font-['Fustat'] font-bold text-[130px] leading-[130px] text-white">( )</span>
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <img src="/baekgu.png" alt="Baekgu" className="w-[90px] h-[110px] object-contain" />
-                            </div>
-                        </div>
-
-                        {/* Arrow */}
-                        <div className="flex items-center justify-center">
-                            <span className="font-['Fustat'] font-bold text-[100px] leading-[100px] text-white">→</span>
-                        </div>
-
-                        {/* Earth */}
-                        <div className="flex items-center justify-center">
-                            <img src="/지구.svg" alt="Earth" className="w-[180px] h-[180px] object-contain" />
-                        </div>
-
+                    {/* Earth */}
+                    <div className="relative flex items-center justify-center shrink-0"
+                        style={{ width: 'clamp(80px, 20vw, 300px)', height: 'clamp(80px, 20vw, 300px)' }}>
+                        <img src="/지구.svg" alt="World" className="w-full h-full object-contain" />
                     </div>
-
                 </div>
             </div>
 
@@ -258,8 +253,8 @@ const CoverLetterList = () => {
                             onSelect={handleFilterChange}
                             activeClass="bg-white/10 text-white border-white/20 shadow-sm"
                             inactiveBorderClass="border-white/10"
-                            inactiveTextClass="text-gray-400"
-                            hoverClass="hover:bg-white/5"
+                            inactiveTextClass="text-black font-medium"
+                            hoverClass="hover:bg-gray-100"
                             optionHoverClass="hover:bg-white/5 hover:text-white"
                             optionSelectedClass="font-bold text-white bg-white/10"
                         />
@@ -273,8 +268,8 @@ const CoverLetterList = () => {
                             onSelect={handleSortChange}
                             activeClass="bg-white/10 text-white border-white/20 shadow-sm"
                             inactiveBorderClass="border-white/10"
-                            inactiveTextClass="text-gray-400"
-                            hoverClass="hover:bg-white/5"
+                            inactiveTextClass="text-black font-medium"
+                            hoverClass="hover:bg-gray-100"
                             optionHoverClass="hover:bg-white/5 hover:text-white"
                             optionSelectedClass="font-bold text-white bg-white/10"
                         />
@@ -288,8 +283,8 @@ const CoverLetterList = () => {
                             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
                         </div>
                     ) : coverLetters.length === 0 ? (
-                        <div className="w-full bg-white rounded-2xl border border-gray-200 text-center py-32 text-gray-400 shadow-sm">
-                            <p className="text-lg">작성된 자기소개서가 없습니다.</p>
+                        <div className="w-full h-[200px] flex flex-col items-center justify-center text-gray-500 border border-gray-800 rounded-lg">
+                            <p className="text-lg text-gray-400">작성된 자기소개서가 없습니다.</p>
                             <button
                                 onClick={() => navigate('/job-postings')}
                                 className="mt-4 text-sm font-bold text-primary hover:underline"
