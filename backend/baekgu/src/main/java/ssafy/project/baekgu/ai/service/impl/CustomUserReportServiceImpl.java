@@ -92,8 +92,8 @@ public class CustomUserReportServiceImpl implements CustomUserReportService {
 
         // 3. 리포트가 있고 분석이 완료된 경우 점수순 전체 조회
         if (latestReport.isPresent() && latestReport.get().getBuildStatus() == CustomUserReportAnalysisStatus.COMPLETED) {
-            List<RecommendationReason> recommendationList = recommendationReasonRepository.findRecommendationsByScore(userId);
-
+//            List<RecommendationReason> recommendationList = recommendationReasonRepository.findRecommendationsByScore(userId);
+            List<RecommendationReason> recommendationList = recommendationReasonRepository.findByUserIdAndCustomUserReportIdOrderByScoreDesc(userId, latestReport.get().getId());
             List<RecommendJobPostingResponseDto> dtoList = recommendationList.stream()
                     .map(reason -> RecommendJobPostingResponseDto.of(
                             reason,
