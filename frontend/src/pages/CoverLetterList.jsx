@@ -257,6 +257,7 @@ const CoverLetterList = () => {
                             hoverClass="hover:bg-gray-100"
                             optionHoverClass="hover:bg-white/5 hover:text-white"
                             optionSelectedClass="font-bold text-white bg-white/10"
+                            roundedClass="rounded-[10px]"
                         />
                         <Dropdown
                             title="마감일순"
@@ -272,6 +273,7 @@ const CoverLetterList = () => {
                             hoverClass="hover:bg-gray-100"
                             optionHoverClass="hover:bg-white/5 hover:text-white"
                             optionSelectedClass="font-bold text-white bg-white/10"
+                            roundedClass="rounded-[10px]"
                         />
                     </div>
                 </div>

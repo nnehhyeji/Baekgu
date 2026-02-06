@@ -28,7 +28,7 @@ const CoverLetterListItem = ({
     return (
         <div
             onClick={() => handleCardClick(item.id, item)}
-            className={`w-full bg-white border border-[#D9D9D9] min-h-[120px] md:h-[140px] px-5 md:px-10 py-4 md:py-0 flex items-center justify-between cursor-pointer hover:shadow-lg transition-all rounded-none group relative ${isStatusOpen || isMenuOpen ? 'z-50' : 'z-10'}`}
+            className={`w-full bg-white border border-[#D9D9D9] min-h-[110px] md:h-[120px] pl-5 md:pl-10 pr-2 md:pr-4 py-4 md:py-0 flex items-center justify-between cursor-pointer hover:shadow-lg transition-all rounded-none group relative ${isStatusOpen || isMenuOpen ? 'z-50' : 'z-10'}`}
         >
             {/* Left Content */}
             <div className="flex flex-col justify-center gap-1 flex-grow min-w-0">
@@ -77,17 +77,17 @@ const CoverLetterListItem = ({
                 <div onClick={(e) => e.stopPropagation()} className="relative">
                     <button
                         onClick={() => onToggleDropdown(`item-${item.id}`)}
-                        className="w-[100px] md:w-[150px] h-[40px] md:h-[48px] bg-white border border-[#D6D6D6] rounded-none flex items-center justify-center font-wix font-normal text-[16px] md:text-[20px] text-black hover:bg-gray-50 transition-colors"
+                        className="w-[85px] md:w-[120px] h-[34px] md:h-[40px] bg-white border border-[#D6D6D6] rounded-[10px] flex items-center justify-center font-wix font-normal text-[14px] md:text-[16px] text-black hover:bg-gray-50 transition-colors"
                     >
                         {currentStatusText}
                     </button>
 
                     {isStatusOpen && (
-                        <div className="absolute top-[44px] md:top-[54px] right-0 md:left-0 w-[120px] md:w-[150px] bg-white border border-[#D6D6D6] rounded-none shadow-xl z-[100] overflow-hidden">
+                        <div className="absolute top-[38px] md:top-[46px] right-0 md:left-0 w-[110px] md:w-[120px] bg-white border border-[#D6D6D6] rounded-[10px] shadow-xl z-[100] overflow-hidden">
                             {['작성 중', '작성 완료', '합격', '불합격'].map((opt) => (
                                 <button
                                     key={opt}
-                                    className={`w-full h-[40px] md:h-[48px] px-4 text-left text-[14px] md:text-[16px] hover:bg-gray-50 transition-colors ${opt === currentStatusText ? 'bg-gray-50 font-bold' : ''}`}
+                                    className={`w-full h-[34px] md:h-[40px] px-4 text-left text-[13px] md:text-[14px] hover:bg-gray-50 transition-colors ${opt === currentStatusText ? 'bg-gray-50 font-bold' : ''}`}
                                     onClick={() => {
                                         const reverseMap = {
                                             '작성 중': 'WRITING',
@@ -117,7 +117,7 @@ const CoverLetterListItem = ({
                     </button>
 
                     {isMenuOpen && (
-                        <div className="absolute right-0 top-full mt-2 w-32 bg-white rounded-none shadow-2xl border border-gray-100 py-2 z-50">
+                        <div className="absolute right-0 top-full mt-2 w-32 bg-white rounded-[10px] shadow-2xl border border-gray-100 py-2 z-50">
                             <button
                                 className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
                                 onClick={(e) => startEditing(e, item)}
