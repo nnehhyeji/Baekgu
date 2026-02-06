@@ -10,6 +10,9 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
     ],
+    esbuild: {
+      drop: ['console', 'debugger'],
+    },
     resolve: {
       alias: {
         '@': '/src',
