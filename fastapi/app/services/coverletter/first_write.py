@@ -124,7 +124,7 @@ QUESTION_TYPE_DEFINITIONS = {
     }
 }
 
-def classify_question_type(question: str) -> tuple[str, dict]:
+async def classify_question_type(question: str) -> tuple[str, dict]:
     """
     질문을 분석하여 6가지 유형 중 하나로 분류
     Returns: (classified_type, type_info)
@@ -150,7 +150,7 @@ def classify_question_type(question: str) -> tuple[str, dict]:
 {question}
 """.strip()
 
-    raw = call_llm(prompt, temperature=0.1, max_output_tokens=100)
+    raw = await call_llm(prompt, temperature=0.1, max_output_tokens=100)
     try:
         parsed = json.loads(raw)
         classified_type = parsed.get("type", "기타")
@@ -292,7 +292,7 @@ async def generate_single_coverletter(
     company_name = posting.company_name
     job_role = posting.job_role
     question_text = question_entry.question_text
-    question_type, type_info = classify_question_type(question_text)
+    question_type, type_info = await classify_question_type(question_text)
     max_limit = question_entry.max_chars if question_entry.max_chars and question_entry.max_chars > 0 else 1000
     c_analysis = posting.company_analysis if posting.company_analysis else "정보 없음"
     c_trend = posting.recent_trend if posting.recent_trend else "정보 없음"
@@ -349,7 +349,7 @@ async def generate_single_coverletter(
     )
 
     # 5. AI 호출 및 결과 파싱
-    raw = await call_llm(prompt, temperature=0.2, max_output_tokens=max_limit)
+    raw = await call_llm(prompt, temperature=0.2, max_output_tokens=max_limit+200)
 
     try:
         parsed = json.loads(raw)
