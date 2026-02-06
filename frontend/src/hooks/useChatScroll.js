@@ -21,8 +21,10 @@ export const useChatScroll = ({
     const currentRoomIdRef = useRef(null);
 
     const scrollToBottom = useCallback(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messagesEndRef]);
+        if (scrollContainerRef.current) {
+            scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
+        }
+    }, []);
 
     const handleScroll = async (e) => {
         const { scrollTop, scrollHeight, clientHeight } = e.target;
@@ -80,33 +82,25 @@ export const useChatScroll = ({
 
     // 2. 초기 진입 및 새 메시지 스크롤 처리 (useLayoutEffect로 변경)
     useLayoutEffect(() => {
-        if (!messages || messages.length === 0) return;
+        if (!messages || messages.length === 0 || !scrollContainerRef.current) return;
 
         // 초기 진입 (Initial Load)
         if (!isInitializedRef.current) {
             const hasInitialUnread = !!hasUnread;
+            const container = scrollContainerRef.current;
 
-            let isActionTaken = false;
-
-            if (hasInitialUnread) {
-                if (unreadDividerRef.current) {
-                    try {
-                        unreadDividerRef.current.scrollIntoView({ block: 'center', behavior: 'auto' });
-                        isActionTaken = true;
-                        isAtBottomRef.current = false;
-                    } catch (e) { /* no-op */ }
-                } else {
-                    isActionTaken = true;
-                    isAtBottomRef.current = false;
-                }
-            } else if (messagesEndRef.current) {
-                messagesEndRef.current.scrollIntoView({ behavior: 'auto' });
-                isActionTaken = true;
-                isAtBottomRef.current = true;
-            }
-
-            if (isActionTaken) {
+            if (hasInitialUnread && unreadDividerRef.current) {
+                // [Fix] scrollIntoView 대신 offsetTop을 사용하여 컨테이너 내부에서만 이동
+                const dividerOffset = unreadDividerRef.current.offsetTop;
+                // 디바이더가 대화창 중간쯤 오도록 조정
+                container.scrollTop = dividerOffset - (container.clientHeight / 2);
                 isInitializedRef.current = true;
+                isAtBottomRef.current = false;
+            } else {
+                // 맨 아래로 이동
+                container.scrollTop = container.scrollHeight;
+                isInitializedRef.current = true;
+                isAtBottomRef.current = true;
             }
         }
         // 일반 업데이트 (New Message)

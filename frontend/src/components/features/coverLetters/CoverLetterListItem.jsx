@@ -3,6 +3,8 @@ import Dropdown from '../../common/Dropdown';
 
 const CoverLetterListItem = ({
     item,
+    bgColor,
+    isDark,
     editingId,
     editValue,
     setEditValue,
@@ -25,13 +27,28 @@ const CoverLetterListItem = ({
     const isStatusOpen = openDropdown === `item-${item.id}`;
     const isMenuOpen = openDropdown === `menu-${item.id}`;
 
+    // Determine text colors based on background
+    const textColor = isDark ? 'text-white' : 'text-gray-900';
+    const subTextColor = isDark ? 'text-white/70' : 'text-gray-500';
+
+    // Status styling based on theme and status type
+    const getStatusStyle = () => {
+        const baseStyle = 'bg-white/5 backdrop-blur-sm transition-all duration-300';
+
+        if (item.status === 'WRITING') {
+            return `${baseStyle} opacity-90 font-medium text-white/90`;
+        }
+        return `${baseStyle} opacity-30 text-white/50`;
+    };
+
     return (
         <div
             onClick={() => handleCardClick(item.id, item)}
-            className={`w-full bg-white border border-[#D9D9D9] min-h-[110px] md:h-[120px] pl-5 md:pl-10 pr-2 md:pr-4 py-4 md:py-0 flex items-center justify-between cursor-pointer hover:shadow-lg transition-all rounded-none group relative ${isStatusOpen || isMenuOpen ? 'z-50' : 'z-10'}`}
+            className={`w-full min-h-[110px] md:h-[120px] pl-5 md:pl-10 pr-2 md:pr-4 py-4 md:py-0 flex items-center justify-between cursor-pointer hover:shadow-2xl transition-all duration-300 rounded-none group relative ${isStatusOpen || isMenuOpen ? 'z-50' : 'z-10'}`}
+            style={{ backgroundColor: bgColor }}
         >
             {/* Left Content */}
-            <div className="flex flex-col justify-center gap-1 flex-grow min-w-0">
+            <div className={`flex flex-col justify-center gap-1 flex-grow min-w-0 transition-transform duration-300 group-hover:translate-x-1`}>
                 <div className="flex items-center gap-2 w-full pr-4">
                     {isEditing ? (
                         <form
@@ -39,37 +56,37 @@ const CoverLetterListItem = ({
                             onClick={(e) => e.stopPropagation()}
                             className="flex items-center w-full min-w-0"
                         >
-                            <span className="font-wix font-bold text-[18px] md:text-[20px] leading-tight md:leading-[25px] text-black whitespace-nowrap shrink-0">
+                            <span className={`font-wix font-bold text-[18px] md:text-[20px] leading-tight md:leading-[25px] ${textColor} whitespace-nowrap shrink-0`}>
                                 {item.company} -
                             </span>
                             <input
                                 type="text"
                                 value={editValue}
                                 onChange={(e) => setEditValue(e.target.value)}
-                                className="font-wix font-bold text-[18px] md:text-[20px] leading-tight md:leading-[25px] text-black border-b border-black ml-1 outline-none bg-transparent flex-grow min-w-0"
+                                className={`font-wix font-bold text-[18px] md:text-[20px] leading-tight md:leading-[25px] ${textColor} border-b ${isDark ? 'border-white' : 'border-black'} ml-1 outline-none bg-transparent flex-grow min-w-0`}
                                 autoFocus
                             />
                         </form>
                     ) : (
-                        <h3 className="font-wix font-bold text-[18px] md:text-[20px] leading-tight md:leading-[25px] text-black group-hover:text-primary transition-colors truncate w-full">
+                        <h3 className={`font-wix font-bold text-[18px] md:text-[20px] leading-tight md:leading-[25px] ${textColor} group-hover:opacity-80 transition-opacity truncate w-full`}>
                             {item.company} - {item.title}
                         </h3>
                     )}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
-                    <p className="font-wix font-normal text-[13px] md:text-[14px] leading-[18px] text-[#A0A0A0] whitespace-nowrap">
+                    <p className={`font-wix font-normal text-[13px] md:text-[14px] leading-[18px] ${subTextColor} whitespace-nowrap`}>
                         마감일: {item.endDate ? new Date(item.endDate).toLocaleDateString() : '상시채용'}
                     </p>
-                    <span className="md:hidden font-wix font-normal text-[13px] text-[#838383] whitespace-nowrap">
+                    <span className={`md:hidden font-wix font-normal text-[13px] ${subTextColor} whitespace-nowrap`}>
                         마지막 수정: {item.lastModified}
                     </span>
                 </div>
             </div>
 
             {/* Right Content */}
-            <div className="flex items-center gap-4 md:gap-8 flex-shrink-0">
+            <div className={`flex items-center gap-4 md:gap-8 flex-shrink-0 relative transition-transform duration-300 group-hover:-translate-x-1 ${isStatusOpen || isMenuOpen ? 'z-30' : 'z-10'}`}>
                 {/* 마지막 수정 시간 (Desktop only) */}
-                <span className="hidden md:block font-wix font-normal text-[14px] leading-[18px] text-[#838383] whitespace-nowrap">
+                <span className={`hidden md:block font-wix font-normal text-[14px] leading-[18px] ${subTextColor} whitespace-nowrap`}>
                     마지막 수정: {item.lastModified}
                 </span>
 
@@ -77,9 +94,19 @@ const CoverLetterListItem = ({
                 <div onClick={(e) => e.stopPropagation()} className="relative">
                     <button
                         onClick={() => onToggleDropdown(`item-${item.id}`)}
-                        className="w-[85px] md:w-[120px] h-[34px] md:h-[40px] bg-white border border-[#D6D6D6] rounded-[10px] flex items-center justify-center font-wix font-normal text-[14px] md:text-[16px] text-black hover:bg-gray-50 transition-colors"
+                        className={`w-[85px] md:w-[120px] h-[34px] md:h-[40px] rounded-[10px] flex items-center justify-center gap-2 font-wix text-[14px] md:text-[16px] transition-all duration-300 shadow-sm ${getStatusStyle()} hover:ring-2 hover:ring-white/10`}
                     >
                         {currentStatusText}
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth={1.5}
+                            stroke="currentColor"
+                            className={`w-3 h-3 md:w-3.5 md:h-3.5 transition-transform duration-200 ${isStatusOpen ? 'rotate-180' : ''}`}
+                        >
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                        </svg>
                     </button>
 
                     {isStatusOpen && (
@@ -87,7 +114,7 @@ const CoverLetterListItem = ({
                             {['작성 중', '작성 완료', '합격', '불합격'].map((opt) => (
                                 <button
                                     key={opt}
-                                    className={`w-full h-[34px] md:h-[40px] px-4 text-left text-[13px] md:text-[14px] hover:bg-gray-50 transition-colors ${opt === currentStatusText ? 'bg-gray-50 font-bold' : ''}`}
+                                    className={`w-full h-[34px] md:h-[40px] px-4 text-left text-[13px] md:text-[14px] text-gray-900 hover:bg-gray-50 transition-colors ${opt === currentStatusText ? 'bg-gray-50 font-bold' : ''}`}
                                     onClick={() => {
                                         const reverseMap = {
                                             '작성 중': 'WRITING',
@@ -108,7 +135,7 @@ const CoverLetterListItem = ({
                 {/* Context Menu */}
                 <div className="relative" onClick={(e) => e.stopPropagation()}>
                     <button
-                        className="p-1 md:p-2 rounded-full hover:bg-gray-100 text-gray-300 group-hover:text-gray-500 transition-colors"
+                        className={`p-1 md:p-2 rounded-full hover:bg-black/10 transition-colors ${textColor} opacity-60 hover:opacity-100`}
                         onClick={() => onToggleDropdown(`menu-${item.id}`)}
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -133,6 +160,32 @@ const CoverLetterListItem = ({
                         </div>
                     )}
                 </div>
+            </div>
+
+            {/* Dog-ear Effect Container */}
+            <div className="absolute top-0 right-0 z-20 pointer-events-none">
+                {/* 1. The 'Hole' (Black Triangle covering the card corner) */}
+                <div className="
+                    absolute top-0 right-0
+                    w-0 h-0
+                    border-t-[0px] border-l-[0px] border-t-black border-l-transparent border-solid
+                    transition-all duration-300 ease-out
+                    group-hover:border-t-[25px] group-hover:border-l-[25px]
+                " />
+
+                {/* 2. The 'Flap' (Triangle folding over) */}
+                <div className="
+                    absolute top-0 right-0
+                    w-0 h-0
+                    border-b-[0px] border-r-[0px] border-b-black/10 border-r-transparent border-solid
+                    transition-all duration-300 ease-out
+                    group-hover:border-b-[25px] group-hover:border-r-[25px]
+                    drop-shadow-sm
+                "
+                    style={{
+                        borderBottomColor: isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)'
+                    }}
+                />
             </div>
         </div>
     );

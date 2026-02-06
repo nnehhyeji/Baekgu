@@ -8,4 +8,6 @@ public interface BlackListService {
 
     boolean isBlocked(Long userId);
 
+    void logUserActivity(User user);
+
 }

@@ -31,6 +31,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useEffect } from 'react';
 import useAuthStore from './store/useAuthStore';
 import { WebSocketProvider } from './context/WebSocketContext';
+import ScrollToTop from './components/common/ScrollToTop';
 
 import useActivityRefresh from './hooks/useActivityRefresh';
 
@@ -46,6 +47,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <WebSocketProvider>
         <ToastContainer
           position="top-center"
