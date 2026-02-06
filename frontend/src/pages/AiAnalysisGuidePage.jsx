@@ -22,7 +22,7 @@ const AiAnalysisGuidePage = () => {
         const driverObj = driver({
             showProgress: true,
             animate: true,
-            allowClose: false,
+            allowClose: true,
             nextBtnText: '다음',
             prevBtnText: '이전',
             doneBtnText: '완료',
