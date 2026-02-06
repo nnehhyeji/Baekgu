@@ -11,7 +11,7 @@ const Dropdown = ({
     // 커스텀 스타일 Props
     activeClass = "bg-[#8B3834] text-white border-transparent",
     inactiveBorderClass = "border-[#8B3834]",
-    inactiveTextClass = "text-[#8B3834]",
+    inactiveTextClass = "text-[#8B3834] bg-white",
     hoverClass = "hover:bg-red-50",
     optionHoverClass = "hover:text-[#8B3834] hover:bg-gray-50",
     optionSelectedClass = "font-bold text-[#8B3834]",
@@ -32,7 +32,7 @@ const Dropdown = ({
                     ${centerText ? 'justify-center' : 'justify-between'}
                     ${isSelected || isOpen
                         ? activeClass
-                        : `bg-white ${inactiveBorderClass} ${inactiveTextClass} ${hoverClass}`
+                        : `${inactiveBorderClass} ${inactiveTextClass} ${hoverClass}`
                     }
                 `}
             >

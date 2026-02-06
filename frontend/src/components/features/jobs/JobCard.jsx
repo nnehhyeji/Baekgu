@@ -4,45 +4,44 @@ const JobCard = ({ job, onClick }) => {
   return (
     <div
       onClick={onClick}
-      className="flex flex-col group cursor-pointer border border-[#E2E8F0] bg-white rounded-none overflow-hidden shadow-[0px_4px_6px_rgba(0,0,0,0.09)] hover:shadow-lg transition-all duration-300 hover:scale-[1.03]"
+      className="flex flex-col h-full group cursor-pointer bg-[#1E1E1E] rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
     >
-      {/* 이미지 / 썸네일 영역 - 4:3 비율 (244px x 178px 유사) */}
-      <div className="relative w-full aspect-[4/3] bg-gray-50 overflow-hidden">
+      {/* 이미지 / 썸네일 영역 */}
+      <div className="relative w-full aspect-[4/3] bg-gray-800 overflow-hidden">
         <img
           src={job.image}
           alt={`${job.company} thumbnail`}
-          className="w-full h-full object-cover object-top"
+          className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
           onError={(e) => {
             e.target.onerror = null;
-            e.target.src = 'https://placehold.co/400x300?text=No+Image';
+            e.target.src = 'https://placehold.co/400x300/333/999?text=No+Image';
           }}
         />
       </div>
 
-      {/* 콘텐츠 영역 - padding 17px, gap 8px (Frame 6 참고) */}
-      <div className="flex flex-col gap-[8px] p-[17px]">
-
+      {/* 콘텐츠 영역 */}
+      <div className="flex flex-col flex-1 p-5 gap-1">
         {/* 회사명 */}
-        <div className="flex items-center gap-2">
-          <h3 className="font-bold text-lg text-gray-900 group-hover:text-blue-600 transition-colors">
-            {job.company}
-          </h3>
-        </div>
+        <h3 className="font-bold text-[18px] text-[#DBF06D] mb-1">
+          {job.company}
+        </h3>
 
         {/* 공고 제목 */}
-        <p className="text-[15px] font-medium text-gray-600 line-clamp-1">
-          {job.jobTitle}
+        {/* 공고 제목 */}
+        <p className="text-[16px] font-bold text-white truncate mb-2">
+          {job.title}
         </p>
 
-        {/* 태그 / 메타 정보 (지역 & 경력) */}
-        <div className="flex items-center gap-1 mt-1 text-[13px] text-gray-400">
+        {/* 지역 · 경력 */}
+        <div className="mt-auto flex items-center gap-2 text-[13px] text-gray-400">
+          {job.location && <span>{job.location}</span>}
+          {job.location && job.tags.length > 0 && <span>·</span>}
           {job.tags.map((tag, index) => (
-            <React.Fragment key={index}>
-              <span>{tag}</span>
-              {index < job.tags.length - 1 && <span>·</span>}
-            </React.Fragment>
+            <span key={index}>{tag} {index < job.tags.length - 1 && '· '}</span>
           ))}
         </div>
+
+
       </div>
     </div>
   );
