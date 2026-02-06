@@ -113,6 +113,12 @@ const JobDetailModal = ({ job, onClose }) => {
     };
 
     const handleResumeClick = async () => {
+        if (user?.userRole === 'USER') {
+            toast.error("Git 계정을 연동한 후 이용해 주세요.");
+            navigate('/mypage');
+            return;
+        }
+
         if (!userId) {
             if (window.confirm('로그인이 필요한 서비스입니다. 로그인 페이지로 이동하시겠습니까?')) {
                 navigate('/login');
@@ -288,7 +294,7 @@ const JobDetailModal = ({ job, onClose }) => {
             }
 
             // D. 추천 정보 가져오기 (로그인 시에만)
-            if (userId) {
+            if (userId && user?.userRole !== 'USER') { // USER 롤은 제외
                 setIsRecLoading(true);
                 try {
                     const recRes = await getJobPostingRecommendation(job.id);
@@ -313,7 +319,7 @@ const JobDetailModal = ({ job, onClose }) => {
         } catch (error) {
             console.error("초기 데이터 로딩 실패:", error);
         }
-    }, [job.id, userId]); // user 객체 대신 userId 의존성
+    }, [job.id, userId, user?.userRole]); // userRole 의존성 추가
 
     useEffect(() => {
         fetchInitialData();
@@ -582,6 +588,11 @@ const JobDetailModal = ({ job, onClose }) => {
                                             <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
                                                 <p>로그인 후 AI 분석을 통한</p>
                                                 <p>맞춤 추천 정보를 받아보세요!</p>
+                                            </div>
+                                        ) : user?.userRole === 'USER' ? (
+                                            <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
+                                                <p>Git 계정을 연동한 후</p>
+                                                <p>이용할 수 있습니다.</p>
                                             </div>
                                         ) : isRecLoading ? (
                                             <div className="flex flex-col items-center justify-center h-full text-gray-500 text-sm text-center -mt-6 space-y-3">

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../../store/useAuthStore';
+import { toast } from 'react-toastify';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -57,7 +58,19 @@ const Navbar = () => {
       <div className="hidden md:flex items-center gap-10 ml-16">
         <Link to="/" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>홈</Link>
         <Link to="/job-postings" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>채용공고</Link>
-        <Link to="/ai-reports" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>리포트 분석</Link>
+        <Link
+          to="/ai-reports"
+          onClick={(e) => {
+            if (user && user.userRole === 'USER') {
+              e.preventDefault();
+              toast.error("Git 계정을 연동한 후 이용해 주세요.");
+              navigate('/mypage');
+            }
+          }}
+          className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}
+        >
+          리포트 분석
+        </Link>
         <Link to="/cover-letters" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>자기소개서 작성</Link>
         <Link to="/chat" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>채팅</Link>
         <Link to="/mypage" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>마이페이지</Link>

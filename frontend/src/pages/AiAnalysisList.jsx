@@ -190,7 +190,8 @@ const AiAnalysisList = () => {
                                 return (
                                     <div
                                         key={report.id}
-                                        className="w-full aspect-[185/241] p-5 flex flex-col justify-between transition-transform duration-300 hover:-translate-y-2 hover:shadow-xl"
+                                        onClick={() => navigate(`/ai-reports/${report.id}`)}
+                                        className="w-full aspect-[185/241] p-5 flex flex-col justify-between transition-transform duration-300 hover:-translate-y-2 hover:shadow-xl cursor-pointer"
                                         style={{ backgroundColor: bgColor }}
                                     >
                                         <div className={`mt-4 text-left ${textColor} font-light text-[22px] leading-tight line-clamp-3 break-keep mb-auto`}>
@@ -199,7 +200,7 @@ const AiAnalysisList = () => {
 
                                         <div className="w-full flex items-end justify-between gap-2">
                                             <button
-                                                onClick={() => navigate(`/ai-reports/${report.id}`)}
+                                                onClick={(e) => { e.stopPropagation(); navigate(`/ai-reports/${report.id}`); }}
                                                 className="flex-shrink-0 px-3 py-1.5 rounded-full text-[10px] font-normal tracking-wide transition-opacity hover:opacity-90 flex items-center justify-center shadow-md font-['Wix_Madefor_Text'] whitespace-nowrap"
                                                 style={{ backgroundColor: btnBg, color: btnText }}
                                             >
