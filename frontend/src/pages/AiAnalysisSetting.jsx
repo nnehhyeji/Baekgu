@@ -123,6 +123,13 @@ const AiAnalysisSetting = () => {
     const handleNext = async () => {
         if (isSubmitting) return;
 
+        // 크레딧 체크
+        if (user?.userCredit < 3000) {
+            toast.error("크레딧이 부족합니다.");
+            navigate('/mypage');
+            return;
+        }
+
         // 유효성 검사 로직
         for (const repo of selectedRepos) {
             const config = configs[repo.id];

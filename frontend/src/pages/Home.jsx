@@ -488,7 +488,7 @@ const Home = () => {
                             disabled={isRefreshing}
                             className={`flex items-center gap-2 text-white font-noto text-[15px] leading-[20px] tracking-[0.03em] transition-opacity mb-4 ${isRefreshing ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
                         >
-                            <svg
+                            {/* <svg
                                 width="24"
                                 height="24"
                                 viewBox="0 0 24 24"
@@ -498,8 +498,8 @@ const Home = () => {
                             >
                                 <path d="M4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C9.53618 4 7.33237 5.11306 5.86518 6.86518L4 8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                 <path d="M4 4V8H8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                            {isRefreshing ? '불러오는 중...' : '새로 불러오기'}
+                            </svg> */}
+                            {/* {isRefreshing ? '불러오는 중...' : '새로 불러오기'} */}
                         </button>
                     </div>
 

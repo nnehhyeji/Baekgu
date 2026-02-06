@@ -15,11 +15,13 @@ import { getJobPostingDetail } from '../api/jobApi';
 import { getAnalyzedRepositories } from '../api/gitApi';
 import { getSingleAnalysisDetail } from '../api/aiApi';
 import { toast } from 'react-toastify';
+import useAuthStore from '../store/useAuthStore';
 
 const CoverLetterWrite = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { job, coverLetterId } = location.state || {};
+    const { user } = useAuthStore();
 
     // State
     const [activeTab, setActiveTab] = useState(null); // questionId
@@ -144,6 +146,12 @@ const CoverLetterWrite = () => {
                     }));
                     console.log('Mapped Repos:', repos);
                     setAnalyzedRepos(repos);
+
+                    if (repos.length === 0) {
+                        toast.info("리포트 분석을 먼저 생성해주세요.");
+                        navigate('/ai-reports');
+                        return;
+                    }
                 } else {
                     console.warn('Unexpected repo data structure:', repoData);
                 }
@@ -302,6 +310,13 @@ const CoverLetterWrite = () => {
     const handleAnalyze = async () => {
         if (!selectedRepoId) return toast.warning('레포지토리를 선택해주세요.');
 
+        // 크레딧 체크 (초안 작성: 2000)
+        if (user?.userCredit < 2000) {
+            toast.error("크레딧이 부족합니다.");
+            navigate('/mypage');
+            return;
+        }
+
         try {
             setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, isAnalyzing: true } : q));
 
@@ -412,6 +427,13 @@ const CoverLetterWrite = () => {
 
         if (!currentVersionId || !activeQ.answer) {
             toast.warning('수정할 자소서 내용이 없습니다. 먼저 초안을 생성해주세요.');
+            return;
+        }
+
+        // 크레딧 체크 (내용 수정: 1000)
+        if (user?.userCredit < 1000) {
+            toast.error("크레딧이 부족합니다.");
+            navigate('/mypage');
             return;
         }
 

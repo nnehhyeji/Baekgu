@@ -9,6 +9,7 @@ import CreditChargeSection from '../components/features/mypage/CreditChargeSecti
 import { getMyPage } from '../api/userApi';
 import { getCoverLetters } from '../api/coverLetterApi';
 import { API_BASE_URL } from '../constants/apiUrls';
+import { toast } from 'react-toastify';
 
 const MyPage = () => {
     const navigate = useNavigate();
@@ -66,7 +67,12 @@ const MyPage = () => {
         { name: "작성 중인 자기소개서", id: "resume-section", type: "scroll", style: "bg-white text-black w-[183px]" },
         { name: "북마크한 채용공고", id: "bookmark-section", type: "scroll", style: "bg-white text-black w-[169px]" },
         { name: "크레딧 충전", id: "credit-section", type: "action", style: "bg-white text-black w-[120px]" },
-    ];
+    ].filter(menu => {
+        if (userData?.githubUrl && menu.name === "소셜 계정 연동") {
+            return false;
+        }
+        return true;
+    });
 
     const handleMenuClick = (menu) => {
         if (menu.type === 'link') {
@@ -84,6 +90,11 @@ const MyPage = () => {
                     window.location.href = `${API_BASE_URL}/auth/oauth/github?redirect_uri=${redirectUri}`;
                 }
             } else if (menu.name === "크레딧 충전") {
+                if (userData?.userRole === 'USER') {
+                    toast.error("Git 계정을 연동한 후 이용해 주세요.");
+                    handleScrollTo("social-link");
+                    return;
+                }
                 creditRef.current?.openModal();
             }
         } else {
