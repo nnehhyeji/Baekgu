@@ -8,6 +8,7 @@ import { searchJobPostings } from '../api/jobApi';
 import { convertCompanyType, convertCareerType } from '../utils/jobUtils';
 
 import DeadlineCard from '../components/features/jobs/DeadlineCard';
+import dotDog from '../assets/images/dotdog.svg';
 
 const Home = () => {
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -191,92 +192,93 @@ const Home = () => {
     return (
         <div className="w-full bg-black flex flex-col items-center relative overflow-x-hidden min-h-screen">
 
-            {/* ====== Section 1: Main Visual ====== */}
-            <section className="w-full bg-black min-h-[700px] sm:min-h-[900px] lg:min-h-[1100px] flex flex-col items-center relative overflow-visible z-30">
+            {/* ====== Section 1: Main Visual (Redesigned) ====== */}
+            <section className="w-full relative overflow-visible z-0" style={{ height: '1020px' }}>
+                {/* Background: Pink Gradient with Noise */}
                 <div
-                    className="w-full max-w-[1440px] h-[700px] sm:h-[900px] lg:h-[1100px] relative mx-auto origin-top z-20"
-                    style={{ transform: 'translateY(-80px)' }}
+                    className="absolute left-0 w-full z-0 pointer-events-none"
+                    style={{
+                        top: '-4px',
+                        height: '1020px',
+                        background: 'linear-gradient(180deg, #F29CBC 87.5%, #8C5A6D 100%)',
+                    }}
                 >
-                    {/* NEW ERA OF / BAEKGU: 처음 서서히 등장, 스크롤에 따라 크기 변하고 SVG 맨 밑 지나면 사라짐 */}
+                    {/* Noise Effect */}
                     <div
-                        className="absolute inset-0 pointer-events-none z-20 flex items-start justify-center"
+                        className="absolute inset-0 w-full h-full opacity-30 mix-blend-overlay"
                         style={{
-                            transform: `scale(${isHeroMounted ? heroScale : heroScale * 0.9})`,
-                            opacity: isHeroMounted ? heroTextOpacity : 0,
-                            transition: 'transform 0.2s ease-out, opacity 0.6s ease-out',
-                            willChange: 'transform, opacity',
+                            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`
                         }}
-                    >
-                        {/* NEW ERA OF - 반응형 위치/크기 */}
-                        <div className="absolute left-[5%] sm:left-[12%] lg:left-[277px] top-[8%] sm:top-[12%] lg:top-[196px] w-[90%] sm:w-[85%] lg:w-[886px] max-w-[886px] h-auto flex items-center justify-center">
-                            <h1 className="font-noto font-bold text-[40px] sm:text-[80px] lg:text-[150px] leading-none text-white text-center whitespace-nowrap flex items-end justify-center gap-[4px] sm:gap-[16px] lg:gap-[32px]">
-                                {/* NEW */}
-                                <span className="flex items-end gap-[2px] sm:gap-[6px]">
-                                    <span className="font-noto font-bold leading-none text-white h-[1em] flex items-end">N</span>
-                                    <span className="font-pixelify font-normal leading-none text-white h-[0.92em] flex items-end text-[1.08em] pb-[0.02em]">E</span>
-                                    <span className="font-noto font-bold leading-none text-white h-[1em] flex items-end">W</span>
-                                </span>
-                                {/* ERA */}
-                                <span className="flex items-end gap-[2px] sm:gap-[6px]">
-                                    <span className="font-noto font-bold leading-none text-white h-[1em] flex items-end">E</span>
-                                    <span className="font-pixelify font-normal leading-none text-white h-[0.92em] flex items-end text-[1.08em] pb-[0.02em]">R</span>
-                                    <span className="font-noto font-bold leading-none text-white h-[1em] flex items-end">A</span>
-                                </span>
-                                {/* OF */}
-                                <span className="flex items-end gap-[2px] sm:gap-[6px]">
-                                    <span className="font-pixelify font-normal leading-none text-white h-[0.92em] flex items-end text-[1.08em] pb-[0.02em]">O</span>
-                                    <span className="font-noto font-bold leading-none text-white h-[1em] flex items-end">F</span>
-                                </span>
-                            </h1>
-                        </div>
+                    />
+                    {/* Seamless blending to bottom black section */}
+                    <div className="absolute bottom-0 left-0 w-full h-[300px] bg-gradient-to-b from-transparent to-black" />
+                </div>
 
-                        {/* BAEKGU - 반응형 위치/크기 */}
-                        <div className="absolute left-1/2 -translate-x-1/2 lg:left-[435px] lg:translate-x-0 top-[18%] sm:top-[22%] lg:top-[311px] w-[85%] sm:w-[75%] lg:w-[571px] max-w-[571px] flex items-center justify-center pointer-events-none z-20">
-                            <h1 className="font-noto font-bold text-[40px] sm:text-[80px] lg:text-[150px] leading-none text-[#DBF06D] text-center whitespace-nowrap flex items-end justify-center gap-[2px] sm:gap-[6px]">
-                                <span className="font-noto font-bold leading-none text-[#DBF06D] h-[1em] flex items-end">B</span>
-                                <span className="font-pixelify font-normal leading-none text-[#DBF06D] h-[0.92em] flex items-end text-[1.08em] pb-[0.02em]">A</span>
-                                <span className="font-noto font-bold leading-none text-[#DBF06D] h-[1em] flex items-end">E</span>
-                                <span className="font-noto font-bold leading-none text-[#DBF06D] h-[1em] flex items-end">K</span>
-                                <span className="font-noto font-bold leading-none text-[#DBF06D] h-[1em] flex items-end">G</span>
-                                <span className="font-pixelify font-normal leading-none text-[#DBF06D] h-[0.92em] flex items-end text-[1.08em] pb-[0.02em]">U</span>
-                            </h1>
-                        </div>
-                    </div>
+                {/* Main Content Area */}
+                <div className="w-full max-w-[1440px] h-full mx-auto relative z-10 flex flex-col lg:flex-row items-center justify-center pb-70 px-4 sm:px-8 gap-8 lg:gap-0">
 
-                    {/* Pixel Dog - 처음 서서히 등장, 사이즈 유지 */}
+                    {/* Text Container (Left side on desktop) */}
                     <div
-                        className="absolute top-[360px] left-1/2 -translate-x-1/2 w-[280px] sm:w-[320px] lg:w-[360px] h-[360px] sm:h-[400px] lg:h-[460px] z-30"
+                        className="flex flex-col items-center lg:items-start text-center lg:text-left z-20 order-2 lg:order-1 lg:mr-[-100px]"
                         style={{
                             opacity: isHeroMounted ? 1 : 0,
-                            transition: 'opacity 0.7s ease-out 0.15s',
+                            transform: isHeroMounted ? 'translateY(0)' : 'translateY(20px)',
+                            transition: 'opacity 0.8s ease-out 0.6s, transform 0.8s ease-out 0.6s' // Delayed appearance
                         }}
                     >
-                        <img
-                            src="/pixel_dog.svg"
-                            alt="Pixel Dog"
-                            className="w-full h-full object-contain"
-                            onError={(e) => {
-                                e.target.style.display = 'none';
+                        {/* Text: if (Baekgu) Hired 2026 */}
+                        <div
+                            className="flex items-center justify-center lg:justify-start"
+                            style={{
+                                fontFamily: "'Inter', sans-serif",
+                                fontStyle: 'normal',
+                                fontWeight: 300,
+                                fontSize: 'clamp(32px, 4vw, 50px)', // Responsive font size
+                                lineHeight: '1.2',
+                                color: '#000000',
+                                marginBottom: '20px'
                             }}
-                        />
+                        >
+                            if (Baekgu) Hired 2026
+                        </div>
+
+                        {/* Text: 당신만을 위한... */}
+                        <div
+                            className="flex items-center justify-center lg:justify-start"
+                            style={{
+                                fontFamily: "'Inter', sans-serif",
+                                fontStyle: 'normal',
+                                fontWeight: 200,
+                                fontSize: 'clamp(28px, 3.5vw, 45px)', // Responsive font size
+                                lineHeight: '1.5',
+                                letterSpacing: '0.02em',
+                                color: '#000000',
+                            }}
+                        >
+                            <div>
+                                당신만을 위한<br />
+                                <span className="font-bold">백</span>점짜리 <span className="font-bold">구</span>직 서비스
+                            </div>
+                        </div>
                     </div>
 
-                    {/* Tech Stack - 처음 서서히 등장, 사이즈 유지, 글자 사라짐 기준점 */}
-                    {/* <div
-                        ref={techStackRef}
-                        className="absolute left-[5%] sm:left-[10%] lg:left-[150px] top-[580px] sm:top-[620px] lg:top-[650px] w-[90%] sm:w-[85%] lg:w-[900px] max-w-[900px] pointer-events-none z-0"
+                    {/* Image Container (Right side on desktop, but visually centered/overlapping) */}
+                    <div
+                        className="relative z-10 flex items-center justify-center order-1 lg:order-2"
                         style={{
                             opacity: isHeroMounted ? 1 : 0,
-                            transition: 'opacity 0.7s ease-out 0.3s',
+                            transform: isHeroMounted ? 'scale(1)' : 'scale(0.95)',
+                            transition: 'opacity 0.8s ease-out, transform 0.8s ease-out' // Appears first
                         }}
                     >
-                        <img
-                            src="/tech_stack.svg"
-                            alt="Tech Stack"
-                            className="w-full h-auto object-contain opacity-90"
-                            onError={(e) => { e.target.style.display = 'none'; }}
-                        />
-                    </div> */}
+                        <div className="w-[280px] sm:w-[400px] lg:w-[600px] h-auto flex items-center justify-center">
+                            <img
+                                src={dotDog}
+                                alt="Dot Dog"
+                                className="w-full h-auto object-contain drop-shadow-xl"
+                            />
+                        </div>
+                    </div>
 
                 </div>
             </section>
@@ -306,7 +308,7 @@ const Home = () => {
                             <h2 className="font-pretendard font-medium text-[24px] sm:text-[34px] lg:text-[44px] leading-tight sm:leading-[48px] lg:leading-[60px] tracking-[0.03em] text-white">
                                 합격의 힘을 모두에게<br />
                                 누구나 마주할 준비의 어려움,<br />
-                                백구가 바꿉니다
+                                백구가 바꿉니다.
                             </h2>
                         </div>
 
@@ -360,7 +362,7 @@ const Home = () => {
                                 {/* Row 1 */}
                                 {/* 01: White, Round 30 */}
                                 <div className="w-[160px] h-[159px] bg-[#FFFFFF] rounded-[30px] relative font-noto p-4 flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
-                                    <p className="font-noto text-[15px] text-black leading-tight break-keep">Git hub<br />연결하기</p>
+                                    <p className="font-noto text-[15px] text-black leading-tight break-keep">Github<br />간편 시작</p>
                                     <div className="flex items-center gap-1 font-noto text-[15px] text-black mt-auto">
                                         <span>01</span>
                                     </div>
@@ -368,7 +370,7 @@ const Home = () => {
 
                                 {/* 02: #FCFFEC, Round 30 */}
                                 <div className="w-[160px] h-[159px] bg-[#FCFFEC] rounded-[30px] relative font-noto p-4 flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
-                                    <p className="font-noto text-[15px] text-black leading-tight break-keep">내 repository<br />분석하기</p>
+                                    <p className="font-noto text-[15px] text-black leading-tight break-keep">Github & Portfolio<br />분석하기</p>
                                     <div className="flex items-center gap-1 font-noto text-[15px] text-black mt-auto">
                                         <span>02</span>
                                     </div>
@@ -376,7 +378,7 @@ const Home = () => {
 
                                 {/* 03: #F9FFD7, Round 30 + TR 120 */}
                                 <div className="w-[160px] h-[159px] bg-[#F9FFD7] rounded-[30px] rounded-tr-[120px] relative font-noto p-4 flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
-                                    <p className="font-noto text-[15px] text-black leading-tight break-keep pr-2">나에게 fit한<br />공고 추천 받기</p>
+                                    <p className="font-noto text-[15px] text-black leading-tight break-keep pr-2">나를 위한<br />공고 추천 받기</p>
                                     <div className="flex items-center gap-1 font-noto text-[15px] text-black mt-auto">
                                         <span>03</span>
                                     </div>
@@ -385,15 +387,15 @@ const Home = () => {
                                 {/* Row 2 */}
                                 {/* Goal: #E8FE6F, Round 30 + TL 120 */}
                                 <div className="w-[160px] h-[159px] bg-[#E8FE6F] rounded-[30px] rounded-tl-[120px] relative font-noto p-4 flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
-                                    <p className="font-noto text-[15px] text-black leading-tight break-keep text-right w-full pr-1">제출하고<br />합격하기</p>
+                                    <p className="font-noto text-[15px] text-black leading-tight break-keep text-right w-full pr-1">꿈의 기업<br />최종 합격</p>
                                     <div className="absolute left-5 bottom-5 flex items-center gap-1 font-noto text-[15px] text-black">
-                                        <span>goal !</span>
+                                        <span>Finish!</span>
                                     </div>
                                 </div>
 
                                 {/* 05: #E8FE6F, Round 30 */}
                                 <div className="w-[160px] h-[159px] bg-[#E8FE6F] rounded-[30px] relative font-noto p-4 flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
-                                    <p className="font-noto text-[15px] text-black leading-tight break-keep">합격 자기소개서<br />작성</p>
+                                    <p className="font-noto text-[15px] text-black leading-tight break-keep">자기소개서<br />정밀 분석</p>
                                     <div className="absolute left-5 bottom-5 flex items-center gap-1 font-noto text-[15px] text-black">
                                         <span>05</span>
                                     </div>
@@ -401,7 +403,7 @@ const Home = () => {
 
                                 {/* 04: #E8FE6F, Round 30 + BR 120 */}
                                 <div className="w-[160px] h-[159px] bg-[#E8FE6F] rounded-[30px] rounded-br-[120px] relative font-noto p-4 flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
-                                    <p className="font-noto text-[15px] text-black leading-tight break-keep">자기소개서 초안<br />생성 받기</p>
+                                    <p className="font-noto text-[15px] text-black leading-tight break-keep">자기소개서 초안<br />생성하기</p>
                                     <div className="absolute left-5 bottom-5 flex items-center gap-1 font-noto text-[15px] text-black">
                                         <span>04</span>
                                     </div>
@@ -421,7 +423,7 @@ const Home = () => {
                             <div className="font-pretendard font-medium text-[20px] sm:text-[28px] lg:text-[42px] leading-tight sm:leading-[48px] lg:leading-[60px] tracking-[0.03em] text-white text-right whitespace-nowrap">
                                 단순한 채용을 넘어,<br />
                                 수많은 공고 속에서 길을 잃지 않게<br />
-                                당신의 진심이 닿을 곳, 백구가 제안합니다
+                                당신의 진심이 닿을 곳, 백구가 제안합니다.
                             </div>
                         </div>
                     </div>
@@ -431,7 +433,7 @@ const Home = () => {
                         {/* Header: Title */}
                         <div className="flex items-end justify-between mb-8 border-b-[1.5px] border-white pb-4">
                             <h3 className="font-pretendard font-semibold text-[32px] leading-[52px] tracking-[0.03em] text-white">
-                                추천 채용 공고 !
+                                추천 채용 공고
                             </h3>
                         </div>
 
