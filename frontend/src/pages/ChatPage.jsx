@@ -55,7 +55,7 @@ const ChatPage = () => {
 
     // activeRoomId 참조용 Ref
     const activeRoomRef = useRef(null);
-    
+
     useEffect(() => {
         activeRoomRef.current = activeRoomId;
     }, [activeRoomId]);
@@ -197,7 +197,7 @@ const ChatPage = () => {
                             }
                             return [...prev, payload];
                         });
-                        
+
                         // [New] 활성화된 방에서 메시지 수신 시 즉시 읽음 처리 (내 메시지가 아니면)
                         if (String(payload.senderId) !== String(currentUserId)) {
                             sendRead(roomId);
@@ -301,16 +301,16 @@ const ChatPage = () => {
                     let firstUnreadIndex = initialMessages.length - unread;
                     // 안 읽은 게 로딩된 것보다 더 많으면 맨 위 메시지를 기준으로 잡음
                     if (firstUnreadIndex < 0) firstUnreadIndex = 0;
-                    
+
                     const firstMsg = initialMessages[firstUnreadIndex];
                     if (firstMsg) {
-                         setFirstUnreadMessageId(firstMsg.chatMessageId);
-                         console.log(`[Chat] Unread Snapshot: ${unread}, First Unread Msg ID: ${firstMsg.chatMessageId}, Index: ${firstUnreadIndex}`);
+                        setFirstUnreadMessageId(firstMsg.chatMessageId);
+                        console.log(`[Chat] Unread Snapshot: ${unread}, First Unread Msg ID: ${firstMsg.chatMessageId}, Index: ${firstUnreadIndex}`);
                     }
                 } else if (unread === 0 && initialMessages.length > 0) {
-                     // unread가 0이어도 마지막 메시지 읽음 처리를 확실히 하기 위해 로직상 추가 가능하지만
-                     // 구분선은 안 보임
-                     setFirstUnreadMessageId(null);
+                    // unread가 0이어도 마지막 메시지 읽음 처리를 확실히 하기 위해 로직상 추가 가능하지만
+                    // 구분선은 안 보임
+                    setFirstUnreadMessageId(null);
                 }
 
                 const history = initialMessages.map(msg => ({
@@ -360,12 +360,12 @@ const ChatPage = () => {
         if (!connected || !roomId) return;
         try {
             publish('/app/chat/read', { chatRoomId: roomId, readAt: new Date().toISOString() });
-            
+
             // [Fix] 읽음 처리 시 로컬 상태 즉시 업데이트 (서버 응답 대기 않고)
             setRooms(prevRooms => {
                 const roomIndex = prevRooms.findIndex(r => Number(r.chatRoomId || r.id) === Number(roomId));
                 if (roomIndex === -1) return prevRooms;
-                
+
                 const updatedRoom = {
                     ...prevRooms[roomIndex],
                     unreadCount: 0
@@ -424,9 +424,9 @@ const ChatPage = () => {
     const activeRoomData = rooms.find(r => r.chatRoomId === activeRoomId);
 
     return (
-        <div className="flex flex-col h-screen bg-gray-50">
-            {/* [수정] min-h-0 추가 및 높이 계산 수정 (ChatWindow Scroll Issue Fix) */}
-            <div className="flex-1 min-h-0 max-w-[1200px] w-full mx-auto my-8 bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden flex" style={{ height: 'calc(100vh - 100px)' }}>
+        <div className="flex flex-col h-screen bg-black">
+            {/* [수정] 컨테이너를 상단으로 더 올리고(mt-6) 하단 여백을 넓혀(mb-28) 시각적 무게중심 조정 */}
+            <div className="flex-1 min-h-0 max-w-[1000px] w-full mx-auto mt-6 mb-28 bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden flex" style={{ height: 'calc(100vh - 190px)' }}>
                 <ChatRoomList
                     rooms={rooms}
                     activeRoomId={activeRoomId}

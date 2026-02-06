@@ -93,11 +93,11 @@ const ChatWindow = ({
                         e.preventDefault();
                         onLeaveRoom(activeRoom.chatRoomId);
                     }}
-                    className="flex items-center gap-1 text-gray-400 hover:text-red-500 transition-colors text-sm px-3 py-1.5 hover:bg-red-50 rounded-lg"
+                    className="flex items-center gap-1.5 text-gray-400 hover:text-red-500 transition-colors text-sm font-medium"
                 >
                     <span>채팅 나가기</span>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
                     </svg>
                 </button>
             </div>
@@ -126,12 +126,12 @@ const ChatWindow = ({
                     return (
                         <React.Fragment key={msg.chatMessageId || index}>
                             {showDivider && (
-                                <div ref={unreadDividerRef} style={dividerStyle} className="flex items-center justify-center animate-fade-in-up">
-                                    <div className="h-[1px] bg-red-200 w-full max-w-[80px]"></div>
-                                    <span className="mx-3 text-xs font-medium text-black bg-red-50 px-3 py-1.5 rounded-full border border-red-100 shadow-sm">
+                                <div ref={unreadDividerRef} style={dividerStyle} className="flex items-center justify-center animate-fade-in-up px-4">
+                                    <div className="h-[1px] bg-gray-300 flex-1"></div>
+                                    <span className="mx-4 text-[11px] font-semibold text-gray-400 whitespace-nowrap uppercase tracking-wider">
                                         여기까지 읽으셨습니다
                                     </span>
-                                    <div className="h-[1px] bg-red-200 w-full max-w-[80px]"></div>
+                                    <div className="h-[1px] bg-gray-300 flex-1"></div>
                                 </div>
                             )}
 
@@ -149,7 +149,7 @@ const ChatWindow = ({
                                 )}
                                 <div className={`max-w-[70%] flex flex-col ${isMyMessage ? 'items-end' : 'items-start'}`}>
                                     {!isMyMessage && <span className="text-xs text-gray-500 mb-1 ml-1 font-medium">{msg.senderNickname || '알 수 없음'}</span>}
-                                    <div className={`px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words shadow-sm ${isMyMessage ? 'bg-[#6B46C1] text-white rounded-2xl rounded-tr-none' : 'bg-[#F3F4F6] text-gray-800 rounded-2xl rounded-tl-none'}`}>
+                                    <div className={`px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words shadow-sm ${isMyMessage ? 'bg-[#9FAA7C] text-white rounded-2xl rounded-tr-none' : 'bg-[#F3F4F6] text-gray-800 rounded-2xl rounded-tl-none'}`}>
                                         {msg.content}
                                     </div>
                                     <span className="text-[10px] text-gray-400 mt-1 mx-1">{formatMessageTime(msg.createdAt)}</span>
@@ -173,7 +173,7 @@ const ChatWindow = ({
                         rows={1}
                         style={{ minHeight: '44px' }}
                     />
-                    <button onClick={handleSend} className={`p-2.5 rounded-full transition-all mb-1 transform active:scale-95 ${inputText.trim() ? 'bg-[#6B46C1] text-white hover:bg-[#553C9A] shadow-md' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`} disabled={!inputText.trim()}>
+                    <button onClick={handleSend} className={`p-2.5 rounded-full transition-all mb-1 transform active:scale-95 ${inputText.trim() ? 'bg-[#9FAA7C] text-white hover:bg-[#8F996F] shadow-md' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`} disabled={!inputText.trim()}>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 translate-x-0.5 -translate-y-0.5"><path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" /></svg>
                     </button>
                 </div>
