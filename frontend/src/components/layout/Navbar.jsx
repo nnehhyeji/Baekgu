@@ -1,13 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../../store/useAuthStore';
 import { toast } from 'react-toastify';
+import { Wallet } from 'lucide-react';
+import { getMyPage } from '../../api/userApi';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user, logout } = useAuthStore();
+  const { user, logout, login, token } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
+
+  // 유저 정보 동기화 (크레딧 등 최신 정보 유지)
+  useEffect(() => {
+    const fetchLatestUserInfo = async () => {
+      if (user && token) {
+        try {
+          const latestInfo = await getMyPage();
+          login(latestInfo, token);
+        } catch (error) {
+          console.error('Failed to sync user info in Navbar:', error);
+        }
+      }
+    };
+
+    // 마이페이지나 크레딧 관련 페이지 이동 시 정보 갱신
+    if (location.pathname.startsWith('/mypage')) {
+      fetchLatestUserInfo();
+    }
+  }, [location.pathname, token]);
 
   const isWritePage = location.pathname === '/cover-letter/write';
 
@@ -79,7 +100,22 @@ const Navbar = () => {
       {/* 우측: 유저 정보 */}
       <div className="hidden md:flex items-center ml-auto relative">
         {user ? (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1">
+            {/* Credit Display - Minimalist Hover Expand */}
+            <Link
+              to="/mypage/credit"
+              className={`group flex items-center h-8 transition-all duration-300 ${textColor} ${hoverTextColor}`}
+            >
+              <div className={`flex items-center gap-2 px-2.5 py-1 rounded-full transition-all duration-300 ${isWritePage ? 'hover:bg-gray-200' : 'hover:bg-white/10'}`}>
+                <Wallet size={18} className="shrink-0" />
+                <div className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 ease-in-out">
+                  <span className="whitespace-nowrap ml-1 text-[14px] font-medium">
+                    {(user.userCredit || 0).toLocaleString()} <span className="text-[12px] opacity-70">credits</span>
+                  </span>
+                </div>
+              </div>
+            </Link>
+
             <Link to="/mypage" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>
               {user.nickname || user.email?.split('@')[0] || '사용자'}님
             </Link>
@@ -125,25 +161,40 @@ const Navbar = () => {
           <Link to="/mypage" className={`text-sm font-medium ${textColor} ${hoverTextColor}`} onClick={() => setIsMenuOpen(false)}>마이페이지</Link>
           <div className={`pt-2 border-t ${isWritePage ? 'border-gray-200' : 'border-gray-800'} flex items-center justify-between`}>
             {user ? (
-              <div className="flex items-center justify-between w-full">
-                <Link to="/mypage" className={`text-sm font-medium ${textColor}`} onClick={() => setIsMenuOpen(false)}>
-                  {user.nickname}님
-                </Link>
-                <button
-                  onClick={() => {
-                    handleLogout();
-                    setIsMenuOpen(false);
-                  }}
-                  className={`text-sm ${isWritePage ? 'text-gray-500 hover:text-black' : 'text-gray-400 hover:text-white'} flex items-center gap-1`}
-                >
-                  로그아웃
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                  </svg>
-                </button>
+              <div className="flex flex-col w-full gap-3">
+                <div className="flex items-center justify-between w-full">
+                  <div className="flex items-center gap-3">
+                    <Link to="/mypage" className={`text-sm font-medium ${textColor}`} onClick={() => setIsMenuOpen(false)}>
+                      {user.nickname}님
+                    </Link>
+                    {/* Mobile Credit Display */}
+                    <Link
+                      to="/mypage/credit"
+                      onClick={() => setIsMenuOpen(false)}
+                      className={`flex items-center gap-2 ${textColor} opacity-80`}
+                    >
+                      <Wallet size={16} />
+                      <span className="text-sm font-light">{(user.userCredit || 0).toLocaleString()} <span className="text-xs opacity-70">credits</span></span>
+                    </Link>
+                  </div>
+                  <button
+                    onClick={() => {
+                      handleLogout();
+                      setIsMenuOpen(false);
+                    }}
+                    className={`text-sm ${isWritePage ? 'text-gray-500 hover:text-black' : 'text-gray-400 hover:text-white'} flex items-center gap-1`}
+                  >
+                    로그아웃
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             ) : (
-              <Link to="/login" className={`text-sm ${isWritePage ? 'text-gray-500 hover:text-black' : 'text-gray-400 hover:text-white'}`} onClick={() => setIsMenuOpen(false)}>로그인이 필요합니다.</Link>
+              <Link to="/login" className={`text-sm ${isWritePage ? 'text-gray-500 hover:text-black' : 'text-gray-400 hover:text-white'}`} onClick={() => setIsMenuOpen(false)}>
+                로그인이 필요합니다.
+              </Link>
             )}
           </div>
         </div>

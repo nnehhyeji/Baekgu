@@ -5,7 +5,6 @@ import ActivityGraph from '../components/features/mypage/ActivityGraph';
 import StatsSection from '../components/features/mypage/StatsSection';
 import ResumeList from '../components/features/mypage/ResumeList';
 import BookmarkList from '../components/features/mypage/BookmarkList';
-import CreditChargeSection from '../components/features/mypage/CreditChargeSection';
 import { getMyPage } from '../api/userApi';
 import { getCoverLetters } from '../api/coverLetterApi';
 import { API_BASE_URL } from '../constants/apiUrls';
@@ -17,7 +16,6 @@ const MyPage = () => {
     const [userData, setUserData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [resumeCount, setResumeCount] = useState(0);
-    const creditRef = useRef(null);
 
     const fetchMyPageData = async () => {
         try {
@@ -66,7 +64,7 @@ const MyPage = () => {
         { name: "정보 수정", id: "edit-profile", type: "link", path: "/mypage/edit", style: "bg-white text-black w-[96px]" },
         { name: "작성 중인 자기소개서", id: "resume-section", type: "scroll", style: "bg-white text-black w-[183px]" },
         { name: "북마크한 채용공고", id: "bookmark-section", type: "scroll", style: "bg-white text-black w-[169px]" },
-        { name: "크레딧 충전", id: "credit-section", type: "action", style: "bg-white text-black w-[120px]" },
+        { name: "크레딧 관리", id: "credit-manage", type: "link", path: "/mypage/credit", style: "bg-white text-black w-[120px]" },
     ].filter(menu => {
         if (userData?.githubUrl && menu.name === "소셜 계정 연동") {
             return false;
@@ -76,6 +74,13 @@ const MyPage = () => {
 
     const handleMenuClick = (menu) => {
         if (menu.type === 'link') {
+            if (menu.name === "크레딧 관리") {
+                if (userData?.userRole === 'USER') {
+                    toast.error("Git 계정을 연동한 후 이용해 주세요.");
+                    handleScrollTo("social-link");
+                    return;
+                }
+            }
             navigate(menu.path);
         } else if (menu.type === 'action') {
             if (menu.name === "소셜 계정 연동") {
@@ -89,13 +94,6 @@ const MyPage = () => {
                     const redirectUri = encodeURIComponent(`${window.location.origin}/login/callback`);
                     window.location.href = `${API_BASE_URL}/auth/oauth/github?redirect_uri=${redirectUri}`;
                 }
-            } else if (menu.name === "크레딧 충전") {
-                if (userData?.userRole === 'USER') {
-                    toast.error("Git 계정을 연동한 후 이용해 주세요.");
-                    handleScrollTo("social-link");
-                    return;
-                }
-                creditRef.current?.openModal();
             }
         } else {
             handleScrollTo(menu.id);
@@ -168,11 +166,6 @@ const MyPage = () => {
                 {/* Bookmarks */}
                 <div id="bookmark-section">
                     <BookmarkList />
-                </div>
-
-                {/* Credit Charge Section */}
-                <div id="credit-section">
-                    <CreditChargeSection ref={creditRef} userData={userData} onUpdate={fetchMyPageData} />
                 </div>
             </div>
         </div>

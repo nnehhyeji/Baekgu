@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Mail, Github, MapPin, Calendar, Camera, RefreshCw, Coins, Image as ImageIcon } from 'lucide-react';
+import { Mail, Github, MapPin, Calendar, Camera, RefreshCw, Image as ImageIcon } from 'lucide-react';
 import { updateProfileImage } from '../../../api/userApi';
 import { toast } from 'react-toastify';
 
@@ -16,8 +16,7 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
         githubUrl = '',
         createdAt,
         profileImage,
-        team,
-        userCredit = 0
+        team
     } = userData || {};
 
     // userData가 변경되면 에러 상태 초기화
@@ -234,10 +233,6 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
                     <div className="flex items-center gap-3 text-[16px] text-[#E1E1E1]">
                         <Calendar size={20} className="shrink-0" />
                         <span className="font-light">{formattedDate}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-[16px] text-[#E1E1E1]">
-                        <Coins size={20} className="shrink-0" />
-                        <span className="font-light">{userCredit.toLocaleString()} Ͼ</span>
                     </div>
                 </div>
             </div>

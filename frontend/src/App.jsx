@@ -22,6 +22,7 @@ import ChatPage from './pages/ChatPage';
 import BookmarkFolderPage from './pages/BookmarkFolderPage';
 import PaymentSuccess from './pages/PaymentSuccess';
 import PaymentFail from './pages/PaymentFail';
+import CreditManagementPage from './pages/CreditManagementPage';
 
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -73,6 +74,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/mypage" element={<MyPage />} />
             <Route path="/mypage/edit" element={<EditProfilePage />} />
+            <Route path="/mypage/credit" element={<CreditManagementPage />} />
             <Route path="/bookmarks/:folderId" element={<BookmarkFolderPage />} />
 
             {/* AI Analysis */}
