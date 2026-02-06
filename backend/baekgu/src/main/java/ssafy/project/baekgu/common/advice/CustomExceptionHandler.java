@@ -20,7 +20,7 @@ import java.util.Objects;
 public class CustomExceptionHandler {
 
     @ExceptionHandler(CustomException.class)
-    public ResponseEntity<ErrorResponse> handleCustomException(Exception e) {
+    public ResponseEntity<ErrorResponse> handleCustomException(CustomException e) {
         String uri = MDC.get("request_uri");
         String ip = MDC.get("user_ip");
         String nickname = MDC.get("user_nickname");
@@ -29,7 +29,7 @@ public class CustomExceptionHandler {
         log.error("[UNEXPECTED ERROR] URI: [{}], IP: [{}], User: [{}({})], Message: {}",
                 uri, ip, nickname, email, e.getMessage(), e);
 
-        ErrorCode code = ErrorCode.INTERNAL_SERVER_ERROR;
+        ErrorCode code = e.getErrorCode();
         return ResponseEntity.status(code.getHttpStatusCode())
                 .body(new ErrorResponse(code.getErrorCode(), e.getLocalizedMessage()));
     }
