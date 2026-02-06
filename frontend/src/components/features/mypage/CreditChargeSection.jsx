@@ -85,17 +85,17 @@ const CreditChargeSection = forwardRef(({ userData, onUpdate }, ref) => {
     return (
         <>
             {isModalOpen && (
-                <div className="fixed inset-0 z-[10002] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-                    <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-                        <div className="flex flex-col p-6 border-b border-gray-100">
+                <div className="fixed inset-0 z-[10002] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+                    <div className="bg-[#1A1A1A] w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 border border-zinc-800">
+                        <div className="flex flex-col p-6 border-b border-zinc-800">
                             <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-3">
-                                    <h4 className="text-xl font-bold text-gray-900">충전 금액 선택</h4>
+                                    <h4 className="text-xl font-bold text-white">충전 금액 선택</h4>
                                     <button
                                         onClick={() => setShowPromotionInput(!showPromotionInput)}
                                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold transition-all ${showPromotionInput
-                                            ? 'bg-indigo-600 text-white shadow-sm'
-                                            : 'bg-gray-100 text-indigo-600 hover:bg-gray-200'
+                                            ? 'bg-primary text-white shadow-sm'
+                                            : 'bg-zinc-800 text-primary hover:bg-zinc-700'
                                             }`}
                                     >
                                         <Ticket size={14} />
@@ -107,30 +107,30 @@ const CreditChargeSection = forwardRef(({ userData, onUpdate }, ref) => {
                                         setIsModalOpen(false);
                                         setShowPromotionInput(false);
                                     }}
-                                    className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                    className="p-2 hover:bg-zinc-800 rounded-full transition-colors"
                                 >
-                                    <X size={20} className="text-gray-500" />
+                                    <X size={20} className="text-zinc-500" />
                                 </button>
                             </div>
-                            <p className="text-sm text-gray-500">AI 분석 및 프리미엄 기능을 위한 크레딧을 충전하세요.</p>
+                            <p className="text-sm text-zinc-400">AI 기능을 위한 크레딧을 충전하세요.</p>
                         </div>
 
                         <div className="p-6">
                             {showPromotionInput && (
-                                <div className="mb-6 p-4 bg-gray-50 rounded-xl border border-gray-200 animate-in slide-in-from-top-2 duration-200">
-                                    <label className="block text-xs font-bold text-indigo-600 uppercase tracking-wider mb-2">프로모션 코드 입력</label>
+                                <div className="mb-6 p-4 bg-zinc-900 rounded-xl border border-zinc-700 animate-in slide-in-from-top-2 duration-200">
+                                    <label className="block text-xs font-bold text-primary uppercase tracking-wider mb-2">프로모션 코드 입력</label>
                                     <div className="flex gap-2">
                                         <input
                                             type="text"
                                             value={promotionCode}
                                             onChange={(e) => setPromotionCode(e.target.value)}
                                             placeholder="프로모션 코드를 입력하세요"
-                                            className="flex-1 px-3 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono text-sm"
+                                            className="flex-1 px-3 py-2 bg-[#121212] border border-zinc-700 text-white rounded-lg focus:outline-none focus:ring-1 focus:ring-primary font-mono text-sm"
                                         />
                                         <button
                                             onClick={handlePromotionSubmit}
                                             disabled={isSubmittingPromotion || !promotionCode.trim()}
-                                            className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700 disabled:bg-gray-300 disabled:text-gray-500 transition-all"
+                                            className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold hover:bg-primary/90 disabled:bg-zinc-800 disabled:text-zinc-600 transition-all"
                                         >
                                             {isSubmittingPromotion ? '...' : '적용'}
                                         </button>
@@ -145,8 +145,8 @@ const CreditChargeSection = forwardRef(({ userData, onUpdate }, ref) => {
                                         onClick={() => setSelectedAmount(amount)}
                                         disabled={isProcessing}
                                         className={`py-4 px-4 rounded-xl border-2 transition-all font-bold text-center ${selectedAmount === amount
-                                            ? 'border-blue-500 bg-blue-50 text-blue-600'
-                                            : 'border-gray-200 bg-white text-gray-600 hover:border-blue-300 hover:bg-blue-50'
+                                            ? 'border-primary bg-primary/10 text-primary'
+                                            : 'border-zinc-800 bg-[#121212] text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
                                             }`}
                                     >
                                         {amount.toLocaleString()}원
@@ -154,10 +154,10 @@ const CreditChargeSection = forwardRef(({ userData, onUpdate }, ref) => {
                                 ))}
                             </div>
 
-                            <div className="bg-gray-50 p-4 rounded-xl mb-8 flex justify-between items-center border border-gray-100">
-                                <span className="text-gray-600 font-medium">충전 후 크레딧</span>
-                                <span className="text-xl font-bold text-blue-600">
-                                    {((userData?.credit || 0) + selectedAmount).toLocaleString()} C
+                            <div className="bg-zinc-900 p-4 rounded-xl mb-8 flex justify-between items-center border border-zinc-800">
+                                <span className="text-zinc-400 font-medium">충전 후 크레딧</span>
+                                <span className="text-xl font-bold text-primary">
+                                    {((userData?.userCredit || 0) + selectedAmount).toLocaleString()} Ͼ
                                 </span>
                             </div>
 
@@ -165,8 +165,8 @@ const CreditChargeSection = forwardRef(({ userData, onUpdate }, ref) => {
                                 onClick={handleChargeRequest}
                                 disabled={isProcessing}
                                 className={`w-full py-4 rounded-xl font-bold text-lg transition-all shadow-lg ${isProcessing
-                                    ? 'bg-gray-300 cursor-not-allowed text-gray-500'
-                                    : 'bg-blue-600 hover:bg-blue-700 text-white active:scale-[0.98]'
+                                    ? 'bg-zinc-800 cursor-not-allowed text-zinc-600'
+                                    : 'bg-primary hover:bg-primary/90 text-white active:scale-[0.98]'
                                     }`}
                             >
                                 {loading ? (
@@ -184,7 +184,7 @@ const CreditChargeSection = forwardRef(({ userData, onUpdate }, ref) => {
                                 )}
                             </button>
 
-                            <p className="mt-4 text-center text-xs text-gray-400">
+                            <p className="mt-4 text-center text-xs text-zinc-500">
                                 결제 시 이용약관에 동의하는 것으로 간주됩니다.
                             </p>
                         </div>

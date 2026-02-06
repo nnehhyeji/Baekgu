@@ -49,35 +49,35 @@ const PaymentSuccess = () => {
     }, [paymentKey, orderId, amount]);
 
     return (
-        <div className="min-h-[80vh] flex items-center justify-center p-4">
-            <div className="bg-white w-full max-w-md p-8 rounded-3xl shadow-xl border border-gray-100 text-center">
+        <div className="min-h-screen bg-black flex items-center justify-center p-4">
+            <div className="bg-[#1A1A1A] w-full max-w-md p-8 rounded-3xl shadow-xl border border-zinc-800 text-center">
                 {status === 'processing' && (
                     <div className="flex flex-col items-center gap-6">
-                        <div className="w-20 h-20 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin"></div>
-                        <h2 className="text-2xl font-bold text-gray-800">{message}</h2>
-                        <p className="text-gray-500">잠시만 기다려 주세요. 결제를 확정하고 있습니다.</p>
+                        <div className="w-20 h-20 border-4 border-zinc-800 border-t-primary rounded-full animate-spin"></div>
+                        <h2 className="text-2xl font-bold text-white">{message}</h2>
+                        <p className="text-zinc-400">잠시만 기다려 주세요. 결제를 확정하고 있습니다.</p>
                     </div>
                 )}
 
                 {status === 'success' && (
                     <div className="flex flex-col items-center gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                        <div className="p-4 bg-green-50 rounded-full">
-                            <CheckCircle size={64} className="text-green-500" />
+                        <div className="p-4 bg-zinc-900/50 rounded-full border border-zinc-800">
+                            <CheckCircle size={64} className="text-primary" />
                         </div>
-                        <h2 className="text-3xl font-black text-gray-800">충전 완료!</h2>
-                        <div className="bg-gray-50 w-full p-6 rounded-2xl flex flex-col gap-2">
+                        <h2 className="text-3xl font-black text-white">충전 완료!</h2>
+                        <div className="bg-zinc-900 w-full p-6 rounded-2xl flex flex-col gap-2 border border-zinc-800">
                             <div className="flex justify-between">
-                                <span className="text-gray-500 font-medium">충전 금액</span>
-                                <span className="text-gray-800 font-bold">{parseInt(amount).toLocaleString()}원</span>
+                                <span className="text-zinc-500 font-medium">충전 금액</span>
+                                <span className="text-primary font-bold">{parseInt(amount).toLocaleString()}원</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-gray-500 font-medium">주문 번호</span>
-                                <span className="text-gray-800 font-medium truncate ml-4 text-xs">{orderId}</span>
+                                <span className="text-zinc-500 font-medium">주문 번호</span>
+                                <span className="text-zinc-400 font-medium truncate ml-4 text-xs">{orderId}</span>
                             </div>
                         </div>
                         <button
                             onClick={() => navigate('/mypage')}
-                            className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg hover:shadow-xl active:scale-95"
+                            className="w-full py-4 bg-primary hover:bg-primary/90 text-white font-bold rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg hover:shadow-xl active:scale-95"
                         >
                             마이페이지로 이동
                             <ArrowRight size={20} />
@@ -87,21 +87,21 @@ const PaymentSuccess = () => {
 
                 {status === 'error' && (
                     <div className="flex flex-col items-center gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                        <div className="p-4 bg-red-50 rounded-full">
+                        <div className="p-4 bg-red-500/10 rounded-full border border-red-500/20">
                             <CheckCircle size={64} className="text-red-500 rotate-45" />
                         </div>
-                        <h2 className="text-2xl font-bold text-gray-800">결제 처리 실패</h2>
-                        <p className="text-red-500 font-medium">{message}</p>
+                        <h2 className="text-2xl font-bold text-white">결제 처리 실패</h2>
+                        <p className="text-red-400 font-medium">{message}</p>
                         <div className="flex w-full gap-3">
                             <button
                                 onClick={() => navigate('/mypage')}
-                                className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-2xl transition-all"
+                                className="flex-1 py-4 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold rounded-2xl transition-all"
                             >
                                 취소
                             </button>
                             <button
                                 onClick={() => window.location.reload()}
-                                className="flex-1 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg"
+                                className="flex-1 py-4 bg-primary hover:bg-primary/90 text-white font-bold rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg"
                             >
                                 <RefreshCcw size={20} />
                                 다시 시도
