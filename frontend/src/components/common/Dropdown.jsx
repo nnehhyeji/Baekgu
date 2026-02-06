@@ -11,7 +11,7 @@ const Dropdown = ({
     // 커스텀 스타일 Props
     activeClass = "bg-[#8B3834] text-white border-transparent",
     inactiveBorderClass = "border-[#8B3834]",
-    inactiveTextClass = "text-[#8B3834]",
+    inactiveTextClass = "text-[#8B3834] bg-white",
     hoverClass = "hover:bg-red-50",
     optionHoverClass = "hover:text-[#8B3834] hover:bg-gray-50",
     optionSelectedClass = "font-bold text-[#8B3834]",
@@ -30,7 +30,7 @@ const Dropdown = ({
                     px-5 py-2 ${roundedClass} text-[15px] border transition-colors flex items-center gap-2
                     ${isSelected || isOpen
                         ? activeClass
-                        : `bg-white ${inactiveBorderClass} ${inactiveTextClass} ${hoverClass}`
+                        : `${inactiveBorderClass} ${inactiveTextClass} ${hoverClass}`
                     }
                 `}
             >
