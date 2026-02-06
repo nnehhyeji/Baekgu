@@ -275,6 +275,12 @@ const ChatPage = () => {
         const roomId = targetRoom ? (targetRoom.chatRoomId || targetRoom.id) : inputId;
         const apiTargetId = targetRoom?.jobPostingDto?.jobPostingId || inputId;
 
+        // [Fix] 동일한 방을 클릭했을 때 불필요한 재로딩 및 스크롤 튐 방지
+        if (String(activeRoomId) === String(roomId)) {
+            console.log('[Chat] Same room clicked, skipping reload');
+            return;
+        }
+
         activeRoomRef.current = roomId;
         // [Fix] 구독 해제하지 않음 - 모든 방을 계속 구독 유지
         setMessages([]);
