@@ -140,8 +140,9 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
     const initial = nickname ? nickname.charAt(0).toUpperCase() : 'U';
 
     return (
-        <div className="flex flex-col items-center sm:items-start max-w-xs">
-            <div className="relative mb-4 group" ref={menuRef}>
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-24">
+            {/* Profile Image Section */}
+            <div className="relative group shrink-0" ref={menuRef}>
                 <input
                     type="file"
                     ref={fileInputRef}
@@ -150,21 +151,17 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
                     onChange={handleFileChange}
                 />
 
-                {/* 프로필 이미지 표시 (없으면 이니셜 표시) 
-                    백엔드가 기본 이미지를 URL로 주는 경우도 있으므로,
-                    사용자가 '초기화'를 통해 덮어씌운 이미지를 보여줌.
-                    단, profileImage가 아예 없으면 프론트에서 이니셜 렌더링.
-                */}
+                {/* 프로필 이미지 표시 */}
                 {profileImage && !imageError ? (
                     <img
                         src={profileImage}
                         alt={nickname}
-                        className="w-32 h-32 rounded-full object-cover border-2 border-white shadow-sm"
+                        className="w-[197px] h-[197px] rounded-full object-cover border-4 border-white shadow-lg"
                         onError={() => setImageError(true)}
                     />
                 ) : (
                     <div
-                        className="w-32 h-32 rounded-full flex items-center justify-center text-white text-5xl font-bold shadow-sm border-2 border-slate-100"
+                        className="w-[197px] h-[197px] rounded-full flex items-center justify-center text-white text-6xl font-bold shadow-lg border-4 border-white"
                         style={{ backgroundColor: bgColor }}
                     >
                         {initial}
@@ -173,24 +170,24 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
 
                 <button
                     onClick={() => setShowMenu(!showMenu)}
-                    className="absolute bottom-0 right-0 p-2 bg-[#D9E3CC] rounded-full border-2 border-white text-[#5F6C4B] hover:bg-[#C5D1B8] transition-colors cursor-pointer shadow-sm z-10"
+                    className="absolute bottom-2 right-2 p-2 bg-[#D9E3CC] rounded-full border-2 border-white text-[#5F6C4B] hover:bg-[#C5D1B8] transition-colors cursor-pointer shadow-md z-10"
                     title="프로필 사진 설정"
                 >
-                    <Camera size={18} />
+                    <Camera size={20} />
                 </button>
 
                 {showMenu && (
-                    <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 overflow-hidden z-50 flex flex-col animated fadeIn">
+                    <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 overflow-hidden z-50 flex flex-col animated fadeIn text-left">
                         <button
                             onClick={() => fileInputRef.current?.click()}
-                            className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 text-left transition-colors w-full"
+                            className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors w-full"
                         >
                             <ImageIcon size={16} className="text-gray-500" />
                             <span>사진 변경하기</span>
                         </button>
                         <button
                             onClick={handleImageReset}
-                            className="flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 text-left transition-colors border-t border-gray-100 w-full"
+                            className="flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors border-t border-gray-100 w-full"
                         >
                             <RefreshCw size={16} />
                             <span>기본 이미지로 변경</span>
@@ -199,35 +196,44 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
                 )}
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 mb-1 min-h-[32px]">
-                {nickname || '닉네임 불러오는 중...'}
-            </h2>
-            <p className="text-sm text-gray-600 mb-6 font-medium break-keep">
-                {description}
-            </p>
+            {/* Profile Info Section - Right of Image */}
+            <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
+                <h2 className="text-[35px] font-bold text-white mb-1 leading-tight">
+                    {nickname || '닉네임 불러오는 중...'}
+                </h2>
+                <p className="text-[18px] text-white mb-6 font-normal">
+                    {description}
+                </p>
 
-            <div className="flex flex-col space-y-3 w-full">
-                <div className="flex items-center gap-2 text-sm text-gray-500">
-                    <Mail size={16} />
-                    <span className="underline decoration-gray-300 underline-offset-2 break-all">{email}</span>
-                </div>
-                {githubUrl && (
-                    <div className="flex items-center gap-2 text-sm text-gray-500">
-                        <Github size={16} />
-                        <a href={githubUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-gray-300 underline-offset-2 break-all">
-                            {githubUrl}
-                        </a>
+                <div className="flex flex-col space-y-2 w-full items-start">
+                    <div className="flex items-center gap-3 text-[16px] text-[#E1E1E1]">
+                        <Mail size={20} className="shrink-0" />
+                        <span className="font-light underline decoration-1 underline-offset-4">{email}</span>
                     </div>
-                )}
-                {team && (
-                    <div className="flex items-center gap-2 text-sm text-gray-500">
-                        <MapPin size={16} />
-                        <span>{team}</span>
+                    {/* Github Link */}
+                    {githubUrl && (
+                        <div className="flex items-center gap-3 text-[16px] text-[#E1E1E1]">
+                            <Github size={20} className="shrink-0" />
+                            <a
+                                href={githubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-light underline decoration-1 underline-offset-4 hover:text-white transition-colors"
+                            >
+                                {githubUrl}
+                            </a>
+                        </div>
+                    )}
+                    {team && (
+                        <div className="flex items-center gap-3 text-[16px] text-[#E1E1E1]">
+                            <MapPin size={20} className="shrink-0" />
+                            <span className="font-light">{team}</span>
+                        </div>
+                    )}
+                    <div className="flex items-center gap-3 text-[16px] text-[#E1E1E1]">
+                        <Calendar size={20} className="shrink-0" />
+                        <span className="font-light">{formattedDate}</span>
                     </div>
-                )}
-                <div className="flex items-center gap-2 text-sm text-gray-500">
-                    <Calendar size={16} />
-                    <span>{formattedDate}</span>
                 </div>
             </div>
         </div>

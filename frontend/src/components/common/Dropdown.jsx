@@ -8,13 +8,14 @@ const Dropdown = ({
     isOpen,
     onToggle,
     onSelect,
-    // 커스텀 스타일 Props (기본값은 공고 페이지 디자인에 맞춤)
+    // 커스텀 스타일 Props
     activeClass = "bg-[#8B3834] text-white border-transparent",
     inactiveBorderClass = "border-[#8B3834]",
     inactiveTextClass = "text-[#8B3834]",
     hoverClass = "hover:bg-red-50",
     optionHoverClass = "hover:text-[#8B3834] hover:bg-gray-50",
-    optionSelectedClass = "font-bold text-[#8B3834]"
+    optionSelectedClass = "font-bold text-[#8B3834]",
+    roundedClass = "rounded-full"
 }) => {
 
     // 선택된 값이 있으면 그 값을 사용, 없으면 제목(title)을 사용
@@ -26,7 +27,7 @@ const Dropdown = ({
             <button
                 onClick={() => onToggle(name)}
                 className={`
-                    px-5 py-2 rounded-full text-[15px] border transition-colors flex items-center gap-2
+                    px-5 py-2 ${roundedClass} text-[15px] border transition-colors flex items-center gap-2
                     ${isSelected || isOpen
                         ? activeClass
                         : `bg-white ${inactiveBorderClass} ${inactiveTextClass} ${hoverClass}`

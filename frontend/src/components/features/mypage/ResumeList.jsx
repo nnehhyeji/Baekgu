@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FileText, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { getCoverLetters } from '../../../api/coverLetterApi';
 
 // Helper: Calculate relative time (duplicated for now to keep component self-contained)
@@ -20,48 +20,84 @@ const getRelativeTime = (dateString) => {
     return past.toLocaleDateString();
 };
 
-const ResumeItem = ({ id, name, company, job, time, jobPosting }) => {
+const ResumeItem = ({ item }) => { // Changed props to 'item'
+    const navigate = useNavigate(); // Added useNavigate hook
+
     // "회사명 - 직무" 형태에서 직무만 추출하는 로직 (UI용)
-    const displayName = (name && name.includes(`${company} - `))
-        ? name.replace(`${company} - `, '')
-        : name;
+    const companyName = item.jobPosting ? item.jobPosting.companyName : '';
+    const displayName = (item.name && item.name.includes(`${companyName} - `))
+        ? item.name.replace(`${companyName} - `, '')
+        : item.name;
+
+    const handleNavigate = () => {
+        navigate('/cover-letter/write', {
+            state: {
+                coverLetterId: item.coverLetterId,
+                job: item.jobPosting
+            }
+        });
+    };
 
     return (
-        <div className="relative group">
-            <div className="
-                bg-white border border-gray-200 rounded-lg p-5 flex items-center justify-between 
-                transition-all duration-300 transform 
-                group-hover:-translate-y-1 group-hover:shadow-[0_4px_20px_rgba(0,0,0,0.08)]
-                relative overflow-hidden
-            ">
-                <div className="flex flex-col gap-1 flex-1 min-w-0 mr-4">
-                    <h4 className="text-lg font-bold text-gray-800 group-hover:text-black transition-colors truncate">
-                        {company} - {displayName}
-                    </h4>
-                    <p className="text-xs text-gray-400">마지막 수정: {time}</p>
-                </div>
+        <div
+            onClick={handleNavigate}
+            className="
+                relative group
+                bg-[#27272A] 
+                rounded-xl 
+                p-5 
+                flex items-center justify-between 
+                transition-all duration-300 ease-out
+                hover:-translate-y-1 hover:shadow-xl
+                border border-zinc-700 hover:border-zinc-500
+                cursor-pointer
+                overflow-hidden
+            "
+        >
+            <div className="flex flex-col gap-1 flex-1 min-w-0 pr-12 z-10">
+                <h4 className="text-lg font-bold text-white group-hover:text-zinc-200 transition-colors truncate">
+                    {companyName} - {displayName}
+                </h4>
+                <p className="text-xs text-zinc-500 font-medium">
+                    마지막 수정: {new Date(item.modifiedAt).toLocaleDateString()}
+                </p>
+            </div>
 
-                <Link
-                    to="/cover-letter/write"
-                    state={{ coverLetterId: id, job: jobPosting }}
-                    className="px-4 py-1.5 rounded-full border border-gray-300 text-sm text-gray-600 hover:bg-black hover:text-white hover:border-black transition-colors z-10"
-                >
-                    이어서 작성
-                </Link>
+            <div
+                className="
+                    px-4 py-1.5 
+                    rounded-full 
+                    border border-zinc-600 
+                    text-xs text-zinc-400 
+                    font-medium
+                    transition-colors duration-300
+                    group-hover:bg-white group-hover:text-black group-hover:border-white
+                    z-10 text-nowrap
+                "
+            >
+                이어서 작성
+            </div>
 
-                <div
-                    className="
-                        absolute top-0 right-0 
-                        w-0 h-0 
-                        bg-gradient-to-bl from-[#f9fafb] to-white
-                        border-l border-b border-gray-100
-                        rounded-bl-xl
-                        shadow-[ -2px 2px 4px rgba(0,0,0,0.05) ]
-                        transition-all duration-300 ease-out
-                        group-hover:w-10 group-hover:h-10
-                        z-20
-                    "
-                />
+            {/* Dog-ear Effect Container */}
+            <div className="absolute top-0 right-0 z-20 pointer-events-none">
+                {/* 1. The 'Hole' (Black Triangle covering the card corner) */}
+                <div className="
+                    absolute top-0 right-0
+                    w-0 h-0
+                    border-t-[0px] border-l-[0px] border-t-black border-l-transparent border-solid
+                    transition-all duration-300 ease-out
+                    group-hover:border-t-[20px] group-hover:border-l-[20px]
+                " />
+
+                {/* 2. The 'Flap' (Gray Triangle folding over) */}
+                <div className="
+                    absolute top-0 right-0
+                    w-0 h-0
+                    border-b-[0px] border-r-[0px] border-b-zinc-500 border-r-transparent border-solid
+                    transition-all duration-300 ease-out
+                    group-hover:border-b-[20px] group-hover:border-r-[20px]
+                    drop-shadow-lg
+                " />
             </div>
         </div>
     );
@@ -98,18 +134,20 @@ const ResumeList = () => {
     }, []);
 
     if (loading) {
-        return <div className="p-4 text-center text-gray-400 text-sm">로딩 중...</div>;
+        return <div className="p-4 text-center text-gray-500 text-sm">로딩 중...</div>;
     }
 
     return (
         <div className="w-full">
             {/* Header */}
-            <div className="flex items-center justify-between mb-4 bg-gray-50 p-3 rounded-md">
+            <div className="flex items-center justify-between mb-4 p-3 px-1">
                 <div className="flex items-center gap-2">
-                    <FileText className="text-gray-600" size={20} />
-                    <h3 className="text-lg font-bold text-gray-800">작성 중인 자기소개서</h3>
+                    <FileText className="text-gray-400" size={20} />
+                    <h3 className="text-lg font-bold text-gray-200">
+                        작성 중인 자기소개서 <span className="text-gray-500 ml-1 text-sm font-normal">{resumes.length}개 진행중</span>
+                    </h3>
                 </div>
-                <Link to="/cover-letters" className="text-xs text-gray-500 flex items-center gap-1 hover:text-black">
+                <Link to="/cover-letters" className="text-xs text-gray-500 flex items-center gap-1 hover:text-white transition-colors">
                     더보기 <ArrowRight size={12} />
                 </Link>
             </div>
@@ -117,19 +155,14 @@ const ResumeList = () => {
             {/* List */}
             <div className="flex flex-col gap-3">
                 {resumes.length === 0 ? (
-                    <div className="text-center py-8 bg-gray-50 rounded-lg text-gray-400 text-sm">
+                    <div className="text-center py-8 bg-[#27272A] border border-zinc-700 rounded-lg text-gray-500 text-sm">
                         작성 중인 자기소개서가 없습니다.
                     </div>
                 ) : (
                     resumes.map(resume => (
                         <ResumeItem
                             key={resume.coverLetterId}
-                            id={resume.coverLetterId}
-                            name={resume.name}
-                            company={resume.jobPosting.companyName}
-                            job={resume.jobPosting.jobRole} // 직무 정보가 jobRole에 있다고 가정 (확인 필요시 jobPosting 객체 전체 활용)
-                            jobPosting={resume.jobPosting}
-                            time={getRelativeTime(resume.modifiedAt)}
+                            item={resume}
                         />
                     ))
                 )}

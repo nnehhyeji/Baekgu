@@ -180,16 +180,51 @@ const AiAnalysisList = () => {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-10 justify-items-center">
                         {reports.length > 0 ? (
-                            reports.map((report, index) => (
-                                <AnalysisListItem
-                                    key={report.id}
-                                    report={report}
-                                    color={CARD_COLORS[index % CARD_COLORS.length]}
-                                    onNavigate={handleNavigate}
-                                    onEdit={openEditModal}
-                                    onDelete={handleDelete}
-                                />
-                            ))
+                            reports.map((report, index) => {
+                                const bgColor = CARD_COLORS[index % CARD_COLORS.length];
+                                const isDark = ['#3F3D56', '#1A4D49'].includes(bgColor);
+                                const textColor = isDark ? 'text-white' : 'text-gray-900';
+                                const btnBg = '#1A1A1A';
+                                const btnText = '#FFFFFF';
+
+                                return (
+                                    <div
+                                        key={report.id}
+                                        className="w-full aspect-[185/241] p-5 flex flex-col justify-between transition-transform duration-300 hover:-translate-y-2 hover:shadow-xl"
+                                        style={{ backgroundColor: bgColor }}
+                                    >
+                                        <div className={`mt-4 text-left ${textColor} font-light text-[22px] leading-tight line-clamp-3 break-keep mb-auto`}>
+                                            {report.title || '분석 리포트'}
+                                        </div>
+
+                                        <div className="w-full flex items-end justify-between gap-2">
+                                            <button
+                                                onClick={() => navigate(`/ai-reports/${report.id}`)}
+                                                className="flex-shrink-0 px-3 py-1.5 rounded-full text-[10px] font-normal tracking-wide transition-opacity hover:opacity-90 flex items-center justify-center shadow-md font-['Wix_Madefor_Text'] whitespace-nowrap"
+                                                style={{ backgroundColor: btnBg, color: btnText }}
+                                            >
+                                                분석 확인하기
+                                            </button>
+
+                                            <div className={`flex items-center gap-1 text-[11px] opacity-70 mb-1 flex-shrink-0 border-b-[0.5px] ${isDark ? 'border-white' : 'border-gray-900'} pb-0.5`}>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); handleEdit(report.id, report.title); }}
+                                                    className={`${textColor} font-normal font-['Wix_Madefor_Text'] whitespace-nowrap hover:font-medium`}
+                                                >
+                                                    수정
+                                                </button>
+                                                <span className={`${textColor}`}>/</span>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); handleDelete(report.id); }}
+                                                    className={`${textColor} font-normal font-['Wix_Madefor_Text'] whitespace-nowrap hover:font-medium`}
+                                                >
+                                                    삭제
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })
                         ) : (
                             <div className="col-span-full h-[200px] flex items-center justify-center text-gray-500 border border-gray-800 rounded-lg w-full">
                                 생성된 분석 리포트가 없습니다.
