@@ -16,6 +16,7 @@ import { getAnalyzedRepositories } from '../api/gitApi';
 import { getSingleAnalysisDetail } from '../api/aiApi';
 import { toast } from 'react-toastify';
 import useAuthStore from '../store/useAuthStore';
+import { HelpCircle } from 'lucide-react';
 
 const CoverLetterWrite = () => {
     const location = useLocation();
@@ -641,8 +642,34 @@ const CoverLetterWrite = () => {
                                     </h3>
 
                                     <div className="flex-1 relative mb-6">
-                                        <div className="absolute inset-0 border border-dashed border-gray-300 rounded-lg p-6 bg-[#FAFAFA]/50">
-                                            {!currentVersionId && (
+                                        <div className="absolute inset-0 border border-dashed border-gray-300 rounded-lg p-6 bg-[#FAFAFA]/50 overflow-hidden">
+                                            {/* AI Loading Overlay */}
+                                            {activeQ.isAnalyzing && (
+                                                <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px] z-30 flex flex-col items-center justify-center">
+                                                    <div className="relative flex items-center justify-center mb-6">
+                                                        <div className="absolute w-20 h-20 bg-[#C2BAB5]/20 rounded-full animate-ping"></div>
+                                                        <div className="absolute w-28 h-28 bg-[#C2BAB5]/10 rounded-full animate-pulse"></div>
+                                                        <div className="relative bg-white p-4 rounded-full shadow-lg border border-[#F5F5F7]">
+                                                            <img
+                                                                src="/baekgu.png"
+                                                                className="w-10 h-10 filter grayscale brightness-50 animate-bounce"
+                                                                alt="loading"
+                                                                style={{ animationDuration: '2s' }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div className="text-center space-y-1">
+                                                        <p className="text-gray-600 font-bold text-base tracking-tight animate-pulse">
+                                                            AI가 최적의 자소서를 분석 중입니다
+                                                        </p>
+                                                        <p className="text-gray-400 text-xs font-medium">
+                                                            조금만 기다려 주시면 초안이 완성됩니다.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {!currentVersionId && !activeQ.isAnalyzing && (
                                                 <div className="text-center text-gray-400 text-sm leading-relaxed absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3/4">
                                                     <p className="mb-2">🔍 레포지토리 분석을 먼저 실행해주세요</p>
                                                     <p className="text-xs">AI 분석 결과를 기반으로 답변을 작성할 수 있습니다</p>
@@ -670,27 +697,64 @@ const CoverLetterWrite = () => {
                                     </div>
 
                                     <div className="mt-auto pt-4 border-t border-gray-100">
-                                        <div className="relative flex gap-2">
-                                            <input
-                                                type="text"
-                                                value={baekguQuery}
-                                                maxLength={100}
-                                                onChange={(e) => setBaekguQuery(e.target.value)}
-                                                onKeyDown={(e) => e.key === 'Enter' && handleAskBaekgu()}
-                                                placeholder="백구에게 물어보기 (100자 이내)"
-                                                className="flex-1 pl-6 pr-24 py-4 bg-white border border-gray-200 rounded-full shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all placeholder-gray-400 text-sm"
-                                            />
-                                            <span className="absolute right-14 top-1/2 transform -translate-y-1/2 text-xs text-gray-400 font-medium">
-                                                {baekguQuery.length}/100
-                                            </span>
-                                            <button
-                                                onClick={handleAskBaekgu}
-                                                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-blue-600"
-                                            >
-                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-                                                </svg>
-                                            </button>
+                                        <div className="flex items-center gap-3">
+                                            {/* Ask Baekgu Input - Shortened */}
+                                            <div className="relative flex-1">
+                                                <input
+                                                    type="text"
+                                                    value={baekguQuery}
+                                                    maxLength={100}
+                                                    onChange={(e) => setBaekguQuery(e.target.value)}
+                                                    onKeyDown={(e) => e.key === 'Enter' && handleAskBaekgu()}
+                                                    placeholder="백구에게 물어보기 (100자 이내)"
+                                                    className="w-full pl-6 pr-24 py-4 bg-white border border-gray-200 rounded-full shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all placeholder-gray-400 text-sm"
+                                                />
+                                                <span className="absolute right-14 top-1/2 transform -translate-y-1/2 text-xs text-gray-400 font-medium">
+                                                    {baekguQuery.length}/100
+                                                </span>
+                                                <button
+                                                    onClick={handleAskBaekgu}
+                                                    className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-blue-600 transition-colors"
+                                                >
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+
+                                            {/* Help Box with Tooltip */}
+                                            <div className="relative group">
+                                                <div className="w-[54px] h-[54px] bg-white border border-gray-200 rounded-xl flex items-center justify-center cursor-help shadow-sm hover:bg-gray-50 transition-all">
+                                                    <HelpCircle size={24} className="text-gray-400" />
+                                                </div>
+
+                                                {/* Tooltip Content */}
+                                                <div className="absolute bottom-full right-0 mb-4 w-80 p-5 bg-white border border-gray-100 rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.15)] invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0 z-[100]">
+                                                    <div className="flex items-center gap-2 mb-3 border-b border-gray-50 pb-2">
+                                                        <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                                                        <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">작성 가이드라인</span>
+                                                    </div>
+                                                    <ul className="space-y-2.5">
+                                                        {[
+                                                            "강조할 기술 + 왜 사용했는지를 함께 적어보세요.",
+                                                            "강조할 내용과 함께, 결과로 무엇이 달라졌는지를 적어보세요.",
+                                                            "단순 설명보다, “내가 무엇을 했는지”가 드러나게 하세요.",
+                                                            "역량 나열보다, 어떤 일을 할 수 있는지 중심으로 요청하세요.",
+                                                            "넣고 싶지 않은 표현이나 빼고 싶은 분위기도 적어보세요.",
+                                                            "문항별로 가장 잘 드러나는 레포지토리를 선택해 보세요."
+                                                        ].map((text, i) => (
+                                                            <li key={i} className="flex gap-2.5 group/item">
+                                                                <span className="text-blue-500 shrink-0 mt-1">•</span>
+                                                                <span className="text-[13px] text-gray-600 leading-snug group-hover/item:text-gray-900 transition-colors">
+                                                                    {text}
+                                                                </span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                    {/* Tooltip Arrow */}
+                                                    <div className="absolute top-full right-6 w-3 h-3 bg-white border-r border-b border-gray-100 rotate-45 -translate-y-[6px]"></div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </>

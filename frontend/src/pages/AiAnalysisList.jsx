@@ -105,8 +105,8 @@ const AiAnalysisList = () => {
     };
 
     // 네비게이션 핸들러
-    const handleNavigate = (id) => {
-        navigate(`/ai-reports/${id}`);
+    const handleNavigate = (id, title) => {
+        navigate(`/ai-reports/${id}`, { state: { reportTitle: title } });
     };
 
     return (
@@ -190,7 +190,7 @@ const AiAnalysisList = () => {
                                 return (
                                     <div
                                         key={report.id}
-                                        onClick={() => navigate(`/ai-reports/${report.id}`)}
+                                        onClick={() => handleNavigate(report.id, report.title)}
                                         className="w-full aspect-[185/241] p-5 flex flex-col justify-between transition-transform duration-300 hover:-translate-y-2 hover:shadow-xl cursor-pointer"
                                         style={{ backgroundColor: bgColor }}
                                     >
@@ -200,7 +200,7 @@ const AiAnalysisList = () => {
 
                                         <div className="w-full flex items-end justify-between gap-2">
                                             <button
-                                                onClick={(e) => { e.stopPropagation(); navigate(`/ai-reports/${report.id}`); }}
+                                                onClick={(e) => { e.stopPropagation(); handleNavigate(report.id, report.title); }}
                                                 className="flex-shrink-0 px-3 py-1.5 rounded-full text-[10px] font-normal tracking-wide transition-opacity hover:opacity-90 flex items-center justify-center shadow-md font-['Wix_Madefor_Text'] whitespace-nowrap"
                                                 style={{ backgroundColor: btnBg, color: btnText }}
                                             >
@@ -209,7 +209,7 @@ const AiAnalysisList = () => {
 
                                             <div className={`flex items-center gap-1 text-[11px] opacity-70 mb-1 flex-shrink-0 border-b-[0.5px] ${isDark ? 'border-white' : 'border-gray-900'} pb-0.5`}>
                                                 <button
-                                                    onClick={(e) => { e.stopPropagation(); handleEdit(report.id, report.title); }}
+                                                    onClick={(e) => { e.stopPropagation(); openEditModal(report.id, report.title); }}
                                                     className={`${textColor} font-normal font-['Wix_Madefor_Text'] whitespace-nowrap hover:font-medium`}
                                                 >
                                                     수정
