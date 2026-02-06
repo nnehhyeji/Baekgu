@@ -197,26 +197,26 @@ const BookmarkList = () => {
                     if (item.type === 'ADD_BUTTON') {
                         // Render Add Button / Create Form
                         return isCreating ? (
-                            <div key="create-card" className="bg-[#27272A] p-4 rounded-lg shadow-sm border border-zinc-700 h-32 flex flex-col justify-center gap-2 relative">
+                            <div key="create-card" className="bg-[#27272A] p-6 rounded-sm shadow-sm border border-zinc-700 h-28 flex flex-col justify-center gap-2 relative">
                                 <input
                                     ref={createInputRef}
                                     type="text"
-                                    className="w-full bg-zinc-800 text-white px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-[#CCD08F]"
+                                    className="w-full bg-zinc-800 text-white px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-[#CCD08F] text-sm"
                                     value={createName}
                                     onChange={(e) => setCreateName(e.target.value)}
-                                    onBlur={cancelCreate} // Also cancel if focus lost? Maybe usually okay, but let's stick to buttons or keys mainly. Optional.
+                                    onBlur={cancelCreate}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') submitCreateFolder();
                                         if (e.key === 'Escape') cancelCreate();
                                     }}
                                     placeholder="폴더 이름 입력"
                                 />
-                                <div className="flex justify-end gap-2 mt-2">
+                                <div className="flex justify-end gap-2 mt-1">
                                     <button onClick={submitCreateFolder} className="p-1 bg-[#CCD08F] rounded-full text-black hover:opacity-80">
-                                        <Check size={16} />
+                                        <Check size={14} />
                                     </button>
                                     <button onClick={cancelCreate} className="p-1 bg-zinc-700 rounded-full text-gray-300 hover:bg-zinc-600">
-                                        <X size={16} />
+                                        <X size={14} />
                                     </button>
                                 </div>
                             </div>
@@ -224,9 +224,9 @@ const BookmarkList = () => {
                             <button
                                 key="add-button"
                                 onClick={() => setIsCreating(true)}
-                                className="h-32 bg-[#27272A] hover:bg-zinc-700 border border-dashed border-zinc-600 transition-colors flex flex-col items-center justify-center gap-2 text-gray-500 hover:text-gray-300 rounded-lg cursor-pointer"
+                                className="h-28 bg-[#27272A] hover:border-zinc-500 border border-dashed border-zinc-600 transition-colors flex flex-col items-center justify-center gap-1 text-gray-500 hover:text-gray-300 rounded-sm cursor-pointer"
                             >
-                                <FolderPlus size={24} />
+                                <FolderPlus size={20} />
                                 <span className="text-xs font-medium">새 폴더 추가</span>
                             </button>
                         );
@@ -259,11 +259,11 @@ const BookmarkFolderItem = ({
 }) => {
     if (isEditing) {
         return (
-            <div className="bg-[#27272A] p-4 rounded-lg shadow-sm border border-zinc-700 h-32 flex flex-col justify-center gap-2 relative">
+            <div className="bg-[#27272A] p-6 rounded-sm shadow-sm border border-zinc-700 h-28 flex flex-col justify-center gap-2 relative">
                 <input
                     ref={inputRef}
                     type="text"
-                    className="w-full bg-zinc-800 text-white px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-[#CCD08F]"
+                    className="w-full bg-zinc-800 text-white px-2 py-1 rounded border border-zinc-600 focus:outline-none focus:border-[#CCD08F] text-sm"
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
                     onBlur={onCancelEdit}
@@ -272,12 +272,12 @@ const BookmarkFolderItem = ({
                         if (e.key === 'Escape') onCancelEdit();
                     }}
                 />
-                <div className="text-xs text-gray-500 mt-1 pl-1">엔터키를 눌러 저장</div>
+                <div className="text-[10px] text-gray-500 mt-1 pl-1">엔터키를 눌러 저장</div>
                 <button
                     onClick={onSubmitEdit}
-                    className="absolute right-4 bottom-4 p-1.5 bg-[#CCD08F] rounded-full text-black hover:opacity-90 shadow-md"
+                    className="absolute right-4 bottom-4 p-1 bg-[#CCD08F] rounded-full text-black hover:opacity-90 shadow-md"
                 >
-                    <Check size={16} />
+                    <Check size={14} />
                 </button>
             </div>
         )
@@ -286,33 +286,34 @@ const BookmarkFolderItem = ({
     return (
         <div
             className="
-                bg-[#27272A] p-4 rounded-lg shadow-sm border border-zinc-700 
-                transition-all cursor-pointer relative group flex flex-col justify-between h-32
-                hover:bg-[#CCD08F] hover:border-[#CCD08F]
+                bg-[#27272A] p-6 rounded-sm shadow-sm border border-zinc-700 
+                transition-all cursor-pointer relative group flex flex-col justify-between h-28
+                hover:border-zinc-500
             "
             onClick={() => onNavigate(folder)}
         >
-            <div className="flex justify-end items-start h-6">
-                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex justify-between items-start">
+                <h3 className="text-gray-400 text-sm font-medium leading-tight truncate mr-2">{folder.name}</h3>
+                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                     <button
                         onClick={(e) => { e.stopPropagation(); onStartEdit(folder); }}
-                        className="p-1 hover:bg-black/10 rounded text-gray-400 group-hover:text-black/60 hover:!text-black transition-colors"
+                        className="p-1 hover:bg-white/10 rounded text-gray-500 transition-colors"
                         title="이름 수정"
                     >
-                        <Edit2 size={16} />
+                        <Edit2 size={12} />
                     </button>
                     <button
                         onClick={(e) => { e.stopPropagation(); onDelete(folder.id); }}
-                        className="p-1 hover:bg-black/10 rounded text-gray-400 group-hover:text-black/60 hover:!text-red-600 transition-colors"
+                        className="p-1 hover:bg-red-500/10 rounded text-gray-500 hover:text-red-400 transition-colors"
                         title="삭제"
                     >
-                        <Trash2 size={16} />
+                        <Trash2 size={12} />
                     </button>
                 </div>
             </div>
-            <div>
-                <h4 className="font-bold text-gray-200 group-hover:text-black truncate text-lg mb-1">{folder.name}</h4>
-                <p className="text-xs text-gray-500 group-hover:text-black/70">{folder.itemCount}개 공고</p>
+            <div className="flex items-baseline gap-1 mt-2">
+                <span className="text-3xl font-bold text-gray-200">{folder.itemCount}</span>
+                <span className="text-sm text-gray-500">개 공고</span>
             </div>
         </div>
     );
