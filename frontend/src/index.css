@@ -21,6 +21,10 @@
     /* Utilities */
     --color-primary-hover: #8F996F;
     --color-point-hover: #7a2b2b;
+
+    /* Custom Brand Colors */
+    --color-brand-lime: #DBF06D;
+    --color-brand-black: #1E1E1E;
 }
 
 /* Global Scrollbar */
