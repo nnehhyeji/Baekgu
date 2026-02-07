@@ -18,7 +18,8 @@ public record RecommendJobPostingResponseDto(
         LocalDateTime employmentStartDate,
         LocalDateTime employmentEndDate,
         Boolean isBookmarked,
-        Long viewCount
+        Long viewCount,
+        Long score
 ) {
     // 추천 로직이 작동했을 때 (RecommendationReason 엔티티 기반)
     public static RecommendJobPostingResponseDto of(RecommendationReason reason, boolean isBookmarked) {
@@ -36,6 +37,7 @@ public record RecommendJobPostingResponseDto(
                 .employmentEndDate(job.getEmploymentEndDate())
                 .isBookmarked(isBookmarked)
                 .viewCount(job.getViewCount())
+                .score(reason.getScore())
                 .build();
     }
 
