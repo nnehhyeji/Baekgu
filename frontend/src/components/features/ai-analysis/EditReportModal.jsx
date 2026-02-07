@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Modal from '../../common/Modal';
+import useBodyScrollLock from '../../../hooks/useBodyScrollLock';
 
 const EditReportModal = ({ isOpen, onClose, onSubmit, initialTitle }) => {
     const [title, setTitle] = useState('');
@@ -9,14 +10,12 @@ const EditReportModal = ({ isOpen, onClose, onSubmit, initialTitle }) => {
         setTitle(initialTitle || '');
     }, [initialTitle, isOpen]);
 
+    useBodyScrollLock(isOpen);
+
     useEffect(() => {
         if (isOpen) {
             setTimeout(() => inputRef.current?.focus(), 100);
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
         }
-        return () => { document.body.style.overflow = 'unset'; };
     }, [isOpen]);
 
     const handleKeyDown = (e) => {
