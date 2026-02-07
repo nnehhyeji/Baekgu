@@ -8,6 +8,7 @@ import RepositoryCard from '../components/features/ai-analysis/RepositoryCard';
 import AnalysisSection from '../components/features/ai-analysis/AnalysisSection';
 import { getAiAnalysisDetail, getAiAnalysisSummaryList, getCustomRecommendedJobs, getReportStatus, getSingleAnalysisDetail } from '../api/aiApi';
 import AiAnalysisLoading from './AiAnalysisLoading';
+import { convertCompanyType, convertCareerType } from '../utils/jobUtils';
 
 const AiAnalysisResult = () => {
     const { id } = useParams();
@@ -98,8 +99,8 @@ const AiAnalysisResult = () => {
                 title: job.recruitTitle,
                 jobTitle: job.jobTitle,
                 tags: [
-                    job.employmentType === 'DATE' && job.employmentEndDate ? `~${new Date(job.employmentEndDate).toLocaleDateString()}` : '상시',
-                    job.careerType || (job.recruitTitle && job.recruitTitle.includes('신입') ? '신입' : '경력')
+                    convertCompanyType(job.companyType),
+                    convertCareerType(job.careerType)
                 ].filter(Boolean),
             }));
 

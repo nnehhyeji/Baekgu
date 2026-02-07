@@ -4,7 +4,7 @@ import { getJobPostingsInFolder } from '../api/bookmarkApi';
 import JobCard from '../components/features/jobs/JobCard';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
 import { ArrowLeft, Bookmark } from 'lucide-react';
-import { convertCompanyType, convertCareerType } from '../utils/jobUtils';
+import { convertCompanyType, convertCareerType, convertEmploymentType } from '../utils/jobUtils';
 import jobDetailImg from '../assets/job_detail_example.png';
 
 const BookmarkFolderPage = () => {
@@ -29,21 +29,22 @@ const BookmarkFolderPage = () => {
                 const list = data.bookmarks || [];
 
                 // JobCard 형식에 맞춰 매핑
-                const mappedJobs = list.map(item => {
-                    const companyType = item.companyType || item.companyCategory;
-                    const careerType = item.careerType || item.experienceLevel || item.recruitType;
-
-                    return {
+                const mappedJobs = list.map(item => ({
+                    ...item,
+                    // 사용자 제공 JSON 기반: jobPostingId가 주된 ID
+                    id: item.jobPostingId || item.id,
+                    company: item.companyName,
+                    title: item.recruitTitle || item.jobTitle,
+                    image: item.companyImage || jobDetailImg,
+                    // 백엔드 명세에 맞춤: fallback 제거하고 직접 필드 사용
+                    companyType: item.companyType,
+                    careerType: item.careerType,
+                    tags: generateTags({
                         ...item,
-                        id: item.jobPostingId || item.id,
-                        company: item.companyName,
-                        title: item.recruitTitle || item.jobTitle,
-                        image: item.companyImage || jobDetailImg,
-                        companyType: companyType,
-                        careerType: careerType,
-                        tags: generateTags({ ...item, companyType, careerType })
-                    };
-                });
+                        companyType: item.companyType,
+                        careerType: item.careerType
+                    })
+                }));
 
                 setJobs(mappedJobs);
             } catch (error) {
@@ -65,7 +66,7 @@ const BookmarkFolderPage = () => {
 
         // 만약 둘 다 비어있다면 제목에서 유추하거나 employmentType 사용 시도
         if (tags.filter(Boolean).length === 0) {
-            if (item.employmentType) tags.push(item.employmentType);
+            if (item.employmentType) tags.push(convertEmploymentType(item.employmentType));
             if (item.recruitTitle?.includes('신입')) tags.push('신입');
             else if (item.recruitTitle?.includes('경력')) tags.push('경력');
         }

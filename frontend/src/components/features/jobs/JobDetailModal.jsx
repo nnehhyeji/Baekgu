@@ -10,7 +10,7 @@ import { getJobPostingDetail, getJobPostingRecommendation } from '../../../api/j
 import { createCoverLetter } from '../../../api/coverLetterApi';
 import { formatMessageTime } from '../../../utils/dateUtils';
 import { toast } from 'react-toastify';
-import { convertCompanyType, convertCareerType } from '../../../utils/jobUtils';
+import { convertCompanyType, convertCareerType, convertEmploymentType } from '../../../utils/jobUtils';
 
 const JobDetailModal = ({ job, onClose }) => {
     // 상세 정보 상태 (초기값은 목록에서 받은 job, 조회 후 업데이트됨)
@@ -46,32 +46,30 @@ const JobDetailModal = ({ job, onClose }) => {
     // 1. [공통] 채팅 메시지 조회 (로그인 여부 무관, API 호출)
     useEffect(() => {
         const fetchMessages = async () => {
-            if (!job?.id) return;
+            const jobId = job?.jobPostingId || job?.postingId || job?.id;
+            if (!jobId) return;
 
             try {
                 // "공고 상세에서는 권한 체크 없이 채팅 히스토리 조회 가능" 가정
-                // job.id를 기반으로 조회 (백엔드가 지원한다고 가정)
-                const msgRes = await getChatMessages(job.id);
+                const msgRes = await getChatMessages(jobId);
                 const msgData = msgRes.data || msgRes;
                 const msgs = msgData.chatMessageResponseDtos || [];
 
                 // 최신순으로 온 데이터를 6개만 자르고, 시간순(reverse)으로 정렬하여 표시
-                // UI는 위->아래로 그려지므로 [과거 -> 최신] 순서가 되도록 함
                 setRecentMessages(msgs.slice(0, 6).reverse());
             } catch (error) {
-                // 방이 없거나 404 에러 시 -> "빈 방"으로 처리 (조용한 방)
                 setRecentMessages([]);
             }
         };
 
         fetchMessages();
-    }, [job?.id]);
+    }, [job?.jobPostingId, job?.postingId, job?.id]);
 
     // 2. [로그인 전용] 내 채팅방 참여 여부 확인
-    // user 객체 전체 대신 userId만 의존성에 추가하여 불필요한 호출 방지
     useEffect(() => {
         const checkMyRoom = async () => {
-            if (!userId || !job?.id) {
+            const jobId = job?.jobPostingId || job?.postingId || job?.id;
+            if (!userId || !jobId) {
                 setChatRoom(null);
                 return;
             }
@@ -83,7 +81,7 @@ const JobDetailModal = ({ job, onClose }) => {
 
                 // 현재 공고에 해당하는 채팅방 찾기
                 const myRoom = Array.isArray(rooms)
-                    ? rooms.find(r => String(r.jobPostingDto?.jobPostingId) === String(job.id))
+                    ? rooms.find(r => String(r.jobPostingDto?.jobPostingId) === String(jobId))
                     : null;
 
                 setChatRoom(myRoom);
@@ -93,7 +91,7 @@ const JobDetailModal = ({ job, onClose }) => {
         };
 
         checkMyRoom();
-    }, [userId, job?.id]);
+    }, [userId, job?.jobPostingId, job?.postingId, job?.id]);
 
     // 채팅 메시지 로드 시 스크롤을 맨 아래(최신 메시지)로 이동
     useEffect(() => {
@@ -240,38 +238,33 @@ const JobDetailModal = ({ job, onClose }) => {
     const fetchedRef = useRef(false); // Double fetch prevention (Strict Mode)
 
     const fetchInitialData = useCallback(async () => {
-        if (!job.id) return; // user가 없어도 실행 (단, user 관련 로직은 내부에서 처리)
-        // 주의: StrictMode에서 두 번 호출 방지 로직 유지하되, user 변경 시에도 다시 호출될 필요가 있는지 고민
-        // 여기서는 북마크 상태(user 종속)가 있으므로 user 변경 시 다시 불러오는 게 맞음.
-        // 다만 fetchedRef가 있어 2번 호출을 막고 있으므로, user가 바뀌면 fetchedRef를 초기화해줘야 하는데 
-        // 로직이 복잡해질 수 있음. 여기서는 단순히 job.id, userId 변경 시 실행되도록 함.
-
-        // if (fetchedRef.current) return;
-        // fetchedRef.current = true;
-        // -> useEffect 의존성 기반으로 동작하도록 ref 체크 제거 (상태 갱신을 위해)
+        const jobId = job.jobPostingId || job.postingId || job.id;
+        if (!jobId) return;
 
         try {
-            // A. 상세 정보 조회 (조회수 증가 및 최신 북마크 카운트 확인용) 
-            // - 로그인 여부 무관
+            // A. 상세 정보 조회 (조회수 증가 및 최신 북마크 카운트 확인용)
             try {
-                const detailResponse = await getJobPostingDetail(job.id);
+                const detailResponse = await getJobPostingDetail(jobId);
                 if (detailResponse && detailResponse.data && detailResponse.data.data) {
+                    const d = detailResponse.data.data;
                     setDetailJob(prev => ({
                         ...prev,
-                        ...detailResponse.data.data,
-                        viewCount: detailResponse.data.data.viewCount,
-                        bookmarkCount: detailResponse.data.data.bookmarkCount
+                        ...d,
+                        // 필드 매핑 보완
+                        id: d.jobPostingId || d.postingId || d.id,
+                        companyName: d.companyName || prev.companyName || prev.company,
+                        recruitTitle: d.recruitTitle || d.title || prev.recruitTitle || prev.title,
+                        viewCount: d.viewCount ?? prev.viewCount,
+                        bookmarkCount: d.bookmarkCount ?? prev.bookmarkCount
                     }));
                 }
             } catch (err) {
                 console.error("상세 정보 조회 실패:", err);
-                toast.error("공고 상세 정보를 불러오는 데 실패했습니다.");
             }
 
-            // B. 해당 공고의 북마크 상태를 포함한 폴더 목록 가져오기 (로그인 시에만 유의미하지만 API 내부에서 처리하거나 빈값 리턴)
-            // 로그인 상태여야 정확한 북마크 여부를 알 수 있음
+            // B. 해당 공고의 북마크 상태를 포함한 폴더 목록 가져오기
             if (userId) {
-                const folderList = await getFoldersWithBookmarkStatus(job.id);
+                const folderList = await getFoldersWithBookmarkStatus(jobId);
 
                 if (Array.isArray(folderList)) {
                     // UI용 데이터 매핑
@@ -297,29 +290,20 @@ const JobDetailModal = ({ job, onClose }) => {
             if (userId && user?.userRole !== 'USER') { // USER 롤은 제외
                 setIsRecLoading(true);
                 try {
-                    const recRes = await getJobPostingRecommendation(job.id);
+                    const recRes = await getJobPostingRecommendation(jobId);
                     if (recRes && recRes.data && recRes.data.data) {
                         setRecommendationInfo(recRes.data.data);
                     }
                 } catch (recError) {
-                    // 추천 정보 없을 수 있음 or 400 에러 처리
-                    if (recError.response && recError.response.status === 400) {
-                        const errorCode = recError.response.data?.errorCode;
-                        if (errorCode === 'USER_NOT_FOUND') {
-                            console.warn("AI 추천 정보: 유저 데이터를 찾을 수 없습니다.");
-                        }
-                    } else {
-                        console.error("AI 추천 정보 조회 실패:", recError);
-                    }
+                    console.error("AI 추천 정보 조회 실패:", recError);
                 } finally {
                     setIsRecLoading(false);
                 }
             }
-
         } catch (error) {
             console.error("초기 데이터 로딩 실패:", error);
         }
-    }, [job.id, userId, user?.userRole]); // userRole 의존성 추가
+    }, [job.id, job.jobPostingId, job.postingId, userId, user?.userRole]);
 
     useEffect(() => {
         fetchInitialData();
@@ -345,10 +329,11 @@ const JobDetailModal = ({ job, onClose }) => {
         );
 
         try {
+            const jobId = job.jobPostingId || job.postingId || job.id;
             if (isSelected) {
-                await removeBookmark(folderId, job.id);
+                await removeBookmark(folderId, jobId);
             } else {
-                await addBookmark(folderId, job.id);
+                await addBookmark(folderId, jobId);
             }
         } catch (error) {
             console.error("북마크 변경 실패:", error);
@@ -383,7 +368,8 @@ const JobDetailModal = ({ job, onClose }) => {
 
                 const newFolder = folderList.find(f => f.folderName === name);
                 if (newFolder) {
-                    await addBookmark(newFolder.folderId, job.id);
+                    const jobId = job.jobPostingId || job.postingId || job.id;
+                    await addBookmark(newFolder.folderId, jobId);
 
                     if (selectedFolderIds.length === 0) {
                         setDetailJob(prev => ({ ...prev, bookmarkCount: (prev.bookmarkCount || 0) + 1 }));
