@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import JobCard from '../components/features/jobs/JobCard';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
@@ -9,6 +9,55 @@ import { convertCompanyType, convertCareerType } from '../utils/jobUtils';
 
 import DeadlineCard from '../components/features/jobs/DeadlineCard';
 import dotDog from '../assets/images/dotdog.svg';
+
+const BADGES = [
+    { l: 572, t: 630, tech: 'PyCharm', c: '000000' },
+    { l: 308, t: 735, tech: 'Git', c: 'F05032' },
+    { l: 503, t: 629, tech: 'React', c: '61DAFB' },
+    { l: 836, t: 661, tech: 'TypeScript', c: '3178C6' },
+    { l: 550, t: 708, tech: 'Node.js', c: '339933' },
+    { l: 432, t: 681, tech: 'Next.js', c: '000000' },
+    { l: 601, t: 671, tech: 'Docker', c: '2496ED' },
+    { l: 493, t: 745, tech: 'Python', c: '3776AB' },
+    { l: 706, t: 623, tech: 'Go', c: '00ADD8' },
+    { l: 779, t: 627, tech: 'Vercel', c: '000000' },
+    { l: 811, t: 647, tech: 'AWS', c: '232F3E' },
+    { l: 714, t: 627, tech: 'Flutter', c: '02569B' },
+    { l: 713, t: 609, tech: 'MongoDB', c: '47A248' },
+    { l: 817, t: 641, tech: 'Django', c: '092E20' },
+    { l: 611, t: 639, tech: 'Linux', c: 'FCC624' },
+    { l: 773, t: 629, tech: 'HTML5', c: 'E34F26' },
+    { l: 762, t: 623, tech: 'CSS3', c: '1572B6' },
+    { l: 709, t: 611, tech: 'Sass', c: 'CC6699' },
+    { l: 724, t: 629, tech: 'Vue.js', c: '4FC08D' },
+    { l: 756, t: 617, tech: 'Angular', c: 'DD0031' },
+    { l: 644, t: 671, tech: 'Java', c: '007396' },
+    { l: 506, t: 671, tech: 'MySQL', c: '4479A1' },
+    { l: 333, t: 631, tech: 'Redis', c: 'DC382D' },
+    { l: 451, t: 500, tech: 'Kubernetes', c: '326CE5' },
+    { l: 411, t: 548, tech: 'Redux', c: '764ABC' },
+    { l: 367, t: 574, tech: 'Webpack', c: '8DD6F9' },
+    { l: 399, t: 487, tech: 'Babel', c: 'F9DC3E' },
+    { l: 639, t: 651, tech: 'GraphQL', c: 'E10098' },
+    { l: 408, t: 603, tech: 'Tailwind', c: '06B6D4' },
+    { l: 554, t: 651, tech: 'Bootstrap', c: '7952B3' },
+    { l: 816, t: 599, tech: 'Jest', c: 'C21325' },
+    { l: 317, t: 718, tech: 'Playwright', c: '2EAD33' },
+    { l: 183, t: 698, tech: 'Bitbucket', c: '0052CC' },
+    { l: 268, t: 629, tech: 'GitLab', c: 'FC6D26' },
+    { l: 280, t: 629, tech: 'GitHub', c: '181717' },
+    { l: 446, t: 537, tech: 'NPM', c: 'CB3837' },
+    { l: 395, t: 578, tech: 'Yarn', c: '2C8EBB' },
+    { l: 660, t: 659, tech: 'ESLint', c: '4B32C3' },
+    { l: 823, t: 619, tech: 'Prettier', c: 'F7B93E' },
+    { l: 747, t: 649, tech: 'Postman', c: 'FF6C37' },
+    { l: 713, t: 609, tech: 'Figma', c: 'F24E1E' },
+    { l: 375, t: 609, tech: 'Canva', c: '00C4CC' },
+    { l: 324, t: 661, tech: 'Notion', c: '000000' },
+    { l: 644, t: 755, tech: 'Slack', c: '4A154B' },
+    { l: 353, t: 772, tech: 'Zoom', c: '2D8CFF' },
+    { l: 220, t: 740, tech: 'Spring', c: '6DB33F' },
+];
 
 const Home = () => {
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -122,11 +171,11 @@ const Home = () => {
     }, []);
 
     useEffect(() => {
-        // Sequential Entrance Animation
-        // Text -> 0.2s -> Dog -> 0.5s -> Badges
-        setTimeout(() => setIsTextMounted(true), 100);
-        setTimeout(() => setIsDogMounted(true), 600);
-        setTimeout(() => setIsBadgesMounted(true), 1100);
+        // Sequential Entrance Animation - FASTER
+        // Text(0) -> Dog(300ms) -> Badges(600ms)
+        setTimeout(() => setIsTextMounted(true), 10);
+        setTimeout(() => setIsDogMounted(true), 300);
+        setTimeout(() => setIsBadgesMounted(true), 600);
 
         const handleResize = () => {
             const width = window.innerWidth;
@@ -168,34 +217,54 @@ const Home = () => {
         };
     }, []);
 
-    // Badge Falling Effect
-    const getBadgeStyle = (idx) => {
-        // Trigger for falling
-        const triggerStart = 50; // Start falling almost immediately on scroll
+    // Badge Falling Effect - Chaotic Crumbling
+    const getBadgeStyle = (idx, initialTop) => {
+        // Trigger for falling - DELAYED to 200px scroll
+        const triggerStart = 200;
+        const speedFactor = 1.0 + (idx % 5) * 0.1;
 
-        // We want them to fall deeper, until above "만약 백구 AI를 통해" (approx 300px into Section 2)
-        // Section 1 is 950px. Badges are around 650px.
-        // Target is ~ 1250px absolute top.
-        // Drop needed ~ 600px.
+        const absoluteTargetY = 1150;
+        const maxDrop = Math.max(0, absoluteTargetY - initialTop);
 
         const isFalling = scrollY > triggerStart;
-        const dropDistance = isFalling ? (scrollY - triggerStart) * 1.5 : 0;
 
-        // Drop fading: fade out slowly so they are visible falling
-        // Increased divisor to 500 to keep opacity longer
-        const opacity = isFalling ? Math.max(0, 1 - (dropDistance / 500)) : 1;
+        // Calculate drop relative to trigger
+        // Using scrollY directly (with offset) so the drop feels connected to scroll movement
+        let dropDistance = isFalling ? ((scrollY - triggerStart) * 1.5 * speedFactor) : 0;
 
-        // Sequential Entrance (Scale/Fade in) + Scroll Falling (TranslateY)
-        const entranceDelay = `${0.05 * idx}s`; // staggered entrance
+        // Cap at maxDrop
+        const hasLanded = dropDistance >= maxDrop;
+        if (dropDistance > maxDrop) dropDistance = maxDrop;
+
+        // Rotation
+        const randomDir = (idx % 2 === 0 ? 1 : -1);
+        const rotateDeg = isFalling ? Math.min(dropDistance * 0.3, 120) * randomDir : 0;
+
+        // Shatter Effect - Delayed Fade Out
+        // MaxDrop ~ 400-600px usually.
+        // We want them to stay visible until nearly the end.
+        const progress = maxDrop > 0 ? dropDistance / maxDrop : 0;
+
+        let opacity = 1;
+        if (!isBadgesMounted) opacity = 0;
+        // Fade out in the last 20% of the drop
+        else if (progress > 0.8) opacity = 1 - ((progress - 0.8) * 5);
+
+        // If landed, fully invisible (or almost)
+        if (hasLanded) opacity = 0;
+
+        const scale = hasLanded ? 0.3 : 1;
+
+        const entranceDelay = `${0.03 * idx}s`;
 
         return {
             transform: isBadgesMounted
-                ? `translateY(${dropDistance}px)`
+                ? `translateY(${dropDistance}px) rotate(${rotateDeg}deg) scale(${scale})`
                 : 'translateY(20px)',
-            opacity: isBadgesMounted ? opacity : 0,
+            opacity: opacity,
             transition: isFalling
-                ? 'transform 0.1s linear, opacity 0.1s linear' // Fast update for scroll
-                : `all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) ${entranceDelay}` // Entrance bounce
+                ? 'transform 0.1s linear, opacity 0.1s linear'
+                : `all 0.6s ease-out ${entranceDelay}` // NO BOUNCE
         };
     };
 
@@ -233,7 +302,7 @@ const Home = () => {
                         zIndex: 5,
                         opacity: isTextMounted ? 1 : 0,
                         transform: isTextMounted ? 'translateY(0)' : 'translateY(30px)',
-                        transition: 'all 1.0s ease-out'
+                        transition: 'all 0.8s ease-out'
                     }}>
                         {/* NEW ERA OF */}
                         <div style={{
@@ -245,7 +314,6 @@ const Home = () => {
                             fontFamily: "'Noto Sans', sans-serif",
                             fontStyle: 'normal',
                             fontWeight: 700,
-                            // Reduced font size to match Pixelify (was 130px)
                             fontSize: '112px',
                             lineHeight: '177px',
                             display: 'flex',
@@ -293,7 +361,7 @@ const Home = () => {
                         zIndex: 20,
                         opacity: isDogMounted ? 1 : 0,
                         transform: isDogMounted ? 'translateY(0)' : 'translateY(30px)',
-                        transition: 'all 1.0s ease-out'
+                        transition: 'all 0.8s ease-out'
                     }}>
                         <img
                             src="/baekgu.png"
@@ -305,55 +373,8 @@ const Home = () => {
 
 
                     {/* Tech Badges (image 121 - 165) */}
-                    {[
-                        { l: 572, t: 630, tech: 'PyCharm', c: '000000' },
-                        { l: 308, t: 735, tech: 'Git', c: 'F05032' },
-                        { l: 503, t: 629, tech: 'React', c: '61DAFB' },
-                        { l: 836, t: 661, tech: 'TypeScript', c: '3178C6' },
-                        { l: 550, t: 708, tech: 'Node.js', c: '339933' },
-                        { l: 432, t: 681, tech: 'Next.js', c: '000000' },
-                        { l: 601, t: 671, tech: 'Docker', c: '2496ED' },
-                        { l: 493, t: 745, tech: 'Python', c: '3776AB' },
-                        { l: 706, t: 623, tech: 'Go', c: '00ADD8' },
-                        { l: 779, t: 627, tech: 'Vercel', c: '000000' },
-                        { l: 811, t: 647, tech: 'AWS', c: '232F3E' },
-                        { l: 714, t: 627, tech: 'Flutter', c: '02569B' },
-                        { l: 713, t: 609, tech: 'MongoDB', c: '47A248' },
-                        { l: 817, t: 641, tech: 'Django', c: '092E20' },
-                        { l: 611, t: 639, tech: 'Linux', c: 'FCC624' },
-                        { l: 773, t: 629, tech: 'HTML5', c: 'E34F26' },
-                        { l: 762, t: 623, tech: 'CSS3', c: '1572B6' },
-                        { l: 709, t: 611, tech: 'Sass', c: 'CC6699' },
-                        { l: 724, t: 629, tech: 'Vue.js', c: '4FC08D' },
-                        { l: 756, t: 617, tech: 'Angular', c: 'DD0031' },
-                        { l: 644, t: 671, tech: 'Java', c: '007396' },
-                        { l: 506, t: 671, tech: 'MySQL', c: '4479A1' },
-                        { l: 333, t: 631, tech: 'Redis', c: 'DC382D' },
-                        { l: 451, t: 500, tech: 'Kubernetes', c: '326CE5' },
-                        { l: 411, t: 548, tech: 'Redux', c: '764ABC' },
-                        { l: 367, t: 574, tech: 'Webpack', c: '8DD6F9' },
-                        { l: 399, t: 487, tech: 'Babel', c: 'F9DC3E' },
-                        { l: 639, t: 651, tech: 'GraphQL', c: 'E10098' },
-                        { l: 408, t: 603, tech: 'Tailwind', c: '06B6D4' },
-                        { l: 554, t: 651, tech: 'Bootstrap', c: '7952B3' },
-                        { l: 816, t: 599, tech: 'Jest', c: 'C21325' },
-                        { l: 317, t: 718, tech: 'Playwright', c: '2EAD33' },
-                        { l: 183, t: 698, tech: 'Bitbucket', c: '0052CC' },
-                        { l: 268, t: 629, tech: 'GitLab', c: 'FC6D26' },
-                        { l: 280, t: 629, tech: 'GitHub', c: '181717' },
-                        { l: 446, t: 537, tech: 'NPM', c: 'CB3837' },
-                        { l: 395, t: 578, tech: 'Yarn', c: '2C8EBB' },
-                        { l: 660, t: 659, tech: 'ESLint', c: '4B32C3' },
-                        { l: 823, t: 619, tech: 'Prettier', c: 'F7B93E' },
-                        { l: 747, t: 649, tech: 'Postman', c: 'FF6C37' },
-                        { l: 713, t: 609, tech: 'Figma', c: 'F24E1E' },
-                        { l: 375, t: 609, tech: 'Canva', c: '00C4CC' },
-                        { l: 324, t: 661, tech: 'Notion', c: '000000' },
-                        { l: 644, t: 755, tech: 'Slack', c: '4A154B' },
-                        { l: 353, t: 772, tech: 'Zoom', c: '2D8CFF' },
-                        { l: 220, t: 740, tech: 'Spring', c: '6DB33F' },
-                    ].map((badge, idx) => {
-                        const badgeStyle = getBadgeStyle(idx);
+                    {BADGES.map((badge, idx) => {
+                        const badgeStyle = getBadgeStyle(idx, badge.t);
                         return (
                             <div
                                 key={idx}
@@ -423,6 +444,7 @@ const Home = () => {
                             lineHeight: '82px',
                             letterSpacing: '0.03em',
                         }}>
+                            {/* ... (Existing Slogan Text) ... */}
                             <p style={{
                                 color: '#FFFFFF',
                                 transition: 'all 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.2s',
@@ -497,13 +519,13 @@ const Home = () => {
                         onMouseEnter={(e) => isVisibleSection2 && (e.currentTarget.style.transform = 'translateX(-50%) translateY(0) scale(1.1)')}
                         onMouseLeave={(e) => isVisibleSection2 && (e.currentTarget.style.transform = 'translateX(-50%) translateY(0) scale(1)')}
                     >
-                        {/* Group 164: Inner Box - Thicker Border */}
+                        {/* Group 164: Inner Box - Border Removed */}
                         <div style={{
                             boxSizing: 'border-box',
                             width: '214px',
                             height: '58px',
                             background: '#FFFFFF',
-                            border: '2px solid #000000', // Changed to 2px
+                            border: 'none',
                             borderRadius: '50px',
                             display: 'flex',
                             alignItems: 'center',
