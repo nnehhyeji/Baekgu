@@ -24,7 +24,7 @@ import PaymentSuccess from './pages/PaymentSuccess';
 import PaymentFail from './pages/PaymentFail';
 import CreditManagementPage from './pages/CreditManagementPage';
 
-import { ToastContainer } from 'react-toastify';
+import { ToastContainer, Zoom } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 
@@ -34,6 +34,7 @@ import { WebSocketProvider } from './context/WebSocketContext';
 import ScrollToTop from './components/common/ScrollToTop';
 
 import useActivityRefresh from './hooks/useActivityRefresh';
+import GlobalConfirmModal from './components/common/GlobalConfirmModal';
 
 function App() {
   const initializeAuth = useAuthStore(state => state.initialize);
@@ -51,18 +52,21 @@ function App() {
       <WebSocketProvider>
         <ToastContainer
           position="top-center"
-          autoClose={2000}
+          autoClose={700}
           hideProgressBar={true}
           newestOnTop={false}
           closeOnClick
           rtl={false}
           pauseOnFocusLoss={false}
           draggable={false}
+          transition={Zoom}
           pauseOnHover={false}
           theme="light"
           limit={1}
-          style={{ zIndex: 10001 }}
+          toastClassName="custom-toast"
+          style={{ width: "360px", top: "50%", left: "50%", transform: "translate(-50%, -50%)", zIndex: 10001 }}
         />
+        <GlobalConfirmModal />
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />

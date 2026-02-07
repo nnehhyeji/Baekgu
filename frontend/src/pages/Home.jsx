@@ -282,7 +282,7 @@ const Home = () => {
             `}</style>
 
             {/* ====== Section 1: Main Visual ====== */}
-            <section className="w-full bg-black relative" style={{ height: `${950 * heroScale}px`, minHeight: '400px', zIndex: 50 }}>
+            <section className="w-full bg-black relative" style={{ height: `${950 * heroScale}px`, minHeight: '400px', zIndex: 1 }}>
                 <div
                     className="w-[1440px] absolute left-1/2 top-0"
                     style={{
@@ -501,8 +501,8 @@ const Home = () => {
                         onClick={() => navigate('/ai-reports')}
                         style={{
                             position: 'absolute',
-                            width: '220px',
-                            height: '64px',
+                            width: '180px',
+                            height: '50px',
                             left: '50%',
                             top: '650px',
                             background: '#FFFFFF',
@@ -516,14 +516,14 @@ const Home = () => {
                             opacity: isVisibleSection2 ? 1 : 0,
                             zIndex: 20
                         }}
-                        onMouseEnter={(e) => isVisibleSection2 && (e.currentTarget.style.transform = 'translateX(-50%) translateY(0) scale(1.1)')}
+                        onMouseEnter={(e) => isVisibleSection2 && (e.currentTarget.style.transform = 'translateX(-50%) translateY(0) scale(1.05)')}
                         onMouseLeave={(e) => isVisibleSection2 && (e.currentTarget.style.transform = 'translateX(-50%) translateY(0) scale(1)')}
                     >
                         {/* Group 164: Inner Box - Border Removed */}
                         <div style={{
                             boxSizing: 'border-box',
-                            width: '214px',
-                            height: '58px',
+                            width: '100%',
+                            height: '100%',
                             background: '#FFFFFF',
                             border: 'none',
                             borderRadius: '50px',
@@ -536,8 +536,8 @@ const Home = () => {
                                 fontFamily: "'Wix Madefor Text', 'Noto Sans', sans-serif",
                                 fontStyle: 'normal',
                                 fontWeight: 700,
-                                fontSize: '22px',
-                                lineHeight: '28px',
+                                fontSize: '18px',
+                                lineHeight: '1.2',
                                 display: 'flex',
                                 alignItems: 'center',
                                 textAlign: 'center',
@@ -602,10 +602,11 @@ const Home = () => {
 
                     {/* SVG Noise Filter Definition */}
                     <svg style={{ display: 'none' }}>
-                        <filter id="noiseFilter">
-                            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
-                            <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.4 0" />
-                            <feBlend mode="overlay" in2="SourceGraphic" result="blendOut" />
+                        <filter id="noiseFilter" x="0%" y="0%" width="100%" height="100%">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="3" stitchTiles="stitch" result="noise" />
+                            <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0" in="noise" result="coloredNoise" />
+                            <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="compositeNoise" />
+                            <feBlend mode="overlay" in="compositeNoise" in2="SourceGraphic" result="blendOut" />
                         </filter>
                     </svg>
 
@@ -623,7 +624,6 @@ const Home = () => {
                                     opacity: 0,
                                 }}>
                                 <div className={`h-[300px] w-full bg-gradient-to-br ${card.grad} flex items-center justify-center relative`}>
-                                    {/* Image with Noise Filter applied directly */}
                                     <img
                                         src={card.img}
                                         alt={card.title}
@@ -648,13 +648,14 @@ const Home = () => {
             <div className="w-full bg-black pt-20 pb-10">
                 <div className="max-w-[1280px] w-full mx-auto px-8 scale-[0.9] origin-top">
                     {/* Header: Title + More Button */}
-                    <div className="flex items-end justify-between mb-8 border-b-[1.5px] border-[#3E3E3E] pb-4">
+                    {/* Header: Title + More Button */}
+                    <div className="flex items-baseline justify-between mb-8 border-b-[1.5px] border-[#3E3E3E] pb-4">
                         <h3 className="font-pretendard font-semibold text-[32px] leading-[52px] tracking-[0.03em] text-white">
                             추천 채용 공고
                         </h3>
                         <button
                             onClick={() => navigate('/job-postings')}
-                            className="font-monda font-normal text-[20px] leading-[32px] tracking-[0.03em] text-[#999999] hover:text-white transition-colors mb-2"
+                            className="font-monda font-normal text-[17px] tracking-[0.03em] text-[#999999] hover:text-[#DBF06D] transition-colors"
                         >
                             더보기
                         </button>

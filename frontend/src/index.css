@@ -148,7 +148,100 @@
     animation: fly-in-right 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
-.animate-fly-in-delay {
-    opacity: 0;
-    animation: fly-in-right 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s forwards;
+
+/* Toastify Custom Styles */
+/* Root container overrides - Using CSS variables from toastify */
+:root {
+    --toastify-color-light: #ffffff;
+    --toastify-color-success: #DBF06D;
+    --toastify-toast-width: 360px;
+    --toastify-toast-min-height: 120px;
+}
+
+/* Custom class applied via toastClassName */
+.custom-toast {
+    border-radius: 20px !important;
+    padding: 24px !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+    background: #ffffff !important;
+    font-family: 'Noto Sans', sans-serif !important;
+    overflow: visible !important;
+}
+
+/* Ensure body takes full width */
+.custom-toast .Toastify__toast-body {
+    flex: unset !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Icon styling */
+.custom-toast .Toastify__toast-icon {
+    width: 36px !important;
+    height: 36px !important;
+    margin-right: 0 !important;
+    margin-bottom: 12px !important;
+    flex-shrink: 0 !important;
+}
+
+/* Success color override */
+.Toastify__toast--success .Toastify__toast-icon svg {
+    fill: #DBF06D !important;
+}
+
+/* Warning color override */
+.Toastify__toast--warning .Toastify__toast-icon svg {
+    fill: #F1C40F !important;
+}
+
+/* Error color override */
+.Toastify__toast--error .Toastify__toast-icon svg {
+    fill: #E74C3C !important;
+}
+
+/* Message text styling */
+.custom-toast .Toastify__toast-body>div:last-child {
+    font-weight: 700;
+    font-size: 16px;
+    color: #1A1A1A;
+    line-height: 1.5;
+    word-break: keep-all;
+    text-align: center;
+}
+
+/* Progress bar styling */
+.custom-toast .Toastify__progress-bar {
+    height: 4px !important;
+    bottom: 0 !important;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    opacity: 1 !important;
+}
+
+/* Colors for progress bar */
+.Toastify__toast--success .Toastify__progress-bar {
+    background: #DBF06D !important;
+}
+
+.Toastify__toast--warning .Toastify__progress-bar {
+    background: #F1C40F !important;
+}
+
+.Toastify__toast--error .Toastify__progress-bar {
+    background: #E74C3C !important;
+}
+
+/* Close button - hidden */
+.custom-toast .Toastify__close-button {
+    display: none !important;
 }

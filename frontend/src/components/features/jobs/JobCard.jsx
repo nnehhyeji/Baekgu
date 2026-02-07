@@ -4,7 +4,7 @@ const JobCard = ({ job, onClick }) => {
   return (
     <div
       onClick={onClick}
-      className="flex flex-col h-full group cursor-pointer bg-brand-black rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+      className="flex flex-col h-full group cursor-pointer bg-[#1A1A1A] rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border-[1.5px] border-transparent hover:border-white"
     >
       {/* 이미지 / 썸네일 영역 */}
       <div className="relative w-full aspect-[4/3] bg-gray-800 overflow-hidden">

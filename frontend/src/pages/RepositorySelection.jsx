@@ -248,27 +248,37 @@ const RepositorySelection = () => {
             </div>
 
             {/* 확인 모달 */}
+            {/* 확인 모달 - Redesigned */}
             {isModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 backdrop-blur-[1px]">
-                    <div className="bg-[#CCD08F] w-[400px] md:w-[500px] h-[300px] rounded-lg shadow-xl flex flex-col items-center justify-center relative p-8">
-                        {/* 팝업 내용 */}
-                        <div className="text-center mb-10">
-                            <p className="text-xl md:text-2xl font-bold text-gray-900 leading-relaxed">
-                                {selectedRepos.length}개의 프로젝트를 함께 분석합니다.
-                            </p>
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                    <div className="bg-white w-full max-w-[360px] rounded-[30px] shadow-2xl flex flex-col items-center p-8 transform transition-all">
+                        {/* 아이콘 */}
+                        <div className="w-16 h-16 bg-[#F4F6DD] rounded-full flex items-center justify-center mb-5">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20 6L9 17L4 12" stroke="#9FAA7C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
                         </div>
 
+                        {/* 텍스트 */}
+                        <h3 className="text-[22px] font-bold text-[#1A1A1A] mb-3 font-['Wix_Madefor_Text']">
+                            분석 준비 완료
+                        </h3>
+                        <p className="text-[#666666] text-[15px] text-center mb-8 font-['Wix_Madefor_Text'] leading-relaxed">
+                            선택하신 <span className="font-bold text-black">{selectedRepos.length}개</span>의 프로젝트를<br />
+                            종합적으로 분석하시겠습니까?
+                        </p>
+
                         {/* 버튼 그룹 */}
-                        <div className="flex gap-0 w-full absolute bottom-0 left-0 h-[80px] border-t border-white/30">
+                        <div className="flex w-full gap-3">
                             <button
                                 onClick={() => setIsModalOpen(false)}
-                                className="flex-1 h-full bg-[#CCD08F] hover:bg-[#c0c483] text-gray-800 font-bold text-lg border-r border-white/30 rounded-bl-lg transition-colors"
+                                className="flex-1 py-3.5 bg-[#F5F5F5] hover:bg-[#EAEAEA] text-[#7A7777] font-bold text-[15px] rounded-2xl transition-colors font-['Wix_Madefor_Text']"
                             >
                                 돌아가기
                             </button>
                             <button
                                 onClick={handleStartAnalysis}
-                                className="flex-1 h-full bg-[#CCD08F] hover:bg-[#c0c483] text-gray-800 font-bold text-lg rounded-br-lg transition-colors"
+                                className="flex-1 py-3.5 bg-[#DBF06D] hover:brightness-95 text-[#1A1A1A] font-bold text-[15px] rounded-2xl transition-all shadow-[0_4px_10px_rgba(219,240,109,0.4)] font-['Wix_Madefor_Text']"
                             >
                                 분석하기
                             </button>
