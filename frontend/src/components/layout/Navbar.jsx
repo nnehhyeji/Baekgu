@@ -60,7 +60,7 @@ const Navbar = () => {
   const iconColor = isLightBgPage ? 'text-black' : 'text-white';
 
   return (
-    <nav className={`w-full h-14 flex items-center px-5 ${navBgColor} relative z-50 transition-colors duration-300`}>
+    <nav className={`w-full h-14 flex items-center px-5 ${navBgColor} relative z-[500] transition-colors duration-300 overflow-visible`}>
       {/* 좌측: 햄버거 메뉴 & 로고 */}
       <div className="flex items-center z-10 shrink-0">
         {/* 햄버거 아이콘 */}
@@ -168,18 +168,16 @@ const Navbar = () => {
             <Link to="/login" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>로그인이 필요합니다.</Link>
 
             {/* Welcome Tooltip */}
-            {!isLightBgPage && (
-              <div className="absolute top-[28px] right-0 flex flex-col items-end pointer-events-none animate-bounce origin-top z-50">
-                <div className="relative flex flex-col items-end filter drop-shadow-sm">
-                  {/* 꼬리 */}
-                  <div className="mr-2 w-0 h-0 border-l-[3px] border-l-transparent border-r-[3px] border-r-transparent border-b-[5px] border-b-[#DBF06D]"></div>
-                  {/* 박스 */}
-                  <div className="bg-[#DBF06D] rounded-[4px] px-2 py-0.5">
-                    <span className="font-wix text-[10px] font-light text-black block leading-tight">Welcome !</span>
-                  </div>
+            <div className="absolute top-[32px] right-0 flex flex-col items-end pointer-events-none animate-bounce origin-top z-[100]">
+              <div className="relative flex flex-col items-end filter drop-shadow-sm">
+                {/* 꼬리 */}
+                <div className="mr-3 w-0 h-0 border-l-[3px] border-l-transparent border-r-[3px] border-r-transparent border-b-[4px] border-b-[#DBF06D]"></div>
+                {/* 박스 */}
+                <div className="bg-[#DBF06D] rounded-[4px] px-2 py-0.5">
+                  <span className="font-wix text-[9px] font-light text-black block leading-tight">Welcome !</span>
                 </div>
               </div>
-            )}
+            </div>
           </div>
         )}
       </div>

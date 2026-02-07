@@ -10,12 +10,17 @@ import { getCoverLetters } from '../api/coverLetterApi';
 import { API_BASE_URL } from '../constants/apiUrls';
 import { toast } from 'react-toastify';
 
+import useModalStore from '../store/useModalStore';
+
 const MyPage = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const [userData, setUserData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [resumeCount, setResumeCount] = useState(0);
+    const { openConfirm } = useModalStore();
+
+    // ... (fetchMyPageData, useEffect, statsData, menus logic remain same)
 
     const fetchMyPageData = async () => {
         try {
@@ -88,12 +93,17 @@ const MyPage = () => {
                     toast.info("이미 깃허브 계정과 연동되어 있습니다.");
                     return;
                 }
-                const confirmLink = window.confirm("깃허브와 연동하시겠습니까?");
-                if (confirmLink) {
-                    localStorage.setItem('oauth_origin', '/mypage');
-                    const redirectUri = encodeURIComponent(`${window.location.origin}/login/callback`);
-                    window.location.href = `${API_BASE_URL}/auth/oauth/github?redirect_uri=${redirectUri}`;
-                }
+
+                openConfirm({
+                    title: "소셜 계정 연동",
+                    message: "깃허브와 연동하시겠습니까?\n연동 시 다양한 AI 기능을 사용할 수 있습니다.",
+                    confirmText: "연동하기",
+                    onConfirm: () => {
+                        localStorage.setItem('oauth_origin', '/mypage');
+                        const redirectUri = encodeURIComponent(`${window.location.origin}/login/callback`);
+                        window.location.href = `${API_BASE_URL}/auth/oauth/github?redirect_uri=${redirectUri}`;
+                    }
+                });
             }
         } else {
             handleScrollTo(menu.id);

@@ -11,8 +11,10 @@ import { createCoverLetter } from '../../../api/coverLetterApi';
 import { formatMessageTime } from '../../../utils/dateUtils';
 import { toast } from 'react-toastify';
 import { convertCompanyType, convertCareerType, convertEmploymentType } from '../../../utils/jobUtils';
+import useModalStore from '../../../store/useModalStore';
 
 const JobDetailModal = ({ job, onClose }) => {
+    const { openConfirm } = useModalStore();
     // 상세 정보 상태 (초기값은 목록에서 받은 job, 조회 후 업데이트됨)
     const [detailJob, setDetailJob] = useState(job);
     const [recommendationInfo, setRecommendationInfo] = useState(null); // 추천 정보 상태
@@ -118,9 +120,10 @@ const JobDetailModal = ({ job, onClose }) => {
         }
 
         if (!userId) {
-            if (window.confirm('로그인이 필요한 서비스입니다. 로그인 페이지로 이동하시겠습니까?')) {
-                navigate('/login');
-            }
+            openConfirm({
+                message: '로그인이 필요한 서비스입니다.\n로그인 페이지로 이동하시겠습니까?',
+                onConfirm: () => navigate('/login')
+            });
             return;
         }
 
@@ -152,9 +155,10 @@ const JobDetailModal = ({ job, onClose }) => {
             // 깃허브 계정 연동 필요 에러 처리
             const errorCode = error.response?.data?.errorCode;
             if (errorCode === 'IS_NOT_GITHUB_USER') {
-                if (window.confirm('자기소개서 작성을 위해서는 GitHub 계정 연동이 필요합니다.\n마이페이지로 이동하여 연동하시겠습니까?')) {
-                    navigate('/mypage');
-                }
+                openConfirm({
+                    message: '자기소개서 작성을 위해서는 GitHub 계정 연동이 필요합니다.\n마이페이지로 이동하여 연동하시겠습니까?',
+                    onConfirm: () => navigate('/mypage')
+                });
             }
             // 409: 이미 존재하는 자소서 - 에러 응답에서 coverLetterId 추출
             else if (error.response?.status === 409) {
@@ -180,9 +184,10 @@ const JobDetailModal = ({ job, onClose }) => {
     // 채팅 참여 핸들러
     const handleJoinChat = async () => {
         if (!userId) {
-            if (window.confirm('로그인이 필요합니다. 로그인 페이지로 이동하시겠습니까?')) {
-                navigate('/login');
-            }
+            openConfirm({
+                message: '로그인이 필요합니다.\n로그인 페이지로 이동하시겠습니까?',
+                onConfirm: () => navigate('/login')
+            });
             return;
         }
 
@@ -531,14 +536,18 @@ const JobDetailModal = ({ job, onClose }) => {
 
                                         if (isBookmarked) {
                                             const jobId = job.jobPostingId || job.postingId || job.id;
-                                            if (window.confirm('북마크를 해제하시겠습니까? (모든 폴더에서 제거됩니다)')) {
-                                                Promise.all(selectedFolderIds.map(id => removeBookmark(id, jobId)))
-                                                    .then(() => {
-                                                        setSelectedFolderIds([]);
-                                                        setDetailJob(prev => ({ ...prev, bookmarkCount: Math.max(0, (prev.bookmarkCount || 0) - 1) }));
-                                                    })
-                                                    .catch(err => console.error("일괄 삭제 실패", err));
-                                            }
+                                            openConfirm({
+                                                message: '북마크를 해제하시겠습니까?\n(모든 폴더에서 제거됩니다)',
+                                                confirmText: '해제',
+                                                onConfirm: () => {
+                                                    Promise.all(selectedFolderIds.map(id => removeBookmark(id, jobId)))
+                                                        .then(() => {
+                                                            setSelectedFolderIds([]);
+                                                            setDetailJob(prev => ({ ...prev, bookmarkCount: Math.max(0, (prev.bookmarkCount || 0) - 1) }));
+                                                        })
+                                                        .catch(err => console.error("일괄 삭제 실패", err));
+                                                }
+                                            });
                                         } else {
                                             setIsFolderSelectOpen(!isFolderSelectOpen);
                                         }
@@ -717,9 +726,10 @@ const JobDetailModal = ({ job, onClose }) => {
                                     <button
                                         onClick={() => {
                                             if (!userId) {
-                                                if (window.confirm('로그인이 필요한 서비스입니다. 로그인 페이지로 이동하시겠습니까?')) {
-                                                    navigate('/login');
-                                                }
+                                                openConfirm({
+                                                    message: '로그인이 필요한 서비스입니다.\n로그인 페이지로 이동하시겠습니까?',
+                                                    onConfirm: () => navigate('/login')
+                                                });
                                             } else if (chatRoom) {
                                                 const jobId = job.jobPostingId || job.postingId || job.id;
                                                 navigate('/chat', { state: { targetJobId: jobId } });
