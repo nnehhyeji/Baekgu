@@ -137,7 +137,7 @@ const Home = () => {
                 }
 
                 if (!data) {
-                    const fallbackResponse = await searchJobPostings({ excludeEndDate: true, size: 4 });
+                    const fallbackResponse = await searchJobPostings({ excludeEndDate: true, size: 5 });
                     if (fallbackResponse && fallbackResponse.jobPostingResponseDtos) {
                         data = fallbackResponse.jobPostingResponseDtos;
                     } else if (Array.isArray(fallbackResponse)) {
@@ -146,7 +146,7 @@ const Home = () => {
                 }
 
                 if (Array.isArray(data)) {
-                    const mappedJobs = data.slice(0, 4).map(job => ({
+                    const mappedJobs = data.slice(0, 5).map(job => ({
                         id: job.jobPostingId || job.postingId,
                         company: job.companyName,
                         title: job.recruitTitle,
@@ -174,8 +174,8 @@ const Home = () => {
         // Sequential Entrance Animation - FASTER
         // Text(0) -> Dog(300ms) -> Badges(600ms)
         setTimeout(() => setIsTextMounted(true), 10);
-        setTimeout(() => setIsDogMounted(true), 300);
-        setTimeout(() => setIsBadgesMounted(true), 600);
+        setTimeout(() => setIsDogMounted(true), 150);
+        setTimeout(() => setIsBadgesMounted(true), 300);
 
         const handleResize = () => {
             const width = window.innerWidth;
@@ -223,7 +223,7 @@ const Home = () => {
         const triggerStart = 200;
         const speedFactor = 1.0 + (idx % 5) * 0.1;
 
-        const absoluteTargetY = 1150;
+        const absoluteTargetY = 1550;
         const maxDrop = Math.max(0, absoluteTargetY - initialTop);
 
         const isFalling = scrollY > triggerStart;
@@ -282,7 +282,7 @@ const Home = () => {
             `}</style>
 
             {/* ====== Section 1: Main Visual ====== */}
-            <section className="w-full bg-black relative overflow-hidden" style={{ height: `${950 * heroScale}px`, minHeight: '400px' }}>
+            <section className="w-full bg-black relative" style={{ height: `${950 * heroScale}px`, minHeight: '400px', zIndex: 50 }}>
                 <div
                     className="w-[1440px] absolute left-1/2 top-0"
                     style={{
@@ -372,8 +372,8 @@ const Home = () => {
 
 
 
-                    {/* Tech Badges (image 121 - 165) */}
-                    {BADGES.map((badge, idx) => {
+                    {/* Tech Badges Sorted Top-Down */}
+                    {[...BADGES].sort((a, b) => a.t - b.t).map((badge, idx) => {
                         const badgeStyle = getBadgeStyle(idx, badge.t);
                         return (
                             <div
@@ -398,7 +398,7 @@ const Home = () => {
                 </div>
 
                 {/* Seamless blending to bottom section */}
-                <div className="absolute bottom-0 left-0 w-full h-[150px] bg-gradient-to-b from-transparent to-black" />
+                {/* <div className="absolute bottom-0 left-0 w-full h-[150px] bg-gradient-to-b from-transparent to-black" /> */}
             </section>
 
 
@@ -600,6 +600,15 @@ const Home = () => {
                         </h2>
                     </div>
 
+                    {/* SVG Noise Filter Definition */}
+                    <svg style={{ display: 'none' }}>
+                        <filter id="noiseFilter">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+                            <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.4 0" />
+                            <feBlend mode="overlay" in2="SourceGraphic" result="blendOut" />
+                        </filter>
+                    </svg>
+
                     {/* Feature Cards Grid */}
                     <div className="flex gap-8 px-10">
                         {[
@@ -613,8 +622,14 @@ const Home = () => {
                                     animation: isVisibleSection3 ? `fadeInUp 1.0s cubic-bezier(0.16, 1, 0.3, 1) ${card.delay} forwards` : 'none',
                                     opacity: 0,
                                 }}>
-                                <div className={`h-[300px] w-full bg-gradient-to-br ${card.grad} flex items-center justify-center`}>
-                                    <img src={card.img} alt={card.title} className="w-full h-full object-cover" />
+                                <div className={`h-[300px] w-full bg-gradient-to-br ${card.grad} flex items-center justify-center relative`}>
+                                    {/* Image with Noise Filter applied directly */}
+                                    <img
+                                        src={card.img}
+                                        alt={card.title}
+                                        className="w-full h-full object-cover"
+                                        style={{ filter: 'url(#noiseFilter)' }}
+                                    />
                                 </div>
                                 <div className="p-8 flex flex-col gap-4">
                                     <h5 className="text-white font-bold text-[24px]">{card.title}</h5>
@@ -630,53 +645,43 @@ const Home = () => {
             </div>
 
             {/* ====== Section 4: Recommendations ====== */}
-            <div className="w-full bg-black py-20">
+            <div className="w-full bg-black pt-20 pb-10">
                 <div className="max-w-[1280px] w-full mx-auto px-8 scale-[0.9] origin-top">
-                    {/* Header: Title - Gray separator */}
+                    {/* Header: Title + More Button */}
                     <div className="flex items-end justify-between mb-8 border-b-[1.5px] border-[#3E3E3E] pb-4">
                         <h3 className="font-pretendard font-semibold text-[32px] leading-[52px] tracking-[0.03em] text-white">
                             추천 채용 공고
                         </h3>
+                        <button
+                            onClick={() => navigate('/job-postings')}
+                            className="font-monda font-normal text-[20px] leading-[32px] tracking-[0.03em] text-[#999999] hover:text-white transition-colors mb-2"
+                        >
+                            더보기
+                        </button>
                     </div>
 
-                    {/* Body: Button (Left) + Grid (Right) */}
-                    <div className="flex flex-col lg:flex-row items-start gap-10">
-                        {/* More Button */}
-                        <div className="flex-shrink-0 mt-2">
-                            <button
-                                onClick={() => navigate('/job-postings')}
-                                className="font-monda font-normal text-[28px] leading-[46px] tracking-[0.03em] text-white flex items-center gap-2 hover:opacity-80 transition-opacity"
+                    {/* Job Cards Grid - 5 Columns */}
+                    <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                        {matchedJobs.map((job, index) => (
+                            <div
+                                key={job.id}
+                                style={{
+                                    animation: `fadeUp 0.6s ease-out ${index * 0.05}s forwards`,
+                                    opacity: 0
+                                }}
                             >
-                                more
-                                <svg width="30" height="20" viewBox="0 0 30 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M0 10H28M28 10L19 1M28 10L19 19" stroke="#DCFE52" strokeWidth="3" />
-                                </svg>
-                            </button>
-                        </div>
-
-                        {/* Job Cards Grid */}
-                        <div className="flex-grow w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                            {matchedJobs.map((job, index) => (
-                                <div
-                                    key={job.id}
-                                    style={{
-                                        animation: `fadeUp 0.6s ease-out ${index * 0.05}s forwards`, // Faster stagger
-                                        opacity: 0
-                                    }}
-                                >
-                                    <JobCard
-                                        job={job}
-                                        onClick={() => setSelectedJob(job)}
-                                    />
-                                </div>
-                            ))}
-                        </div>
+                                <JobCard
+                                    job={job}
+                                    onClick={() => setSelectedJob(job)}
+                                />
+                            </div>
+                        ))}
                     </div>
                 </div>
             </div>
 
             {/* ====== Section 5: Last Chance for Top Picks ====== */}
-            <div className="w-full min-h-screen relative flex flex-col justify-center py-20 bg-black">
+            <div className="w-full min-h-screen relative flex flex-col justify-center pt-0 pb-20 bg-black">
                 <div className="max-w-[1280px] w-full mx-auto px-8 relative scale-[0.9] origin-top">
 
                     {/* Header - Gray separator */}
