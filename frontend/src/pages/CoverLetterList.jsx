@@ -10,6 +10,9 @@ const CARD_COLORS = [
     '#FFF8F3', // 아이보리색
 ];
 
+// 어두운 배경색 목록 정의 (추후 색상 추가 시 활용)
+const DARK_COLORS = ['#3F3D56', '#1A4D49', '#1E1E1E', 'black'];
+
 const CoverLetterList = () => {
     const navigate = useNavigate();
 
@@ -20,6 +23,7 @@ const CoverLetterList = () => {
 
     const [coverLetters, setCoverLetters] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [totalCount, setTotalCount] = useState(0);
 
     // Edit State
     const [editingId, setEditingId] = useState(null);
@@ -90,6 +94,7 @@ const CoverLetterList = () => {
                 });
                 setCoverLetters(mappedData);
                 setTotalPages(data.data.page?.totalPages || 1);
+                setTotalCount(data.data.page?.totalElements || 0);
             }
         } catch (error) {
             console.error("Failed to fetch cover letters:", error);
@@ -187,8 +192,6 @@ const CoverLetterList = () => {
         <div className="min-h-screen bg-black pb-20 overflow-x-hidden">
             {/* Top Visual Area */}
             {/* Top Visual Area */}
-            {/* Top Visual Area */}
-            {/* Top Visual Area */}
             <div className="w-full bg-black flex justify-center items-center overflow-hidden mt-8 mb-4">
                 <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.35] flex items-center justify-between px-[210px]">
                     {/* Left: IF Logo */}
@@ -200,7 +203,7 @@ const CoverLetterList = () => {
                     <div className="absolute left-[42%] top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
                         <div className="relative w-[500px] h-[500px] flex items-center justify-center">
                             {/* Cloud - z-index 0 */}
-                            <img src="/pinkcloud.svg" alt="Cloud" className="absolute w-[305px] object-contain z-0" />
+                            <img src="/pinkcloud.svg" alt="Cloud" className="absolute w-[315px] object-contain z-0" />
                         </div>
                     </div>
 
@@ -223,7 +226,7 @@ const CoverLetterList = () => {
                 <div className="flex flex-col md:flex-row justify-between items-end mb-6 gap-4">
                     <div className="flex items-center gap-3">
                         <h2 className="text-[20px] font-bold text-white font-['Wix_Madefor_Text']">
-                            작성 중인 자기소개서
+                            작성 중인 자기소개서 <span className="ml-1 text-[16px] font-normal opacity-70">({totalCount})</span>
                         </h2>
                     </div>
 
@@ -282,8 +285,8 @@ const CoverLetterList = () => {
                     ) : (
                         coverLetters.map((item, index) => {
                             const bgColor = CARD_COLORS[index % CARD_COLORS.length];
-                            // #FFF8F3은 밝은 색이므로 isDark = false
-                            const isDark = ['#3F3D56', '#1A4D49'].includes(bgColor);
+                            // 배경색이 DARK_COLORS에 포함되면 isDark = true
+                            const isDark = DARK_COLORS.includes(bgColor);
 
                             return (
                                 <CoverLetterListItem
