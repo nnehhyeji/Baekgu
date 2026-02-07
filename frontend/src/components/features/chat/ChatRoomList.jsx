@@ -12,8 +12,8 @@ const ChatRoomList = ({ rooms, activeRoomId, onSelectRoom }) => {
 
     return (
         <div className="w-[300px] border-r border-gray-200 h-full bg-white flex flex-col">
-            <div className="p-4 border-b border-gray-100">
-                <h2 className="font-bold text-gray-800">참여 중인 채팅방 ({rooms.length})</h2>
+            <div className="h-[64px] px-6 border-b border-gray-200 flex items-center">
+                <h2 className="text-lg font-bold text-gray-800">참여 중인 채팅방 ({rooms.length})</h2>
             </div>
             <div className="flex-1 overflow-y-auto custom-scrollbar">
                 {rooms.map((room) => {

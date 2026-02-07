@@ -65,7 +65,7 @@ const Navbar = () => {
       <div className="flex items-center z-10 shrink-0">
         {/* 햄버거 아이콘 */}
         <button
-          className={`p-1 ${iconColor} focus:outline-none min-[900px]:hidden`}
+          className={`p-1 ${iconColor} focus:outline-none`}
           onClick={toggleMenu}
           aria-label="Toggle navigation"
         >
