@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { formatMessageTime } from '../../../utils/dateUtils';
 import { useChatScroll } from '../../../hooks/useChatScroll';
+import baekguLoading from '../../../assets/images/baekgu_loading.svg';
 
 const ChatWindow = ({
     activeRoom,
@@ -60,9 +61,15 @@ const ChatWindow = ({
     if (!activeRoom) {
         return (
             <div className="flex-1 bg-white flex items-center justify-center text-gray-400">
-                <div className="text-center">
-                    <p className="mb-2 text-5xl">💬</p>
-                    <p>채팅방을 선택하여 대화를 시작해보세요.</p>
+                <div className="flex flex-col items-center">
+                    <div className="relative mb-6">
+                        <img
+                            src={baekguLoading}
+                            className="w-20 h-20 relative z-10"
+                            alt="loading"
+                        />
+                    </div>
+                    <p className="text-gray-300 font-medium tracking-tight">채팅방을 선택하여 대화를 시작해보세요.</p>
                 </div>
             </div>
         );
@@ -105,7 +112,7 @@ const ChatWindow = ({
             <div
                 ref={scrollContainerRef}
                 onScroll={handleScroll}
-                className="flex-1 overflow-y-auto px-6 pt-6 pb-2 bg-white custom-scrollbar flex flex-col gap-3"
+                className="flex-1 overflow-y-auto px-6 pt-6 pb-2 bg-white light-scrollbar flex flex-col gap-3"
             >
                 {isLoadingOld && hasMore && (
                     <div className="flex justify-center py-2">
@@ -169,7 +176,7 @@ const ChatWindow = ({
                         onChange={handleInput}
                         onKeyDown={handleKeyDown}
                         placeholder="메시지를 입력하세요..."
-                        className="w-full bg-transparent border-none outline-none resize-none py-3 text-sm max-h-[120px] overflow-y-auto custom-scrollbar"
+                        className="w-full bg-transparent border-none outline-none resize-none py-3 text-sm max-h-[120px] overflow-y-auto light-scrollbar"
                         rows={1}
                         style={{ minHeight: '44px' }}
                     />

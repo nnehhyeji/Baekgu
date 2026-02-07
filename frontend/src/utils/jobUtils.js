@@ -41,7 +41,8 @@ export const REVERSE_RECRUIT_TYPE_MAP = {
  * @returns {string} - ex: '대기업'
  */
 export const convertCompanyType = (type) => {
-    return COMPANY_TYPE_MAP[type] || '기업';
+    if (!type) return '';
+    return COMPANY_TYPE_MAP[type] || type;
 };
 
 /**
@@ -50,7 +51,8 @@ export const convertCompanyType = (type) => {
  * @returns {string} - ex: '신입'
  */
 export const convertCareerType = (type) => {
-    return RECRUIT_TYPE_MAP[type] || '';
+    if (!type) return '';
+    return RECRUIT_TYPE_MAP[type] || type;
 };
 
 /**
@@ -59,7 +61,8 @@ export const convertCareerType = (type) => {
  * @returns {string} - ex: '상시채용'
  */
 export const convertEmploymentType = (type) => {
-    return EMPLOYMENT_TYPE_MAP[type] || '';
+    if (!type) return '';
+    return EMPLOYMENT_TYPE_MAP[type] || type;
 };
 
 /**

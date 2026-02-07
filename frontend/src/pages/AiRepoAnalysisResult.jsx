@@ -4,6 +4,7 @@ import useAuthStore from '../store/useAuthStore';
 import Button from '../components/common/Button';
 import { getAiAnalysisDetail, getAiAnalysisSummaryList, getCustomRecommendedJobs, getSingleAnalysisDetail } from '../api/aiApi';
 import AiAnalysisLoading from './AiAnalysisLoading';
+import { convertCompanyType, convertCareerType } from '../utils/jobUtils';
 
 
 
@@ -72,8 +73,8 @@ const AiRepoAnalysisResult = () => {
                     title: job.recruitTitle,
                     jobTitle: job.jobTitle,
                     tags: [
-                        job.employmentType === 'DATE' && job.employmentEndDate ? `~${new Date(job.employmentEndDate).toLocaleDateString()}` : '상시',
-                        job.careerType || (job.recruitTitle && job.recruitTitle.includes('신입') ? '신입' : '경력')
+                        convertCompanyType(job.companyType),
+                        convertCareerType(job.careerType)
                     ].filter(Boolean),
                 }));
 

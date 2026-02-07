@@ -228,7 +228,7 @@ const JobPostings = () => {
                 </div>
 
                 {/* 공고 그리드 리스트 */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-12">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-x-6 gap-y-12">
                     {loading ? (
                         <div className="col-span-full py-32 flex justify-center items-center">
                             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#DBF06D]"></div>

@@ -197,7 +197,7 @@ const BookmarkList = () => {
                     if (item.type === 'ADD_BUTTON') {
                         // Render Add Button / Create Form
                         return isCreating ? (
-                            <div key="create-card" className="bg-[#27272A] p-6 rounded-sm shadow-sm border border-zinc-700 h-28 flex flex-col justify-center gap-2 relative">
+                            <div key="create-card" className="bg-[#27272A] p-6 rounded-sm shadow-sm border border-zinc-700 h-32 flex flex-col justify-center gap-2 relative">
                                 <input
                                     ref={createInputRef}
                                     type="text"
@@ -224,7 +224,7 @@ const BookmarkList = () => {
                             <button
                                 key="add-button"
                                 onClick={() => setIsCreating(true)}
-                                className="h-28 bg-[#27272A] hover:border-zinc-500 border border-dashed border-zinc-600 transition-colors flex flex-col items-center justify-center gap-1 text-gray-500 hover:text-gray-300 rounded-sm cursor-pointer"
+                                className="h-32 bg-[#27272A] hover:border-zinc-500 border border-dashed border-zinc-600 transition-colors flex flex-col items-center justify-center gap-1 text-gray-500 hover:text-gray-300 rounded-sm cursor-pointer"
                             >
                                 <FolderPlus size={20} />
                                 <span className="text-xs font-medium">새 폴더 추가</span>
@@ -259,7 +259,7 @@ const BookmarkFolderItem = ({
 }) => {
     if (isEditing) {
         return (
-            <div className="bg-[#27272A] p-6 rounded-sm shadow-sm border border-zinc-700 h-28 flex flex-col justify-center gap-2 relative">
+            <div className="bg-[#27272A] p-6 rounded-sm shadow-sm border border-zinc-700 h-32 flex flex-col justify-center gap-2 relative">
                 <input
                     ref={inputRef}
                     type="text"
@@ -272,7 +272,6 @@ const BookmarkFolderItem = ({
                         if (e.key === 'Escape') onCancelEdit();
                     }}
                 />
-                <div className="text-[10px] text-gray-500 mt-1 pl-1">엔터키를 눌러 저장</div>
                 <button
                     onClick={onSubmitEdit}
                     className="absolute right-4 bottom-4 p-1 bg-[#CCD08F] rounded-full text-black hover:opacity-90 shadow-md"
@@ -286,34 +285,39 @@ const BookmarkFolderItem = ({
     return (
         <div
             className="
-                bg-[#27272A] p-6 rounded-sm shadow-sm border border-zinc-700 
-                transition-all cursor-pointer relative group flex flex-col justify-between h-28
-                hover:border-zinc-500
+                group relative flex flex-col justify-between h-32 p-4 rounded-sm
+                cursor-pointer transition-all duration-300
+                bg-[#27272A] border border-zinc-800 shadow-sm
+                hover:bg-[#DBF06D] hover:border-[#DBF06D] hover:shadow-md hover:-translate-y-1
             "
             onClick={() => onNavigate(folder)}
         >
-            <div className="flex justify-between items-start">
-                <h3 className="text-gray-400 text-sm font-medium leading-tight truncate mr-2">{folder.name}</h3>
-                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                    <button
-                        onClick={(e) => { e.stopPropagation(); onStartEdit(folder); }}
-                        className="p-1 hover:bg-white/10 rounded text-gray-500 transition-colors"
-                        title="이름 수정"
-                    >
-                        <Edit2 size={12} />
-                    </button>
-                    <button
-                        onClick={(e) => { e.stopPropagation(); onDelete(folder.id); }}
-                        className="p-1 hover:bg-red-500/10 rounded text-gray-500 hover:text-red-400 transition-colors"
-                        title="삭제"
-                    >
-                        <Trash2 size={12} />
-                    </button>
-                </div>
+            {/* 1. 상단: 액션 버튼 영역 (수정, 삭제) */}
+            <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <button
+                    onClick={(e) => { e.stopPropagation(); onStartEdit(folder); }}
+                    className="p-1.5 rounded-md text-zinc-700 hover:text-black hover:bg-black/10 transition-colors"
+                    title="이름 수정"
+                >
+                    <Edit2 size={18} />
+                </button>
+                <button
+                    onClick={(e) => { e.stopPropagation(); onDelete(folder.id); }}
+                    className="p-1.5 rounded-md text-zinc-700 hover:text-red-600 hover:bg-black/10 transition-colors"
+                    title="삭제"
+                >
+                    <Trash2 size={18} />
+                </button>
             </div>
-            <div className="flex items-baseline gap-1 mt-2">
-                <span className="text-3xl font-bold text-gray-200">{folder.itemCount}</span>
-                <span className="text-sm text-gray-500">개 공고</span>
+
+            {/* 2. 하단: 폴더 정보 영역 (이름, 공고 개수) */}
+            <div className="flex flex-col gap-1">
+                <h4 className="font-bold text-lg truncate transition-colors duration-300 text-zinc-100 group-hover:text-zinc-900">
+                    {folder.name}
+                </h4>
+                <span className="text-xs font-medium transition-colors duration-300 text-zinc-500 group-hover:text-zinc-800">
+                    {folder.itemCount}개의 공고
+                </span>
             </div>
         </div>
     );
