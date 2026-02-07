@@ -35,8 +35,8 @@ const Pagination = ({ page, totalPages, onPageChange }) => {
                     key={i}
                     onClick={() => onPageChange(i)}
                     className={`w-[32px] h-[32px] flex flex-col justify-center items-center rounded-[32px] font-['Open_Sans'] font-semibold text-[13px] leading-[18px] ${page === i
-                            ? 'bg-[#C2BAB5] text-white'
-                            : 'bg-white border border-[#F1F1F1] text-[#333333] cursor-pointer hover:bg-gray-50'
+                        ? 'bg-[#DBF06D] text-black'
+                        : 'bg-white border border-[#F1F1F1] text-[#333333] cursor-pointer hover:bg-gray-50'
                         }`}
                 >
                     {i + 1}

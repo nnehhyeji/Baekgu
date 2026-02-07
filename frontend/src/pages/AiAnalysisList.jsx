@@ -28,6 +28,7 @@ const AiAnalysisList = () => {
     const [totalPages, setTotalPages] = useState(0);
     const [totalCount, setTotalCount] = useState(0);
     const [loading, setLoading] = useState(false);
+    const [openMenuId, setOpenMenuId] = useState(null);
 
     // Edit Modal State
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -113,18 +114,18 @@ const AiAnalysisList = () => {
     };
 
     return (
-        <div className="w-full min-h-screen bg-black text-white font-sans overflow-x-hidden relative">
+        <div className="w-full min-h-screen bg-black text-white font-sans overflow-x-hidden relative pb-20">
 
             {/* 상단 비주얼 영역 */}
             <div className="w-full bg-black flex justify-center items-center overflow-hidden mt-8 mb-4">
-                <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.35] flex items-center justify-between px-[210px]">
+                <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.45] flex items-center justify-between px-[210px]">
                     {/* Left: IF Logo */}
-                    <div className="flex-shrink-0 z-10">
+                    <div className="flex-shrink-0 z-20 relative">
                         <img src="/IF.svg" alt="IF Logo" className="w-[225px] object-contain" />
                     </div>
 
                     {/* Center: Blue Cloud */}
-                    <div className="absolute left-[42%] top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                    <div className="absolute left-[43%] top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center animate-fly-in">
                         <div className="relative w-[500px] h-[500px] flex items-center justify-center">
                             {/* Cloud - z-index 0 */}
                             <img src="/bluecloud.svg" alt="Cloud" className="absolute w-[315px] object-contain z-0" />
@@ -132,7 +133,7 @@ const AiAnalysisList = () => {
                     </div>
 
                     {/* Right: Text */}
-                    <div className="text-right z-10">
+                    <div className="text-right z-10 animate-fly-in-delay">
                         <h1 className="text-[40px] font-bold leading-tight mb-4 font-['Wix_Madefor_Text'] text-white">
                             리포트 분석
                         </h1>
@@ -153,6 +154,13 @@ const AiAnalysisList = () => {
                             분석 리포트 목록 <span className="ml-1 text-[16px] font-normal opacity-70">({totalCount})</span>
                         </h2>
                     </div>
+
+                    <button
+                        onClick={() => navigate('/ai-reports/select-repo')}
+                        className="bg-white text-black font-bold font-['Wix_Madefor_Text'] px-6 py-2 rounded-2xl text-[15px] hover:bg-gray-100 transition-colors shadow-md transform hover:scale-105 duration-200"
+                    >
+                        분석하러 가기
+                    </button>
                 </div>
 
                 {loading ? (
@@ -189,20 +197,57 @@ const AiAnalysisList = () => {
                                                 분석 확인하기
                                             </button>
 
-                                            <div className={`flex items-center gap-1 text-[11px] opacity-70 mb-1 flex-shrink-0 border-b-[0.5px] ${isDark ? 'border-white' : 'border-gray-900'} pb-0.5`}>
+                                            <div className="relative">
                                                 <button
-                                                    onClick={(e) => { e.stopPropagation(); openEditModal(report.id, report.title); }}
-                                                    className={`${textColor} font-normal font-['Wix_Madefor_Text'] whitespace-nowrap hover:font-medium`}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setOpenMenuId(openMenuId === report.id ? null : report.id);
+                                                    }}
+                                                    className={`p-1.5 rounded-full hover:bg-white/10 transition-colors ${textColor}`}
                                                 >
-                                                    수정
+                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="transform rotate-90">
+                                                        <path d="M12 13C12.5523 13 13 12.5523 13 12C13 11.4477 12.5523 11 12 11C11.4477 11 11 11.4477 11 12C11 12.5523 11.4477 13 12 13Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                        <path d="M19 13C19.5523 13 20 12.5523 20 12C20 11.4477 19.5523 11 19 11C18.4477 11 18 11.4477 18 12C18 12.5523 18.4477 13 19 13Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                        <path d="M5 13C5.5523 13 6 12.5523 6 12C6 11.4477 5.5523 11 5 11C4.4477 11 4 11.4477 4 12C4 12.5523 4.4477 13 5 13Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                    </svg>
                                                 </button>
-                                                <span className={`${textColor}`}>/</span>
-                                                <button
-                                                    onClick={(e) => { e.stopPropagation(); handleDelete(report.id); }}
-                                                    className={`${textColor} font-normal font-['Wix_Madefor_Text'] whitespace-nowrap hover:font-medium`}
-                                                >
-                                                    삭제
-                                                </button>
+
+                                                {/* Dropdown Menu */}
+                                                {openMenuId === report.id && (
+                                                    <>
+                                                        {/* Backdrop to close menu when clicking outside */}
+                                                        <div
+                                                            className="fixed inset-0 z-40 cursor-default"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setOpenMenuId(null);
+                                                            }}
+                                                        />
+                                                        <div className="absolute bottom-full right-0 mb-2 w-[100px] bg-white rounded-lg shadow-xl z-50 overflow-hidden py-1 animate-fadeIn">
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    openEditModal(report.id, report.title);
+                                                                    setOpenMenuId(null);
+                                                                }}
+                                                                className="w-full text-left px-4 py-2.5 text-[13px] text-gray-700 hover:bg-gray-50 font-['Wix_Madefor_Text'] transition-colors"
+                                                            >
+                                                                이름 수정
+                                                            </button>
+                                                            <div className="h-[1px] bg-gray-100 mx-2"></div>
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handleDelete(report.id);
+                                                                    setOpenMenuId(null);
+                                                                }}
+                                                                className="w-full text-left px-4 py-2.5 text-[13px] text-red-500 hover:bg-red-50 font-['Wix_Madefor_Text'] transition-colors"
+                                                            >
+                                                                삭제
+                                                            </button>
+                                                        </div>
+                                                    </>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
