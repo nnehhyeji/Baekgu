@@ -105,7 +105,7 @@ const HeroSection = ({ user }) => {
                 2. To reduce implementation time for highly detailed artistic layouts.
                 3. The container scales down for smaller screens while preserving the exact layout proportions.
             */}
-            <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.35]">
+            <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.45]">
 
                 {/* SVG Filters for Noise Effect */}
                 <svg style={{ position: 'absolute', width: 0, height: 0 }}>

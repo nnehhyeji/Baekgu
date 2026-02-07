@@ -133,7 +133,7 @@ const RepositorySelection = () => {
     return (
         <div className="min-h-screen bg-[#F5F5F5] flex flex-col items-center pb-20">
             {/* 상단 nav spacer */}
-            <div className="h-14 w-full" />
+            <div className="h-6 w-full" />
 
             <div className="w-full max-w-[1000px] px-4 pt-4 pb-8 flex flex-col items-center">
                 {/* 메인 컨텐츠 영역 (2 Columns) */}
@@ -141,7 +141,7 @@ const RepositorySelection = () => {
                     {/* 좌측: 분석할 레포 선택 */}
                     <div className="w-full md:w-[400px] h-[500px] border border-gray-200 flex flex-col shadow-sm rounded-none bg-white">
                         <div className="w-full h-[60px] bg-[#F5F5F5] flex items-center justify-center font-bold text-lg text-gray-800 shrink-0">
-                            분석할 레포 선택
+                            분석할 Repository 선택
                         </div>
                         <div className="p-4 flex-1 overflow-y-auto light-scrollbar">
                             <div className="text-center py-2 mb-2 bg-gray-50 text-gray-500 text-sm rounded-md mx-2">
@@ -190,7 +190,7 @@ const RepositorySelection = () => {
                     </div>
 
                     {/* 중앙 화살표 아이콘 */}
-                    <div className="hidden md:block text-gray-400 shrink-0">
+                    <div className="hidden md:block text-gray-400 shrink-0 self-center">
                         <svg width="24" height="40" viewBox="0 0 24 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M4 4L20 20L4 36" stroke="#555555" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
@@ -199,7 +199,7 @@ const RepositorySelection = () => {
                     {/* 우측: 선택된 레포 */}
                     <div className="w-full md:w-[400px] h-[500px] border border-gray-200 flex flex-col shadow-sm rounded-none relative bg-white">
                         <div className="w-full h-[60px] bg-[#F5F5F5] flex items-center justify-center font-bold text-lg text-gray-800 shrink-0 relative">
-                            선택된 레포
+                            선택된 Repository
                             {selectedRepos.length > 0 && (
                                 <button
                                     onClick={() => setSelectedRepos([])}
@@ -239,7 +239,7 @@ const RepositorySelection = () => {
                 <div className="mt-8 mb-4 w-full flex justify-center shrink-0">
                     <button
                         onClick={handleNext}
-                        className="w-full md:w-[600px] py-4 bg-[#C2BAB5] text-white font-bold text-lg rounded-full hover:bg-[#b0a8a3] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+                        className="w-full md:w-[600px] py-3 bg-[#C2BAB5] text-white font-bold text-lg rounded-full hover:bg-[#b0a8a3] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
                         disabled={selectedRepos.length === 0}
                     >
                         다음 &nbsp;→
