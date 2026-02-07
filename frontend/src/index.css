@@ -81,6 +81,24 @@
     background: #444;
 }
 
+/* Yellow Card Scrollbar */
+.yellow-card-scrollbar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.yellow-card-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.yellow-card-scrollbar::-webkit-scrollbar-thumb {
+    background: #EBE29D;
+    border-radius: 10px;
+}
+
+.yellow-card-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #D8D08D;
+}
+
 /* Scrollbar Hide */
 .scrollbar-hide::-webkit-scrollbar {
     display: none;
