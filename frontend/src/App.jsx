@@ -36,8 +36,11 @@ import ScrollToTop from './components/common/ScrollToTop';
 import useActivityRefresh from './hooks/useActivityRefresh';
 import GlobalConfirmModal from './components/common/GlobalConfirmModal';
 
+import { Z_INDEX } from './constants/zIndex';
+
 function App() {
   const initializeAuth = useAuthStore(state => state.initialize);
+  const checkTokenExpiration = useAuthStore(state => state.checkTokenExpiration);
 
   // 사용자 활동 기반 10분 단위 세션 연장 (서버 부하 방지)
   useActivityRefresh(10 * 60 * 1000);
@@ -64,7 +67,7 @@ function App() {
           theme="light"
           limit={1}
           toastClassName="custom-toast"
-          style={{ width: "360px", top: "50%", left: "50%", transform: "translate(-50%, -50%)", zIndex: 10001 }}
+          style={{ width: "360px", top: "50%", left: "50%", transform: "translate(-50%, -50%)", zIndex: Z_INDEX.TOAST }}
         />
         <GlobalConfirmModal />
         <Navbar />
