@@ -124,6 +124,7 @@ const JobDetailModal = ({ job, onClose }) => {
             return;
         }
 
+        const jobId = job.jobPostingId || job.postingId || job.id;
         try {
             let coverLetterId;
 
@@ -133,7 +134,7 @@ const JobDetailModal = ({ job, onClose }) => {
                 console.log('기존 자소서로 이동:', coverLetterId);
             } else {
                 // 없으면 새로 생성
-                const response = await createCoverLetter(job.id);
+                const response = await createCoverLetter(jobId);
                 coverLetterId = response.data?.coverLetterId || response.coverLetterId;
                 console.log('자소서 새로 생성:', coverLetterId);
             }
@@ -185,14 +186,15 @@ const JobDetailModal = ({ job, onClose }) => {
             return;
         }
 
+        const jobId = job.jobPostingId || job.postingId || job.id;
         try {
-            await joinChatRoom(job.id);
-            navigate('/chat', { state: { targetJobId: job.id } });
+            await joinChatRoom(jobId);
+            navigate('/chat', { state: { targetJobId: jobId } });
         } catch (error) {
             console.error("채팅방 참여 실패:", error);
             // 400 or 409: 이미 참여중일 가능성 -> 채팅 페이지로 이동
             if (error.response?.status === 400 || error.response?.status === 409) {
-                navigate('/chat', { state: { targetJobId: job.id } });
+                navigate('/chat', { state: { targetJobId: jobId } });
             } else {
                 alert("채팅방 입장에 실패했습니다.");
             }
@@ -250,10 +252,13 @@ const JobDetailModal = ({ job, onClose }) => {
                     setDetailJob(prev => ({
                         ...prev,
                         ...d,
-                        // 필드 매핑 보완
-                        id: d.jobPostingId || d.postingId || d.id,
+                        // 필드 매핑 보완: API에서 전달받은 값 우선, 없으면 이전 값 유지
+                        id: d.jobPostingId || d.postingId || d.id || prev.id,
                         companyName: d.companyName || prev.companyName || prev.company,
                         recruitTitle: d.recruitTitle || d.title || prev.recruitTitle || prev.title,
+                        companyType: d.companyType || prev.companyType,
+                        careerType: d.careerType || prev.careerType,
+                        employmentType: d.employmentType || prev.employmentType,
                         viewCount: d.viewCount ?? prev.viewCount,
                         bookmarkCount: d.bookmarkCount ?? prev.bookmarkCount
                     }));
@@ -476,8 +481,11 @@ const JobDetailModal = ({ job, onClose }) => {
                             >
                                 <div className="flex-1 h-[36px] flex items-center justify-center border-r-[0.5px] border-[rgba(127,127,127,0.32)] last:border-0">
                                     <span className="text-[#7F7F7F] text-[13px] leading-[20px] font-normal font-sans">
-                                        {convertCompanyType(detailJob.companyType)} ·
-                                        {convertCareerType(detailJob.careerType)}
+                                        {[
+                                            convertCompanyType(detailJob.companyType),
+                                            convertCareerType(detailJob.careerType),
+                                            convertEmploymentType(detailJob.employmentType)
+                                        ].filter(Boolean).join(' · ')}
                                     </span>
                                 </div>
                                 <div className="flex-1 h-[36px] flex items-center justify-center border-r-[0.5px] border-[rgba(127,127,127,0.32)] last:border-0">
@@ -522,8 +530,9 @@ const JobDetailModal = ({ job, onClose }) => {
                                         }
 
                                         if (isBookmarked) {
+                                            const jobId = job.jobPostingId || job.postingId || job.id;
                                             if (window.confirm('북마크를 해제하시겠습니까? (모든 폴더에서 제거됩니다)')) {
-                                                Promise.all(selectedFolderIds.map(id => removeBookmark(id, job.id)))
+                                                Promise.all(selectedFolderIds.map(id => removeBookmark(id, jobId)))
                                                     .then(() => {
                                                         setSelectedFolderIds([]);
                                                         setDetailJob(prev => ({ ...prev, bookmarkCount: Math.max(0, (prev.bookmarkCount || 0) - 1) }));
@@ -712,7 +721,8 @@ const JobDetailModal = ({ job, onClose }) => {
                                                     navigate('/login');
                                                 }
                                             } else if (chatRoom) {
-                                                navigate('/chat', { state: { targetJobId: job.id } });
+                                                const jobId = job.jobPostingId || job.postingId || job.id;
+                                                navigate('/chat', { state: { targetJobId: jobId } });
                                             } else {
                                                 handleJoinChat();
                                             }
