@@ -215,7 +215,7 @@ const JobPostings = () => {
             {/* 메인 컨텐츠 영역 - 너비 1100px로 축소 및 상단 여백 축소 */}
 
             {/* 메인 컨텐츠 영역 - 너비 1100px로 축소 및 상단 여백 축소 */}
-            <div className="w-full max-w-[1100px] mx-auto px-8 flex flex-col gap-2 mt-[8px]">
+            <div className="w-full max-w-[1100px] mx-auto px-8 flex flex-col gap-6 mt-[8px]">
                 {/* 필터 바 */}
                 <div className='flex justify-end'>
                     <JobFilter onSearch={handleSearch} onFilterChange={handleFilterChange} />

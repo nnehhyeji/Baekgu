@@ -7,7 +7,7 @@ import { getCoverLetters, updateCoverLetterName, deleteCoverLetter, updateCoverL
 import { toast } from 'react-toastify';
 
 const CARD_COLORS = [
-    '#3F3D56', // 남색
+    '#FFF8F3', // 아이보리색
 ];
 
 const CoverLetterList = () => {
@@ -186,26 +186,43 @@ const CoverLetterList = () => {
     return (
         <div className="min-h-screen bg-black pb-20 overflow-x-hidden">
             {/* Top Visual Area */}
-            <div className="w-full h-[480px] flex items-center">
-                <div className="max-w-[1440px] mx-auto px-8 w-full text-right relative">
-                    <div className="absolute right-8 top-1/2 -translate-y-1/2">
-                        <h1 className="text-[40px] font-bold leading-[50px] mb-4 font-['Wix_Madefor_Text'] text-white">
+            {/* Top Visual Area */}
+            {/* Top Visual Area */}
+            {/* Top Visual Area */}
+            <div className="w-full bg-black flex justify-center items-center overflow-hidden mt-8 mb-4">
+                <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.35] flex items-center justify-between px-[210px]">
+                    {/* Left: IF Logo */}
+                    <div className="flex-shrink-0 z-10">
+                        <img src="/IF.svg" alt="IF Logo" className="w-[225px] object-contain" />
+                    </div>
+
+                    {/* Center: Cloud */}
+                    <div className="absolute left-[42%] top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                        <div className="relative w-[500px] h-[500px] flex items-center justify-center">
+                            {/* Cloud - z-index 0 */}
+                            <img src="/pinkcloud.svg" alt="Cloud" className="absolute w-[305px] object-contain z-0" />
+                        </div>
+                    </div>
+
+                    {/* Right: Text */}
+                    <div className="text-right z-10">
+                        <h1 className="text-[40px] font-bold leading-tight mb-4 font-['Wix_Madefor_Text'] text-white">
                             자기소개서 작성
                         </h1>
-                        <p className="text-[30px] font-normal leading-[38px] opacity-90 font-['Wix_Madefor_Text'] text-white">
-                            준비의 모든 시간을 더 편리하게,<br />
-                            경험을 더 넓은 세상으로
+                        <p className="text-[24px] font-bold leading-normal font-['Wix_Madefor_Text'] text-white opacity-90">
+                            준비의 모든 시간을 더 편리하고 자유롭게,<br />
+                            그리고 그 모든 경험을 더 넓은 세상으로
                         </p>
                     </div>
                 </div>
             </div>
 
             {/* List Content Section */}
-            <div className="max-w-[1080px] mx-auto px-8 relative z-30 mt-12">
+            <div className="max-w-[1080px] mx-auto px-8 relative z-30 mt-0">
                 {/* Section Header & Filters (Positioned at top: 795px roughly) */}
-                <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
+                <div className="flex flex-col md:flex-row justify-between items-end mb-6 gap-4">
                     <div className="flex items-center gap-3">
-                        <h2 className="text-[25px] font-bold text-white font-['Noto_Sans']">
+                        <h2 className="text-[20px] font-bold text-white font-['Wix_Madefor_Text']">
                             작성 중인 자기소개서
                         </h2>
                     </div>
@@ -219,13 +236,13 @@ const CoverLetterList = () => {
                             isOpen={openDropdown === 'statusFilter'}
                             onToggle={toggleDropdown}
                             onSelect={handleFilterChange}
-                            activeClass="bg-[#3F3D56] text-white border-white/30 shadow-sm"
-                            inactiveBorderClass="border-white/10"
-                            inactiveTextClass="text-gray-900 font-medium"
-                            hoverClass="hover:bg-gray-100"
-                            optionHoverClass="hover:bg-gray-100 hover:text-gray-900"
-                            optionSelectedClass="font-bold text-[#3F3D56] bg-gray-100"
-                            roundedClass="rounded-[10px]"
+                            activeClass="bg-brand-lime text-black border-transparent"
+                            inactiveBorderClass="border-brand-lime"
+                            inactiveTextClass="text-brand-lime bg-black"
+                            optionSelectedClass="font-bold text-brand-lime"
+                            optionHoverClass="hover:text-black hover:bg-brand-lime"
+                            hoverClass="hover:bg-brand-lime hover:text-black"
+                            roundedClass="rounded-full"
                         />
                         <Dropdown
                             title="마감일순"
@@ -235,13 +252,13 @@ const CoverLetterList = () => {
                             isOpen={openDropdown === 'sortOrder'}
                             onToggle={toggleDropdown}
                             onSelect={handleSortChange}
-                            activeClass="bg-[#3F3D56] text-white border-white/30 shadow-sm"
-                            inactiveBorderClass="border-white/10"
-                            inactiveTextClass="text-gray-900 font-medium"
-                            hoverClass="hover:bg-gray-100"
-                            optionHoverClass="hover:bg-gray-100 hover:text-gray-900"
-                            optionSelectedClass="font-bold text-[#3F3D56] bg-gray-100"
-                            roundedClass="rounded-[10px]"
+                            activeClass="bg-brand-lime text-black border-transparent"
+                            inactiveBorderClass="border-brand-lime"
+                            inactiveTextClass="text-brand-lime bg-black"
+                            optionSelectedClass="font-bold text-brand-lime"
+                            optionHoverClass="hover:text-black hover:bg-brand-lime"
+                            hoverClass="hover:bg-brand-lime hover:text-black"
+                            roundedClass="rounded-full"
                         />
                     </div>
                 </div>
@@ -265,6 +282,7 @@ const CoverLetterList = () => {
                     ) : (
                         coverLetters.map((item, index) => {
                             const bgColor = CARD_COLORS[index % CARD_COLORS.length];
+                            // #FFF8F3은 밝은 색이므로 isDark = false
                             const isDark = ['#3F3D56', '#1A4D49'].includes(bgColor);
 
                             return (

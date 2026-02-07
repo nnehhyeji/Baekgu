@@ -21,7 +21,7 @@ const HeroSection = ({ user }) => {
                 화면이 작아지면 스크롤이 생기는 대신 scale로 줄어들게 하거나, 
                 단순히 넘치는 부분은 잘리도록 처리 (사용자 요청 디자인 우선)
             */}
-            <div className="relative w-[1440px] h-[480px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.35]">
+            <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.35]">
 
                 {/* SVG Filters for Noise Effect */}
                 <svg style={{ position: 'absolute', width: 0, height: 0 }}>

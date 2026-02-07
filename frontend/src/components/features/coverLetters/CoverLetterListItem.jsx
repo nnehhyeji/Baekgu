@@ -32,19 +32,20 @@ const CoverLetterListItem = ({
     const subTextColor = isDark ? 'text-white/70' : 'text-gray-500';
 
     // Status styling based on theme and status type
+    // Status styling based on theme and status type
     const getStatusStyle = () => {
-        const baseStyle = 'bg-white/5 backdrop-blur-sm transition-all duration-300';
+        const baseStyle = 'bg-black/5 backdrop-blur-sm transition-all duration-300';
 
         if (item.status === 'WRITING') {
-            return `${baseStyle} opacity-90 font-medium text-white/90`;
+            return `${baseStyle} opacity-90 font-medium text-black`;
         }
-        return `${baseStyle} opacity-30 text-white/50`;
+        return `${baseStyle} opacity-50 text-gray-600`;
     };
 
     return (
         <div
             onClick={() => handleCardClick(item.id, item)}
-            className={`w-full min-h-[110px] md:h-[120px] pl-5 md:pl-10 pr-2 md:pr-4 py-4 md:py-0 flex items-center justify-between cursor-pointer hover:shadow-2xl transition-all duration-300 rounded-none group relative ${isStatusOpen || isMenuOpen ? 'z-50' : 'z-10'}`}
+            className={`w-full min-h-[90px] md:h-[100px] pl-5 md:pl-10 pr-2 md:pr-4 py-4 md:py-0 flex items-center justify-between cursor-pointer hover:shadow-2xl transition-all duration-300 rounded-none group relative ${isStatusOpen || isMenuOpen ? 'z-50' : 'z-10'}`}
             style={{ backgroundColor: bgColor }}
         >
             {/* Left Content */}
@@ -94,7 +95,7 @@ const CoverLetterListItem = ({
                 <div onClick={(e) => e.stopPropagation()} className="relative">
                     <button
                         onClick={() => onToggleDropdown(`item-${item.id}`)}
-                        className={`w-[85px] md:w-[120px] h-[34px] md:h-[40px] rounded-[10px] flex items-center justify-center gap-2 font-wix text-[14px] md:text-[16px] transition-all duration-300 shadow-sm ${getStatusStyle()} hover:ring-2 hover:ring-white/10`}
+                        className={`w-[80px] md:w-[100px] h-[30px] md:h-[34px] rounded-[10px] flex items-center justify-center gap-2 font-wix text-[12px] md:text-[14px] transition-all duration-300 shadow-sm ${getStatusStyle()} hover:ring-2 hover:ring-black/10`}
                     >
                         {currentStatusText}
                         <svg
@@ -110,11 +111,14 @@ const CoverLetterListItem = ({
                     </button>
 
                     {isStatusOpen && (
-                        <div className="absolute top-[38px] md:top-[46px] right-0 md:left-0 w-[110px] md:w-[120px] bg-white border border-[#D6D6D6] rounded-[10px] shadow-xl z-[100] overflow-hidden">
+                        <div
+                            className="absolute top-[50px] left-1/2 -translate-x-1/2 w-[120px] bg-white rounded-[20px] shadow-[0_10px_30px_rgba(0,0,0,0.15)] z-[100] overflow-hidden py-2 flex flex-col items-center justify-center cursor-default"
+                            onClick={(e) => e.stopPropagation()}
+                        >
                             {['작성 중', '작성 완료', '합격', '불합격'].map((opt) => (
                                 <button
                                     key={opt}
-                                    className={`w-full h-[34px] md:h-[40px] px-4 text-left text-[13px] md:text-[14px] text-gray-900 hover:bg-gray-50 transition-colors ${opt === currentStatusText ? 'bg-gray-50 font-bold' : ''}`}
+                                    className={`w-full py-2 text-center text-[14px] font-['Wix_Madefor_Text'] text-[#3F3D56] hover:bg-[#FFF8F3] transition-colors ${opt === currentStatusText ? 'font-bold' : 'font-medium'}`}
                                     onClick={() => {
                                         const reverseMap = {
                                             '작성 중': 'WRITING',
@@ -123,6 +127,7 @@ const CoverLetterListItem = ({
                                             '불합격': 'FAILED'
                                         };
                                         handleStatusChange(null, item.id, reverseMap[opt]);
+                                        onToggleDropdown(null); // Close dropdown after selection
                                     }}
                                 >
                                     {opt}

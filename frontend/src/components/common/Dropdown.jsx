@@ -28,7 +28,7 @@ const Dropdown = ({
             <button
                 onClick={() => onToggle(name)}
                 className={`
-                    w-full px-5 py-2 ${roundedClass} text-[15px] border transition-colors flex items-center gap-2 relative
+                    w-full px-4 py-1.5 ${roundedClass} text-[14px] border transition-colors flex items-center gap-2 relative
                     ${centerText ? 'justify-center' : 'justify-between'}
                     ${isSelected || isOpen
                         ? activeClass
