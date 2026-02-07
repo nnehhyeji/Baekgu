@@ -9,6 +9,7 @@ import { convertCompanyType, convertCareerType } from '../utils/jobUtils';
 
 import DeadlineCard from '../components/features/jobs/DeadlineCard';
 import dotDog from '../assets/images/dotdog.svg';
+import { Z_INDEX } from '../constants/zIndex';
 
 const BADGES = [
     { l: 572, t: 630, tech: 'PyCharm', c: '000000' },
@@ -282,7 +283,7 @@ const Home = () => {
             `}</style>
 
             {/* ====== Section 1: Main Visual ====== */}
-            <section className="w-full bg-black relative" style={{ height: `${950 * heroScale}px`, minHeight: '400px', zIndex: 1 }}>
+            <section className="w-full bg-black relative" style={{ height: `${950 * heroScale}px`, minHeight: '400px', zIndex: Z_INDEX.HOME_VISUAL }}>
                 <div
                     className="w-[1440px] absolute left-1/2 top-0"
                     style={{
