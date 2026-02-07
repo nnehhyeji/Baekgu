@@ -4,7 +4,7 @@ const JobCard = ({ job, onClick }) => {
   return (
     <div
       onClick={onClick}
-      className="flex flex-col h-full group cursor-pointer bg-[#1E1E1E] rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+      className="flex flex-col h-full group cursor-pointer bg-brand-black rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
     >
       {/* 이미지 / 썸네일 영역 */}
       <div className="relative w-full aspect-[4/3] bg-gray-800 overflow-hidden">
@@ -22,14 +22,13 @@ const JobCard = ({ job, onClick }) => {
       {/* 콘텐츠 영역 */}
       <div className="flex flex-col flex-1 p-5 gap-1">
         {/* 회사명 */}
-        <h3 className="font-bold text-[18px] text-[#DBF06D] mb-1">
+        <h3 className="font-bold text-[18px] text-brand-lime truncate mb-1">
           {job.company}
         </h3>
 
         {/* 공고 제목 */}
-        {/* 공고 제목 */}
         <p className="text-[16px] font-bold text-white truncate mb-2">
-          {job.title}
+          {job.title || job.recruitTitle}
         </p>
 
         {/* 지역 · 경력 */}

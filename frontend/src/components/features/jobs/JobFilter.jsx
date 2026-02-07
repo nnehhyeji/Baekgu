@@ -158,12 +158,12 @@ const JobFilter = ({ onSearch, onFilterChange }) => {
                         isOpen={openDropdown === 'company'}
                         onToggle={toggleDropdown}
                         onSelect={handleSelectOption}
-                        activeClass={`bg-[#DBF06D] text-black border-transparent`}
-                        inactiveBorderClass={`border-[#DBF06D]`}
-                        inactiveTextClass={`text-[#DBF06D] bg-black`}
-                        optionSelectedClass={`font-bold text-[#DBF06D]`}
-                        optionHoverClass={`hover:text-black hover:bg-[#DBF06D]`}
-                        hoverClass={`hover:bg-[#DBF06D] hover:text-black`}
+                        activeClass={`bg-brand-lime text-black border-transparent`}
+                        inactiveBorderClass={`border-brand-lime`}
+                        inactiveTextClass={`text-brand-lime bg-black`}
+                        optionSelectedClass={`font-bold text-brand-lime`}
+                        optionHoverClass={`hover:text-black hover:bg-brand-lime`}
+                        hoverClass={`hover:bg-brand-lime hover:text-black`}
                     />
 
                     <Dropdown
@@ -174,12 +174,12 @@ const JobFilter = ({ onSearch, onFilterChange }) => {
                         isOpen={openDropdown === 'recruit'}
                         onToggle={toggleDropdown}
                         onSelect={handleSelectOption}
-                        activeClass={`bg-[#DBF06D] text-black border-transparent`}
-                        inactiveBorderClass={`border-[#DBF06D]`}
-                        inactiveTextClass={`text-[#DBF06D] bg-black`}
-                        optionSelectedClass={`font-bold text-[#DBF06D]`}
-                        optionHoverClass={`hover:text-black hover:bg-[#DBF06D]`}
-                        hoverClass={`hover:bg-[#DBF06D] hover:text-black`}
+                        activeClass={`bg-brand-lime text-black border-transparent`}
+                        inactiveBorderClass={`border-brand-lime`}
+                        inactiveTextClass={`text-brand-lime bg-black`}
+                        optionSelectedClass={`font-bold text-brand-lime`}
+                        optionHoverClass={`hover:text-black hover:bg-brand-lime`}
+                        hoverClass={`hover:bg-brand-lime hover:text-black`}
                     />
                 </div>
 
@@ -194,20 +194,20 @@ const JobFilter = ({ onSearch, onFilterChange }) => {
                             value={searchTerm} // 검색어 표시
                             readOnly // 입력 방지
                             placeholder=""
-                            className="pl-4 pr-10 py-2 w-[160px] border border-[#DBF06D] rounded-full text-sm outline-none text-[#DBF06D] placeholder-[#DBF06D]/50 focus:ring-1 focus:ring-[#DBF06D] cursor-pointer bg-black text-center"
+                            className="pl-4 pr-10 py-2 w-[160px] border border-brand-lime rounded-full text-sm outline-none text-brand-lime placeholder-brand-lime/50 focus:ring-1 focus:ring-brand-lime cursor-pointer bg-black text-center"
                         />
                         {/* 검색어 삭제 버튼 또는 돋보기 */}
                         {searchTerm ? (
                             <button
                                 onClick={handleClear}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#DBF06D] hover:text-white transition-colors"
+                                className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-lime hover:text-white transition-colors"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                                 </svg>
                             </button>
                         ) : (
-                            <button className="absolute right-4 top-1/2 -translate-y-1/2 text-[#DBF06D]">
+                            <button className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-lime">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                                 </svg>
@@ -234,10 +234,10 @@ const JobFilter = ({ onSearch, onFilterChange }) => {
                                 type="text"
                                 onKeyDown={handleSearchSubmit}
                                 placeholder="검색어를 입력하세요"
-                                className="w-full bg-transparent border-b-2 border-[#DBF06D] focus:border-[#DBF06D] text-[#DBF06D] text-3xl font-light 
-                                           placeholder-[#DBF06D]/30 py-4 px-2 outline-none transition-colors text-center"
+                                className="w-full bg-transparent border-b-2 border-brand-lime focus:border-brand-lime text-brand-lime text-3xl font-light 
+                                           placeholder-brand-lime/30 py-4 px-2 outline-none transition-colors text-center"
                             />
-                            <button className="absolute right-0 top-1/2 -translate-y-1/2 text-[#DBF06D] p-2">
+                            <button className="absolute right-0 top-1/2 -translate-y-1/2 text-brand-lime p-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-8 h-8">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                                 </svg>
