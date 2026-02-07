@@ -1,19 +1,38 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ChevronLeft } from 'lucide-react';
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 
 const steps = [
-    { element: '.guide-date', popover: { title: '가이드 시작', description: '리포트가 생성된 날짜로 제목이 생성됩니다.<br />레포트 이름은 목록에서 수정 가능합니다.', side: "bottom", align: 'start' } },
-    { element: '.guide-repo-select', popover: { title: '레포지토리 전환', description: '분석된 레포지토리를 전환하여 볼 수 있습니다.', side: "bottom", align: 'start' } },
-    { element: '.guide-repo-name', popover: { title: '레포지토리 이름', description: '레포지토리의 이름을 볼 수 있습니다.', side: "bottom", align: 'start' } },
-    { element: '.guide-profile', popover: { title: '프로필 요약', description: '전체 레포지토리를 종합한 프로필 요약입니다.', side: "right", align: 'start' } },
-    { element: '.guide-summary', popover: { title: '한줄 요약', description: '선택된 레포지토리의 한줄 요약입니다.', side: "left", align: 'start' } },
-    { element: '.guide-techstack', popover: { title: '기술 스택', description: '선택된 레포지토리의 기술 스택입니다.', side: "left", align: 'start' } },
+    {
+        element: '.guide-total-section',
+        popover: {
+            title: '📢 전체 요약 리포트',
+            description: '이 영역은 모든 프로젝트를 종합한 정보입니다.<br />리포트 이름, 사용자 역량 요약, 추천 공고를 한눈에 확인하세요.',
+            side: "right",
+            align: 'start'
+        }
+    },
+    {
+        element: '.guide-single-section',
+        popover: {
+            title: '🔍 프로젝트 단일 분석 리포트',
+            description: '선택한 특정 프로젝트에 대한 AI의 상세 분석 내용입니다.<br />번호를 눌러 프로젝트별 상세 리포트를 전환하며 볼 수 있습니다.',
+            side: "left",
+            align: 'start'
+        }
+    },
+    { element: '.guide-date', popover: { title: '리포트 제목', description: '리포트가 생성된 날짜로 제목이 생성됩니다.<br />리포트 이름은 목록에서 수정 가능합니다.', side: "bottom", align: 'start' } },
+    { element: '.guide-profile', popover: { title: '전체 리포트 요약', description: '전체 레포지토리를 종합한 프로필 요약입니다.', side: "right", align: 'start' } },
+    { element: '.guide-jobs', popover: { title: '공고 추천', description: '전체 리포트 분석을 바탕으로 역량에 맞는 채용 공고 추천입니다. 더보기를 클릭하면 더 많은 공고를 확인할 수 있습니다.', side: "right", align: 'start' } },
+    { element: '.guide-repo-name', popover: { title: '레포지토리 이름', description: '현재 선택한 레포지토리의 이름입니다.', side: "bottom", align: 'center' } },
+    { element: '.guide-repo-select', popover: { title: '레포지토리 전환', description: '분석된 레포지토리를 전환하여 볼 수 있습니다.', side: "bottom", align: 'end' } },
+    { element: '.guide-summary', popover: { title: '선택한 레포지토리 요약', description: '선택된 레포지토리의 요약입니다.', side: "bottom", align: 'start' } },
+    { element: '.guide-techstack', popover: { title: '기술 스택', description: '선택된 레포지토리의 기술 스택입니다.', side: "bottom", align: 'start' } },
     { element: '.guide-features', popover: { title: '핵심 기능', description: 'AI가 분석한 핵심 기능과 구현 방법입니다.', side: "top", align: 'start' } },
     { element: '.guide-collaboration', popover: { title: '협업 스타일', description: '커밋 패턴을 분석한 협업 스타일입니다.', side: "top", align: 'start' } },
-    { element: '.guide-improvement', popover: { title: '개선 방향', description: '더 나은 개발자가 되기 위한 AI의 제언입니다.', side: "top", align: 'start' } },
-    { element: '.guide-jobs', popover: { title: '채용 추천', description: '역량에 맞는 채용 공고 추천입니다.<br />더보기를 클릭하면 더 많은 공고를 볼 수 있습니다.', side: "right", align: 'start' } }
+    { element: '.guide-improvement', popover: { title: '개선 방향', description: '더 나은 개발자가 되기 위한 AI의 제언입니다.', side: "top", align: 'start' } }
 ];
 
 const AiAnalysisGuidePage = () => {
@@ -24,175 +43,146 @@ const AiAnalysisGuidePage = () => {
             showProgress: true,
             animate: true,
             allowClose: true,
+            stagePadding: 5,
             nextBtnText: '다음',
             prevBtnText: '이전',
             doneBtnText: '완료',
             steps: steps,
-            onDestroyed: () => {
-                navigate(-1);
-            }
+            onDestroyed: () => navigate(-1)
         });
-
         driverObj.drive();
-
         const handleKeyDown = (e) => {
-            if (e.key === ' ' || e.key === 'Enter') {
-                e.preventDefault();
-                driverObj.moveNext();
-            }
-            if (e.key === 'Escape') {
-                driverObj.destroy();
-                navigate(-1);
-            }
+            if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); driverObj.moveNext(); }
+            if (e.key === 'Escape') { driverObj.destroy(); navigate(-1); }
         };
-
         window.addEventListener('keydown', handleKeyDown);
-
         return () => {
             driverObj.destroy();
             window.removeEventListener('keydown', handleKeyDown);
         };
     }, [navigate]);
 
-    const startTour = (e) => {
-        if (e) e.stopPropagation();
-        const driverObj = driver({
-            showProgress: true,
-            animate: true,
-            nextBtnText: '다음',
-            prevBtnText: '이전',
-            doneBtnText: '완료',
-            steps: steps
-        });
-        driverObj.drive();
-    };
-
     return (
-        <div className="min-h-screen bg-black">
+        <div className="h-screen bg-black text-white flex flex-col overflow-hidden">
+            <style>
+                {`.driver-popover { border-radius: 12px; padding: 15px; }`}
+            </style>
 
-            <div className="max-w-[1000px] mx-auto px-5 py-8">
-                <div className="flex items-center justify-between mb-6">
-                    <h1 className="text-2xl font-bold text-white">AI 분석 리포트 가이드</h1>
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="px-4 py-2 bg-white text-black rounded-md hover:bg-gray-200 transition-colors"
-                    >
-                        돌아가기
+            <div className="max-w-[1000px] w-full mx-auto px-5 pt-8 flex-1 flex flex-col overflow-hidden">
+                <div className="flex items-center gap-3 mb-6">
+                    <button onClick={() => navigate(-1)} className="flex items-center justify-center p-1 -ml-2 hover:bg-white/10 rounded-full transition-colors group">
+                        <ChevronLeft size={32} className="text-white transform translate-y-[0.5px]" />
                     </button>
+                    <h1 className="text-2xl font-bold leading-none mt-[3px]">AI 분석 리포트 가이드</h1>
                 </div>
 
-                <div className="flex gap-5 mb-5">
-                    <div className="guide-date w-[280px] bg-white text-black px-5 py-3 rounded-md text-base font-bold">
-                        2026-02-04 16:41:55
-                    </div>
-                    <div className="guide-repo-select flex gap-2.5">
-                        {['A', 'B', 'C'].map(r => (
-                            <div
-                                key={r}
-                                className={`repo-btn w-12 h-12 rounded-md flex items-center justify-center text-lg font-bold cursor-pointer transition-colors ${r === 'A' ? 'bg-[#DBF06D] text-black' : 'bg-white text-black'
-                                    }`}
-                                onClick={() => { }}
-                            >
-                                {r}
-                            </div>
-                        ))}
-                    </div>
-                    <div className="guide-repo-name bg-[#DBF06D] text-black px-6 py-3 rounded-md text-base font-bold w-[400px]">
-                        WorkingTitle-daylog
-                    </div>
-                    <div
-                        className="w-12 h-12 bg-white rounded-md flex items-center justify-center text-base font-bold cursor-pointer"
-                        onClick={startTour}
-                    >
-                        ?
-                    </div>
-                </div>
+                <div className="flex gap-5 flex-1 overflow-hidden mb-8">
+                    {/* [LEFT] 전체 요약 섹션 */}
+                    <div className="guide-total-section w-[280px] shrink-0 flex flex-col gap-4 h-full">
+                        <div className="guide-date bg-white text-black px-5 py-3 rounded-md text-base font-bold flex items-center justify-center shrink-0">
+                            2026.02.04 16:41:55
+                        </div>
 
-                <div className="flex gap-5">
-                    <div className="w-[280px] flex flex-col gap-4">
-                        <div className="guide-profile bg-[#FFF6B1] rounded-md p-4">
-                            <div className="text-[15px] font-bold mb-2.5 text-black">🌱 SSAFY14님의 프로필 요약</div>
-                            <div className="text-[13px] leading-relaxed text-black">
+                        <div className="guide-profile bg-[#FFF6B1] rounded-md p-4 text-black flex-1 min-h-0 flex flex-col">
+                            <div className="text-[15px] font-bold mb-2.5 shrink-0">🌱 SSAFY14님의 전체 리포트 요약</div>
+                            <div className="flex-1 overflow-y-auto pr-1 text-[13px] leading-relaxed">
                                 Django와 Django REST Framework를 활용하여 웹 서비스 백엔드를 구축한 경험을 보유하고 있습니다. AI 기반 기능 구현을 위한 APScheduler 활용 등, 데이터 처리 및 비동기 작업에 대한 이해를 바탕으로 복잡한 기능 구현을 시도한 점이 돋보입니다.
                             </div>
                         </div>
-                        <div className="guide-jobs bg-white rounded-md p-4">
+
+                        <div className="guide-jobs bg-white rounded-md p-4 text-black shrink-0">
                             <div className="flex items-center justify-between mb-2.5">
-                                <div className="text-[15px] font-bold text-black">🚀 채용 공고 추천</div>
-                                <button className="text-sm text-gray-600 hover:text-black transition-colors">
-                                    더보기 →
-                                </button>
+                                <div className="text-[15px] font-bold">🚀 지금 FIT한 공고 추천</div>
+                                <div className="text-[10px] text-gray-600">더보기 →</div>
                             </div>
-                            {[0, 1, 2].map(i => (
-                                <div key={i} className="py-3 border-b border-gray-200">
-                                    <div className="text-sm font-bold text-black">한국정보보호산업협회</div>
-                                    <div className="text-xs text-gray-600 mt-1">SI/SM 사업부 | 15일 남음</div>
-                                </div>
-                            ))}
+                            <div className="py-3 border-b border-gray-200">
+                                <div className="text-sm font-bold truncate">한국정보보호산업협회</div>
+                                <div className="text-xs text-gray-600 mt-1 truncate">SI/SM 사업부</div>
+                            </div>
+                            <div className="py-3 border-b border-gray-200">
+                                <div className="text-sm font-bold truncate">KIS정보통신</div>
+                                <div className="text-xs text-gray-600 mt-1 truncate">VAN백오피스 개발 채용</div>
+                            </div>
+                            <div className="py-3">
+                                <div className="text-sm font-bold truncate">KT</div>
+                                <div className="text-xs text-gray-600 mt-1 truncate">2026년도 가을학기 AI석사과정 신입생 모집</div>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="flex-1 flex flex-col gap-4">
-                        {/* 한줄 요약 + My Tech Stack 가로 배치 */}
-                        <div className="flex gap-4">
-                            <div className="guide-summary flex-1 bg-white rounded-md p-4">
-                                <div className="text-[15px] font-bold mb-2.5 text-black">📫 한줄 요약</div>
-                                <div className="text-[13px] leading-relaxed text-black">
-                                    AI 기반 소셜 다이어리 플랫폼으로, 사용자가 일상 기록을 관리하고 소셜 상호작용을 할 수 있도록 지원하는 서비스입니다.
+                    {/* [RIGHT] 단일 분석 섹션 */}
+                    <div className="guide-single-section flex-1 flex flex-col gap-4 overflow-hidden">
+                        <div className="flex gap-4 items-center shrink-0">
+                            <div className="guide-repo-name bg-[#DBF06D] text-black px-6 py-3 rounded-md text-base font-bold w-[475px] flex items-center justify-center shrink-0">
+                                <span className="truncate">READMEEE</span>
+                            </div>
+                            <div className="guide-repo-select flex gap-2.5 ml-auto">
+                                {[1, 2, 3].map(num => (
+                                    <div key={num} className={`w-12 h-12 rounded-md flex items-center justify-center text-lg font-bold ${num === 1 ? 'bg-[#DBF06D] text-black' : 'bg-white text-black opacity-50'}`}>
+                                        {num}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="flex-1 flex flex-col gap-4 overflow-y-auto pr-2">
+                            <div className="flex gap-4 shrink-0">
+                                <div className="guide-summary flex-1 bg-white rounded-md p-4 text-black">
+                                    <div className="text-[15px] font-bold mb-2.5">📫 READMEEE 한줄 요약</div>
+                                    <div className="text-[13px] leading-relaxed">AI 기반 소셜 다이어리 플랫폼으로, 사용자가 일상 기록을 관리하고 소셜 상호작용을 할 수 있도록 지원하는 서비스입니다.</div>
+                                </div>
+                                <div className="guide-techstack flex-1 bg-white rounded-md p-4 text-black">
+                                    <div className="text-[15px] font-bold mb-2.5">🛠️ Tech Stack</div>
+                                    <div className="flex flex-wrap gap-1.5 mt-2.5">
+                                        <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=Python&logoColor=white" className="h-[20px]" alt="py" />
+                                        <img src="https://img.shields.io/badge/django-092E20?style=flat-square&logo=django&logoColor=white" className="h-[20px]" alt="dj" />
+                                        <img src="https://img.shields.io/badge/django rest framework-092E20?style=flat-square&logo=django&logoColor=white" className="h-[20px]" alt="drf" />
+                                        <img src="https://img.shields.io/badge/vue.js-41B883?style=flat-square&logo=vue.js&logoColor=white" className="h-[20px]" alt="vue" />
+                                        <img src="https://img.shields.io/badge/vite.js-41B883?style=flat-square&logo=vite.js&logoColor=white" className="h-[20px]" alt="vite" />
+                                        <img src="https://img.shields.io/badge/APScheduler-41B883?style=flat-square&logo=APScheduler&logoColor=white" className="h-[20px]" alt="apscheduler" />
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="guide-techstack flex-1 bg-white rounded-md p-4">
-                                <div className="text-[15px] font-bold mb-2.5 text-black">🛠️ My Tech Stack</div>
-                                <div className="flex flex-wrap gap-1.5 mt-2.5">
-                                    {[
-                                        { name: 'Python', url: 'https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=Python&logoColor=white' },
-                                        { name: 'AngularJS', url: 'https://img.shields.io/badge/angular.js-DD0031?style=flat-square&logo=angularjs&logoColor=white' },
-                                        { name: 'django', url: 'https://img.shields.io/badge/django-092E20?style=flat-square&logo=django&logoColor=white' },
-                                        { name: 'MongoDB', url: 'https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=MongoDB&logoColor=white' },
-                                        { name: 'PyCharm', url: 'https://img.shields.io/badge/PyCharm-000000?style=flat-square&logo=PyCharm&logoColor=white' },
-                                        { name: 'Node.js', url: 'https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=Node.js&logoColor=white' },
-                                        { name: 'Git', url: 'https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white' },
-                                        { name: 'Apache Tomcat', url: 'https://img.shields.io/badge/Apache Tomcat-F8DC75?style=flat-square&logo=apachetomcat&logoColor=black' },
-                                    ].map((tech, i) => (
-                                        <img
-                                            key={i}
-                                            src={tech.url}
-                                            alt={tech.name}
-                                        />
-                                    ))}
+                            <div className="guide-features bg-white rounded-md p-5 text-black">
+                                <div className="text-[15px] font-bold mb-3">💡 핵심 기능 설명</div>
+                                <div className="text-[13px] leading-relaxed space-y-4">
+                                    <div>
+                                        <div className="font-bold text-[14px] mb-2"><strong>주요 기능 1</strong></div>
+                                        <div className="space-y-1.5 text-gray-700">
+                                            <div className="flex gap-1.5"><span className="shrink-0 font-bold">• 기능명:</span><span>AI 기반 일일 질문 생성</span></div>
+                                            <div className="flex gap-1.5"><span className="shrink-0 font-bold">• 기능 설명:</span><span>사용자의 일상 기록을 돕기 위해 AI가 개인화된 질문을 생성합니다.</span></div>
+                                            <div className="flex gap-1.5"><span className="shrink-0 font-bold">• 구현 방법:</span><span>OpenAI API와 APScheduler를 연동하여 매일 정해진 시간에 데이터를 처리합니다.</span></div>
+                                            <div className="flex gap-1.5"><span className="shrink-0 font-bold">• 직무 가치:</span><span>외부 API 통합 능력과 백엔드 비동기 로직 설계 역량을 보여줍니다.</span></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div className="font-bold text-[14px] mb-2"><strong>주요 기능 2</strong></div>
+                                        <div className="space-y-1.5 text-gray-700">
+                                            <div className="flex gap-1.5"><span className="shrink-0 font-bold">• 기능명:</span><span>게시글 작성 및 관리</span></div>
+                                            <div className="flex gap-1.5"><span className="shrink-0 font-bold">• 기능 설명:</span><span>사용자가 질문에 대한 답변을 게시글 형태로 작성하고, 이를 조회 및 삭제할 수 있는 기능입니다.</span></div>
+                                            <div className="flex gap-1.5"><span className="shrink-0 font-bold">• 구현 방법:</span><span>Django REST Framework를 통해 API를 제공하여 게시글 CRUD 기능을 구현합니다.</span></div>
+                                            <div className="flex gap-1.5"><span className="shrink-0 font-bold">• 직무 가치:</span><span>RESTful API 설계 및 CRUD 기능 구현 능력을 나타냅니다.</span></div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div className="guide-features bg-white rounded-md p-5 min-h-[300px]">
-                            <div className="text-[15px] font-bold mb-2.5 text-black">💡 핵심 기능 설명</div>
-                            <div className="text-[13px] leading-relaxed text-black">
-                                <strong>주요 기능: AI 기반 질문 생성</strong><br />
-                                • 설명: 사용자의 일상 기록을 위한 질문을 AI가 생성<br />
-                                • 구현: OpenAI API 사용<br />
-                                • 가치: AI 모델과 API 통합 능력 보여줌<br />
-                                <br />
-                                <strong>기능명: 게시글 및 댓글 관리</strong><br />
-                                • 기능 설명: 사용자가 게시글과 댓글을 작성하고 관리할 수 있는 기능<br />
-                                • 구현 방법: Django REST Framework를 통해 API를 제공하여 게시글과 댓글 CRUD 작업을 수행<br />
-                                • 직무 가치: RESTful API 설계 및 데이터베이스 모델링 능력을 보여줌
+                            <div className="guide-collaboration bg-white rounded-md p-4 text-black">
+                                <div className="text-[15px] font-bold mb-2.5">👨🏻‍💻 협업 스타일 : 다인 협업</div>
+                                <div className="text-[13px] leading-relaxed space-y-1.5 text-gray-700">
+                                    <div className="flex gap-1.5"><span className="shrink-0 font-bold">• 가독성:</span><span className="flex-1">커밋 메시지가 명확하고 구체적이며, 작업 내용이 잘 설명되어 있어 가독성이 높음.</span></div>
+                                    <div className="flex gap-1.5"><span className="shrink-0 font-bold">• 컨벤션 준수 여부:</span><span className="flex-1">일부 커밋 메시지는 fix:와 같은 형식을 사용하여 commit convention을 준수하고 있으나, 전체적으로 일관된 규칙은 부족함.</span></div>
+                                </div>
                             </div>
-                        </div>
 
-                        <div className="guide-collaboration bg-white rounded-md p-4">
-                            <div className="text-[15px] font-bold mb-2.5 text-black">👨🏻‍💻 협업 유형: 다인 협업</div>
-                            <div className="text-[13px] leading-relaxed text-black">
-                                커밋 메시지가 명확하며 팀원들과 협업이 원활합니다. 일관된 커밋 패턴을 유지합니다.
-                            </div>
-                        </div>
-
-                        <div className="guide-improvement bg-white rounded-md p-4">
-                            <div className="text-[15px] font-bold mb-2.5 text-black">📊 개선 방향</div>
-                            <div className="text-[13px] leading-relaxed text-black">
-                                • 입력 유효성 검사 로직 분리하여 재사용성 향상<br />
-                                • 예외 처리 로직 통합으로 코드 중복 제거<br />
-                                • API 문서화를 통해 사용자 친절성 개선
+                            <div className="guide-improvement bg-white rounded-md p-4 text-black">
+                                <div className="text-[15px] font-bold mb-2.5">📊 개선 방향</div>
+                                <div className="text-[13px] leading-relaxed text-gray-700 space-y-1">
+                                    <div>• 게시글 작성 제한을 더 유연하게 설정할 수 있는 옵션 추가를 고려할 수 있습니다.</div>
+                                    <div>• 사용자 경험을 개선하기 위해 UI/UX 디자인에 대한 피드백을 반영할 수 있습니다.</div>
+                                    <div>• API 호출 시 에러 처리를 개선하여 다양한 예외 상황에 대한 대응력을 높일 수 있습니다.</div>
+                                </div>
                             </div>
                         </div>
                     </div>
