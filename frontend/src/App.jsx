@@ -24,7 +24,7 @@ import PaymentSuccess from './pages/PaymentSuccess';
 import PaymentFail from './pages/PaymentFail';
 import CreditManagementPage from './pages/CreditManagementPage';
 
-import { ToastContainer } from 'react-toastify';
+import { ToastContainer, Zoom } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 
@@ -58,10 +58,11 @@ function App() {
           rtl={false}
           pauseOnFocusLoss={false}
           draggable={false}
+          transition={Zoom}
           pauseOnHover={false}
           theme="light"
           limit={1}
-          style={{ zIndex: 10001 }}
+          style={{ width: "360px", top: "50%", left: "50%", transform: "translate(-50%, -50%)", zIndex: 10001 }}
         />
         <Navbar />
         <Routes>

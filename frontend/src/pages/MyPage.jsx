@@ -85,7 +85,7 @@ const MyPage = () => {
         } else if (menu.type === 'action') {
             if (menu.name === "소셜 계정 연동") {
                 if (userData && userData.githubUrl) {
-                    alert("이미 깃허브 계정과 연동되어 있습니다.");
+                    toast.info("이미 깃허브 계정과 연동되어 있습니다.");
                     return;
                 }
                 const confirmLink = window.confirm("깃허브와 연동하시겠습니까?");

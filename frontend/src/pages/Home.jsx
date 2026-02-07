@@ -501,8 +501,8 @@ const Home = () => {
                         onClick={() => navigate('/ai-reports')}
                         style={{
                             position: 'absolute',
-                            width: '220px',
-                            height: '64px',
+                            width: '180px',
+                            height: '50px',
                             left: '50%',
                             top: '650px',
                             background: '#FFFFFF',
@@ -516,14 +516,14 @@ const Home = () => {
                             opacity: isVisibleSection2 ? 1 : 0,
                             zIndex: 20
                         }}
-                        onMouseEnter={(e) => isVisibleSection2 && (e.currentTarget.style.transform = 'translateX(-50%) translateY(0) scale(1.1)')}
+                        onMouseEnter={(e) => isVisibleSection2 && (e.currentTarget.style.transform = 'translateX(-50%) translateY(0) scale(1.05)')}
                         onMouseLeave={(e) => isVisibleSection2 && (e.currentTarget.style.transform = 'translateX(-50%) translateY(0) scale(1)')}
                     >
                         {/* Group 164: Inner Box - Border Removed */}
                         <div style={{
                             boxSizing: 'border-box',
-                            width: '214px',
-                            height: '58px',
+                            width: '100%',
+                            height: '100%',
                             background: '#FFFFFF',
                             border: 'none',
                             borderRadius: '50px',
@@ -536,8 +536,8 @@ const Home = () => {
                                 fontFamily: "'Wix Madefor Text', 'Noto Sans', sans-serif",
                                 fontStyle: 'normal',
                                 fontWeight: 700,
-                                fontSize: '22px',
-                                lineHeight: '28px',
+                                fontSize: '18px',
+                                lineHeight: '1.2',
                                 display: 'flex',
                                 alignItems: 'center',
                                 textAlign: 'center',
