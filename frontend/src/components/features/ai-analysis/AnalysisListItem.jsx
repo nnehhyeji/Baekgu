@@ -61,13 +61,13 @@ const AnalysisListItem = ({ report, color, onNavigate, onEdit, onDelete }) => {
             </div>
 
             <div className="w-full flex items-end justify-between gap-2 relative">
-                <button
-                    onClick={(e) => { e.stopPropagation(); onNavigate(report.id, report.title); }}
-                    className="flex-shrink-0 px-3 py-1.5 rounded-full text-[10px] font-normal tracking-wide transition-opacity hover:opacity-90 flex items-center justify-center shadow-md font-['Wix_Madefor_Text'] whitespace-nowrap"
+                {/* 시각적으로는 버튼처럼 보이지만 실제로는 카드 전체 클릭 영역의 일부로 동작 */}
+                <div
+                    className="flex-shrink-0 px-3 py-1.5 rounded-full text-[10px] font-normal tracking-wide flex items-center justify-center shadow-md font-['Wix_Madefor_Text'] whitespace-nowrap cursor-pointer hover:opacity-90 transition-opacity"
                     style={{ backgroundColor: btnBg, color: btnText }}
                 >
                     분석 확인하기
-                </button>
+                </div>
 
                 <div className="relative">
                     <button
@@ -82,11 +82,11 @@ const AnalysisListItem = ({ report, color, onNavigate, onEdit, onDelete }) => {
                         </svg>
                     </button>
 
-                    {/* Dropdown Menu */}
+                    {/* Dropdown Menu - 방향 수정: bottom-full -> top-full, mt-2 추가 */}
                     {isMenuOpen && (
                         <div
                             ref={menuRef}
-                            className="absolute bottom-full right-0 mb-2 w-[100px] bg-white rounded-lg shadow-xl z-50 overflow-hidden py-1 animate-fadeIn transform origin-bottom-right"
+                            className="absolute top-full right-0 mt-2 w-[100px] bg-white rounded-lg shadow-xl z-50 overflow-hidden py-1 animate-fadeIn transform origin-top-right"
                             onClick={(e) => e.stopPropagation()} // 메뉴 내부 클릭 시 전파 중단 (필요 시)
                         >
                             <button
