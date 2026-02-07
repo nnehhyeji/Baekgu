@@ -16,8 +16,14 @@ const Home = () => {
     const [deadlineJobs, setDeadlineJobs] = useState([]);
     const [selectedJob, setSelectedJob] = useState(null);
     const [heroScale, setHeroScale] = useState(1);
-    const [heroTextOpacity, setHeroTextOpacity] = useState(1);
-    const [isHeroMounted, setIsHeroMounted] = useState(false);
+
+    // Sequential Animation States
+    const [isTextMounted, setIsTextMounted] = useState(false);
+    const [isDogMounted, setIsDogMounted] = useState(false);
+    const [isBadgesMounted, setIsBadgesMounted] = useState(false);
+
+    const [scrollY, setScrollY] = useState(0); // Track scroll for animations
+
     const section2Ref = useRef(null);
     const section3Ref = useRef(null);
     const [isVisibleSection2, setIsVisibleSection2] = useState(false);
@@ -27,8 +33,6 @@ const Home = () => {
     const fetchDeadlineJobs = async () => {
         try {
             // [인기 공고를 지원할 마지막 기회 !]
-            // 채용 공고 목록 API 연결
-            // 타임아웃 방지를 위해 size를 적절히 조절(60)하고, 백엔드 정렬 대신 프론트엔드 정렬 사용
             const response = await searchJobPostings({
                 excludeEndDate: true,
                 size: 60
@@ -41,14 +45,12 @@ const Home = () => {
                 jobsData = response;
             }
 
-            // 마감일이 지나지 않은 공고만 필터링
             const now = new Date();
             const validJobs = jobsData.filter(job => {
                 if (!job.endDate) return false;
                 return new Date(job.endDate) > now;
             });
 
-            // 정렬: 조회수 내림차순 -> 마감임박 오름차순
             validJobs.sort((a, b) => {
                 const viewA = a.viewCount || 0;
                 const viewB = b.viewCount || 0;
@@ -72,11 +74,7 @@ const Home = () => {
     useEffect(() => {
         const fetchMatchedJobs = async () => {
             try {
-                // [추천 채용 공고 !]
-                // 1. 로그인 + 깃 연결 + 분석 완료 사용자:
-                //    분석 리포트의 추천 API(getRecommendedJobs)와 동일한 결과를 가져옵니다.
                 let data = null;
-
                 try {
                     const response = await getRecommendedJobs();
                     // 응답 데이터 구조 유연하게 처리
@@ -86,13 +84,9 @@ const Home = () => {
                         data = jobsData;
                     }
                 } catch (e) {
-                    // 2. 비로그인 / 깃 미연결 / 분석 리포트 없음:
-                    //    위 API 호출이 실패하거나(401/404), 권한이 없으므로 아래 폴백 로직으로 이동합니다.
                     console.log("맞춤 공고 조회가 불가능하여 일반 공고로 대체합니다.");
                 }
 
-                // 3. 일반 공고 (Fallback):
-                //    위 조건에 해당하지 않는 모든 사용자에게는 최근 채용 공고를 대신 보여줍니다.
                 if (!data) {
                     const fallbackResponse = await searchJobPostings({ excludeEndDate: true, size: 4 });
                     if (fallbackResponse && fallbackResponse.jobPostingResponseDtos) {
@@ -128,7 +122,11 @@ const Home = () => {
     }, []);
 
     useEffect(() => {
-        setIsHeroMounted(true);
+        // Sequential Entrance Animation
+        // Text -> 0.2s -> Dog -> 0.5s -> Badges
+        setTimeout(() => setIsTextMounted(true), 100);
+        setTimeout(() => setIsDogMounted(true), 600);
+        setTimeout(() => setIsBadgesMounted(true), 1100);
 
         const handleResize = () => {
             const width = window.innerWidth;
@@ -139,8 +137,12 @@ const Home = () => {
             }
         };
 
+        const handleScroll = () => {
+            setScrollY(window.scrollY);
+        };
+
         const observerOptions = {
-            threshold: 0.3 // Increased threshold to avoid early triggering
+            threshold: 0.3
         };
 
         const observer = new IntersectionObserver((entries) => {
@@ -157,14 +159,45 @@ const Home = () => {
 
         handleResize();
         window.addEventListener('resize', handleResize);
+        window.addEventListener('scroll', handleScroll);
 
         return () => {
             window.removeEventListener('resize', handleResize);
+            window.removeEventListener('scroll', handleScroll);
             observer.disconnect();
         };
     }, []);
 
+    // Badge Falling Effect
+    const getBadgeStyle = (idx) => {
+        // Trigger for falling
+        const triggerStart = 50; // Start falling almost immediately on scroll
 
+        // We want them to fall deeper, until above "만약 백구 AI를 통해" (approx 300px into Section 2)
+        // Section 1 is 950px. Badges are around 650px.
+        // Target is ~ 1250px absolute top.
+        // Drop needed ~ 600px.
+
+        const isFalling = scrollY > triggerStart;
+        const dropDistance = isFalling ? (scrollY - triggerStart) * 1.5 : 0;
+
+        // Drop fading: fade out slowly so they are visible falling
+        // Increased divisor to 500 to keep opacity longer
+        const opacity = isFalling ? Math.max(0, 1 - (dropDistance / 500)) : 1;
+
+        // Sequential Entrance (Scale/Fade in) + Scroll Falling (TranslateY)
+        const entranceDelay = `${0.05 * idx}s`; // staggered entrance
+
+        return {
+            transform: isBadgesMounted
+                ? `translateY(${dropDistance}px)`
+                : 'translateY(20px)',
+            opacity: isBadgesMounted ? opacity : 0,
+            transition: isFalling
+                ? 'transform 0.1s linear, opacity 0.1s linear' // Fast update for scroll
+                : `all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) ${entranceDelay}` // Entrance bounce
+        };
+    };
 
     return (
         <div className="w-full bg-black flex flex-col items-center relative overflow-x-hidden min-h-screen">
@@ -173,9 +206,13 @@ const Home = () => {
                     from { opacity: 0; transform: translateY(20px); }
                     to { opacity: 1; transform: translateY(0); }
                 }
+                @keyframes fadeInUp {
+                    from { opacity: 0; transform: translateY(50px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
             `}</style>
 
-            {/* ====== Section 1: Main Visual (Exact CSS Redesign) ====== */}
+            {/* ====== Section 1: Main Visual ====== */}
             <section className="w-full bg-black relative overflow-hidden" style={{ height: `${950 * heroScale}px`, minHeight: '400px' }}>
                 <div
                     className="w-[1440px] absolute left-1/2 top-0"
@@ -185,50 +222,65 @@ const Home = () => {
                         height: '950px'
                     }}
                 >
-                    {/* NEW ERA OF */}
+                    {/* NEW ERA OF BAEKGU - Static Position, Sequential Entrance */}
                     <div style={{
                         position: 'absolute',
-                        width: '850px', // Slightly wider to accommodate extra space
-                        height: '177px',
-                        left: '295px', // Shifted left to keep it centered
-                        top: '70px', // Halved gap (135 -> 70)
-                        fontFamily: "'Noto Sans', sans-serif",
-                        fontStyle: 'normal',
-                        fontWeight: 700,
-                        fontSize: '130px',
-                        lineHeight: '177px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#FFFFFF',
-                        letterSpacing: '-0.02em',
-                        textAlign: 'center',
-                        whiteSpace: 'nowrap'
+                        left: '0',
+                        top: '0',
+                        width: '100%',
+                        height: '100%',
+                        pointerEvents: 'none',
+                        zIndex: 5,
+                        opacity: isTextMounted ? 1 : 0,
+                        transform: isTextMounted ? 'translateY(0)' : 'translateY(30px)',
+                        transition: 'all 1.0s ease-out'
                     }}>
-                        N<span style={{ fontFamily: "'Pixelify Sans', sans-serif" }}>E</span>W E<span style={{ fontFamily: "'Pixelify Sans', sans-serif" }}>R</span>A&nbsp;&nbsp;<span style={{ fontFamily: "'Pixelify Sans', sans-serif" }}>O</span>F
-                    </div>
+                        {/* NEW ERA OF */}
+                        <div style={{
+                            position: 'absolute',
+                            width: '850px',
+                            height: '177px',
+                            left: '295px',
+                            top: '70px',
+                            fontFamily: "'Noto Sans', sans-serif",
+                            fontStyle: 'normal',
+                            fontWeight: 700,
+                            // Reduced font size to match Pixelify (was 130px)
+                            fontSize: '112px',
+                            lineHeight: '177px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#FFFFFF',
+                            letterSpacing: '-0.02em',
+                            textAlign: 'center',
+                            whiteSpace: 'nowrap'
+                        }}>
+                            N<span style={{ fontFamily: "'Pixelify Sans', sans-serif", fontSize: '130px' }}>E</span>W E<span style={{ fontFamily: "'Pixelify Sans', sans-serif", fontSize: '130px' }}>R</span>A&nbsp;&nbsp;<span style={{ fontFamily: "'Pixelify Sans', sans-serif", fontSize: '130px' }}>O</span>F
+                        </div>
 
-                    {/* BAEKGU */}
-                    <div style={{
-                        position: 'absolute',
-                        width: '495px',
-                        height: '177px',
-                        left: '473px',
-                        top: '185px', // Halved gap (250 -> 185)
-                        fontFamily: "'Noto Sans', sans-serif",
-                        fontStyle: 'normal',
-                        fontWeight: 700,
-                        fontSize: '130px',
-                        lineHeight: '177px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#DBF06D',
-                        letterSpacing: '-0.02em',
-                        textAlign: 'center',
-                        whiteSpace: 'nowrap'
-                    }}>
-                        B<span style={{ fontFamily: "'Pixelify Sans', sans-serif" }}>A</span>EKG<span style={{ fontFamily: "'Pixelify Sans', sans-serif" }}>U</span>
+                        {/* BAEKGU */}
+                        <div style={{
+                            position: 'absolute',
+                            width: '495px',
+                            height: '177px',
+                            left: '473px',
+                            top: '185px',
+                            fontFamily: "'Noto Sans', sans-serif",
+                            fontStyle: 'normal',
+                            fontWeight: 700,
+                            fontSize: '112px', // Reduced base size
+                            lineHeight: '177px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#DBF06D',
+                            letterSpacing: '-0.02em',
+                            textAlign: 'center',
+                            whiteSpace: 'nowrap'
+                        }}>
+                            B<span style={{ fontFamily: "'Pixelify Sans', sans-serif", fontSize: '130px' }}>A</span>EKG<span style={{ fontFamily: "'Pixelify Sans', sans-serif", fontSize: '130px' }}>U</span>
+                        </div>
                     </div>
 
                     {/* Dog Image (image 117) */}
@@ -237,8 +289,11 @@ const Home = () => {
                         width: '228px',
                         height: '292px',
                         left: '572.5px',
-                        top: '300px', // Moved down from 220px to avoid overlap with BAEKGU text
-                        zIndex: 10
+                        top: '300px',
+                        zIndex: 20,
+                        opacity: isDogMounted ? 1 : 0,
+                        transform: isDogMounted ? 'translateY(0)' : 'translateY(30px)',
+                        transition: 'all 1.0s ease-out'
                     }}>
                         <img
                             src="/baekgu.png"
@@ -296,28 +351,29 @@ const Home = () => {
                         { l: 324, t: 661, tech: 'Notion', c: '000000' },
                         { l: 644, t: 755, tech: 'Slack', c: '4A154B' },
                         { l: 353, t: 772, tech: 'Zoom', c: '2D8CFF' },
-                    ].map((badge, idx) => (
-                        <div
-                            key={idx}
-                            style={{
-                                position: 'absolute',
-                                left: `${badge.l}px`,
-                                top: `${badge.t}px`,
-                                width: '90px', // Unified width for all badges
-                                height: '20px',
-                                transition: 'all 0.5s ease-out',
-                                opacity: isHeroMounted ? 1 : 0,
-                                transform: isHeroMounted ? 'translateY(0)' : 'translateY(20px)',
-                                transitionDelay: `${0.8 + idx * 0.01}s`
-                            }}
-                        >
-                            <img
-                                src={`https://img.shields.io/badge/${badge.tech}-${badge.c}?style=flat-square&logo=${badge.tech.toLowerCase().replace('.', '').replace(' ', '')}&logoColor=white`}
-                                alt={badge.tech}
-                                style={{ width: '100%', height: '20px' }}
-                            />
-                        </div>
-                    ))}
+                        { l: 220, t: 740, tech: 'Spring', c: '6DB33F' },
+                    ].map((badge, idx) => {
+                        const badgeStyle = getBadgeStyle(idx);
+                        return (
+                            <div
+                                key={idx}
+                                style={{
+                                    position: 'absolute',
+                                    left: `${badge.l}px`,
+                                    top: `${badge.t}px`,
+                                    width: 'auto',
+                                    height: '24px',
+                                    ...badgeStyle,
+                                }}
+                            >
+                                <img
+                                    src={`https://img.shields.io/badge/${badge.tech}-${badge.c}?style=flat-square&logo=${badge.tech.toLowerCase().replace('.', '').replace(' ', '')}&logoColor=white`}
+                                    alt={badge.tech}
+                                    style={{ width: 'auto', height: '100%' }}
+                                />
+                            </div>
+                        )
+                    })}
                 </div>
 
                 {/* Seamless blending to bottom section */}
@@ -441,13 +497,13 @@ const Home = () => {
                         onMouseEnter={(e) => isVisibleSection2 && (e.currentTarget.style.transform = 'translateX(-50%) translateY(0) scale(1.1)')}
                         onMouseLeave={(e) => isVisibleSection2 && (e.currentTarget.style.transform = 'translateX(-50%) translateY(0) scale(1)')}
                     >
-                        {/* Group 164: Inner Box */}
+                        {/* Group 164: Inner Box - Thicker Border */}
                         <div style={{
                             boxSizing: 'border-box',
                             width: '214px',
                             height: '58px',
                             background: '#FFFFFF',
-                            border: '1px solid #000000',
+                            border: '2px solid #000000', // Changed to 2px
                             borderRadius: '50px',
                             display: 'flex',
                             alignItems: 'center',
@@ -530,18 +586,18 @@ const Home = () => {
                             { img: "/jobpic.svg", title: "AI 기반 맞춤형 자소서 생성", desc: "코드를 채용의 언어로,\n개발 경험과 기업 분석을 결합해\n데이터로 검증된 합격 자소서를\n완성합니다", grad: "from-[#FFF9C4] to-[#F29CBC]", delay: "0.4s" }
                         ].map((card, idx) => (
                             <div key={idx}
-                                className="w-[420px] bg-[#1E1E1E] rounded-[30px] overflow-hidden flex flex-col hover:translate-y-[-10px] transition-all duration-200"
+                                className={`w-[420px] bg-[#1E1E1E] rounded-[30px] overflow-hidden flex flex-col group hover:translate-y-[-10px] transition-transform duration-200`}
                                 style={{
-                                    transition: `all 1.5s cubic-bezier(0.16, 1, 0.3, 1) ${card.delay}, transform 0.2s ease-out`,
-                                    opacity: isVisibleSection3 ? 1 : 0,
-                                    transform: isVisibleSection3 ? 'translateY(0)' : 'translateY(50px)'
+                                    animation: isVisibleSection3 ? `fadeInUp 1.0s cubic-bezier(0.16, 1, 0.3, 1) ${card.delay} forwards` : 'none',
+                                    opacity: 0,
                                 }}>
                                 <div className={`h-[300px] w-full bg-gradient-to-br ${card.grad} flex items-center justify-center`}>
                                     <img src={card.img} alt={card.title} className="w-full h-full object-cover" />
                                 </div>
                                 <div className="p-8 flex flex-col gap-4">
                                     <h5 className="text-white font-bold text-[24px]">{card.title}</h5>
-                                    <p className="text-white text-[18px] leading-relaxed whitespace-pre-line">
+                                    {/* Updated styling: Bold and Light Gray */}
+                                    <p className="text-[#D1D1D1] font-bold text-[18px] leading-relaxed whitespace-pre-line">
                                         {card.desc}
                                     </p>
                                 </div>
@@ -554,8 +610,8 @@ const Home = () => {
             {/* ====== Section 4: Recommendations ====== */}
             <div className="w-full bg-black py-20">
                 <div className="max-w-[1280px] w-full mx-auto px-8 scale-[0.9] origin-top">
-                    {/* Header: Title */}
-                    <div className="flex items-end justify-between mb-8 border-b-[1.5px] border-white pb-4">
+                    {/* Header: Title - Gray separator */}
+                    <div className="flex items-end justify-between mb-8 border-b-[1.5px] border-[#3E3E3E] pb-4">
                         <h3 className="font-pretendard font-semibold text-[32px] leading-[52px] tracking-[0.03em] text-white">
                             추천 채용 공고
                         </h3>
@@ -582,7 +638,7 @@ const Home = () => {
                                 <div
                                     key={job.id}
                                     style={{
-                                        animation: `fadeUp 0.6s ease-out ${index * 0.1}s forwards`,
+                                        animation: `fadeUp 0.6s ease-out ${index * 0.05}s forwards`, // Faster stagger
                                         opacity: 0
                                     }}
                                 >
@@ -601,8 +657,8 @@ const Home = () => {
             <div className="w-full min-h-screen relative flex flex-col justify-center py-20 bg-black">
                 <div className="max-w-[1280px] w-full mx-auto px-8 relative scale-[0.9] origin-top">
 
-                    {/* Header with Refresh Button */}
-                    <div className="flex items-end justify-between mb-8 border-b-[1.5px] border-white pb-4 relative">
+                    {/* Header - Gray separator */}
+                    <div className="flex items-end justify-between mb-8 border-b-[1.5px] border-[#3E3E3E] pb-4 relative">
                         <h3 className="font-pretendard font-semibold text-[32px] leading-[52px] tracking-[0.03em] text-white">
                             인기 공고를 지원할 마지막 기회 !
                         </h3>
@@ -612,18 +668,7 @@ const Home = () => {
                             disabled={isRefreshing}
                             className={`flex items-center gap-2 text-white font-noto text-[15px] leading-[20px] tracking-[0.03em] transition-opacity mb-4 ${isRefreshing ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
                         >
-                            {/* <svg
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                                className={`transition-transform duration-500 ${isRefreshing ? 'animate-spin' : ''}`}
-                            >
-                                <path d="M4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C9.53618 4 7.33237 5.11306 5.86518 6.86518L4 8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                <path d="M4 4V8H8" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg> */}
-                            {/* {isRefreshing ? '불러오는 중...' : '새로 불러오기'} */}
+                            {/* Refresh icon handling if needed */}
                         </button>
                     </div>
 
@@ -634,7 +679,7 @@ const Home = () => {
                                 <div
                                     key={job.postingId || index}
                                     style={{
-                                        animation: `fadeUp 0.6s ease-out ${index * 0.1}s forwards`,
+                                        animation: `fadeUp 0.6s ease-out ${index * 0.05}s forwards`, // Faster stagger
                                         opacity: 0
                                     }}
                                 >
