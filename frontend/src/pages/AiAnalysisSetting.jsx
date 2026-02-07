@@ -301,8 +301,8 @@ const AiAnalysisSetting = () => {
                 </div>
 
                 {/* 2. Position Select (모서리 각지게) */}
-                <div className="flex items-center border border-gray-300 h-[50px] rounded-none">
-                    <div className="w-[100px] h-full bg-gray-50 flex items-center justify-center border-r border-gray-300 font-medium text-gray-600">
+                <div className="flex items-center border border-gray-300 h-[50px] rounded-none bg-white">
+                    <div className="w-[100px] h-full bg-white flex items-center justify-center border-r border-gray-300 font-medium text-gray-600">
                         position
                     </div>
                     <div className="flex-1 px-4 relative">
@@ -323,13 +323,13 @@ const AiAnalysisSetting = () => {
                 </div>
 
                 {/* 3. Framework Select (모서리 각지게) */}
-                <div className="flex items-center border border-gray-300 h-[50px] rounded-none">
-                    <div className="w-[100px] h-full bg-gray-50 flex items-center justify-center border-r border-gray-300 font-medium text-gray-600">
+                <div className="flex items-center border border-gray-300 h-[50px] rounded-none bg-white">
+                    <div className="w-[100px] h-full bg-white flex items-center justify-center border-r border-gray-300 font-medium text-gray-600">
                         framework
                     </div>
                     <div className="flex-1 px-4 relative">
                         <select
-                            className="w-full h-full bg-transparent outline-none appearance-none cursor-pointer disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                            className="w-full h-full bg-transparent outline-none appearance-none cursor-pointer disabled:bg-white disabled:text-gray-300 disabled:cursor-not-allowed"
                             value={config.framework || ''}
                             onChange={(e) => handleConfigChange(repo.id, 'framework', e.target.value)}
                             disabled={!config.position || isAi}
@@ -347,7 +347,7 @@ const AiAnalysisSetting = () => {
 
                 {/* 4. Text Input (모서리 각지게) */}
                 {config.isFixed ? (
-                    <div className="border border-gray-300 p-3 h-[180px] relative bg-gray-50 rounded-none">
+                    <div className="border border-gray-300 p-3 h-[180px] relative bg-white rounded-none">
                         <p className="w-full h-full text-sm text-gray-700 custom-scrollbar overflow-y-auto pr-2 whitespace-pre-wrap">
                             {config.description}
                         </p>
@@ -393,10 +393,11 @@ const AiAnalysisSetting = () => {
     }
 
     return (
-        <div className="min-h-screen bg-white flex flex-col items-center pb-20">
+        <div className="min-h-screen bg-[#F5F5F5] flex flex-col items-center pb-20">
             {/* 상단 nav spacer */}
+            <div className="h-14 w-full" />
 
-            <div className="w-full max-w-[1200px] px-4 mt-12 flex flex-col gap-10">
+            <div className="w-full max-w-[1200px] px-4 mt-6 flex flex-col gap-10">
                 {/* 레포지토리 리스트 영역 (항상 3칸) */}
                 <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full`}>
                     {[0, 1, 2].map(index => renderRepoCard(index))}
@@ -407,7 +408,7 @@ const AiAnalysisSetting = () => {
                 {/* 4. PDF 업로드 UI 영역 (복구) */}
                 <div className="w-full flex flex-col gap-3">
                     <label className="text-sm font-bold text-gray-700">추가 참고 자료 (Optional)</label>
-                    <div className="border border-dashed border-gray-300 p-6 flex flex-col items-center justify-center bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer relative">
+                    <div className="border border-dashed border-gray-300 p-6 flex flex-col items-center justify-center bg-white hover:bg-gray-50 transition-colors cursor-pointer relative">
                         <input
                             type="file"
                             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-0"
@@ -442,10 +443,16 @@ const AiAnalysisSetting = () => {
                 </div>
 
                 {/* 하단 버튼 */}
-                <div className="mt-8 mb-4 w-full flex justify-center">
+                <div className="mt-8 mb-4 w-full flex justify-center gap-4">
+                    <button
+                        onClick={() => navigate('/ai-reports/select-repo')}
+                        className="w-1/2 md:w-[300px] py-4 bg-white text-gray-700 border border-gray-200 font-bold text-lg hover:bg-gray-50 transition-colors shadow-md rounded-full"
+                    >
+                        ← &nbsp; 이전
+                    </button>
                     <button
                         onClick={handleNext}
-                        className="w-full md:w-[600px] py-4 bg-[#C2BAB5] text-white font-bold text-lg hover:bg-[#b0a8a3] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md rounded-none"
+                        className="w-1/2 md:w-[300px] py-4 bg-[#C2BAB5] text-white font-bold text-lg hover:bg-[#b0a8a3] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md rounded-full"
                     >
                         다음 &nbsp;→
                     </button>
