@@ -33,13 +33,16 @@ const CoverLetterListItem = ({
 
     // Status styling based on theme and status type
     // Status styling based on theme and status type
+    // Status styling based on theme and status type
     const getStatusStyle = () => {
-        const baseStyle = 'bg-black/5 backdrop-blur-sm transition-all duration-300';
+        const baseStyle = isDark
+            ? 'bg-white/10 backdrop-blur-sm transition-all duration-300'
+            : 'bg-black/5 backdrop-blur-sm transition-all duration-300';
 
         if (item.status === 'WRITING') {
-            return `${baseStyle} opacity-90 font-medium text-black`;
+            return `${baseStyle} opacity-90 font-medium ${isDark ? 'text-white' : 'text-black'}`;
         }
-        return `${baseStyle} opacity-50 text-gray-600`;
+        return `${baseStyle} opacity-50 ${isDark ? 'text-white/60' : 'text-gray-600'}`;
     };
 
     return (
@@ -95,7 +98,7 @@ const CoverLetterListItem = ({
                 <div onClick={(e) => e.stopPropagation()} className="relative">
                     <button
                         onClick={() => onToggleDropdown(`item-${item.id}`)}
-                        className={`w-[80px] md:w-[100px] h-[30px] md:h-[34px] rounded-[10px] flex items-center justify-center gap-2 font-wix text-[12px] md:text-[14px] transition-all duration-300 shadow-sm ${getStatusStyle()} hover:ring-2 hover:ring-black/10`}
+                        className={`w-[80px] md:w-[100px] h-[30px] md:h-[34px] rounded-[10px] flex items-center justify-center gap-2 font-wix text-[12px] md:text-[14px] transition-all duration-300 shadow-sm ${getStatusStyle()} hover:ring-2 ${isDark ? 'hover:ring-white/10' : 'hover:ring-black/10'}`}
                     >
                         {currentStatusText}
                         <svg

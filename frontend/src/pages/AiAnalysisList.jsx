@@ -26,6 +26,7 @@ const AiAnalysisList = () => {
 
     const [reports, setReports] = useState([]);
     const [totalPages, setTotalPages] = useState(0);
+    const [totalCount, setTotalCount] = useState(0);
     const [loading, setLoading] = useState(false);
 
     // Edit Modal State
@@ -47,8 +48,10 @@ const AiAnalysisList = () => {
                 }));
                 setReports(mappedReports);
                 setTotalPages(data.data.pageInfo.totalPages || 1);
+                setTotalCount(data.data.pageInfo.totalElements || 0);
             } else {
                 setReports([]);
+                setTotalCount(0);
             }
         } catch (error) {
             console.error("리포트 목록 조회 실패:", error);
@@ -113,65 +116,44 @@ const AiAnalysisList = () => {
         <div className="w-full min-h-screen bg-black text-white font-sans overflow-x-hidden relative">
 
             {/* 상단 비주얼 영역 */}
-            <div className="w-full max-w-[1440px] mx-auto h-[480px] relative">
-                {/* 우측 상단 텍스트 */}
-                <div className="absolute right-10 top-20 text-right z-10">
-                    <h1 className="text-[40px] font-bold leading-[50px] mb-4 font-['Wix_Madefor_Text']">
-                        리포트 분석
-                    </h1>
-                    <p className="text-[30px] font-normal leading-[38px] opacity-90 font-['Wix_Madefor_Text']">
-                        준비의 모든 시간을 더 편리하고 자유롭게,<br />
-                        그리고 그 모든 경험을 더 넓은 세상으로
-                    </p>
-                </div>
-
-                {/* 왼쪽 그래픽 영역 - if ( dog ) 화살표, Earth와 겹치지 않도록 max-w 제한 */}
-                <div className="absolute top-[65%] left-0 transform -translate-y-1/2 flex items-center justify-start gap-2 max-w-[500px] pl-[2%]">
-
-                    {/* if */}
-                    <div className="text-[130px] font-normal leading-[185px] font-['Fustat']">if</div>
-
-                    {/* ( Dog ) */}
-                    <div className="flex items-center mx-2 -space-x-8">
-                        <span className="text-[130px] font-normal leading-[185px] font-['Fustat']">(</span>
-                        <div className="w-[180px] h-[180px] flex items-center justify-center flex-shrink-0">
-                            <img src="/pixel_dog.svg" alt="Baekgu" className="w-full h-full object-contain" />
-                        </div>
-                        <span className="text-[130px] font-normal leading-[185px] font-['Fustat']">)</span>
+            <div className="w-full bg-black flex justify-center items-center overflow-hidden mt-8 mb-4">
+                <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.35] flex items-center justify-between px-[210px]">
+                    {/* Left: IF Logo */}
+                    <div className="flex-shrink-0 z-10">
+                        <img src="/IF.svg" alt="IF Logo" className="w-[225px] object-contain" />
                     </div>
 
-                </div>
-
-                {/* 화살표 아이콘 - absolute 배치 및 흰색 테두리 */}
-                <div
-                    className="absolute border-[10px] border-white flex items-center justify-center overflow-hidden"
-                    style={{
-                        left: '34.38%',
-                        right: '58.47%',
-                        top: '38%',
-                        bottom: '55.22%'
-                    }}
-                >
-                    <svg className="w-full h-full object-contain" viewBox="-5 -5 130 65" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M8 27.5H93M93 27.5L65 10M93 27.5L65 45" stroke="white" strokeWidth="8" strokeLinecap="butt" strokeLinejoin="miter" />
-                    </svg>
-                </div>
-
-                {/* Earth & Get Started - 페이지 정중앙 */}
-                <div className="absolute top-[65%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] flex items-center justify-center group cursor-pointer" onClick={() => navigate('/ai-reports/select-repo')}>
-                    <img src="/지구.svg" alt="World" className="w-full h-full object-contain transition-transform duration-300 ease-out group-hover:rotate-12" />
-
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="bg-[#EAECC6] text-black font-['Wix_Madefor_Text'] font-bold text-[14px] px-4 py-1 rounded-xl shadow-lg border border-transparent group-hover:ring-2 group-hover:ring-[#DBF06D] group-hover:shadow-[0_0_12px_rgba(219,240,109,0.6)] group-hover:scale-105 transition-all duration-300 ease-out whitespace-nowrap pointer-events-auto">
-                            Get Started
+                    {/* Center: Blue Cloud */}
+                    <div className="absolute left-[42%] top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                        <div className="relative w-[500px] h-[500px] flex items-center justify-center">
+                            {/* Cloud - z-index 0 */}
+                            <img src="/bluecloud.svg" alt="Cloud" className="absolute w-[315px] object-contain z-0" />
                         </div>
+                    </div>
+
+                    {/* Right: Text */}
+                    <div className="text-right z-10">
+                        <h1 className="text-[40px] font-bold leading-tight mb-4 font-['Wix_Madefor_Text'] text-white">
+                            리포트 분석
+                        </h1>
+                        <p className="text-[24px] font-bold leading-normal font-['Wix_Madefor_Text'] text-white opacity-90">
+                            준비의 모든 시간을 더 편리하고 자유롭게,<br />
+                            그리고 그 모든 경험을 더 넓은 세상으로
+                        </p>
                     </div>
                 </div>
             </div>
 
             {/* 리포트 목록 영역 - 히어로 섹션 하단에 위치하도록 정렬 */}
-            <div className="w-full max-w-[1100px] mx-auto px-8 pb-20 mt-12">
-                <h2 className="text-[20px] font-normal font-['Wix_Madefor_Text'] mb-6">분석 리포트 목록</h2>
+            <div className="max-w-[1080px] mx-auto px-8 relative z-30 mt-0">
+                {/* Section Header */}
+                <div className="flex flex-col md:flex-row justify-between items-end mb-6 gap-4">
+                    <div className="flex items-center gap-3">
+                        <h2 className="text-[20px] font-bold text-white font-['Wix_Madefor_Text']">
+                            분석 리포트 목록 <span className="ml-1 text-[16px] font-normal opacity-70">({totalCount})</span>
+                        </h2>
+                    </div>
+                </div>
 
                 {loading ? (
                     <div className="w-full h-[300px] flex items-center justify-center text-gray-400">
