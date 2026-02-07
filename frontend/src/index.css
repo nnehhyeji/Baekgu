@@ -150,58 +150,98 @@
 
 
 /* Toastify Custom Styles */
-.Toastify__toast {
+/* Root container overrides - Using CSS variables from toastify */
+:root {
+    --toastify-color-light: #ffffff;
+    --toastify-color-success: #DBF06D;
+    --toastify-toast-width: 360px;
+    --toastify-toast-min-height: 120px;
+}
+
+/* Custom class applied via toastClassName */
+.custom-toast {
     border-radius: 20px !important;
-    padding: 20px 24px !important;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
-    font-family: 'Noto Sans', sans-serif !important;
-    min-height: 120px !important;
+    padding: 24px !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
     align-items: center !important;
     text-align: center !important;
+    background: #ffffff !important;
+    font-family: 'Noto Sans', sans-serif !important;
+    overflow: visible !important;
 }
 
-.Toastify__toast-body {
+/* Ensure body takes full width */
+.custom-toast .Toastify__toast-body {
     flex: unset !important;
+    width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
-    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
-/* 아이콘 */
-.Toastify__toast-icon {
-    width: 40px !important;
-    margin-bottom: 12px !important;
+/* Icon styling */
+.custom-toast .Toastify__toast-icon {
+    width: 36px !important;
+    height: 36px !important;
     margin-right: 0 !important;
+    margin-bottom: 12px !important;
+    flex-shrink: 0 !important;
 }
 
+/* Success color override */
 .Toastify__toast--success .Toastify__toast-icon svg {
     fill: #DBF06D !important;
 }
 
-/* 제목/내용 스타일링은 JS에서 Custom Toast 컴포넌트를 만들지 않는 한 제한적이지만,
-   body 내에서 줄바꿈 등을 통해 유사하게 구현 시도 */
-.Toastify__toast-body>div:last-child {
-    font-weight: 700;
-    font-size: 16px;
-    color: #000;
-    line-height: 1.5;
-    word-break: keep-all;
+/* Warning color override */
+.Toastify__toast--warning .Toastify__toast-icon svg {
+    fill: #F1C40F !important;
 }
 
-.Toastify__progress-bar {
-    background: #DBF06D !important;
+/* Error color override */
+.Toastify__toast--error .Toastify__toast-icon svg {
+    fill: #E74C3C !important;
+}
+
+/* Message text styling */
+.custom-toast .Toastify__toast-body>div:last-child {
+    font-weight: 700;
+    font-size: 16px;
+    color: #1A1A1A;
+    line-height: 1.5;
+    word-break: keep-all;
+    text-align: center;
+}
+
+/* Progress bar styling */
+.custom-toast .Toastify__progress-bar {
     height: 4px !important;
     bottom: 0 !important;
     border-bottom-left-radius: 20px;
     border-bottom-right-radius: 20px;
+    opacity: 1 !important;
 }
 
-.Toastify__close-button {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    opacity: 0.3;
+/* Colors for progress bar */
+.Toastify__toast--success .Toastify__progress-bar {
+    background: #DBF06D !important;
+}
+
+.Toastify__toast--warning .Toastify__progress-bar {
+    background: #F1C40F !important;
+}
+
+.Toastify__toast--error .Toastify__progress-bar {
+    background: #E74C3C !important;
+}
+
+/* Close button - hidden */
+.custom-toast .Toastify__close-button {
+    display: none !important;
 }

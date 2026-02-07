@@ -34,6 +34,7 @@ import { WebSocketProvider } from './context/WebSocketContext';
 import ScrollToTop from './components/common/ScrollToTop';
 
 import useActivityRefresh from './hooks/useActivityRefresh';
+import GlobalConfirmModal from './components/common/GlobalConfirmModal';
 
 function App() {
   const initializeAuth = useAuthStore(state => state.initialize);
@@ -51,7 +52,7 @@ function App() {
       <WebSocketProvider>
         <ToastContainer
           position="top-center"
-          autoClose={2000}
+          autoClose={700}
           hideProgressBar={true}
           newestOnTop={false}
           closeOnClick
@@ -62,8 +63,10 @@ function App() {
           pauseOnHover={false}
           theme="light"
           limit={1}
+          toastClassName="custom-toast"
           style={{ width: "360px", top: "50%", left: "50%", transform: "translate(-50%, -50%)", zIndex: 10001 }}
         />
+        <GlobalConfirmModal />
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
