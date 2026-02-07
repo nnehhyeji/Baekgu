@@ -30,7 +30,20 @@ const Navbar = () => {
     }
   }, [location.pathname, token]);
 
-  const isWritePage = location.pathname === '/cover-letter/write';
+  // 메뉴 열림 시 본문 스크롤 방지
+  useEffect(() => {
+    if (isMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isMenuOpen]);
+
+  const lightBgPages = ['/cover-letter/write', '/ai-reports/select-repo', '/ai-reports/setting'];
+  const isLightBgPage = lightBgPages.includes(location.pathname);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -41,10 +54,10 @@ const Navbar = () => {
     navigate('/');
   };
 
-  const navBgColor = isWritePage ? 'bg-[#F5F5F5]' : 'bg-black';
-  const textColor = isWritePage ? 'text-black' : 'text-white';
-  const hoverTextColor = isWritePage ? 'hover:text-gray-600' : 'hover:text-gray-300';
-  const iconColor = isWritePage ? 'text-black' : 'text-white';
+  const navBgColor = isLightBgPage ? 'bg-[#F5F5F5]' : 'bg-black';
+  const textColor = isLightBgPage ? 'text-black' : 'text-white';
+  const hoverTextColor = isLightBgPage ? 'hover:text-gray-600' : 'hover:text-gray-300';
+  const iconColor = isLightBgPage ? 'text-black' : 'text-white';
 
   return (
     <nav className={`w-full h-14 flex items-center px-5 ${navBgColor} relative z-50 transition-colors duration-300`}>
@@ -77,24 +90,45 @@ const Navbar = () => {
 
       {/* 중앙: 데스크톱 네비게이션 */}
       <div className="hidden md:flex items-center gap-10 ml-16">
-        <Link to="/" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>홈</Link>
-        <Link to="/job-postings" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>채용공고</Link>
-        <Link
-          to="/ai-reports"
-          onClick={(e) => {
-            if (user && user.userRole === 'USER') {
-              e.preventDefault();
-              toast.error("Git 계정을 연동한 후 이용해 주세요.");
-              navigate('/mypage');
-            }
-          }}
-          className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}
-        >
-          리포트 분석
-        </Link>
-        <Link to="/cover-letters" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>자기소개서 작성</Link>
-        <Link to="/chat" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>채팅</Link>
-        <Link to="/mypage" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>마이페이지</Link>
+        {[
+          { to: "/", label: "홈" },
+          { to: "/job-postings", label: "채용공고" },
+          { to: "/ai-reports", label: "리포트 분석", secondaryPath: "/ai-reports" },
+          { to: "/cover-letters", label: "자기소개서 작성", secondaryPath: "/cover-letter/write" },
+          { to: "/chat", label: "채팅" },
+          { to: "/mypage", label: "마이페이지" },
+        ].map((nav) => {
+          const isActive = location.pathname === nav.to || (nav.secondaryPath && location.pathname.startsWith(nav.secondaryPath));
+          const highlightColor = isLightBgPage ? "#9FAA7C" : "#DBF06D";
+          const baseStyle = `font-wix text-[15px] transition-all duration-200 relative py-1`;
+          const activeStyle = isActive
+            ? "font-bold"
+            : `${textColor} hover:after:content-[''] hover:after:absolute hover:after:bottom-0 hover:after:left-0 hover:after:w-full hover:after:h-[1px] hover:after:bg-current`;
+
+          return (
+            <Link
+              key={nav.to}
+              to={nav.to}
+              onClick={(e) => {
+                if (nav.to === "/ai-reports" && user && user.userRole === "USER") {
+                  e.preventDefault();
+                  toast.error("Git 계정을 연동한 후 이용해 주세요.");
+                  navigate("/mypage");
+                }
+              }}
+              className={`${baseStyle} ${activeStyle}`}
+              style={isActive ? { color: highlightColor } : {}}
+            >
+              {nav.label}
+              {isActive && (
+                <span
+                  className="absolute bottom-0 left-0 w-full h-[2px]"
+                  style={{ backgroundColor: highlightColor }}
+                />
+              )}
+            </Link>
+          );
+        })}
       </div>
 
       {/* 우측: 유저 정보 */}
@@ -106,7 +140,7 @@ const Navbar = () => {
               to="/mypage/credit"
               className={`group flex items-center h-8 transition-all duration-300 ${textColor} ${hoverTextColor}`}
             >
-              <div className={`flex items-center gap-2 px-2.5 py-1 rounded-full transition-all duration-300 ${isWritePage ? 'hover:bg-gray-200' : 'hover:bg-white/10'}`}>
+              <div className={`flex items-center gap-2 px-2.5 py-1 rounded-full transition-all duration-300 ${isLightBgPage ? 'hover:bg-gray-200' : 'hover:bg-white/10'}`}>
                 <Wallet size={18} className="shrink-0" />
                 <div className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 ease-in-out">
                   <span className="whitespace-nowrap ml-1 text-[14px] font-medium">
@@ -121,7 +155,7 @@ const Navbar = () => {
             </Link>
             <button
               onClick={handleLogout}
-              className={`${isWritePage ? 'text-gray-500 hover:text-black' : 'text-gray-400 hover:text-white'} transition-colors`}
+              className={`${isLightBgPage ? 'text-gray-500 hover:text-black' : 'text-gray-400 hover:text-white'} transition-colors ml-2`}
               aria-label="Logout"
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
@@ -134,7 +168,7 @@ const Navbar = () => {
             <Link to="/login" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>로그인이 필요합니다.</Link>
 
             {/* Welcome Tooltip */}
-            {!isWritePage && (
+            {!isLightBgPage && (
               <div className="absolute top-8 right-0 flex flex-col items-end pointer-events-none">
                 <div className="relative mt-2 flex flex-col items-end">
                   {/* 꼬리 */}
@@ -150,55 +184,110 @@ const Navbar = () => {
         )}
       </div>
 
-      {/* 모바일 메뉴 드롭다운 */}
-      {isMenuOpen && (
-        <div className={`absolute top-14 left-0 w-full ${navBgColor} border-b ${isWritePage ? 'border-gray-200' : 'border-gray-800'} shadow-lg flex flex-col p-4 space-y-4 z-40`}>
-          <Link to="/" className={`text-sm font-medium ${textColor} ${hoverTextColor}`} onClick={() => setIsMenuOpen(false)}>홈</Link>
-          <Link to="/job-postings" className={`text-sm font-medium ${textColor} ${hoverTextColor}`} onClick={() => setIsMenuOpen(false)}>채용공고</Link>
-          <Link to="/ai-reports" className={`text-sm font-medium ${textColor} ${hoverTextColor}`} onClick={() => setIsMenuOpen(false)}>리포트 분석</Link>
-          <Link to="/cover-letters" className={`text-sm font-medium ${textColor} ${hoverTextColor}`} onClick={() => setIsMenuOpen(false)}>자기소개서 작성</Link>
-          <Link to="/chat" className={`text-sm font-medium ${textColor} ${hoverTextColor}`} onClick={() => setIsMenuOpen(false)}>채팅</Link>
-          <Link to="/mypage" className={`text-sm font-medium ${textColor} ${hoverTextColor}`} onClick={() => setIsMenuOpen(false)}>마이페이지</Link>
-          <div className={`pt-2 border-t ${isWritePage ? 'border-gray-200' : 'border-gray-800'} flex items-center justify-between`}>
+      {/* 모바일 사이드바 (Backdrop + Content) */}
+      <div
+        className={`fixed inset-0 z-[60] transition-opacity duration-300 ${isMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+      >
+        {/* Backdrop (Dark Background) */}
+        <div
+          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          onClick={() => setIsMenuOpen(false)}
+        />
+
+        {/* Sidebar Content */}
+        <div
+          className={`absolute top-0 left-0 h-full w-[240px] ${navBgColor} shadow-2xl transition-transform duration-300 ease-in-out flex flex-col p-6 space-y-8 ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        >
+          {/* Sidebar Logo / Top Header */}
+          <div className="flex items-center justify-between">
+            <Link to="/" className={`font-pixelify text-[30px] leading-[38px] tracking-[-0.1em] ${textColor}`} onClick={() => setIsMenuOpen(false)}>
+              109
+            </Link>
+            <button
+              className={`p-1 ${textColor} hover:opacity-70 transition-opacity`}
+              onClick={() => setIsMenuOpen(false)}
+              aria-label="Close menu"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-[28px] h-[28px]">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Navigation Links */}
+          <div className="flex flex-col space-y-7 pt-12">
+            {[
+              { to: "/", label: "홈" },
+              { to: "/job-postings", label: "채용공고" },
+              { to: "/ai-reports", label: "리포트 분석", secondaryPath: "/ai-reports" },
+              { to: "/cover-letters", label: "자기소개서 작성", secondaryPath: "/cover-letter/write" },
+              { to: "/chat", label: "채팅" },
+              { to: "/mypage", label: "마이페이지" },
+            ].map((nav) => {
+              const isActive = location.pathname === nav.to || (nav.secondaryPath && location.pathname.startsWith(nav.secondaryPath));
+              const highlightColor = isLightBgPage ? "#9FAA7C" : "#DBF06D";
+              const activeStyle = isActive
+                ? "font-bold"
+                : `${textColor} relative after:content-[''] after:absolute after:bottom-[-2px] after:left-0 after:w-0 hover:after:w-full after:h-[1px] after:bg-current after:transition-all after:duration-300`;
+
+              return (
+                <Link
+                  key={nav.to}
+                  to={nav.to}
+                  className={`font-wix text-[15px] transition-all duration-200 py-1 border-b-2 w-fit ${activeStyle}`}
+                  style={isActive
+                    ? { color: highlightColor, borderBottomColor: highlightColor }
+                    : { borderBottomColor: "transparent" }
+                  }
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {nav.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className={`mt-auto pt-6 border-t ${isLightBgPage ? 'border-gray-200' : 'border-gray-800'}`}>
             {user ? (
-              <div className="flex flex-col w-full gap-3">
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-3">
-                    <Link to="/mypage" className={`text-sm font-medium ${textColor}`} onClick={() => setIsMenuOpen(false)}>
-                      {user.nickname}님
-                    </Link>
-                    {/* Mobile Credit Display */}
-                    <Link
-                      to="/mypage/credit"
-                      onClick={() => setIsMenuOpen(false)}
-                      className={`flex items-center gap-2 ${textColor} opacity-80`}
-                    >
-                      <Wallet size={16} />
-                      <span className="text-sm font-light">{(user.userCredit || 0).toLocaleString()} <span className="text-xs opacity-70">credits</span></span>
-                    </Link>
-                  </div>
-                  <button
-                    onClick={() => {
-                      handleLogout();
-                      setIsMenuOpen(false);
-                    }}
-                    className={`text-sm ${isWritePage ? 'text-gray-500 hover:text-black' : 'text-gray-400 hover:text-white'} flex items-center gap-1`}
-                  >
-                    로그아웃
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                    </svg>
-                  </button>
-                </div>
+              <div className="flex flex-col gap-5">
+                <Link to="/mypage" className={`text-[16px] font-bold ${textColor}`} onClick={() => setIsMenuOpen(false)}>
+                  {user.nickname}님
+                </Link>
+
+                <Link
+                  to="/mypage/credit"
+                  onClick={() => setIsMenuOpen(false)}
+                  className={`flex items-center gap-3 p-3 rounded-xl border ${isLightBgPage ? 'bg-white border-gray-100' : 'bg-white/5 border-white/10'} hover:scale-[1.02] transition-transform`}
+                >
+                  <Wallet size={20} className={textColor} />
+                  <span className={`text-[14px] font-bold ${textColor}`}>{(user.userCredit || 0).toLocaleString()}</span>
+                </Link>
+
+                <button
+                  onClick={() => {
+                    handleLogout();
+                    setIsMenuOpen(false);
+                  }}
+                  className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl text-[14px] font-medium transition-colors ${isLightBgPage ? 'hover:bg-gray-100 border border-gray-200 text-black' : 'hover:bg-white/10 text-gray-400 border border-white/10'}`}
+                >
+                  로그아웃
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                  </svg>
+                </button>
               </div>
             ) : (
-              <Link to="/login" className={`text-sm ${isWritePage ? 'text-gray-500 hover:text-black' : 'text-gray-400 hover:text-white'}`} onClick={() => setIsMenuOpen(false)}>
-                로그인이 필요합니다.
+              <Link
+                to="/login"
+                className={`flex items-center justify-center w-full py-3 rounded-xl text-[14px] font-bold transition-colors ${isLightBgPage ? 'bg-black text-white hover:bg-black/90' : 'bg-white text-black hover:bg-white/90'}`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Login
               </Link>
             )}
           </div>
         </div>
-      )}
+      </div>
     </nav>
   );
 };

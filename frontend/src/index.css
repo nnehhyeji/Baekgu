@@ -63,6 +63,24 @@
     font-family: 'Monda', sans-serif;
 }
 
+/* Light Scrollbar for Light Theme Pages */
+.light-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.light-scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.light-scrollbar::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+}
+
+.light-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #bbb;
+}
+
 /* Premium Scrollbar */
 .premium-scrollbar::-webkit-scrollbar {
     width: 6px;

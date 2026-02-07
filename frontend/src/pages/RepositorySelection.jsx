@@ -131,20 +131,19 @@ const RepositorySelection = () => {
     };
 
     return (
-        <div className="h-[calc(100vh-64px)] bg-white flex flex-col items-center overflow-hidden">
+        <div className="min-h-screen bg-[#F5F5F5] flex flex-col items-center pb-20">
             {/* 상단 nav spacer */}
+            <div className="h-14 w-full" />
 
-            <div className="w-full max-w-[1000px] h-full px-4 py-8 flex flex-col items-center">
-
+            <div className="w-full max-w-[1000px] px-4 pt-4 pb-8 flex flex-col items-center">
                 {/* 메인 컨텐츠 영역 (2 Columns) */}
-                <div className="flex flex-col md:flex-row gap-4 md:gap-8 items-center w-full justify-center flex-1 min-h-0">
-
+                <div className="flex flex-col md:flex-row gap-4 md:gap-8 items-stretch w-full justify-center">
                     {/* 좌측: 분석할 레포 선택 */}
-                    <div className="w-full md:w-[400px] h-full border border-gray-200 flex flex-col shadow-sm rounded-none">
+                    <div className="w-full md:w-[400px] h-[500px] border border-gray-200 flex flex-col shadow-sm rounded-none bg-white">
                         <div className="w-full h-[60px] bg-[#F5F5F5] flex items-center justify-center font-bold text-lg text-gray-800 shrink-0">
                             분석할 레포 선택
                         </div>
-                        <div className="p-4 flex-1 overflow-y-auto custom-scrollbar">
+                        <div className="p-4 flex-1 overflow-y-auto light-scrollbar">
                             <div className="text-center py-2 mb-2 bg-gray-50 text-gray-500 text-sm rounded-md mx-2">
                                 * 최대 3개까지 선택할 수 있습니다
                             </div>
@@ -198,7 +197,7 @@ const RepositorySelection = () => {
                     </div>
 
                     {/* 우측: 선택된 레포 */}
-                    <div className="w-full md:w-[400px] h-full border border-gray-200 flex flex-col shadow-sm rounded-none relative">
+                    <div className="w-full md:w-[400px] h-[500px] border border-gray-200 flex flex-col shadow-sm rounded-none relative bg-white">
                         <div className="w-full h-[60px] bg-[#F5F5F5] flex items-center justify-center font-bold text-lg text-gray-800 shrink-0 relative">
                             선택된 레포
                             {selectedRepos.length > 0 && (
@@ -213,7 +212,7 @@ const RepositorySelection = () => {
                                 </button>
                             )}
                         </div>
-                        <div className="p-6 flex-1 flex flex-col justify-center overflow-y-auto custom-scrollbar bg-white">
+                        <div className="p-6 flex-1 flex flex-col justify-center overflow-y-auto light-scrollbar bg-white">
                             <div className="flex flex-col gap-6">
                                 {selectedRepos.length > 0 ? (
                                     selectedRepos.map((repo) => (

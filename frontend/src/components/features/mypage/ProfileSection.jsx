@@ -156,12 +156,12 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
                     <img
                         src={profileImage}
                         alt={nickname}
-                        className="w-[197px] h-[197px] rounded-full object-cover border-4 border-white shadow-lg"
+                        className="w-[197px] h-[197px] rounded-full object-cover shadow-lg"
                         onError={() => setImageError(true)}
                     />
                 ) : (
                     <div
-                        className="w-[197px] h-[197px] rounded-full flex items-center justify-center text-white text-6xl font-bold shadow-lg border-4 border-white"
+                        className="w-[197px] h-[197px] rounded-full flex items-center justify-center text-white text-6xl font-bold shadow-lg"
                         style={{ backgroundColor: bgColor }}
                     >
                         {initial}
@@ -170,7 +170,7 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
 
                 <button
                     onClick={() => setShowMenu(!showMenu)}
-                    className="absolute bottom-2 right-2 p-2 bg-[#D9E3CC] rounded-full border-2 border-white text-[#5F6C4B] hover:bg-[#C5D1B8] transition-colors cursor-pointer shadow-md z-10"
+                    className="absolute bottom-2 right-2 p-2 bg-[#D9E3CC] rounded-full text-[#5F6C4B] hover:bg-[#C5D1B8] transition-colors cursor-pointer shadow-md z-10"
                     title="프로필 사진 설정"
                 >
                     <Camera size={20} />
