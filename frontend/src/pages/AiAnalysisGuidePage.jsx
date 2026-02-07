@@ -111,9 +111,9 @@ const AiAnalysisGuidePage = () => {
                 <div className="flex gap-5">
                     <div className="w-[280px] flex flex-col gap-4">
                         <div className="guide-profile bg-[#FFF6B1] rounded-md p-4">
-                            <div className="text-[15px] font-bold mb-2.5 text-black">🌱 nneh님의 프로필 요약</div>
+                            <div className="text-[15px] font-bold mb-2.5 text-black">🌱 SSAFY14님의 프로필 요약</div>
                             <div className="text-[13px] leading-relaxed text-black">
-                                해당 개발자는 Spring Boot와 Spring Data JPA를 활용하여 회원의 재무 관리 및 목표 저축 서비스 개발에 참여하였습니다. RESTful API 설계 및 구현, 데이터베이스 연동 능력이 우수합니다.
+                                Django와 Django REST Framework를 활용하여 웹 서비스 백엔드를 구축한 경험을 보유하고 있습니다. AI 기반 기능 구현을 위한 APScheduler 활용 등, 데이터 처리 및 비동기 작업에 대한 이해를 바탕으로 복잡한 기능 구현을 시도한 점이 돋보입니다.
                             </div>
                         </div>
                         <div className="guide-jobs bg-white rounded-md p-4">
@@ -138,7 +138,7 @@ const AiAnalysisGuidePage = () => {
                             <div className="guide-summary flex-1 bg-white rounded-md p-4">
                                 <div className="text-[15px] font-bold mb-2.5 text-black">📫 한줄 요약</div>
                                 <div className="text-[13px] leading-relaxed text-black">
-                                    AI 기반 질문 생성 및 소셜 다이어리 플랫폼으로, 사용자 간의 상호작용을 촉진합니다.
+                                    AI 기반 소셜 다이어리 플랫폼으로, 사용자가 일상 기록을 관리하고 소셜 상호작용을 할 수 있도록 지원하는 서비스입니다.
                                 </div>
                             </div>
 
