@@ -1,9 +1,8 @@
 package ssafy.project.baekgu.ai.dto.response;
 
 import lombok.Builder;
-import ssafy.project.baekgu.job.entity.EmploymentType;
-import ssafy.project.baekgu.job.entity.JobPosting;
-import ssafy.project.baekgu.job.entity.RecommendationReason;
+import ssafy.project.baekgu.job.entity.*;
+
 import java.time.LocalDateTime;
 
 @Builder
@@ -13,6 +12,8 @@ public record RecommendJobPostingResponseDto(
         String companyImage,
         String recruitTitle,
         String jobTitle,
+        CompanyType companyType,
+        CareerType careerType,
         EmploymentType employmentType,
         LocalDateTime employmentStartDate,
         LocalDateTime employmentEndDate,
@@ -28,6 +29,8 @@ public record RecommendJobPostingResponseDto(
                 .companyImage(job.getCompanyImage())
                 .recruitTitle(job.getRecruitTitle())
                 .jobTitle(job.getJobRole()) // jobRole을 jobTitle로 매핑
+                .companyType(job.getCompanyType())
+                .careerType(job.getCareerType())
                 .employmentType(job.getEmploymentType())
                 .employmentStartDate(job.getEmploymentStartDate())
                 .employmentEndDate(job.getEmploymentEndDate())
@@ -44,6 +47,8 @@ public record RecommendJobPostingResponseDto(
                 .companyImage(job.getCompanyImage())
                 .recruitTitle(job.getRecruitTitle())
                 .jobTitle(job.getJobRole())
+                .companyType(job.getCompanyType())
+                .careerType(job.getCareerType())
                 .employmentType(job.getEmploymentType())
                 .employmentStartDate(job.getEmploymentStartDate())
                 .employmentEndDate(job.getEmploymentEndDate())
