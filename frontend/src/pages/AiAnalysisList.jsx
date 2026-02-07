@@ -126,16 +126,15 @@ const AiAnalysisList = () => {
             {/* 리포트 목록 영역 - 히어로 섹션 하단에 위치하도록 정렬 */}
             <div className="max-w-[1080px] mx-auto px-8 relative z-30 mt-0">
                 {/* Section Header */}
-                <div className="flex flex-col md:flex-row justify-between items-end mb-6 gap-4">
-                    <div className="flex items-center gap-3">
-                        <h2 className="text-[20px] font-bold text-white font-['Wix_Madefor_Text']">
-                            분석 리포트 목록 <span className="ml-1 text-[16px] font-normal opacity-70">({totalCount})</span>
-                        </h2>
-                    </div>
+                {/* Section Header */}
+                <div className="flex justify-between items-center mb-6">
+                    <h2 className="text-[20px] font-bold text-white font-['Wix_Madefor_Text']">
+                        분석 리포트 목록 <span className="ml-1 text-[16px] font-normal opacity-70">({totalCount})</span>
+                    </h2>
 
                     <button
                         onClick={() => navigate('/ai-reports/select-repo')}
-                        className="bg-white text-black font-bold font-['Wix_Madefor_Text'] px-6 py-2 rounded-2xl text-[15px] hover:bg-gray-100 transition-colors shadow-md transform hover:scale-105 duration-200"
+                        className="bg-white text-black font-bold font-['Wix_Madefor_Text'] px-4 py-1.5 rounded-2xl text-[13px] hover:bg-gray-50 transition-all shadow-[0_0_10px_rgba(255,255,255,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.5)] transform hover:scale-105 duration-300"
                     >
                         분석하러 가기
                     </button>

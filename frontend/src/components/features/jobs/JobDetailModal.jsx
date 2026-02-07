@@ -106,7 +106,7 @@ const JobDetailModal = ({ job, onClose }) => {
         if (url && url !== 'null' && url !== 'undefined') {
             window.open(url, '_blank', 'noopener,noreferrer');
         } else {
-            alert('채용 사이트 주소가 존재하지 않습니다.');
+            toast.error('채용 사이트 주소가 존재하지 않습니다.');
         }
     };
 
@@ -196,7 +196,7 @@ const JobDetailModal = ({ job, onClose }) => {
             if (error.response?.status === 400 || error.response?.status === 409) {
                 navigate('/chat', { state: { targetJobId: jobId } });
             } else {
-                alert("채팅방 입장에 실패했습니다.");
+                toast.error("채팅방 입장에 실패했습니다.");
             }
         }
     };
@@ -354,7 +354,7 @@ const JobDetailModal = ({ job, onClose }) => {
             else if (isSelected && selectedFolderIds.length === 1) {
                 setDetailJob(prev => ({ ...prev, bookmarkCount: (prev.bookmarkCount || 0) + 1 }));
             }
-            alert("북마크 상태 변경에 실패했습니다.");
+            toast.error("북마크 상태 변경에 실패했습니다.");
         }
     };
 
@@ -385,9 +385,9 @@ const JobDetailModal = ({ job, onClose }) => {
         } catch (error) {
             console.error("폴더 생성 실패:", error);
             if (error.response?.status === 409) {
-                alert("이미 존재하는 폴더 이름입니다.");
+                toast.warning("이미 존재하는 폴더 이름입니다.");
             } else {
-                alert("폴더 생성 중 오류가 발생했습니다.");
+                toast.error("폴더 생성 중 오류가 발생했습니다.");
             }
         }
     };

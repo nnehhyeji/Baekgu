@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'react-toastify';
 import InputGroup from '../../common/InputGroup';
 import Button from '../../common/Button';
 import { Link } from 'react-router-dom';
@@ -38,7 +39,7 @@ const EmailVerification = ({ onNext }) => {
         const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,6}$/;
 
         if (!email) {
-            alert("이메일을 입력해주세요.");
+            toast.warning("이메일을 입력해주세요.");
             return;
         }
         if (!emailRegex.test(email)) {
@@ -54,12 +55,14 @@ const EmailVerification = ({ onNext }) => {
 
             if (isAvailable) {
                 setEmailStatus('available');
+                toast.success("사용 가능한 이메일입니다.");
             } else {
                 setEmailStatus('duplicate');
+                toast.error("이미 존재하는 이메일입니다.");
             }
         } catch (error) {
             console.error("Email check failed:", error);
-            alert("이메일 확인 중 오류가 발생했습니다.");
+            toast.error("이메일 확인 중 오류가 발생했습니다.");
             setEmailStatus('idle');
         }
     };
@@ -69,7 +72,7 @@ const EmailVerification = ({ onNext }) => {
 
     const handleSendCode = async () => {
         if (emailStatus !== 'available') {
-            alert("이메일 중복 확인을 해주세요.");
+            toast.warning("이메일 중복 확인을 해주세요.");
             return;
         }
 
@@ -77,9 +80,9 @@ const EmailVerification = ({ onNext }) => {
             await sendEmailCode(email);
             setIsCodeSent(true);
             setTimer(300); // 타이머 초기화
-            alert(`인증코드가 ${email}로 전송되었습니다.`);
+            toast.success(`인증코드가 ${email}로 전송되었습니다.`);
         } catch (error) {
-            alert("인증코드 전송에 실패했습니다. 다시 시도해주세요.");
+            toast.error("인증코드 전송에 실패했습니다. 다시 시도해주세요.");
         }
     };
 
@@ -88,19 +91,20 @@ const EmailVerification = ({ onNext }) => {
             await sendEmailCode(email);
             setTimer(300); // 타이머 초기화
             setVerificationCode(''); // 입력창 초기화
-            alert(`인증코드가 ${email}로 재전송되었습니다.`);
+            toast.success(`인증코드가 ${email}로 재전송되었습니다.`);
         } catch (error) {
-            alert("인증코드 재전송에 실패했습니다.");
+            toast.error("인증코드 재전송에 실패했습니다.");
         }
     };
 
     const handleVerify = async () => {
         try {
             await verifyEmailCode(email, verificationCode);
+            toast.success("이메일 인증이 완료되었습니다.");
             onNext(email); // 성공 시 부모에게 이메일 전달하며 다음 단계 이동
         } catch (error) {
             const errorMessage = error.response?.data?.message || "인증번호가 올바르지 않습니다. 다시 확인해주세요.";
-            alert(errorMessage);
+            toast.error(errorMessage);
         }
     };
 

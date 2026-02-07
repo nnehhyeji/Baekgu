@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'react-toastify';
 import { Link, useNavigate } from 'react-router-dom';
 import { GitBranch, FileText, MessageCircle, Heart, Layers } from 'lucide-react';
 import InputGroup from '../components/common/InputGroup';
@@ -18,16 +19,17 @@ const FindPassword = () => {
 
     const handleSend = async () => {
         if (!email) {
-            alert('이메일을 입력해주세요.');
+            toast.warning('이메일을 입력해주세요.');
             return;
         }
 
         try {
             await sendTempPassword(email);
             setIsSent(true);
+            toast.success(`인증코드가 ${email}로 전송되었습니다.`);
         } catch (error) {
             const errorMessage = error.response?.data?.message || "가입된 이메일이 없거나 오류가 발생했습니다.";
-            alert(errorMessage);
+            toast.error(errorMessage);
         }
     };
 

@@ -169,13 +169,13 @@ const Navbar = () => {
 
             {/* Welcome Tooltip */}
             {!isLightBgPage && (
-              <div className="absolute top-8 right-0 flex flex-col items-end pointer-events-none">
-                <div className="relative mt-2 flex flex-col items-end">
+              <div className="absolute top-[28px] right-0 flex flex-col items-end pointer-events-none animate-bounce origin-top z-50">
+                <div className="relative flex flex-col items-end filter drop-shadow-sm">
                   {/* 꼬리 */}
-                  <div className="mr-4 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-b-[8px] border-b-[#DBF06D]"></div>
+                  <div className="mr-2 w-0 h-0 border-l-[3px] border-l-transparent border-r-[3px] border-r-transparent border-b-[5px] border-b-[#DBF06D]"></div>
                   {/* 박스 */}
-                  <div className="bg-[#DBF06D] rounded-[3px] px-2 py-1">
-                    <span className="font-wix text-[9px] text-black block leading-[11px]">Welcome !</span>
+                  <div className="bg-[#DBF06D] rounded-[4px] px-2 py-0.5">
+                    <span className="font-wix text-[10px] font-light text-black block leading-tight">Welcome !</span>
                   </div>
                 </div>
               </div>
