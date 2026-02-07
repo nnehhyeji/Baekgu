@@ -60,16 +60,20 @@ const ChatWindow = ({
 
     if (!activeRoom) {
         return (
-            <div className="flex-1 bg-white flex items-center justify-center text-gray-400">
-                <div className="flex flex-col items-center">
-                    <div className="relative mb-6">
-                        <img
-                            src={baekguLoading}
-                            className="w-20 h-20 relative z-10"
-                            alt="loading"
-                        />
+            <div className="flex-1 flex flex-col bg-white">
+                {/* 비어있을 때도 헤더 높이와 선을 유지하여 사이드바와 대칭 맞춤 */}
+                <div className="h-[64px] px-6 border-b border-gray-200 bg-white invisible shrink-0"></div>
+                <div className="flex-1 flex items-center justify-center text-gray-400 p-8">
+                    <div className="flex flex-col items-center">
+                        <div className="relative mb-6">
+                            <img
+                                src={baekguLoading}
+                                className="w-20 h-20 relative z-10 grayscale opacity-30"
+                                alt="loading"
+                            />
+                        </div>
+                        <p className="text-gray-300 font-medium tracking-tight">채팅방을 선택하여 대화를 시작해보세요.</p>
                     </div>
-                    <p className="text-gray-300 font-medium tracking-tight">채팅방을 선택하여 대화를 시작해보세요.</p>
                 </div>
             </div>
         );
@@ -83,7 +87,7 @@ const ChatWindow = ({
 
     return (
         <div className="flex-1 flex flex-col bg-white h-full relative">
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white z-10 shadow-sm">
+            <div className="h-[64px] px-6 border-b border-gray-200 flex justify-between items-center bg-white z-10">
                 <div className="flex flex-col">
                     <div className="flex items-center gap-2">
                         <h2 className="text-lg font-bold text-gray-800">{jobPosting.companyName}</h2>
@@ -169,19 +173,19 @@ const ChatWindow = ({
             </div>
 
             <div className="p-4 bg-white border-t border-gray-100">
-                <div className="relative flex items-end gap-2 bg-[#F3F4F6] rounded-2xl p-2 px-4 shadow-inner">
+                <div className="relative flex items-center gap-2 bg-[#F3F4F6] rounded-2xl p-1.5 px-4 shadow-inner">
                     <textarea
                         ref={textareaRef}
                         value={inputText}
                         onChange={handleInput}
                         onKeyDown={handleKeyDown}
-                        placeholder="메시지를 입력하세요..."
-                        className="w-full bg-transparent border-none outline-none resize-none py-3 text-sm max-h-[120px] overflow-y-auto light-scrollbar"
+                        placeholder="메시지를 입력하세요."
+                        className="w-full bg-transparent border-none outline-none resize-none py-2 text-sm max-h-[120px] overflow-y-auto light-scrollbar"
                         rows={1}
-                        style={{ minHeight: '44px' }}
+                        style={{ minHeight: '38px' }}
                     />
-                    <button onClick={handleSend} className={`p-2.5 rounded-full transition-all mb-1 transform active:scale-95 ${inputText.trim() ? 'bg-[#9FAA7C] text-white hover:bg-[#8F996F] shadow-md' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`} disabled={!inputText.trim()}>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 translate-x-0.5 -translate-y-0.5"><path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" /></svg>
+                    <button onClick={handleSend} className={`p-2 rounded-full transition-all transform active:scale-95 ${inputText.trim() ? 'bg-[#9FAA7C] text-white hover:bg-[#8F996F] shadow-md' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`} disabled={!inputText.trim()}>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 translate-x-0.5"><path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" /></svg>
                     </button>
                 </div>
             </div>
