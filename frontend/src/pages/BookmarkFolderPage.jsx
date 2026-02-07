@@ -4,6 +4,7 @@ import { getJobPostingsInFolder } from '../api/bookmarkApi';
 import JobCard from '../components/features/jobs/JobCard';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
 import { ArrowLeft, Bookmark } from 'lucide-react';
+import { convertCompanyType, convertCareerType } from '../utils/jobUtils';
 import jobDetailImg from '../assets/job_detail_example.png';
 
 const BookmarkFolderPage = () => {
@@ -28,14 +29,21 @@ const BookmarkFolderPage = () => {
                 const list = data.bookmarks || [];
 
                 // JobCard 형식에 맞춰 매핑
-                const mappedJobs = list.map(item => ({
-                    ...item,
-                    id: item.jobPostingId || item.id, // JobDetailModal에서 사용할 ID
-                    company: item.companyName,
-                    title: item.recruitTitle || item.jobTitle,
-                    image: item.companyImage || jobDetailImg,
-                    tags: generateTags(item)
-                }));
+                const mappedJobs = list.map(item => {
+                    const companyType = item.companyType || item.companyCategory;
+                    const careerType = item.careerType || item.experienceLevel || item.recruitType;
+
+                    return {
+                        ...item,
+                        id: item.jobPostingId || item.id,
+                        company: item.companyName,
+                        title: item.recruitTitle || item.jobTitle,
+                        image: item.companyImage || jobDetailImg,
+                        companyType: companyType,
+                        careerType: careerType,
+                        tags: generateTags({ ...item, companyType, careerType })
+                    };
+                });
 
                 setJobs(mappedJobs);
             } catch (error) {
@@ -50,22 +58,24 @@ const BookmarkFolderPage = () => {
 
     // 태그 생성 헬퍼
     const generateTags = (item) => {
-        const tags = [];
-        if (item.region) tags.push(item.region);
-        if (item.employmentType) tags.push(item.employmentType);
-        if (item.experienceLevel) tags.push(item.experienceLevel);
+        const tags = [
+            convertCompanyType(item.companyType),
+            convertCareerType(item.careerType) || convertCareerType(item.recruitType)
+        ];
 
-        // 데이터가 부족할 경우 날짜라도 표시
-        if (tags.length === 0 && item.employmentEndDate) {
-            tags.push(`~${item.employmentEndDate.split('T')[0]}`);
+        // 만약 둘 다 비어있다면 제목에서 유추하거나 employmentType 사용 시도
+        if (tags.filter(Boolean).length === 0) {
+            if (item.employmentType) tags.push(item.employmentType);
+            if (item.recruitTitle?.includes('신입')) tags.push('신입');
+            else if (item.recruitTitle?.includes('경력')) tags.push('경력');
         }
 
-        return tags;
+        return tags.filter(Boolean);
     };
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div className="min-h-screen bg-black">
+            <div className="w-full max-w-[1100px] mx-auto px-8 py-8">
                 {/* 헤더 섹션 */}
                 <div className="flex items-center gap-4 mb-8">
                     <button
@@ -75,11 +85,7 @@ const BookmarkFolderPage = () => {
                         <ArrowLeft size={24} className="text-gray-600" />
                     </button>
                     <div>
-                        <div className="flex items-center gap-2 text-blue-600 mb-1">
-                            <Bookmark size={16} />
-                            <span className="text-sm font-medium">나의 북마크</span>
-                        </div>
-                        <h1 className="text-2xl font-bold text-gray-900">{folderName}</h1>
+                        <h1 className="text-2xl font-bold text-white">{folderName}</h1>
                     </div>
                 </div>
 
@@ -89,7 +95,7 @@ const BookmarkFolderPage = () => {
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                     </div>
                 ) : jobs.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-12">
                         {jobs.map((job) => (
                             <JobCard
                                 key={job.id}
@@ -99,12 +105,14 @@ const BookmarkFolderPage = () => {
                         ))}
                     </div>
                 ) : (
-                    <div className="flex flex-col items-center justify-center h-64 text-gray-400 bg-white rounded-lg border border-gray-200">
-                        <Bookmark size={48} className="text-gray-300 mb-4" />
-                        <p className="text-lg">보관된 공고가 없습니다.</p>
+                    <div className="flex flex-col items-center justify-center h-64 text-gray-400 bg-brand-black rounded-lg border border-gray-800">
+                        <div className="flex items-center gap-2 mb-2">
+                            <Bookmark size={24} className="text-gray-500" />
+                            <p className="text-lg">보관된 공고가 없습니다.</p>
+                        </div>
                         <button
                             onClick={() => navigate('/job-postings')}
-                            className="mt-4 text-primary hover:underline"
+                            className="mt-2 text-brand-lime hover:underline"
                         >
                             채용공고 둘러보기
                         </button>

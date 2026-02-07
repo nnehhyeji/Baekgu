@@ -105,7 +105,7 @@ const ChatWindow = ({
             <div
                 ref={scrollContainerRef}
                 onScroll={handleScroll}
-                className="flex-1 overflow-y-auto px-6 pt-6 pb-2 bg-white custom-scrollbar flex flex-col gap-3"
+                className="flex-1 overflow-y-auto px-6 pt-6 pb-2 bg-white light-scrollbar flex flex-col gap-3"
             >
                 {isLoadingOld && hasMore && (
                     <div className="flex justify-center py-2">
@@ -169,7 +169,7 @@ const ChatWindow = ({
                         onChange={handleInput}
                         onKeyDown={handleKeyDown}
                         placeholder="메시지를 입력하세요..."
-                        className="w-full bg-transparent border-none outline-none resize-none py-3 text-sm max-h-[120px] overflow-y-auto custom-scrollbar"
+                        className="w-full bg-transparent border-none outline-none resize-none py-3 text-sm max-h-[120px] overflow-y-auto light-scrollbar"
                         rows={1}
                         style={{ minHeight: '44px' }}
                     />

@@ -454,7 +454,7 @@ const JobDetailModal = ({ job, onClose }) => {
                 <div
                     ref={modalContentRef}
                     onScroll={handleScroll}
-                    className="flex-1 overflow-y-auto custom-scrollbar relative"
+                    className="flex-1 overflow-y-auto light-scrollbar relative"
                 >
                     <div className="p-8 md:p-12 pb-12">
 
@@ -582,7 +582,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                         {userId ? `${userName}님을 위한 추천 정보` : 'AI 추천 정보'}
                                     </span>
                                 </div>
-                                <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                                <div className="flex-1 overflow-y-auto light-scrollbar p-6">
                                     <div className="font-sans font-normal text-[17px] leading-[26px] tracking-[0.03em] text-black space-y-4 h-full">
                                         {!userId ? (
                                             <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
@@ -629,7 +629,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                         기업정보 요약
                                     </span>
                                 </div>
-                                <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                                <div className="flex-1 overflow-y-auto light-scrollbar p-6">
                                     <div className="font-sans font-normal text-[16px] leading-[26px] tracking-[0.03em] text-gray-700 space-y-4 h-full">
                                         {detailJob.companyAnalysis || detailJob.recentTrend ? (
                                             <>
@@ -674,7 +674,7 @@ const JobDetailModal = ({ job, onClose }) => {
 
                                 <div
                                     ref={chatContainerRef} // Ref 연결
-                                    className="flex-1 overflow-y-auto custom-scrollbar p-4 flex flex-col relative z-0"
+                                    className="flex-1 overflow-y-auto light-scrollbar p-4 flex flex-col relative z-0"
                                 >
                                     {recentMessages.length > 0 ? (
                                         <div className="flex flex-col space-y-3 pt-4">
