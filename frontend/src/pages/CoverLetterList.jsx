@@ -186,20 +186,22 @@ const CoverLetterList = () => {
     return (
         <div className="min-h-screen bg-black pb-20 overflow-x-hidden">
             {/* Top Visual Area */}
-            <div className="w-full h-[300px] flex items-center">
-                <div className="max-w-[1080px] mx-auto px-8 w-full text-right">
-                    <h1 className="text-[40px] font-bold leading-[50px] mb-4 font-['Wix_Madefor_Text'] text-white">
-                        자기소개서 작성
-                    </h1>
-                    <p className="text-[30px] font-normal leading-[38px] opacity-90 font-['Wix_Madefor_Text'] text-white">
-                        준비의 모든 시간을 더 편리하게,<br />
-                        경험을 더 넓은 세상으로
-                    </p>
+            <div className="w-full h-[480px] flex items-center">
+                <div className="max-w-[1440px] mx-auto px-8 w-full text-right relative">
+                    <div className="absolute right-8 top-1/2 -translate-y-1/2">
+                        <h1 className="text-[40px] font-bold leading-[50px] mb-4 font-['Wix_Madefor_Text'] text-white">
+                            자기소개서 작성
+                        </h1>
+                        <p className="text-[30px] font-normal leading-[38px] opacity-90 font-['Wix_Madefor_Text'] text-white">
+                            준비의 모든 시간을 더 편리하게,<br />
+                            경험을 더 넓은 세상으로
+                        </p>
+                    </div>
                 </div>
             </div>
 
             {/* List Content Section */}
-            <div className="max-w-[1080px] mx-auto px-8 relative z-30">
+            <div className="max-w-[1080px] mx-auto px-8 relative z-30 mt-12">
                 {/* Section Header & Filters (Positioned at top: 795px roughly) */}
                 <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
                     <div className="flex items-center gap-3">
