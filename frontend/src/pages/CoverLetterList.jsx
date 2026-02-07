@@ -11,7 +11,7 @@ const CARD_COLORS = [
 ];
 
 // 어두운 배경색 목록 정의 (추후 색상 추가 시 활용)
-const DARK_COLORS = ['#3F3D56', '#1A4D49', '#1E1E1E', 'black'];
+const DARK_COLORS = ['#3F3D56', '#1A4D49', '#1E1E1E', '#000000'];
 
 const CoverLetterList = () => {
     const navigate = useNavigate();
@@ -193,14 +193,14 @@ const CoverLetterList = () => {
             {/* Top Visual Area */}
             {/* Top Visual Area */}
             <div className="w-full bg-black flex justify-center items-center overflow-hidden mt-8 mb-4">
-                <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.35] flex items-center justify-between px-[210px]">
+                <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.45] flex items-center justify-between px-[210px]">
                     {/* Left: IF Logo */}
-                    <div className="flex-shrink-0 z-10">
+                    <div className="flex-shrink-0 z-20 relative">
                         <img src="/IF.svg" alt="IF Logo" className="w-[225px] object-contain" />
                     </div>
 
                     {/* Center: Cloud */}
-                    <div className="absolute left-[42%] top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                    <div className="absolute left-[43%] top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center animate-fly-in">
                         <div className="relative w-[500px] h-[500px] flex items-center justify-center">
                             {/* Cloud - z-index 0 */}
                             <img src="/pinkcloud.svg" alt="Cloud" className="absolute w-[315px] object-contain z-0" />
@@ -208,7 +208,7 @@ const CoverLetterList = () => {
                     </div>
 
                     {/* Right: Text */}
-                    <div className="text-right z-10">
+                    <div className="text-right z-10 animate-fly-in-delay">
                         <h1 className="text-[40px] font-bold leading-tight mb-4 font-['Wix_Madefor_Text'] text-white">
                             자기소개서 작성
                         </h1>

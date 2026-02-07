@@ -52,19 +52,19 @@ const MyPage = () => {
     const isGithubLinked = !!(userData && userData.githubUrl);
 
     const menus = [
-        { name: "프로필", id: "profile-section", type: "scroll", style: "bg-white text-black w-[96px]" },
+        { name: "프로필", id: "profile-section", type: "scroll", style: "bg-[#E8E8E8] text-black w-[96px]" },
         {
             name: "소셜 계정 연동",
             id: "social-link",
             type: "action",
             style: isGithubLinked
                 ? "bg-[#DBF06D] text-black w-[135px] font-bold"
-                : "bg-white text-black w-[135px] font-bold"
+                : "bg-[#E8E8E8] text-black w-[135px] font-bold"
         },
-        { name: "정보 수정", id: "edit-profile", type: "link", path: "/mypage/edit", style: "bg-white text-black w-[96px]" },
-        { name: "작성 중인 자기소개서", id: "resume-section", type: "scroll", style: "bg-white text-black w-[183px]" },
-        { name: "북마크한 채용공고", id: "bookmark-section", type: "scroll", style: "bg-white text-black w-[169px]" },
-        { name: "크레딧 관리", id: "credit-manage", type: "link", path: "/mypage/credit", style: "bg-white text-black w-[120px]" },
+        { name: "정보 수정", id: "edit-profile", type: "link", path: "/mypage/edit", style: "bg-[#E8E8E8] text-black w-[96px]" },
+        { name: "작성 중인 자기소개서", id: "resume-section", type: "scroll", style: "bg-[#E8E8E8] text-black w-[183px]" },
+        { name: "북마크한 채용공고", id: "bookmark-section", type: "scroll", style: "bg-[#E8E8E8] text-black w-[169px]" },
+        { name: "크레딧 관리", id: "credit-manage", type: "link", path: "/mypage/credit", style: "bg-[#E8E8E8] text-black w-[120px]" },
     ].filter(menu => {
         if (userData?.githubUrl && menu.name === "소셜 계정 연동") {
             return false;
@@ -145,7 +145,7 @@ const MyPage = () => {
                         <button
                             key={index}
                             onClick={() => handleMenuClick(menu)}
-                            className={`${menu.style} font-bold h-[30px] rounded-[7px] flex items-center justify-center text-[17px] hover:opacity-90 transition-opacity shadow-md`}
+                            className={`${menu.style} font-bold h-[30px] rounded-[7px] flex items-center justify-center text-[16px] hover:scale-105 hover:shadow-[0_0_15px_rgba(255,255,255,0.3)] transform transition-all duration-200 shadow-md`}
                         >
                             {menu.name}
                         </button>

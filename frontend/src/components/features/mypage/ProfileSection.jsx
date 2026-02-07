@@ -170,7 +170,7 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
 
                 <button
                     onClick={() => setShowMenu(!showMenu)}
-                    className="absolute bottom-2 right-2 p-2 bg-[#D9E3CC] rounded-full text-[#5F6C4B] hover:bg-[#C5D1B8] transition-colors cursor-pointer shadow-md z-10"
+                    className="absolute bottom-3 right-3 p-2 bg-[#E8E8E8] rounded-full text-black hover:bg-[#d4d4d4] transition-colors cursor-pointer shadow-md z-10"
                     title="프로필 사진 설정"
                 >
                     <Camera size={20} />

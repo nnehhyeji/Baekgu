@@ -121,7 +121,7 @@ const CreditManagementPage = () => {
             </div>
 
             {/* Main container with MyPage margins */}
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-32 pb-12 relative z-10">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-12 relative z-10">
                 <div className="mb-12">
                     <div className="flex items-center gap-4 mb-3">
                         <button
