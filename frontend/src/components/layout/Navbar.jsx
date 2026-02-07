@@ -65,7 +65,7 @@ const Navbar = () => {
       <div className="flex items-center z-10 shrink-0">
         {/* 햄버거 아이콘 */}
         <button
-          className={`p-1 ${iconColor} focus:outline-none`}
+          className={`p-1 ${iconColor} focus:outline-none min-[900px]:hidden`}
           onClick={toggleMenu}
           aria-label="Toggle navigation"
         >
@@ -89,7 +89,7 @@ const Navbar = () => {
       </div>
 
       {/* 중앙: 데스크톱 네비게이션 */}
-      <div className="hidden md:flex items-center gap-10 ml-16">
+      <div className="hidden min-[900px]:flex items-center gap-10 ml-16">
         {[
           { to: "/", label: "홈" },
           { to: "/job-postings", label: "채용공고" },
@@ -100,7 +100,7 @@ const Navbar = () => {
         ].map((nav) => {
           const isActive = location.pathname === nav.to || (nav.secondaryPath && location.pathname.startsWith(nav.secondaryPath));
           const highlightColor = isLightBgPage ? "#9FAA7C" : "#DBF06D";
-          const baseStyle = `font-wix text-[15px] transition-all duration-200 relative py-1`;
+          const baseStyle = `font-wix text-[15px] transition-all duration-200 relative py-1 whitespace-nowrap`;
           const activeStyle = isActive
             ? "font-bold"
             : `${textColor} hover:after:content-[''] hover:after:absolute hover:after:bottom-0 hover:after:left-0 hover:after:w-full hover:after:h-[1px] hover:after:bg-current`;
@@ -132,7 +132,7 @@ const Navbar = () => {
       </div>
 
       {/* 우측: 유저 정보 */}
-      <div className="hidden md:flex items-center ml-auto relative">
+      <div className="hidden min-[900px]:flex items-center ml-auto relative">
         {user ? (
           <div className="flex items-center gap-1">
             {/* Credit Display - Minimalist Hover Expand */}

@@ -113,9 +113,9 @@ const AiAnalysisList = () => {
         <div className="w-full min-h-screen bg-black text-white font-sans overflow-x-hidden relative">
 
             {/* 상단 비주얼 영역 */}
-            <div className="w-full max-w-[1440px] mx-auto h-[450px] relative">
+            <div className="w-full max-w-[1440px] mx-auto h-[480px] relative">
                 {/* 우측 상단 텍스트 */}
-                <div className="absolute right-10 top-16 text-right z-10">
+                <div className="absolute right-10 top-20 text-right z-10">
                     <h1 className="text-[40px] font-bold leading-[50px] mb-4 font-['Wix_Madefor_Text']">
                         리포트 분석
                     </h1>
@@ -126,7 +126,7 @@ const AiAnalysisList = () => {
                 </div>
 
                 {/* 왼쪽 그래픽 영역 - if ( dog ) 화살표, Earth와 겹치지 않도록 max-w 제한 */}
-                <div className="absolute top-[72%] left-0 transform -translate-y-1/2 flex items-center justify-start gap-2 max-w-[500px] pl-[2%]">
+                <div className="absolute top-[65%] left-0 transform -translate-y-1/2 flex items-center justify-start gap-2 max-w-[500px] pl-[2%]">
 
                     {/* if */}
                     <div className="text-[130px] font-normal leading-[185px] font-['Fustat']">if</div>
@@ -148,8 +148,8 @@ const AiAnalysisList = () => {
                     style={{
                         left: '34.38%',
                         right: '58.47%',
-                        top: '32.42%',
-                        bottom: '60.8%'
+                        top: '38%',
+                        bottom: '55.22%'
                     }}
                 >
                     <svg className="w-full h-full object-contain" viewBox="-5 -5 130 65" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -158,7 +158,7 @@ const AiAnalysisList = () => {
                 </div>
 
                 {/* Earth & Get Started - 페이지 정중앙 */}
-                <div className="absolute top-[72%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] flex items-center justify-center group cursor-pointer" onClick={() => navigate('/ai-reports/select-repo')}>
+                <div className="absolute top-[65%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] flex items-center justify-center group cursor-pointer" onClick={() => navigate('/ai-reports/select-repo')}>
                     <img src="/지구.svg" alt="World" className="w-full h-full object-contain transition-transform duration-300 ease-out group-hover:rotate-12" />
 
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -169,8 +169,8 @@ const AiAnalysisList = () => {
                 </div>
             </div>
 
-            {/* 리포트 목록 영역 - 스크롤 없이 일부 노출되도록 여백 축소 */}
-            <div className="w-full max-w-[1100px] mx-auto px-8 pb-20 -mt-8">
+            {/* 리포트 목록 영역 - 히어로 섹션 하단에 위치하도록 정렬 */}
+            <div className="w-full max-w-[1100px] mx-auto px-8 pb-20 mt-12">
                 <h2 className="text-[20px] font-normal font-['Wix_Madefor_Text'] mb-6">분석 리포트 목록</h2>
 
                 {loading ? (
