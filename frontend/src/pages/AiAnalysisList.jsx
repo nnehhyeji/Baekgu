@@ -5,6 +5,7 @@ import { getAiAnalysisList, deleteAiAnalysis, updateAiAnalysisName } from '../ap
 import { toast } from 'react-toastify';
 import AnalysisListItem from '../components/features/ai-analysis/AnalysisListItem';
 import EditReportModal from '../components/features/ai-analysis/EditReportModal';
+import PageHero from '../components/common/PageHero';
 
 const CARD_COLORS = [
     '#FFF9C4', // 연한 노랑
@@ -116,33 +117,11 @@ const AiAnalysisList = () => {
         <div className="w-full min-h-screen bg-black text-white font-sans overflow-x-hidden relative pb-20">
 
             {/* 상단 비주얼 영역 */}
-            <div className="w-full bg-black flex justify-center items-center overflow-hidden mt-8 mb-4">
-                <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.45] flex items-center justify-between px-[210px]">
-                    {/* Left: IF Logo */}
-                    <div className="flex-shrink-0 z-20 relative">
-                        <img src="/IF.svg" alt="IF Logo" className="w-[225px] object-contain" />
-                    </div>
-
-                    {/* Center: Blue Cloud */}
-                    <div className="absolute left-[43%] top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center animate-fly-in">
-                        <div className="relative w-[500px] h-[500px] flex items-center justify-center">
-                            {/* Cloud - z-index 0 */}
-                            <img src="/bluecloud.svg" alt="Cloud" className="absolute w-[315px] object-contain z-0" />
-                        </div>
-                    </div>
-
-                    {/* Right: Text */}
-                    <div className="text-right z-10 animate-fly-in-delay">
-                        <h1 className="text-[40px] font-bold leading-tight mb-4 font-['Wix_Madefor_Text'] text-white">
-                            리포트 분석
-                        </h1>
-                        <p className="text-[24px] font-bold leading-normal font-['Wix_Madefor_Text'] text-white opacity-90">
-                            준비의 모든 시간을 더 편리하고 자유롭게,<br />
-                            그리고 그 모든 경험을 더 넓은 세상으로
-                        </p>
-                    </div>
-                </div>
-            </div>
+            <PageHero
+                title="리포트 분석"
+                description={`준비의 모든 시간을 더 편리하고 자유롭게,\n그리고 그 모든 경험을 더 넓은 세상으로`}
+                cloudImage="/bluecloud.svg"
+            />
 
             {/* 리포트 목록 영역 - 히어로 섹션 하단에 위치하도록 정렬 */}
             <div className="max-w-[1080px] mx-auto px-8 relative z-30 mt-0">

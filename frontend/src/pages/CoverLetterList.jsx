@@ -5,6 +5,7 @@ import Pagination from '../components/common/Pagination';
 import CoverLetterListItem from '../components/features/coverLetters/CoverLetterListItem';
 import { getCoverLetters, updateCoverLetterName, deleteCoverLetter, updateCoverLetterStatus } from '../api/coverLetterApi';
 import { toast } from 'react-toastify';
+import PageHero from '../components/common/PageHero';
 
 const CARD_COLORS = [
     '#FFF8F3', // 아이보리색
@@ -192,33 +193,12 @@ const CoverLetterList = () => {
         <div className="min-h-screen bg-black pb-20 overflow-x-hidden">
             {/* Top Visual Area */}
             {/* Top Visual Area */}
-            <div className="w-full bg-black flex justify-center items-center overflow-hidden mt-8 mb-4">
-                <div className="relative w-[1440px] h-[430px] shrink-0 origin-top transform md:scale-[0.8] sm:scale-[0.5] scale-[0.45] flex items-center justify-between px-[210px]">
-                    {/* Left: IF Logo */}
-                    <div className="flex-shrink-0 z-20 relative">
-                        <img src="/IF.svg" alt="IF Logo" className="w-[225px] object-contain" />
-                    </div>
-
-                    {/* Center: Cloud */}
-                    <div className="absolute left-[43%] top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center animate-fly-in">
-                        <div className="relative w-[500px] h-[500px] flex items-center justify-center">
-                            {/* Cloud - z-index 0 */}
-                            <img src="/pinkcloud.svg" alt="Cloud" className="absolute w-[315px] object-contain z-0" />
-                        </div>
-                    </div>
-
-                    {/* Right: Text */}
-                    <div className="text-right z-10 animate-fly-in-delay">
-                        <h1 className="text-[40px] font-bold leading-tight mb-4 font-['Wix_Madefor_Text'] text-white">
-                            자기소개서 작성
-                        </h1>
-                        <p className="text-[24px] font-bold leading-normal font-['Wix_Madefor_Text'] text-white opacity-90">
-                            준비의 모든 시간을 더 편리하고 자유롭게,<br />
-                            그리고 그 모든 경험을 더 넓은 세상으로
-                        </p>
-                    </div>
-                </div>
-            </div>
+            {/* Top Visual Area */}
+            <PageHero
+                title="자기소개서 작성"
+                description={`준비의 모든 시간을 더 편리하고 자유롭게,\n그리고 그 모든 경험을 더 넓은 세상으로`}
+                cloudImage="/pinkcloud.svg"
+            />
 
             {/* List Content Section */}
             <div className="max-w-[1080px] mx-auto px-8 relative z-30 mt-0">
