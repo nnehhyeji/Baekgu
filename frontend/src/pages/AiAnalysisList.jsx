@@ -123,21 +123,74 @@ const AiAnalysisList = () => {
                 cloudImage="/bluecloud.svg"
             />
 
+            <style>{`
+                @keyframes glow {
+                    0% { box-shadow: 0 0 10px rgba(255, 255, 255, 0.3); border-color: rgba(255, 255, 255, 0.1); }
+                    50% { box-shadow: 0 0 25px rgba(255, 255, 255, 0.5), 0 0 12px rgba(219, 240, 109, 0.4); border-color: rgba(219, 240, 109, 0.5); }
+                    100% { box-shadow: 0 0 10px rgba(255, 255, 255, 0.3); border-color: rgba(255, 255, 255, 0.1); }
+                }
+            `}</style>
+
+            {/* 분석하러 가기 버튼 (Home 스타일 + Glow Effect) */}
+            <div className="flex justify-center -mt-8 mb-14 relative z-40 animate-fly-in-delay">
+                <div
+                    onClick={() => navigate('/ai-reports/select-repo')}
+                    style={{
+                        width: '180px',
+                        height: '50px',
+                        background: '#FFFFFF',
+                        borderRadius: '50px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        animation: 'glow 4s infinite ease-in-out',
+                        border: '1px solid transparent',
+                        transition: 'transform 0.3s ease-out, box-shadow 0.3s ease-out, border-color 0.3s ease-out'
+                    }}
+                    onMouseEnter={(e) => {
+                        e.currentTarget.style.transform = 'scale(1.05)';
+                        e.currentTarget.style.animation = 'none';
+                        e.currentTarget.style.boxShadow = '0 0 30px rgba(219, 240, 109, 0.5), 0 0 15px rgba(255, 255, 255, 0.6)';
+                        e.currentTarget.style.borderColor = '#DBF06D';
+                    }}
+                    onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = 'scale(1)';
+                        e.currentTarget.style.animation = 'glow 4s infinite ease-in-out';
+                        e.currentTarget.style.borderColor = 'transparent';
+                    }}
+                >
+                    <div style={{
+                        width: '100%',
+                        height: '100%',
+                        background: '#FFFFFF',
+                        borderRadius: '50px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                    }}>
+                        <span style={{
+                            fontFamily: "'Wix Madefor Text', 'Noto Sans', sans-serif",
+                            fontStyle: 'normal',
+                            fontWeight: 700,
+                            fontSize: '18px',
+                            lineHeight: '1.2',
+                            color: '#000000',
+                            letterSpacing: '0.05em'
+                        }}>
+                            분석하러 가기
+                        </span>
+                    </div>
+                </div>
+            </div>
+
             {/* 리포트 목록 영역 - 히어로 섹션 하단에 위치하도록 정렬 */}
             <div className="max-w-[1080px] mx-auto px-8 relative z-30 mt-0">
-                {/* Section Header */}
                 {/* Section Header */}
                 <div className="flex justify-between items-center mb-6">
                     <h2 className="text-[20px] font-bold text-white font-['Wix_Madefor_Text']">
                         분석 리포트 목록 <span className="ml-1 text-[16px] font-normal opacity-70">({totalCount})</span>
                     </h2>
-
-                    <button
-                        onClick={() => navigate('/ai-reports/select-repo')}
-                        className="bg-white text-black font-bold font-['Wix_Madefor_Text'] px-4 py-1.5 rounded-2xl text-[13px] hover:bg-gray-50 transition-all shadow-[0_0_10px_rgba(255,255,255,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.5)] transform hover:scale-105 duration-300"
-                    >
-                        분석하러 가기
-                    </button>
                 </div>
 
                 {loading ? (
