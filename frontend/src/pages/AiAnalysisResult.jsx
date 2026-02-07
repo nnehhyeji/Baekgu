@@ -197,29 +197,35 @@ const AiAnalysisResult = () => {
         return `https://img.shields.io/badge/${encodeURIComponent(tech)}-${config.color}?style=flat-square&logo=${config.logo}&logoColor=white`;
     };
 
-    const formatCollaborationStyle = (styleObj) => {
-        if (!styleObj) return '협업 스타일 분석 정보가 없습니다.';
-        if (typeof styleObj === 'string') return styleObj;
+    // Helper to parse collaboration style data
+    const getCollaborationData = (style) => {
+        if (!style) return null;
 
-        const formatValue = (key, value) => {
-            if (value === null || value === undefined) return '';
-            if (typeof value === 'object') {
-                return Object.entries(value)
-                    .map(([subKey, subValue]) => formatValue(subKey, subValue))
-                    .join('\n');
+        let data = {};
+        if (typeof style === 'object') {
+            data = style;
+        } else {
+            try {
+                data = JSON.parse(style);
+            } catch (e) {
+                // Regex handles the "pseudo-JSON" string format if necessary
+                const typeMatch = style.match(/collaboration_type:\s*([^\[\n,]+)/);
+                const readabilityMatch = style.match(/readability:\s*([^,\n]+)/);
+                const conventionMatch = style.match(/convention_usage:\s*([^,\n]+)/);
+
+                return {
+                    type: typeMatch?.[1]?.trim() || '정보 없음',
+                    readability: readabilityMatch?.[1]?.trim() || '정보 없음',
+                    convention: conventionMatch?.[1]?.trim() || '정보 없음'
+                };
             }
-            return `${key}: ${value}`;
-        };
+        }
 
-        return Object.entries(styleObj)
-            .map(([key, value]) => {
-                if (key === 'commit_message_quality' && typeof value === 'object') {
-                    return `[${key}]\n${formatValue('', value).trim()}`;
-                }
-                return formatValue(key, value);
-            })
-            .filter(str => str.trim().length > 0)
-            .join('\n\n');
+        return {
+            type: data.collaboration_type || data.collaborationType || '정보 없음',
+            readability: data.readability || data.commit_message_quality?.readability || '정보 없음',
+            convention: data.convention_usage || data.commit_message_quality?.convention_usage || data.convention || '정보 없음'
+        };
     };
 
     if (loading && !report && !analysisStatus) {
@@ -321,14 +327,17 @@ const AiAnalysisResult = () => {
 
                 <div className="flex gap-5 flex-1 overflow-hidden mb-8">
                     {/* Left Sidebar */}
-                    <div className="w-[280px] shrink-0 flex flex-col gap-4">
-                        <div className="bg-[#FFF6B1] rounded-md p-4 text-black">
-                            <div className="text-[15px] font-bold mb-2.5 text-black">🌱 {user?.nickname || '사용자'}님의 프로필 요약</div>
-                            <div className="text-[13px] leading-relaxed">
+                    <div className="w-[280px] shrink-0 flex flex-col gap-4 h-full overflow-hidden">
+                        {/* 프로필 요약 - 상단에서 시작하여 남는 공간 모두 차지 */}
+                        <div className="bg-[#FFF6B1] rounded-md p-4 text-black flex-1 min-h-0 flex flex-col">
+                            <div className="text-[15px] font-bold mb-2.5 text-black shrink-0">🌱 {user?.nickname || '사용자'}님의 프로필 요약</div>
+                            <div className="flex-1 overflow-y-auto yellow-card-scrollbar pr-1 text-[13px] leading-relaxed">
                                 {report?.reason}
                             </div>
                         </div>
-                        <div className="bg-white rounded-md p-4 text-black">
+
+                        {/* 채용 공고 추천 - 항상 하단 위치 */}
+                        <div className="bg-white rounded-md p-4 text-black shrink-0">
                             <div className="flex items-center justify-between mb-2.5">
                                 <div className="text-[15px] font-bold text-black">🚀 채용 공고 추천</div>
                                 <button
@@ -428,9 +437,24 @@ const AiAnalysisResult = () => {
                                 </div>
 
                                 <div className="bg-white rounded-md p-4 text-black">
-                                    <div className="text-[15px] font-bold mb-2.5">👨🏻‍💻 협업 스타일</div>
-                                    <div className="text-[13px] leading-relaxed">
-                                        {formatCollaborationStyle(repoDetail?.collaboration_style)}
+                                    <div className="text-[15px] font-bold mb-2.5">
+                                        👨🏻‍💻 협업 스타일 : {getCollaborationData(repoDetail?.collaboration_style)?.type}
+                                    </div>
+                                    <div className="text-[13px] leading-relaxed space-y-1.5 text-gray-700">
+                                        {repoDetail?.collaboration_style ? (
+                                            <>
+                                                <div className="flex gap-1.5">
+                                                    <span className="shrink-0 font-bold">• 가독성:</span>
+                                                    <span className="flex-1">{getCollaborationData(repoDetail.collaboration_style).readability}</span>
+                                                </div>
+                                                <div className="flex gap-1.5">
+                                                    <span className="shrink-0 font-bold">• 컨벤션 준수 여부:</span>
+                                                    <span className="flex-1">{getCollaborationData(repoDetail.collaboration_style).convention}</span>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <div className="text-gray-400">데이터가 없습니다.</div>
+                                        )}
                                     </div>
                                 </div>
 

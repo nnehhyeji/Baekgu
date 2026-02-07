@@ -21,6 +21,10 @@
     /* Utilities */
     --color-primary-hover: #8F996F;
     --color-point-hover: #7a2b2b;
+
+    /* Custom Brand Colors */
+    --color-brand-lime: #DBF06D;
+    --color-brand-black: #1E1E1E;
 }
 
 /* Global Scrollbar */
@@ -97,6 +101,24 @@
 
 .premium-scrollbar::-webkit-scrollbar-thumb:hover {
     background: #444;
+}
+
+/* Yellow Card Scrollbar */
+.yellow-card-scrollbar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.yellow-card-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.yellow-card-scrollbar::-webkit-scrollbar-thumb {
+    background: #EBE29D;
+    border-radius: 10px;
+}
+
+.yellow-card-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #D8D08D;
 }
 
 /* Scrollbar Hide */
