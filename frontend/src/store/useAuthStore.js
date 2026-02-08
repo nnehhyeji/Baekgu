@@ -67,6 +67,23 @@ const useAuthStore = create((set) => ({
         } else {
             set({ isInitialized: true });
         }
+    },
+
+    // 유저 정보 동기화 (크레딧 등 최신 정보)
+    syncUser: async () => {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+
+        try {
+            const { getMyPage } = await import('../api/userApi');
+            const latestInfo = await getMyPage();
+
+            localStorage.setItem('user', JSON.stringify(latestInfo));
+            set({ user: latestInfo });
+            return latestInfo;
+        } catch (error) {
+            console.error('Failed to sync user info:', error);
+        }
     }
 }));
 

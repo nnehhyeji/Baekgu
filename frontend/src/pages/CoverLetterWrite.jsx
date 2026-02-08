@@ -23,7 +23,7 @@ const CoverLetterWrite = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { job, coverLetterId } = location.state || {};
-    const { user } = useAuthStore();
+    const { user, syncUser } = useAuthStore();
 
     // State
     const [activeTab, setActiveTab] = useState(null); // questionId
@@ -404,6 +404,7 @@ const CoverLetterWrite = () => {
                 }
 
                 toast.success('AI 초안 생성이 완료되었습니다.');
+                syncUser();
             }
         } catch (error) {
             console.error("Analysis failed:", error);
@@ -520,6 +521,7 @@ const CoverLetterWrite = () => {
                 }
 
                 toast.success('자소서 수정이 완료되었습니다.');
+                syncUser();
                 setBaekguQuery(''); // 질문창 초기화
             }
 

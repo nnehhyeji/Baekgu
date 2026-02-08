@@ -9,7 +9,7 @@ import useAuthStore from '../store/useAuthStore';
 const AiAnalysisSetting = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { user, token } = useAuthStore();
+    const { user, token, syncUser } = useAuthStore();
 
     // 이전 페이지에서 전달된 선택된 레포지토리 목록
     const passedRepos = location.state?.selectedRepos || [];
@@ -194,6 +194,7 @@ const AiAnalysisSetting = () => {
             await requestAiAnalysis(formData);
 
             toast.success("분석 요청이 완료되었습니다.");
+            syncUser();
             navigate('/ai-reports');
 
         } catch (error) {
