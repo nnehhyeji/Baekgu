@@ -226,8 +226,12 @@ const RepositorySelection = () => {
                                         </div>
                                     ))
                                 ) : (
-                                    <div className="text-center text-gray-400">
-                                        분석할 레포지토리를<br />선택해주세요.
+                                    <div className="text-center">
+                                        분석할 <span className="font-bold">프로젝트</span> 레포지토리를<br />선택해주세요.
+                                        <p className="mt-4 text-[9px] text-gray-500">
+                                            * 소스 코드가 없는 빈 저장소나 단순 문서 저장소는 <br />
+                                            분석 리포트 생성이 어려울 수 있습니다.
+                                        </p>
                                     </div>
                                 )}
                             </div>

@@ -73,16 +73,16 @@
 }
 
 .light-scrollbar::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: #F5F5F5;
 }
 
 .light-scrollbar::-webkit-scrollbar-thumb {
-    background: #ccc;
+    background: #E0E0E0;
     border-radius: 10px;
 }
 
 .light-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #bbb;
+    background: #D0D0D0;
 }
 
 /* Premium Scrollbar */

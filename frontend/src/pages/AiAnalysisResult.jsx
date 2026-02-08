@@ -63,8 +63,17 @@ const AiAnalysisResult = () => {
         return () => {
             isMounted = false;
             if (pollingInterval.current) clearInterval(pollingInterval.current);
+            document.body.classList.remove('light-navbar');
         };
     }, [id]);
+
+    useEffect(() => {
+        if (analysisStatus === 'PENDING' || analysisStatus === 'PROCESSING' || analysisStatus === 'FAILED') {
+            document.body.classList.add('light-navbar');
+        } else if (analysisStatus === 'COMPLETED') {
+            document.body.classList.remove('light-navbar');
+        }
+    }, [analysisStatus]);
 
     const fetchReportData = async () => {
         setLoading(true);
@@ -182,11 +191,11 @@ const AiAnalysisResult = () => {
 
     if (analysisStatus === 'PENDING' || analysisStatus === 'PROCESSING') {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-black gap-6">
+            <div className="min-h-screen flex flex-col items-center justify-center bg-[#F5F5F5] gap-6">
                 <AiAnalysisLoading />
                 <div className="text-center">
-                    <p className="text-xl font-bold mb-2 text-white">AI가 맞춤 리포트를 분석 중입니다.</p>
-                    <p className="text-gray-400">잠시만 기다려주세요... ({progress}%)</p>
+                    <p className="text-xl font-bold mb-2 text-gray-800">AI가 맞춤 리포트를 분석 중입니다.</p>
+                    <p className="text-gray-500">잠시만 기다려주세요... ({progress}%)</p>
                 </div>
             </div>
         );
@@ -194,13 +203,24 @@ const AiAnalysisResult = () => {
 
     if (analysisStatus === 'FAILED') {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-black gap-4 text-white">
+            <div className="min-h-screen flex flex-col items-center justify-center bg-[#F5F5F5] gap-4 text-gray-800">
                 <div className="text-red-500 text-6xl">⚠️</div>
                 <h2 className="text-2xl font-bold">분석에 실패했습니다.</h2>
-                <p className="text-gray-400">일시적인 오류일 수 있습니다. 잠시 후 다시 시도해주세요.</p>
-                <div className="flex gap-4 mt-4">
-                    <Button onClick={() => window.location.reload()}>다시 시도</Button>
-                    <Button variant="secondary" onClick={() => navigate('/ai-reports')}>목록으로</Button>
+                <p className="text-gray-500">일시적인 오류일 수 있습니다. 잠시 후 다시 시도해주세요.</p>
+                <div className="flex gap-4 mt-6">
+                    <Button
+                        onClick={() => window.location.reload()}
+                        className="!min-w-[140px] !w-auto px-6 shadow-md whitespace-nowrap"
+                    >
+                        다시 시도
+                    </Button>
+                    <Button
+                        variant="outline"
+                        onClick={() => navigate('/ai-reports')}
+                        className="!min-w-[140px] !w-auto px-6 shadow-md bg-white border-gray-200 whitespace-nowrap"
+                    >
+                        목록으로
+                    </Button>
                 </div>
             </div>
         );
@@ -208,9 +228,14 @@ const AiAnalysisResult = () => {
 
     if (!report && !loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-black flex-col gap-4 text-white">
+            <div className="min-h-screen flex items-center justify-center bg-[#F5F5F5] flex-col gap-4 text-gray-800">
                 <p>리포트를 불러올 수 없습니다.</p>
-                <Button onClick={() => navigate('/ai-reports')}>목록으로</Button>
+                <Button
+                    onClick={() => navigate('/ai-reports')}
+                    className="!min-w-[140px] !w-auto px-6 shadow-md"
+                >
+                    목록으로
+                </Button>
             </div>
         );
     }
