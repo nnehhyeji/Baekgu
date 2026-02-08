@@ -7,11 +7,11 @@ const JobCard = ({ job, onClick }) => {
       className="flex flex-col h-full group cursor-pointer bg-[#1A1A1A] rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border-[1.5px] border-transparent hover:border-white"
     >
       {/* 이미지 / 썸네일 영역 */}
-      <div className="relative w-full aspect-[4/3] bg-gray-800 overflow-hidden">
+      <div className="relative w-full aspect-[4/3] bg-white overflow-hidden">
         <img
           src={job.image}
           alt={`${job.company} thumbnail`}
-          className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          className="w-full h-full object-contain object-center transition-transform duration-500 group-hover:scale-105"
           onError={(e) => {
             e.target.onerror = null;
             e.target.src = 'https://placehold.co/400x300/333/999?text=No+Image';
