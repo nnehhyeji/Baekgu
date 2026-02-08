@@ -71,10 +71,11 @@ const useAuthStore = create((set) => ({
 
     // 유저 정보 동기화 (크레딧 등 최신 정보)
     syncUser: async () => {
-        const token = localStorage.getItem('token');
+        const { token } = get();
         if (!token) return;
 
         try {
+            // api -> axios -> useAuthStore 순환 참조를 방지하기 위해 동적 임포트 사용
             const { getMyPage } = await import('../api/userApi');
             const latestInfo = await getMyPage();
 
