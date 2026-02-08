@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { Dog, ChevronLeft } from 'lucide-react';
 import useAuthStore from '../store/useAuthStore';
 import JobCard from '../components/features/jobs/JobCard';
 import Button from '../components/common/Button';
@@ -217,21 +218,38 @@ const AiAnalysisResult = () => {
     return (
         <div className="h-screen bg-black text-white flex flex-col overflow-hidden">
             <div className="max-w-[1000px] w-full mx-auto px-5 pt-8 flex-1 flex flex-col overflow-hidden">
-                <div className="flex items-center justify-between mb-6">
-                    <h1 className="text-2xl font-bold">{report?.name}</h1>
+                <div className="flex items-center gap-3 mb-6">
+                    {/* 뒤로 가기 버튼 */}
                     <button
                         onClick={() => navigate('/ai-reports')}
-                        className="px-4 py-2 bg-white text-black rounded-md hover:bg-gray-200 transition-colors font-bold"
+                        /* flex와 items-center를 넣어 아이콘이 버튼 정중앙에 오도록 강제 */
+                        className="flex items-center justify-center p-1 -ml-2 hover:bg-white/10 rounded-full transition-colors group"
+                        aria-label="목록으로 돌아가기"
                     >
-                        목록으로 돌아가기
+                        <ChevronLeft
+                            size={32}
+                            /* 아이콘이 미묘하게 위로 떠 보인다면 아래의 translate-y로 조정하세요 */
+                            className="text-white group-hover:text-gray-300 transition-colors transform translate-y-[0.5px]"
+                        />
                     </button>
+
+                    {/* 타이틀 */}
+                    <h1 className="text-2xl font-bold leading-none mt-[3px]">AI 분석 종합 리포트</h1>
                 </div>
 
-                <div className="flex gap-5 mb-5 overflow-x-auto pb-2 scrollbar-hide">
+                <div className="flex gap-5 mb-5 overflow-x-auto pb-2 scrollbar-hide items-center">
+                    {/* 1. 리포트 이름 박스 */}
                     <div className="w-[280px] shrink-0 bg-white text-black px-5 py-3 rounded-md text-base font-bold flex items-center justify-center">
                         {report?.name}
                     </div>
-                    <div className="flex gap-2.5">
+
+                    {/* 2. 프로젝트 상세 분석 박스 */}
+                    <div className="bg-[#DBF06D] text-black px-6 py-3 rounded-md text-base font-bold w-[475px] flex items-center justify-center shrink-0">
+                        <span className="truncate">{repoDetail?.name || '프로젝트 상세 분석'}</span>
+                    </div>
+
+                    {/* 3. 숫자 버튼 (1, 2, 3) */}
+                    <div className="flex gap-2.5 ml-auto">
                         {[0, 1, 2].map((idx) => {
                             const r = report?.repos[idx];
                             if (r) {
@@ -242,7 +260,7 @@ const AiAnalysisResult = () => {
                                             }`}
                                         onClick={() => setSelectedRepoId(String(r.id))}
                                     >
-                                        {String.fromCharCode(65 + idx)}
+                                        {idx + 1}
                                     </div>
                                 );
                             } else {
@@ -251,21 +269,13 @@ const AiAnalysisResult = () => {
                                         key={`placeholder-${idx}`}
                                         className="repo-btn w-12 h-12 bg-white/20 text-white/40 rounded-md flex items-center justify-center text-lg font-bold cursor-not-allowed"
                                     >
-                                        {String.fromCharCode(65 + idx)}
+                                        {idx + 1}
                                     </div>
                                 );
                             }
                         })}
                     </div>
-                    <div className="bg-[#DBF06D] text-black px-6 py-3 rounded-md text-base font-bold w-[400px] flex items-center justify-center shrink-0">
-                        <span className="truncate">{repoDetail?.name || '프로젝트 상세 분석'}</span>
-                    </div>
-                    <div
-                        className="w-12 h-12 bg-white text-black rounded-md flex items-center justify-center text-xl font-bold cursor-pointer hover:bg-gray-200 transition-colors shrink-0"
-                        onClick={() => navigate('/ai-reports/guide')}
-                    >
-                        ?
-                    </div>
+
                 </div>
 
 
@@ -293,6 +303,50 @@ const AiAnalysisResult = () => {
                     onClose={() => setSelectedJob(null)}
                 />
             )}
+
+            {/* 1. 애니메이션 및 말풍선 스타일 */}
+            <style>
+                {`
+                @keyframes float {
+                    0% { transform: translateY(0px) translateX(25%); }
+                    50% { transform: translateY(-15px) translateX(25%); }
+                    100% { transform: translateY(0px) translateX(25%); }
+                }
+                .animate-float {
+                    animation: float 3s ease-in-out infinite;
+                }
+                `}
+            </style>
+
+            {/* Floating Guide Button Wrapper */}
+            <div className="fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-[1000px] pointer-events-none z-50">
+                <div className="flex justify-end items-end relative h-0">
+                    <div
+                        className="group pointer-events-auto cursor-pointer absolute right-0 animate-float"
+                        onClick={() => navigate('/ai-reports/guide')}
+                    >
+                        {/* 말풍선 */}
+                        <div className="absolute bottom-full mb-6 right-0 w-max opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                            <div className="bg-gray-100 text-black px-5 py-3 rounded-2xl shadow-2xl border border-gray-100 relative">
+                                <p className="text-sm font-bold whitespace-pre-line leading-relaxed text-center">
+                                    AI 분석 종합이 어렵다구요?<br />
+                                    <span className="text-[#5865F2]">저를 클릭해서</span> 가이드를 확인해보세요!
+                                </p>
+                                <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-gray-100 border-r border-b border-gray-100 rotate-45"></div>
+                            </div>
+                        </div>
+
+                        {/* 🐕 기존 Dog 컴포넌트 사용 */}
+                        <div className="transition-transform duration-300 group-hover:scale-110 active:scale-95 bg-white p-3 rounded-full shadow-lg border border-gray-100">
+                            <Dog
+                                size={40}
+                                className="text-gray-800"
+                                strokeWidth={1.5}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 };

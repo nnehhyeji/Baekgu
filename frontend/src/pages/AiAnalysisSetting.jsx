@@ -26,8 +26,7 @@ const AiAnalysisSetting = () => {
             [repo.id]: {
                 position: '',
                 framework: '',
-                description: '',
-                isFixed: false
+                description: ''
             }
         }), {})
     );
@@ -38,7 +37,6 @@ const AiAnalysisSetting = () => {
     const [attachedFile, setAttachedFile] = useState(null);
     const fileInputRef = useRef(null);
 
-    // 2. 파일 선택 핸들러 복구
     // 2. 파일 선택 핸들러 복구
     const handleFileChange = (e) => {
         const file = e.target.files[0];
@@ -108,15 +106,6 @@ const AiAnalysisSetting = () => {
         });
     };
 
-    const handleToggleFixed = (repoId) => {
-        setConfigs(prev => ({
-            ...prev,
-            [repoId]: {
-                ...prev[repoId],
-                isFixed: !prev[repoId].isFixed
-            }
-        }));
-    };
 
 
 
@@ -231,6 +220,13 @@ const AiAnalysisSetting = () => {
         if (!repo) {
             return (
                 <div key={`empty-${index}`} className="w-full flex flex-col gap-4 opacity-50 grayscale pointer-events-none select-none">
+                    {/* 0. 레포지토리 번호 라벨 */}
+                    <div className="text-[12px] font-bold text-gray-400 mb-[-12px] flex items-center gap-1">
+                        <span className="uppercase tracking-wider">
+                            Repository {index + 1}
+                        </span>
+                    </div>
+
                     {/* 1. 빈 정보 카드 */}
                     <div className="border border-gray-200 p-5 bg-gray-50 h-[140px] flex flex-col justify-center items-center rounded-none">
                         <div className="text-gray-300 mb-2">
@@ -266,8 +262,15 @@ const AiAnalysisSetting = () => {
 
         return (
             <div key={repo.id} className="w-full flex flex-col gap-4">
+                {/* 0. 레포지토리 번호 라벨 */}
+                <div className="text-[12px] font-bold text-gray-500 mb-[-12px] flex items-center gap-1 z-10">
+                    <span className="uppercase tracking-wider">
+                        Repository {index + 1}
+                    </span>
+                </div>
+
                 {/* 1. 레포 정보 카드 (모서리 각지게: rounded-none) */}
-                <div className="border border-sky-400 p-5 bg-white shadow-sm h-[140px] flex flex-col justify-between relative rounded-none">
+                <div className="border border-gray-300 p-5 bg-white shadow-sm h-[140px] flex flex-col justify-between relative rounded-none">
                     <div className="flex items-start gap-3">
                         <div className="mt-1 text-gray-400 shrink-0">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
@@ -346,44 +349,18 @@ const AiAnalysisSetting = () => {
                 </div>
 
                 {/* 4. Text Input (모서리 각지게) */}
-                {config.isFixed ? (
-                    <div className="border border-gray-300 p-3 h-[180px] relative bg-white rounded-none">
-                        <p className="w-full h-full text-sm text-gray-700 custom-scrollbar overflow-y-auto pr-2 whitespace-pre-wrap">
-                            {config.description}
-                        </p>
-                        <button
-                            onClick={() => handleToggleFixed(repo.id)}
-                            className="absolute bottom-3 right-3 text-gray-400 hover:text-gray-700 transition-colors p-1"
-                            title="수정하기"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
-                            </svg>
-                        </button>
+                <div className="border border-gray-300 p-3 h-[180px] relative bg-white rounded-none">
+                    <textarea
+                        className="w-full h-full resize-none outline-none text-sm text-gray-700 custom-scrollbar pr-3 bg-transparent "
+                        placeholder={`[필수]\n이 프로젝트에서 담당한 역할이나 구현한 주요 기능에 대해 설명해주세요.`}
+                        maxLength={200}
+                        value={config.description || ''}
+                        onChange={(e) => handleConfigChange(repo.id, 'description', e.target.value)}
+                    />
+                    <div className="absolute bottom-3 right-3 text-xs text-gray-400">
+                        {config.description?.length || 0} / 200
                     </div>
-                ) : (
-                    <div className="border border-gray-300 p-3 h-[180px] relative bg-white rounded-none">
-                        <textarea
-                            className="w-full h-full resize-none outline-none text-sm text-gray-700 custom-scrollbar pr-8 bg-transparent"
-                            placeholder="이 프로젝트에서 담당한 역할이나 구현한 주요 기능에 대해 설명해주세요. (최대 200자)"
-                            maxLength={200}
-                            value={config.description || ''}
-                            onChange={(e) => handleConfigChange(repo.id, 'description', e.target.value)}
-                        />
-                        <button
-                            onClick={() => handleToggleFixed(repo.id)}
-                            className="absolute bottom-3 right-3 text-gray-400 hover:text-blue-500 transition-colors p-1"
-                            title="저장하기"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-                            </svg>
-                        </button>
-                        <div className="absolute bottom-3 left-3 text-xs text-gray-400">
-                            {config.description?.length || 0} / 200
-                        </div>
-                    </div>
-                )}
+                </div>
             </div>
         );
     };
@@ -394,10 +371,10 @@ const AiAnalysisSetting = () => {
 
     return (
         <div className="min-h-screen bg-[#F5F5F5] flex flex-col items-center pb-20">
-            {/* 상단 nav spacer */}
-            <div className="h-14 w-full" />
+            {/* 상단 nav spacer - 여백 축소 */}
+            <div className="h-6 w-full" />
 
-            <div className="w-full max-w-[1200px] px-4 mt-6 flex flex-col gap-10">
+            <div className="w-full max-w-[1200px] px-4 mt-2 flex flex-col gap-10">
                 {/* 레포지토리 리스트 영역 (항상 3칸) */}
                 <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full`}>
                     {[0, 1, 2].map(index => renderRepoCard(index))}
