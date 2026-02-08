@@ -6,6 +6,7 @@ const useAuthStore = create((set) => ({
     isAuthenticated: false, // 로그인 여부
 
     isInitialized: false, // 앱 초기화 완료 여부
+    lastSyncTime: 0, // 마지막 동기화 시간 (ms)
 
     // 로그인 액션
     login: (userInfo, token, refreshToken = null) => {
@@ -70,9 +71,15 @@ const useAuthStore = create((set) => ({
     },
 
     // 유저 정보 동기화 (크레딧 등 최신 정보)
-    syncUser: async () => {
-        const { token } = get();
+    syncUser: async (force = false) => {
+        const { token, lastSyncTime } = get();
         if (!token) return;
+
+        const now = Date.now();
+        // 강제 업데이트가 아니고, 마지막 동기화 후 30초가 지나지 않았으면 스킵
+        if (!force && now - lastSyncTime < 30000) {
+            return get().user;
+        }
 
         try {
             // api -> axios -> useAuthStore 순환 참조를 방지하기 위해 동적 임포트 사용
@@ -80,7 +87,7 @@ const useAuthStore = create((set) => ({
             const latestInfo = await getMyPage();
 
             localStorage.setItem('user', JSON.stringify(latestInfo));
-            set({ user: latestInfo });
+            set({ user: latestInfo, lastSyncTime: now });
             return latestInfo;
         } catch (error) {
             console.error('Failed to sync user info:', error);

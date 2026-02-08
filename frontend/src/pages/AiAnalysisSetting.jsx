@@ -194,7 +194,7 @@ const AiAnalysisSetting = () => {
             await requestAiAnalysis(formData);
 
             toast.success("분석 요청이 완료되었습니다.");
-            syncUser();
+            syncUser(true);
             navigate('/ai-reports');
 
         } catch (error) {
