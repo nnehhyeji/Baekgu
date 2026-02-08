@@ -21,6 +21,10 @@ const JobPostings = () => {
     const { user } = useAuthStore();
     // ... (기존 상태 변수들)
     const [jobs, setJobs] = useState([]);
+    const [highScoreJobs, setHighScoreJobs] = useState([]);
+    const [normalScoreJobs, setNormalScoreJobs] = useState([]);
+    const [isRecommendationMode, setIsRecommendationMode] = useState(false);
+
     const [loading, setLoading] = useState(false);
     const [selectedJob, setSelectedJob] = useState(null);
     const [searchParams, setSearchParams] = useSearchParams();
@@ -33,6 +37,11 @@ const JobPostings = () => {
 
     const fetchJobs = async () => {
         setLoading(true);
+        setJobs([]);
+        setHighScoreJobs([]);
+        setNormalScoreJobs([]);
+        setIsRecommendationMode(false);
+
         try {
             const sortParam = searchParams.get('sort');
 
@@ -70,6 +79,7 @@ const JobPostings = () => {
             }
 
             if (showRecommendations && data) {
+                setIsRecommendationMode(true);
                 // 추천 공고 매핑
                 const mappedJobs = data.map(job => ({
                     id: job.jobPostingId || job.postingId,
@@ -82,13 +92,23 @@ const JobPostings = () => {
                         convertCompanyType(job.companyType),
                         convertCareerType(job.careerType)
                     ].filter(Boolean),
+                    score: job.score, // 점수 필드 추가
                     ...job
                 }));
                 // 중복 제거 (Map은 키의 유일성을 보장하므로, id를 키로 사용)
                 const uniqueJobs = Array.from(new Map(mappedJobs.map(job => [job.id, job])).values());
-                setJobs(uniqueJobs);
+
+                // 점수 기반 분리 (45점 이상 vs 미만)
+                const high = uniqueJobs.filter(job => job.score != null && job.score >= 45);
+                const normal = uniqueJobs.filter(job => job.score == null || job.score < 45);
+
+                setHighScoreJobs(high);
+                setNormalScoreJobs(normal);
+                setJobs(uniqueJobs); // 전체 목록도 저장 (카운트용)
+
             } else {
                 // 2. 일반 검색 모드 (기본/필터)
+                setIsRecommendationMode(false);
                 const apiParams = {
                     keyword: filterParams.keyword,
                     companyType: convertToCompanyTypeEnum(filterParams.companyType),
@@ -97,11 +117,7 @@ const JobPostings = () => {
                 };
 
                 const response = await searchJobPostings(apiParams);
-                const searchData = response; // searchJobPostings returns response.data directly? (Checked previous code: looks like it returns response object but line 70 said data=response. Need to be careful. Reverting to previous assumption: response is the data object or contains jobPostingResponseDtos)
-
-                // 이전 코드 (line 70): data = response; 
-                // 이전 코드 (line 73): if (data && data.jobPostingResponseDtos)
-                // 따라서 response 자체가 데이터 객체임.
+                const searchData = response;
 
                 if (searchData && searchData.jobPostingResponseDtos) {
                     const mappedJobs = searchData.jobPostingResponseDtos.map(job => ({
@@ -213,43 +229,84 @@ const JobPostings = () => {
             <HeroSection user={user} />
 
             {/* 메인 컨텐츠 영역 - 너비 1100px로 축소 및 상단 여백 축소 */}
-
-            {/* 메인 컨텐츠 영역 - 너비 1100px로 축소 및 상단 여백 축소 */}
             <div className="w-full max-w-[1100px] mx-auto px-8 flex flex-col gap-6 mt-[8px]">
                 {/* 필터 바 */}
                 <div className='flex justify-end'>
                     <JobFilter onSearch={handleSearch} onFilterChange={handleFilterChange} />
                 </div>
 
-                {/* 공고 카운트 */}
-                <div className="font-['Wix_Madefor_Text'] text-[15px] leading-tight">
-                    <span className="font-bold text-brand-lime">{jobs.length}</span>
-                    <span className="font-normal text-white">개의 포지션이 열려있어요.</span>
-                </div>
+                {loading ? (
+                    <div className="col-span-full py-32 flex justify-center items-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#DBF06D]"></div>
+                    </div>
+                ) : isRecommendationMode && user ? (
+                    /* ====== 추천 공고 렌더링 (점수 기반 분리) ====== */
+                    <>
+                        {/* 1. 45점 이상: 적합도 높은 공고 */}
+                        {highScoreJobs.length > 0 && (
+                            <div className="mb-4">
+                                <h2 className="text-[20px] font-bold text-white mb-6 font-['Wix_Madefor_Text']">
+                                    <span className="text-brand-lime">{user.nickname || user.email?.split('@')[0]}</span>님에게 적합도가 높은 채용 공고입니다
+                                </h2>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-x-6 gap-y-12">
+                                    {highScoreJobs.map((job) => (
+                                        <JobCard key={job.id} job={job} onClick={() => handleJobClick(job)} />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
 
-                {/* 공고 그리드 리스트 */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-x-6 gap-y-12">
-                    {loading ? (
-                        <div className="col-span-full py-32 flex justify-center items-center">
-                            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#DBF06D]"></div>
+                        {/* 2. 45점 미만 or Null: 그 외 공고 */}
+                        {normalScoreJobs.length > 0 && (
+                            <div className="mt-8">
+                                <h2 className="text-[20px] font-bold text-gray-300 mb-6 font-['Wix_Madefor_Text']">
+                                    이런 공고도 있어요 !
+                                </h2>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-x-6 gap-y-12">
+                                    {normalScoreJobs.map((job) => (
+                                        <JobCard key={job.id} job={job} onClick={() => handleJobClick(job)} />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 둘 다 없을 경우 메시지 */}
+                        {highScoreJobs.length === 0 && normalScoreJobs.length === 0 && (
+                            <div className="col-span-full py-32 text-center">
+                                <p className="text-xl text-gray-500 font-light">추천할 공고가 없습니다.</p>
+                            </div>
+                        )}
+                    </>
+                ) : (
+                    /* ====== 일반 공고 렌더링 (기존 방식) ====== */
+                    <>
+                        {/* 공고 카운트 */}
+                        <div className="font-['Wix_Madefor_Text'] text-[15px] leading-tight">
+                            <span className="font-bold text-brand-lime">{jobs.length}</span>
+                            <span className="font-normal text-white">개의 포지션이 열려있어요.</span>
                         </div>
-                    ) : jobs.length > 0 ? (
-                        jobs.map((job) => (
-                            <JobCard
-                                key={job.id}
-                                job={{
-                                    ...job,
-                                    tags: [convertCompanyType(job.companyType), convertCareerType(job.careerType)].filter(Boolean)
-                                }}
-                                onClick={() => handleJobClick(job)}
-                            />
-                        ))
-                    ) : (
-                        <div className="col-span-full py-32 text-center">
-                            <p className="text-xl text-gray-500 font-light">조건에 맞는 공고가 없습니다.</p>
+
+                        {/* 공고 그리드 리스트 */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-5 gap-x-6 gap-y-12">
+                            {jobs.length > 0 ? (
+                                jobs.map((job) => (
+                                    <JobCard
+                                        key={job.id}
+                                        job={{
+                                            ...job,
+                                            tags: [convertCompanyType(job.companyType), convertCareerType(job.careerType)].filter(Boolean)
+                                        }}
+                                        onClick={() => handleJobClick(job)}
+                                    />
+                                ))
+                            ) : (
+                                <div className="col-span-full py-32 text-center">
+                                    <p className="text-xl text-gray-500 font-light">조건에 맞는 공고가 없습니다.</p>
+                                </div>
+                            )}
                         </div>
-                    )}
-                </div>
+                    </>
+                )}
             </div>
 
             {/* 공고 상세 모달 */}

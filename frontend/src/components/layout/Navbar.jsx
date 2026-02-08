@@ -142,7 +142,11 @@ const Navbar = () => {
               className={`group flex items-center h-8 transition-all duration-300 ${textColor} ${hoverTextColor}`}
             >
               <div className={`flex items-center gap-2 px-2.5 py-1 rounded-full transition-all duration-300 ${isLightBgPage ? 'hover:bg-gray-200' : 'hover:bg-white/10'}`}>
-                <Wallet size={18} className="shrink-0" />
+                <Wallet
+                  size={20}
+                  strokeWidth={1.5}
+                  className={`shrink-0 transition-colors ${isLightBgPage ? 'text-gray-500 group-hover:text-black' : 'text-gray-400 group-hover:text-white'}`}
+                />
                 <div className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 ease-in-out">
                   <span className="whitespace-nowrap ml-1 text-[14px] font-medium">
                     {(user.userCredit || 0).toLocaleString()} <span className="text-[12px] opacity-70">credits</span>
