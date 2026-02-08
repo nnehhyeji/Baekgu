@@ -297,12 +297,23 @@ const JobDetailModal = ({ job, onClose }) => {
             }
 
             // D. 추천 정보 가져오기 (로그인 시에만)
-            if (userId && user?.userRole !== 'USER') { // USER 롤은 제외
+            if (userId && user?.userRole !== 'USER') {
                 setIsRecLoading(true);
                 try {
-                    const recRes = await getJobPostingRecommendation(jobId);
-                    if (recRes && recRes.data && recRes.data.data) {
-                        setRecommendationInfo(recRes.data.data);
+                    // 1. 먼저 리포트 리스트를 조회하여 리포트가 있는지 확인 (404 콘솔 에러 방지용)
+                    const { getAiAnalysisList } = await import('../../../api/aiApi');
+                    const reportListRes = await getAiAnalysisList(0, 1);
+                    const reports = reportListRes?.data?.customUserReportResponseDtos || [];
+
+                    if (reports.length > 0) {
+                        // 2. 리포트가 있는 경우에만 추천 API 호출
+                        const recRes = await getJobPostingRecommendation(jobId);
+                        if (recRes && recRes.data && recRes.data.data) {
+                            setRecommendationInfo(recRes.data.data);
+                        }
+                    } else {
+                        // 3. 리포트가 없는 경우 호출하지 않고 상태만 설정
+                        setRecommendationInfo({ noReport: true });
                     }
                 } catch (recError) {
                     console.error("AI 추천 정보 조회 실패:", recError);
@@ -608,7 +619,12 @@ const JobDetailModal = ({ job, onClose }) => {
                                                 <p className="animate-pulse font-medium">AI가 추천 사유를 생성중입니다.</p>
                                             </div>
                                         ) : recommendationInfo ? (
-                                            (recommendationInfo.score !== undefined && recommendationInfo.score < 45) ? (
+                                            (recommendationInfo.noReport || !recommendationInfo.recommendation) ? (
+                                                <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
+                                                    <p>추천 정보를 불러올 수 없습니다.</p>
+                                                    <p>리포트 분석을 먼저 진행해 주세요.</p>
+                                                </div>
+                                            ) : (recommendationInfo.score !== undefined && recommendationInfo.score < 45) ? (
                                                 <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
                                                     <p>적합도가 낮아</p>
                                                     <p>추천 사유를 생성하지 않습니다.</p>
