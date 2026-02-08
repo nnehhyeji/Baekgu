@@ -3,10 +3,12 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { confirmPayment } from '../api/paymentApi';
 import { CheckCircle, ArrowRight, RefreshCcw } from 'lucide-react';
 import { toast } from 'react-toastify';
+import useAuthStore from '../store/useAuthStore';
 
 const PaymentSuccess = () => {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { syncUser } = useAuthStore();
     const [status, setStatus] = useState('processing'); // processing, success, error
     const [message, setMessage] = useState('결제 승인 중입니다...');
 
@@ -37,6 +39,7 @@ const PaymentSuccess = () => {
                 setStatus('success');
                 setMessage('크레딧 충전이 완료되었습니다.');
                 toast.success('결제가 성공적으로 처리되었습니다.');
+                syncUser(true);
             } catch (error) {
                 console.error('결제 승인 실패:', error);
                 setStatus('error');

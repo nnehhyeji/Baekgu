@@ -406,6 +406,7 @@ const CoverLetterWrite = () => {
                 }
 
                 toast.success('AI 초안 생성이 완료되었습니다.');
+                syncUser(true);
             }
         } catch (error) {
             console.error("Analysis failed:", error);
@@ -522,6 +523,7 @@ const CoverLetterWrite = () => {
                 }
 
                 toast.success('자소서 수정이 완료되었습니다.');
+                syncUser(true);
                 setBaekguQuery(''); // 질문창 초기화
             }
 
@@ -666,10 +668,10 @@ const CoverLetterWrite = () => {
                                                     </div>
                                                     <div className="text-center space-y-1">
                                                         <p className="text-gray-600 font-bold text-base tracking-tight animate-pulse">
-                                                            AI가 최적의 자소서를 분석 중입니다
+                                                            AI가 최적의 자소서를 작성 중입니다
                                                         </p>
                                                         <p className="text-gray-400 text-xs font-medium">
-                                                            조금만 기다려 주시면 초안이 완성됩니다.
+                                                            조금만 기다려 주시면 완성됩니다.
                                                         </p>
                                                     </div>
                                                 </div>
