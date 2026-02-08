@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import useModalStore from '../store/useModalStore';
 import JobCard from '../components/features/jobs/JobCard';
 import JobDetailModal from '../components/features/jobs/JobDetailModal';
 import jobDetailImg from '../assets/job_detail_example.png';
@@ -62,7 +63,8 @@ const BADGES = [
 ];
 
 const Home = () => {
-    const { user } = useAuthStore();
+    const { user, isAuthenticated } = useAuthStore();
+    const { openConfirm } = useModalStore();
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [matchedJobs, setMatchedJobs] = useState([]);
     const [deadlineJobs, setDeadlineJobs] = useState([]);
@@ -121,6 +123,17 @@ const Home = () => {
         setIsRefreshing(true);
         await fetchDeadlineJobs();
         setTimeout(() => setIsRefreshing(false), 500);
+    };
+
+    const handleAnalyzeClick = () => {
+        if (!isAuthenticated) {
+            openConfirm({
+                message: '로그인이 필요한 서비스입니다.\n로그인 페이지로 이동하시겠습니까?',
+                onConfirm: () => navigate('/login')
+            });
+            return;
+        }
+        navigate('/ai-reports');
     };
 
     useEffect(() => {
@@ -501,7 +514,7 @@ const Home = () => {
 
                     {/* Group 54: 분석하러 가기 Button (Enlarged) */}
                     <div
-                        onClick={() => navigate('/ai-reports')}
+                        onClick={handleAnalyzeClick}
                         style={{
                             position: 'absolute',
                             width: '180px',
