@@ -404,7 +404,7 @@ const CoverLetterWrite = () => {
                 }
 
                 toast.success('AI 초안 생성이 완료되었습니다.');
-                syncUser();
+                syncUser(true);
             }
         } catch (error) {
             console.error("Analysis failed:", error);
@@ -521,7 +521,7 @@ const CoverLetterWrite = () => {
                 }
 
                 toast.success('자소서 수정이 완료되었습니다.');
-                syncUser();
+                syncUser(true);
                 setBaekguQuery(''); // 질문창 초기화
             }
 

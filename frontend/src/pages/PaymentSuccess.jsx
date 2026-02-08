@@ -39,7 +39,7 @@ const PaymentSuccess = () => {
                 setStatus('success');
                 setMessage('크레딧 충전이 완료되었습니다.');
                 toast.success('결제가 성공적으로 처리되었습니다.');
-                syncUser();
+                syncUser(true);
             } catch (error) {
                 console.error('결제 승인 실패:', error);
                 setStatus('error');
