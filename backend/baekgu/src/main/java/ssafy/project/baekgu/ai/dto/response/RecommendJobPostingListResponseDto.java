@@ -1,9 +1,6 @@
 package ssafy.project.baekgu.ai.dto.response;
 
 import lombok.Builder;
-import org.springframework.data.domain.Page;
-import ssafy.project.baekgu.common.utils.PageInfo;
-import ssafy.project.baekgu.common.utils.SortInfo;
 
 import java.util.List;
 
