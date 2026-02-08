@@ -88,24 +88,35 @@ const Login = () => {
     return (
         <div className="w-full min-h-[calc(100vh-64px)] flex">
             <div className="hidden md:block w-1/2 relative bg-black text-white min-h-[calc(100vh-64px)] overflow-hidden">
-                <div className="absolute left-[64px] top-[30px] w-[600px] h-[138px] font-bold text-[50px] leading-[56px] flex flex-wrap items-center gap-0 tracking-[0.03em] text-white z-20">
-                    <span className="font-['Outfit']">F</span>
-                    <span className="font-pixelify">U</span>
-                    <span className="font-['Outfit']">ELIN</span>
-                    <span className="font-pixelify">G</span>
-                    <span className="font-['Outfit']">&nbsp;</span>
-                    <span className="font-pixelify">Y</span>
-                    <span className="font-['Outfit']">O</span>
-                    <span className="font-pixelify">U</span>
-                    <span className="font-['Outfit']">R</span>
+                <div className="absolute left-[64px] top-[30px] w-full pr-8 h-auto font-bold text-[50px] leading-[56px] flex flex-wrap items-center gap-x-4 gap-y-0 tracking-[0.03em] text-white z-20">
+                    {/* FUELING */}
+                    <div className="flex">
+                        <span className="font-['Outfit']">F</span>
+                        <span className="font-pixelify">U</span>
+                        <span className="font-['Outfit']">ELIN</span>
+                        <span className="font-pixelify">G</span>
+                    </div>
+                    {/* YOUR */}
+                    <div className="flex">
+                        <span className="font-pixelify">Y</span>
+                        <span className="font-['Outfit']">O</span>
+                        <span className="font-pixelify">U</span>
+                        <span className="font-['Outfit']">R</span>
+                    </div>
                     <span className="basis-full"></span>
-                    <span className="font-pixelify">D</span>
-                    <span className="font-['Outfit']">EVEL</span>
-                    <span className="font-pixelify">O</span>
-                    <span className="font-['Outfit']">PER</span>
-                    <span className="font-['Outfit'] ml-3">JOU</span>
-                    <span className="font-pixelify">R</span>
-                    <span className="font-['Outfit']">NEY</span>
+                    {/* DEVELOPER */}
+                    <div className="flex">
+                        <span className="font-pixelify">D</span>
+                        <span className="font-['Outfit']">EVEL</span>
+                        <span className="font-pixelify">O</span>
+                        <span className="font-['Outfit']">PER</span>
+                    </div>
+                    {/* JOURNEY */}
+                    <div className="flex">
+                        <span className="font-['Outfit']">JOU</span>
+                        <span className="font-pixelify">R</span>
+                        <span className="font-['Outfit']">NEY</span>
+                    </div>
                 </div>
 
                 {/* Decorative Elements - Physics Bubbles */}
