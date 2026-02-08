@@ -10,6 +10,7 @@ import { convertCompanyType, convertCareerType } from '../utils/jobUtils';
 import DeadlineCard from '../components/features/jobs/DeadlineCard';
 import dotDog from '../assets/images/dotdog.svg';
 import { Z_INDEX } from '../constants/zIndex';
+import useAuthStore from '../store/useAuthStore';
 
 const BADGES = [
     { l: 572, t: 630, tech: 'PyCharm', c: '000000' },
@@ -61,6 +62,7 @@ const BADGES = [
 ];
 
 const Home = () => {
+    const { user } = useAuthStore();
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [matchedJobs, setMatchedJobs] = useState([]);
     const [deadlineJobs, setDeadlineJobs] = useState([]);
@@ -270,7 +272,7 @@ const Home = () => {
     };
 
     return (
-        <div className="w-full bg-black flex flex-col items-center relative overflow-x-hidden min-h-screen">
+        <div className="w-full bg-black flex flex-col items-center relative overflow-x-hidden min-h-screen selection:bg-[#DBF06D] selection:text-black">
             <style>{`
                 @keyframes fadeUp {
                     from { opacity: 0; transform: translateY(20px); }
@@ -615,8 +617,8 @@ const Home = () => {
                     <div className="flex gap-8 px-10">
                         {[
                             { img: "/gitpic.svg", title: "Github 코드 & 포트폴리오 분석", desc: "기억보다 확실한 기록,\n수만 줄의 커밋과 포트폴리오를\n데이터 기반 기술 지표로 시각화합니다", grad: "from-[#FFF7AD] to-[#E8FE6F]", delay: "0.4s" },
-                            { img: "/aipic.svg", title: "개인화된 공고 추천", desc: "탐색을 넘어서 발견,\n코드 스타일과 문제 해결 성향에\n가장 Fit한 팀을 AI가 제안합니다", grad: "from-[#E3F6FF] to-[#B1A5FF]", delay: "0.4s" },
-                            { img: "/jobpic.svg", title: "AI 기반 맞춤형 자소서 생성", desc: "코드를 채용의 언어로,\n개발 경험과 기업 분석을 결합해\n데이터로 검증된 합격 자소서를\n완성합니다", grad: "from-[#FFF9C4] to-[#F29CBC]", delay: "0.4s" }
+                            { img: "/jobpic.svg", title: "개인화된 공고 추천", desc: "탐색을 넘어서 발견,\n코드 스타일과 문제 해결 성향에\n가장 Fit한 팀을 AI가 제안합니다", grad: "from-[#E3F6FF] to-[#B1A5FF]", delay: "0.4s" },
+                            { img: "/aipic.svg", title: "AI 기반 맞춤형 자소서 생성", desc: "코드를 채용의 언어로,\n개발 경험과 기업 분석을 결합해\n데이터로 검증된 합격 자소서를\n완성합니다", grad: "from-[#FFF9C4] to-[#F29CBC]", delay: "0.4s" }
                         ].map((card, idx) => (
                             <div key={idx}
                                 className={`w-[420px] bg-[#1E1E1E] rounded-[30px] overflow-hidden flex flex-col group hover:translate-y-[-10px] transition-transform duration-200`}
@@ -651,8 +653,8 @@ const Home = () => {
                     {/* Header: Title + More Button */}
                     {/* Header: Title + More Button */}
                     <div className="flex items-baseline justify-between mb-8 border-b-[1.5px] border-[#3E3E3E] pb-4">
-                        <h3 className="font-pretendard font-semibold text-[32px] leading-[52px] tracking-[0.03em] text-white">
-                            추천 채용 공고
+                        <h3 className="font-pretendard font-semibold text-[24px] leading-[36px] tracking-[0.03em] text-white">
+                            <span className="text-[#DBF06D]">{user ? user.nickname : '사용자'}</span>님을 위한 채용공고 !
                         </h3>
                         <button
                             onClick={() => navigate('/job-postings')}
@@ -688,7 +690,7 @@ const Home = () => {
 
                     {/* Header - Gray separator */}
                     <div className="flex items-end justify-between mb-8 border-b-[1.5px] border-[#3E3E3E] pb-4 relative">
-                        <h3 className="font-pretendard font-semibold text-[32px] leading-[52px] tracking-[0.03em] text-white">
+                        <h3 className="font-pretendard font-semibold text-[24px] leading-[36px] tracking-[0.03em] text-white">
                             인기 공고를 지원할 마지막 기회 !
                         </h3>
 
