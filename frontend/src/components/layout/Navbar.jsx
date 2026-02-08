@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../../store/useAuthStore';
+import useModalStore from '../../store/useModalStore';
 import { toast } from 'react-toastify';
 import { Wallet } from 'lucide-react';
 import { getMyPage } from '../../api/userApi';
@@ -8,7 +9,8 @@ import { Z_INDEX } from '../../constants/zIndex';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user, logout, login, token } = useAuthStore();
+  const { user, logout, login, token, isAuthenticated } = useAuthStore();
+  const { openConfirm } = useModalStore();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -59,6 +61,37 @@ const Navbar = () => {
   const handleLogout = () => {
     logout();
     navigate('/');
+  };
+
+  // 보호된 메뉴 클릭 핸들러
+  const handleNavClick = (e, nav) => {
+    // 1. 로그인 여부 체크가 필요한 메뉴들
+    const protectedPaths = ['/ai-reports', '/cover-letters', '/chat', '/mypage'];
+    const isProtected = protectedPaths.some(path => nav.to.startsWith(path));
+
+    if (isProtected && !isAuthenticated) {
+      e.preventDefault();
+      openConfirm({
+        message: '로그인이 필요한 서비스입니다.\n로그인 페이지로 이동하시겠습니까?',
+        onConfirm: () => {
+          setIsMenuOpen(false);
+          navigate('/login');
+        }
+      });
+      return;
+    }
+
+    // 2. 로그인 상태이나 Git 연동이 필요한 리포트 분석 메뉴 특수 처리
+    if (nav.to === "/ai-reports" && user && user.userRole === "USER") {
+      e.preventDefault();
+      toast.error("Git 계정을 연동한 후 이용해 주세요.");
+      navigate("/mypage");
+      setIsMenuOpen(false);
+      return;
+    }
+
+    // 그 외 일반 메뉴일 경우 사이드바 닫기 (모바일 대응)
+    setIsMenuOpen(false);
   };
 
   const navBgColor = isLightBgPage ? 'bg-[#F5F5F5]' : 'bg-black';
@@ -116,13 +149,7 @@ const Navbar = () => {
             <Link
               key={nav.to}
               to={nav.to}
-              onClick={(e) => {
-                if (nav.to === "/ai-reports" && user && user.userRole === "USER") {
-                  e.preventDefault();
-                  toast.error("Git 계정을 연동한 후 이용해 주세요.");
-                  navigate("/mypage");
-                }
-              }}
+              onClick={(e) => handleNavClick(e, nav)}
               className={`${baseStyle} ${activeStyle}`}
               style={isActive ? { color: highlightColor } : {}}
             >
@@ -179,10 +206,10 @@ const Navbar = () => {
             <Link to="/login" className={`font-wix text-[15px] ${textColor} ${hoverTextColor} transition-colors`}>로그인이 필요합니다.</Link>
 
             {/* Welcome Tooltip */}
-            <div className="absolute top-[32px] right-0 flex flex-col items-end pointer-events-none animate-bounce origin-top" style={{ zIndex: Z_INDEX.NAVBAR_TOOLTIP }}>
-              <div className="relative flex flex-col items-end filter drop-shadow-sm">
+            <div className="absolute top-[32px] left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none animate-bounce origin-top" style={{ zIndex: Z_INDEX.NAVBAR_TOOLTIP }}>
+              <div className="relative flex flex-col items-center filter drop-shadow-sm">
                 {/* 꼬리 */}
-                <div className="mr-3 w-0 h-0 border-l-[3px] border-l-transparent border-r-[3px] border-r-transparent border-b-[4px] border-b-[#DBF06D]"></div>
+                <div className="w-0 h-0 border-l-[3px] border-l-transparent border-r-[3px] border-r-transparent border-b-[4px] border-b-[#DBF06D]"></div>
                 {/* 박스 */}
                 <div className="bg-[#DBF06D] rounded-[4px] px-2 py-0.5">
                   <span className="font-wix text-[9px] font-light text-black block leading-tight">Welcome !</span>
@@ -248,7 +275,7 @@ const Navbar = () => {
                     ? { color: highlightColor, borderBottomColor: highlightColor }
                     : { borderBottomColor: "transparent" }
                   }
-                  onClick={() => setIsMenuOpen(false)}
+                  onClick={(e) => handleNavClick(e, nav)}
                 >
                   {nav.label}
                 </Link>
