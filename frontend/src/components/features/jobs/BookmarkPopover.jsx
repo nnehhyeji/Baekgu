@@ -53,16 +53,16 @@ const BookmarkPopover = ({ isOpen, onClose, selectedIds, onToggleFolder, onCreat
                         <div
                             key={folder.id}
                             onClick={() => onToggleFolder(folder.id)}
-                            className={`flex items-center gap-3 p-2 rounded cursor-pointer transition-colors ${isSelected ? 'bg-blue-50' : 'hover:bg-gray-50'}`}
+                            className={`flex items-center gap-3 p-2 rounded cursor-pointer transition-colors ${isSelected ? 'bg-primary-light' : 'hover:bg-gray-50'}`}
                         >
-                            <div className={`w-5 h-5 rounded border flex items-center justify-center ${isSelected ? 'bg-blue-500 border-blue-500' : 'border-gray-300 bg-white'}`}>
+                            <div className={`w-5 h-5 rounded border flex items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'border-gray-300 bg-white'}`}>
                                 {isSelected && (
                                     <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                                     </svg>
                                 )}
                             </div>
-                            <span className={`text-sm ${isSelected ? 'text-blue-700 font-medium' : 'text-gray-600'}`}>
+                            <span className={`text-sm ${isSelected ? 'text-primary font-medium' : 'text-gray-600'}`}>
                                 {folder.name}
                             </span>
                         </div>
@@ -71,18 +71,18 @@ const BookmarkPopover = ({ isOpen, onClose, selectedIds, onToggleFolder, onCreat
             </div>
 
             {/* 새 폴더 생성 */}
-            <div className="p-3 border-t border-gray-100 bg-gray-50 rounded-b-lg">
+            <div className="p-3 border-t border-gray-100 bg-white rounded-b-lg">
                 <form onSubmit={submitNewFolder} className="flex gap-2">
                     <input
                         type="text"
                         value={newFolderName}
                         onChange={(e) => setNewFolderName(e.target.value)}
                         placeholder="새 폴더 이름"
-                        className="flex-1 text-xs px-2 py-1.5 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
+                        className="flex-1 text-xs px-2 py-1.5 border border-gray-200 rounded text-center focus:outline-none focus:border-primary-dark"
                     />
                     <button
                         type="submit"
-                        className="bg-blue-600 text-white text-xs px-3 py-1.5 rounded hover:bg-blue-700 transition-colors shrink-0"
+                        className="bg-primary text-white text-xs px-3 py-1.5 rounded hover:bg-primary-dark transition-colors shrink-0"
                     >
                         추가
                     </button>
