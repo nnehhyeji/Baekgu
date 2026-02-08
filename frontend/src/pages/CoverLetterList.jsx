@@ -141,19 +141,24 @@ const CoverLetterList = () => {
     };
 
     // Delete Handler
+    const { openConfirm } = useModalStore();
     const handleDelete = async (e, id) => {
         e.stopPropagation();
-        if (window.confirm("정말로 삭제하시겠습니까?")) {
-            try {
-                await deleteCoverLetter(id);
-                setCoverLetters(prev => prev.filter(item => item.id !== id));
-                setOpenDropdown(null);
-                toast.success("삭제되었습니다.");
-            } catch (error) {
-                console.error("Failed to delete:", error);
-                toast.error("삭제에 실패했습니다.");
+        openConfirm({
+            title: "삭제 확인",
+            message: "정말로 삭제하시겠습니까?",
+            onConfirm: async () => {
+                try {
+                    await deleteCoverLetter(id);
+                    setCoverLetters(prev => prev.filter(item => item.id !== id));
+                    setOpenDropdown(null);
+                    toast.success("삭제되었습니다.");
+                } catch (error) {
+                    console.error("Failed to delete:", error);
+                    toast.error("삭제에 실패했습니다.");
+                }
             }
-        }
+        });
     };
 
     const handleSortChange = (name, value) => {

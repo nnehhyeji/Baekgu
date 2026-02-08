@@ -89,47 +89,51 @@ const ProfileSection = ({ userData, onProfileUpdate }) => {
     };
 
     const handleImageReset = async () => {
-        if (!window.confirm("기본 이미지로 변경하시겠습니까?")) return;
-
-        try {
-            let fileToUpload = null;
-            let message = "기본 이미지로 변경되었습니다.";
-
-            // 1. GitHub 연동 유저라면 GitHub 아바타 우선 시도
-            if (githubUrl) {
+        openConfirm({
+            title: "기본 이미지 변경",
+            message: "기본 이미지로 변경하시겠습니까?",
+            onConfirm: async () => {
                 try {
-                    const username = githubUrl.split('/').pop() || '';
-                    if (username) {
-                        // GitHub Avatar URL (공개 URL)
-                        const response = await fetch(`https://github.com/${username}.png`, { mode: 'cors' });
-                        if (response.ok) {
-                            const blob = await response.blob();
-                            fileToUpload = new File([blob], "github_profile.png", { type: "image/png" });
-                            message = "GitHub 프로필로 변경되었습니다.";
+                    let fileToUpload = null;
+                    let message = "기본 이미지로 변경되었습니다.";
+
+                    // 1. GitHub 연동 유저라면 GitHub 아바타 우선 시도
+                    if (githubUrl) {
+                        try {
+                            const username = githubUrl.split('/').pop() || '';
+                            if (username) {
+                                // GitHub Avatar URL (공개 URL)
+                                const response = await fetch(`https://github.com/${username}.png`, { mode: 'cors' });
+                                if (response.ok) {
+                                    const blob = await response.blob();
+                                    fileToUpload = new File([blob], "github_profile.png", { type: "image/png" });
+                                    message = "GitHub 프로필로 변경되었습니다.";
+                                }
+                            }
+                        } catch (e) {
+                            console.warn("GitHub Profile Fetch Failed, Using Initials", e);
                         }
                     }
-                } catch (e) {
-                    console.warn("GitHub Profile Fetch Failed, Using Initials", e);
+
+                    // 2. GitHub 실패 혹은 미연동 시 이니셜 아바타 생성
+                    if (!fileToUpload) {
+                        fileToUpload = await generateAvatarFile(nickname);
+                    }
+
+                    // 3. 이미지 업로드 (delete 대신 update 사용)
+                    if (fileToUpload) {
+                        await updateProfileImage(fileToUpload);
+                        toast.success(message);
+                        if (onProfileUpdate) onProfileUpdate();
+                    }
+
+                } catch (error) {
+                    console.error('이미지 초기화 실패:', error);
+                    toast.error('초기화에 실패했습니다.');
                 }
+                setShowMenu(false);
             }
-
-            // 2. GitHub 실패 혹은 미연동 시 이니셜 아바타 생성
-            if (!fileToUpload) {
-                fileToUpload = await generateAvatarFile(nickname);
-            }
-
-            // 3. 이미지 업로드 (delete 대신 update 사용)
-            if (fileToUpload) {
-                await updateProfileImage(fileToUpload);
-                toast.success(message);
-                if (onProfileUpdate) onProfileUpdate();
-            }
-
-        } catch (error) {
-            console.error('이미지 초기화 실패:', error);
-            toast.error('초기화에 실패했습니다.');
-        }
-        setShowMenu(false);
+        });
     };
 
     const formattedDate = createdAt
