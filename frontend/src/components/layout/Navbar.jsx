@@ -17,7 +17,8 @@ const Navbar = () => {
   // 유저 정보 동기화 (크레딧 등 최신 정보 유지)
   useEffect(() => {
     const syncPaths = ['/mypage', '/ai-reports', '/cover-letters'];
-    const shouldSync = syncPaths.some(path => location.pathname.startsWith(path));
+    const isHome = location.pathname === '/';
+    const shouldSync = isHome || syncPaths.some(path => location.pathname.startsWith(path));
 
     if (user && token && shouldSync) {
       syncUser();
