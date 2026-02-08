@@ -3,11 +3,13 @@ import { checkNickname, updateMyPage, updateProfileImage, deleteProfileImage } f
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../../../store/useAuthStore';
+import useModalStore from '../../../store/useModalStore';
 import { Lock, Bell, Shield, ChevronRight, LogOut, Camera, Loader2, User, Mail, Smartphone, MapPin, Eye, EyeOff, Github } from 'lucide-react';
 
 const EditProfileForm = ({ initialData, activeTab }) => {
     const navigate = useNavigate();
     const { login, token, user, logout } = useAuthStore();
+    const { openConfirm } = useModalStore();
     const fileInputRef = useRef(null);
     const [isUpdating, setIsUpdating] = useState(false);
 
@@ -98,25 +100,29 @@ const EditProfileForm = ({ initialData, activeTab }) => {
     };
 
     const handleDeleteImage = async () => {
-        if (!window.confirm("프로필 사진을 삭제하시겠습니까? 기본 이미지로 변경됩니다.")) return;
-
-        setIsUpdating(true);
-        try {
-            await deleteProfileImage();
-            // Update Auth Store (Assume null or default returned, or just clear it)
-            // The API delete usually resets to default. Ideally we should fetch UserInfo again.
-            // For now, let's manually update assuming it clears.
-            if (token) {
-                const newUserInfo = { ...user, profileImage: null };
-                login(newUserInfo, token);
+        openConfirm({
+            title: "사진 삭제",
+            message: "프로필 사진을 삭제하시겠습니까? 기본 이미지로 변경됩니다.",
+            onConfirm: async () => {
+                setIsUpdating(true);
+                try {
+                    await deleteProfileImage();
+                    // Update Auth Store (Assume null or default returned, or just clear it)
+                    // The API delete usually resets to default. Ideally we should fetch UserInfo again.
+                    // For now, let's manually update assuming it clears.
+                    if (token) {
+                        const newUserInfo = { ...user, profileImage: null };
+                        login(newUserInfo, token);
+                    }
+                    toast.success("프로필 사진이 삭제되었습니다.");
+                } catch (error) {
+                    console.error("이미지 삭제 실패:", error);
+                    toast.error("이미지 삭제에 실패했습니다.");
+                } finally {
+                    setIsUpdating(false);
+                }
             }
-            toast.success("프로필 사진이 삭제되었습니다.");
-        } catch (error) {
-            console.error("이미지 삭제 실패:", error);
-            toast.error("이미지 삭제에 실패했습니다.");
-        } finally {
-            setIsUpdating(false);
-        }
+        });
     };
 
     const handleSaveProfile = async () => {
@@ -167,10 +173,14 @@ const EditProfileForm = ({ initialData, activeTab }) => {
     };
 
     const handleWithdraw = async () => {
-        if (window.confirm("정말로 탈퇴하시겠습니까? 이 작업은 되돌릴 수 없습니다.")) {
-            toast.info("회원 탈퇴 기능은 아직 지원되지 않습니다.");
-            // Implement API call if available
-        }
+        openConfirm({
+            title: "회원 탈퇴",
+            message: "정말로 탈퇴하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+            onConfirm: async () => {
+                toast.info("회원 탈퇴 기능은 아직 지원되지 않습니다.");
+                // Implement API call if available
+            }
+        });
     };
 
     // Helper for Initials Avatar

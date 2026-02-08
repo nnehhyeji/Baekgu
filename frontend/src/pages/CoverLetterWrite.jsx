@@ -16,6 +16,7 @@ import { getAnalyzedRepositories } from '../api/gitApi';
 import { getSingleAnalysisDetail } from '../api/aiApi';
 import { toast } from 'react-toastify';
 import useAuthStore from '../store/useAuthStore';
+import useModalStore from '../store/useModalStore';
 import { HelpCircle } from 'lucide-react';
 import baekguLoading from '../assets/images/baekgu_loading.svg';
 
@@ -24,6 +25,7 @@ const CoverLetterWrite = () => {
     const navigate = useNavigate();
     const { job, coverLetterId } = location.state || {};
     const { user, syncUser } = useAuthStore();
+    const { openConfirm } = useModalStore();
 
     // State
     const [activeTab, setActiveTab] = useState(null); // questionId
@@ -570,40 +572,44 @@ const CoverLetterWrite = () => {
 
     const handleDeleteVersion = async (e, versionId) => {
         e.stopPropagation();
-        if (!window.confirm('정말 이 버전을 삭제하시겠습니까?')) return;
+        openConfirm({
+            title: "버전 삭제",
+            message: "정말 이 버전을 삭제하시겠습니까?",
+            onConfirm: async () => {
+                try {
+                    await deleteAnswerVersion(coverLetterId, activeTab, versionId);
 
-        try {
-            await deleteAnswerVersion(coverLetterId, activeTab, versionId);
+                    // UI 업데이트: 히스토리 목록에서 제거
+                    setHistory(prev => {
+                        const qHistory = prev[activeTab];
+                        if (!qHistory) return prev;
 
-            // UI 업데이트: 히스토리 목록에서 제거
-            setHistory(prev => {
-                const qHistory = prev[activeTab];
-                if (!qHistory) return prev;
+                        const newItems = qHistory.items.filter(item => item.id !== versionId);
+                        return { ...prev, [activeTab]: { ...qHistory, items: newItems } };
+                    });
 
-                const newItems = qHistory.items.filter(item => item.id !== versionId);
-                return { ...prev, [activeTab]: { ...qHistory, items: newItems } };
-            });
-
-            // 현재 보고 있던 버전이 삭제된 경우 처리
-            if (currentVersionId === versionId) {
-                // 남은 버전 중 가장 마지막 버전 로드, 없으면 초기화
-                setHistory(prev => {
-                    const remaining = prev[activeTab]?.items || [];
-                    if (remaining.length > 0) {
-                        const lastVer = remaining[remaining.length - 1];
-                        loadVersionDetail(lastVer.id);
-                    } else {
-                        setCurrentVersionId(null);
-                        setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, answer: '' } : q));
+                    // 현재 보고 있던 버전이 삭제된 경우 처리
+                    if (currentVersionId === versionId) {
+                        // 남은 버전 중 가장 마지막 버전 로드, 없으면 초기화
+                        setHistory(prev => {
+                            const remaining = prev[activeTab]?.items || [];
+                            if (remaining.length > 0) {
+                                const lastVer = remaining[remaining.length - 1];
+                                loadVersionDetail(lastVer.id);
+                            } else {
+                                setCurrentVersionId(null);
+                                setQuestions(prev => prev.map(q => q.id === activeTab ? { ...q, answer: '' } : q));
+                            }
+                            return prev;
+                        });
                     }
-                    return prev;
-                });
+                    toast.success("버전이 삭제되었습니다.");
+                } catch (error) {
+                    console.error("Failed to delete version:", error);
+                    toast.error("삭제에 실패했습니다.");
+                }
             }
-            toast.success("버전이 삭제되었습니다.");
-        } catch (error) {
-            console.error("Failed to delete version:", error);
-            toast.error("삭제에 실패했습니다.");
-        }
+        });
     };
 
     const selectedRepoName = analyzedRepos.find(r => r.id === selectedRepoId)?.name || '레포 선택';
@@ -838,9 +844,13 @@ const CoverLetterWrite = () => {
                                             className={`flex items-center justify-between p-3 rounded group hover:bg-gray-100 transition-colors cursor-pointer ${currentVersionId === h.id ? 'bg-blue-50 border border-blue-100' : 'bg-gray-50'}`}
                                             onClick={() => {
                                                 if (currentVersionId !== h.id) {
-                                                    if (window.confirm(`${h.version} 내용을 불러오시겠습니까?`)) {
-                                                        loadVersionDetail(h.id);
-                                                    }
+                                                    openConfirm({
+                                                        title: "버전 불러오기",
+                                                        message: `${h.version} 내용을 불러오시겠습니까? 작성 중인 내용이 덮어씌워질 수 있습니다.`,
+                                                        onConfirm: () => {
+                                                            loadVersionDetail(h.id);
+                                                        }
+                                                    });
                                                 }
                                             }}
                                         >

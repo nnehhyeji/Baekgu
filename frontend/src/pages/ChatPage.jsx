@@ -10,11 +10,13 @@ import ChatWindow from '../components/features/chat/ChatWindow';
 import { toast } from 'react-toastify';
 import { HEARTBEAT_INTERVAL } from '../constants/chatConstants';
 import { useWebSocket } from '../hooks/useWebSocket';
+import useModalStore from '../store/useModalStore';
 
 const ChatPage = () => {
     const { token, user } = useAuthStore();
     const location = useLocation();
     const navigate = useNavigate();
+    const { openConfirm } = useModalStore();
 
     // 사용자 ID 처리
     const getCurrentUserId = () => {
@@ -388,25 +390,29 @@ const ChatPage = () => {
     }, [connected, publish]);
 
     const handleLeaveRoom = useCallback(async (roomId) => {
-        if (!window.confirm("채팅방을 나가시겠습니까?")) return;
+        openConfirm({
+            title: "채팅방 나가기",
+            message: "채팅방을 나가시겠습니까?",
+            onConfirm: async () => {
+                // [Fix] Provider를 통해 구독 해제
+                unsubscribe(`sub-room-${roomId}`);
+                subscribedRoomIdsRef.current.delete(String(roomId));
 
-        // [Fix] Provider를 통해 구독 해제
-        unsubscribe(`sub-room-${roomId}`);
-        subscribedRoomIdsRef.current.delete(String(roomId));
-
-        setRooms(prev => prev.filter(r => String(r.chatRoomId) !== String(roomId)));
-        if (String(activeRoomId) === String(roomId)) {
-            setActiveRoomId(null);
-            setMessages([]);
-        }
-        try {
-            await leaveChatRoom(roomId);
-            toast.success("채팅방에서 나갔습니다.");
-        } catch (error) {
-            toast.error("나가기 실패, 목록 복구");
-            loadRooms();
-        }
-    }, [unsubscribe, activeRoomId, loadRooms]);
+                setRooms(prev => prev.filter(r => String(r.chatRoomId) !== String(roomId)));
+                if (String(activeRoomId) === String(roomId)) {
+                    setActiveRoomId(null);
+                    setMessages([]);
+                }
+                try {
+                    await leaveChatRoom(roomId);
+                    toast.success("채팅방에서 나갔습니다.");
+                } catch (error) {
+                    toast.error("나가기 실패, 목록 복구");
+                    loadRooms();
+                }
+            }
+        });
+    }, [unsubscribe, activeRoomId, loadRooms, openConfirm]);
 
     useEffect(() => { loadRooms(); }, [loadRooms]);
     // [Removed] subscribeRoom useEffect - 모든 방 자동 구독으로 대체됨
