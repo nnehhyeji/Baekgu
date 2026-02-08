@@ -148,6 +148,24 @@
     animation: fly-in-right 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
+@keyframes float {
+    0% {
+        transform: translateY(0px) translateX(25%);
+    }
+
+    50% {
+        transform: translateY(-15px) translateX(25%);
+    }
+
+    100% {
+        transform: translateY(0px) translateX(25%);
+    }
+}
+
+.animate-float {
+    animation: float 3s ease-in-out infinite;
+}
+
 
 /* Toastify Custom Styles */
 /* Root container overrides - Using CSS variables from toastify */

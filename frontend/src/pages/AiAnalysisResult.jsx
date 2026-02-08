@@ -304,19 +304,7 @@ const AiAnalysisResult = () => {
                 />
             )}
 
-            {/* 1. 애니메이션 및 말풍선 스타일 */}
-            <style>
-                {`
-                @keyframes float {
-                    0% { transform: translateY(0px) translateX(25%); }
-                    50% { transform: translateY(-15px) translateX(25%); }
-                    100% { transform: translateY(0px) translateX(25%); }
-                }
-                .animate-float {
-                    animation: float 3s ease-in-out infinite;
-                }
-                `}
-            </style>
+
 
             {/* Floating Guide Button Wrapper */}
             <div className="fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-[1000px] pointer-events-none z-50">
