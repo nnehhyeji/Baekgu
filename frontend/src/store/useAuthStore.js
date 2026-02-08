@@ -72,13 +72,13 @@ const useAuthStore = create((set) => ({
 
     // 유저 정보 동기화 (크레딧 등 최신 정보)
     syncUser: async (force = false) => {
-        const { token, lastSyncTime } = get();
-        if (!token) return;
+        const { token, lastSyncTime, user } = get();
+        if (!token) return user;
 
         const now = Date.now();
         // 강제 업데이트가 아니고, 마지막 동기화 후 30초가 지나지 않았으면 스킵
         if (!force && now - lastSyncTime < 30000) {
-            return get().user;
+            return user;
         }
 
         try {
@@ -91,6 +91,7 @@ const useAuthStore = create((set) => ({
             return latestInfo;
         } catch (error) {
             console.error('Failed to sync user info:', error);
+            return user; // 에러 발생 시 기존 정보 반환
         }
     }
 }));
