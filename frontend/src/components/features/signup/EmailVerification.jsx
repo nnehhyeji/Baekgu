@@ -50,7 +50,6 @@ const EmailVerification = ({ onNext }) => {
         try {
             // 이메일 중복 확인 API 호출
             const response = await checkEmail(email);
-            console.log("Email check response:", response.data); // 디버깅용 로그
             const isAvailable = response.data.data.isAvailable;
 
             if (isAvailable) {
@@ -61,7 +60,6 @@ const EmailVerification = ({ onNext }) => {
                 toast.error("이미 존재하는 이메일입니다.");
             }
         } catch (error) {
-            console.error("Email check failed:", error);
             toast.error("이메일 확인 중 오류가 발생했습니다.");
             setEmailStatus('idle');
         }
@@ -77,23 +75,35 @@ const EmailVerification = ({ onNext }) => {
         }
 
         try {
-            await sendEmailCode(email);
+            await toast.promise(
+                sendEmailCode(email),
+                {
+                    pending: '인증코드를 발송 중입니다.',
+                    success: `인증코드가 전송되었습니다.`,
+                    error: '인증코드 전송에 실패했습니다. 다시 시도해주세요.'
+                }
+            );
             setIsCodeSent(true);
             setTimer(300); // 타이머 초기화
-            toast.success(`인증코드가 ${email}로 전송되었습니다.`);
         } catch (error) {
-            toast.error("인증코드 전송에 실패했습니다. 다시 시도해주세요.");
+            // 에러 핸들링
         }
     };
 
     const handleResend = async () => {
         try {
-            await sendEmailCode(email);
+            await toast.promise(
+                sendEmailCode(email),
+                {
+                    pending: '인증코드를 재발송 중입니다.',
+                    success: `인증코드가 전송되었습니다.`,
+                    error: '인증코드 재전송에 실패했습니다. 다시 시도해주세요.'
+                }
+            );
             setTimer(300); // 타이머 초기화
             setVerificationCode(''); // 입력창 초기화
-            toast.success(`인증코드가 ${email}로 재전송되었습니다.`);
         } catch (error) {
-            toast.error("인증코드 재전송에 실패했습니다.");
+            // 에러 핸들링
         }
     };
 
