@@ -316,7 +316,7 @@ const JobDetailModal = ({ job, onClose }) => {
                         setRecommendationInfo({ noReport: true });
                     }
                 } catch (recError) {
-                    console.error("AI 추천 정보 조회 실패:", recError);
+                    console.error("AI 추천 이유 조회 실패:", recError);
                 } finally {
                     setIsRecLoading(false);
                 }
@@ -595,7 +595,7 @@ const JobDetailModal = ({ job, onClose }) => {
                             <div className="flex flex-col w-full h-[320px] border border-[#C7C7C7] bg-white">
                                 <div className="h-[59px] bg-[#CCD08F] flex items-center justify-center shrink-0">
                                     <span className="font-bold text-[17px] text-black leading-[23px]">
-                                        {userId ? `${userName}님을 위한 추천 정보` : 'AI 추천 정보'}
+                                        {userId ? `${userName}님을 위한 추천 이유` : 'AI 추천 이유'}
                                     </span>
                                 </div>
                                 <div className="flex-1 overflow-y-auto light-scrollbar p-6">
@@ -603,7 +603,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                         {!userId ? (
                                             <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
                                                 <p>로그인 후 AI 분석을 통한</p>
-                                                <p>맞춤 추천 정보를 받아보세요!</p>
+                                                <p>맞춤 추천 이유를 받아보세요!</p>
                                             </div>
                                         ) : user?.userRole === 'USER' ? (
                                             <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
@@ -617,7 +617,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                                 </svg>
-                                                <p className="animate-pulse font-medium">AI가 추천 사유를 생성중입니다.</p>
+                                                <p className="animate-pulse font-medium">AI가 추천 이유를 생성중입니다.</p>
                                             </div>
                                         ) : recommendationInfo ? (
                                             recommendationInfo.noReport ? (
@@ -627,13 +627,13 @@ const JobDetailModal = ({ job, onClose }) => {
                                                 </div>
                                             ) : !recommendationInfo.recommendation ? (
                                                 <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
-                                                    <p>AI 추천 사유가</p>
+                                                    <p>AI 추천 이유가</p>
                                                     <p>아직 생성되지 않았습니다.</p>
                                                 </div>
                                             ) : (recommendationInfo.score !== undefined && recommendationInfo.score < 45) ? (
                                                 <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
                                                     <p>적합도가 낮아</p>
-                                                    <p>추천 사유를 생성하지 않습니다.</p>
+                                                    <p>추천 이유를 생성하지 않습니다.</p>
                                                 </div>
                                             ) : (
                                                 <p className="whitespace-pre-wrap">{recommendationInfo.recommendation}</p>
@@ -641,7 +641,7 @@ const JobDetailModal = ({ job, onClose }) => {
                                         ) : (
                                             <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm text-center -mt-6">
                                                 <p>AI분석 결과를 바탕으로 분석된</p>
-                                                <p>추천 정보가 아직 없습니다.</p>
+                                                <p>추천 이유가 아직 없습니다.</p>
                                             </div>
                                         )}
                                     </div>
