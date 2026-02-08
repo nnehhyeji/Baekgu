@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Dog } from 'lucide-react';
 
 // [안내] 실제 디자인 시안의 강아지 이미지를 사용하려면:
@@ -14,9 +15,11 @@ const TOTAL_STEPS = ANIMATION_DURATION / INTERVAL_MS;
 const INCREMENT = 100 / TOTAL_STEPS; // 100%를 10초 동안 채움
 
 const AiAnalysisLoading = () => {
+    const navigate = useNavigate();
     const [progress, setProgress] = useState(0);
 
     useEffect(() => {
+        document.body.classList.add('light-navbar');
         const interval = setInterval(() => {
             setProgress((prev) => {
                 const next = prev + INCREMENT;
@@ -27,13 +30,16 @@ const AiAnalysisLoading = () => {
             });
         }, INTERVAL_MS);
 
-        return () => clearInterval(interval);
+        return () => {
+            document.body.classList.remove('light-navbar');
+            clearInterval(interval);
+        };
     }, []);
 
     const displayProgress = Math.round(progress);
 
     return (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white">
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F5F5F5]">
             {/* 로딩 컨텐츠 박스 */}
             <div className="w-[80vw] max-w-[600px] relative">
 
@@ -49,8 +55,8 @@ const AiAnalysisLoading = () => {
                         {/* 말풍선 아이콘 (생각하는 모습) */}
                         <div className="absolute -top-5 -right-3 animate-bounce">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="gray" strokeWidth="2" fill="white" />
-                                <text x="12" y="16" fontSize="12" textAnchor="middle" fill="gray">?</text>
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="gray" strokeWidth="2" fill="#F5F5F5" />
+                                <text x="12" y="14" fontSize="12" textAnchor="middle" fill="gray">?</text>
                             </svg>
                         </div>
 
@@ -76,9 +82,16 @@ const AiAnalysisLoading = () => {
                         선택한 레포지토리를 분석중입니다.
                     </h2>
                     <p className="text-gray-500">
-                        분석에는 최대 15~40분이 소요될 수 있습니다.<br />
+                        분석에는 최대 5~10분 정도 소요될 수 있습니다.<br />
                         잠시 후 다시 접속해 확인해주세요.
                     </p>
+                    <button
+                        onClick={() => navigate('/ai-reports')}
+                        className="mt-8 text-sm text-gray-400 hover:text-gray-600 transition-colors flex items-center justify-center gap-1 mb-4 mx-auto"
+                    >
+                        <span>←</span>
+                        <span className="hover:underline underline-offset-4">목록으로 돌아가기</span>
+                    </button>
                 </div>
             </div>
         </div>

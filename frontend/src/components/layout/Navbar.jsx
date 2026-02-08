@@ -31,20 +31,26 @@ const Navbar = () => {
     }
   }, [location.pathname, token]);
 
-  // 메뉴 열림 시 본문 스크롤 방지
+  // 라이트 모드 강제 여부 확인 (Loading 컴포넌트 등에서 사용)
+  const [isForcedLight, setIsForcedLight] = useState(false);
+
   useEffect(() => {
-    if (isMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
+    const checkForcedLight = () => {
+      setIsForcedLight(document.body.classList.contains('light-navbar'));
     };
-  }, [isMenuOpen]);
+
+    // 초기 체크
+    checkForcedLight();
+
+    // 클래스 변화 감지
+    const observer = new MutationObserver(checkForcedLight);
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    return () => observer.disconnect();
+  }, []);
 
   const lightBgPages = ['/cover-letter/write', '/ai-reports/select-repo', '/ai-reports/setting'];
-  const isLightBgPage = lightBgPages.includes(location.pathname);
+  const isLightBgPage = lightBgPages.includes(location.pathname) || isForcedLight;
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
