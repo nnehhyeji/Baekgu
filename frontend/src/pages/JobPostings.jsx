@@ -85,7 +85,7 @@ const JobPostings = () => {
                     id: job.jobPostingId || job.postingId,
                     company: job.companyName,
                     title: job.recruitTitle,
-                    image: job.recruitImage || job.companyImage || jobDetailImg,
+                    image: job.companyImage || job.recruitImage || jobDetailImg,
                     companyType: job.companyType || 'KAKAO',
                     careerType: job.careerType || 'EXPERIENCED', // 값이 없으면 기본값
                     tags: [
@@ -125,7 +125,7 @@ const JobPostings = () => {
                         id: job.postingId,
                         company: job.companyName,
                         title: job.recruitTitle,
-                        image: job.recruitImage || jobDetailImg,
+                        image: job.companyImage || job.recruitImage || jobDetailImg,
                         tags: [
                             convertCareerType(job.careerType)
                         ].filter(Boolean)
@@ -168,7 +168,7 @@ const JobPostings = () => {
                         id: detailData.postingId || detailData.id,
                         company: detailData.companyName,
                         title: detailData.recruitTitle,
-                        image: detailData.recruitImage || jobDetailImg,
+                        image: detailData.companyImage || detailData.recruitImage || jobDetailImg,
                         // 상세 조회 DTO에만 있는 필드들도 그대로 들어감
                     };
                     setSelectedJob(mappedJob);

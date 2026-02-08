@@ -107,7 +107,7 @@ const AiAnalysisResult = () => {
             const recommendedJobs = jobsData.map(job => ({
                 id: job.jobPostingId || job.postingId,
                 company: job.companyName,
-                image: job.recruitImage || job.companyImage,
+                image: job.companyImage || job.recruitImage,
                 title: job.recruitTitle,
                 jobTitle: job.jobTitle,
                 tags: [

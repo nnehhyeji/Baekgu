@@ -153,7 +153,7 @@ const Home = () => {
                         id: job.jobPostingId || job.postingId,
                         company: job.companyName,
                         title: job.recruitTitle,
-                        image: job.recruitImage || job.companyImage || jobDetailImg,
+                        image: job.companyImage || job.recruitImage || jobDetailImg,
                         tags: [
                             convertCompanyType(job.companyType),
                             convertCareerType(job.careerType)
