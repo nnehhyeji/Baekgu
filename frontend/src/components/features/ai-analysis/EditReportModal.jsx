@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'react-toastify';
 import Modal from '../../common/Modal';
 import useBodyScrollLock from '../../../hooks/useBodyScrollLock';
 
@@ -22,8 +23,7 @@ const EditReportModal = ({ isOpen, onClose, onSubmit, initialTitle }) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             if (!title.trim()) {
-                // 간단한 알림 대신 토스트? 일단 alert 유지하거나 사용자 경험에 따라 조용히 무시
-                alert("리포트 이름을 입력해주세요.");
+                toast.warning("리포트 이름을 입력해주세요.");
                 return;
             }
             onSubmit(title);

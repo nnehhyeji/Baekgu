@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import useModalStore from '../../../store/useModalStore';
 import { API_BASE_URL } from '../../../constants/apiUrls';
 
 const Sidebar = ({ userData, customMenus, onCustomClick, activeId }) => {
+    const { openConfirm } = useModalStore();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -75,15 +78,17 @@ const Sidebar = ({ userData, customMenus, onCustomClick, activeId }) => {
         if (menu.type === 'action') {
             if (menu.name === "소셜 계정 연동") {
                 if (userData && userData.githubUrl) {
-                    alert("이미 깃허브 계정과 연동되어 있습니다.");
+                    toast.info("이미 깃허브 계정과 연동되어 있습니다.");
                     return;
                 }
-                const confirmLink = window.confirm("깃허브와 연동하시겠습니까?");
-                if (confirmLink) {
-                    localStorage.setItem('oauth_origin', '/mypage');
-                    const redirectUri = encodeURIComponent(`${window.location.origin}/login/callback`);
-                    window.location.href = `${API_BASE_URL}/auth/oauth/github?redirect_uri=${redirectUri}`;
-                }
+                openConfirm({
+                    message: "깃허브와 연동하시겠습니까?",
+                    onConfirm: () => {
+                        localStorage.setItem('oauth_origin', '/mypage');
+                        const redirectUri = encodeURIComponent(`${window.location.origin}/login/callback`);
+                        window.location.href = `${API_BASE_URL}/auth/oauth/github?redirect_uri=${redirectUri}`;
+                    }
+                });
             }
         } else {
             if (isEditPage) {

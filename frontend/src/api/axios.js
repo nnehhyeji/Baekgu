@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { toast } from 'react-toastify';
 import { API_BASE_URL } from '../constants/apiUrls';
 import useAuthStore from '../store/useAuthStore';
 
@@ -59,7 +60,7 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       console.error('인증이 만료되었습니다.');
       useAuthStore.getState().logout();
-      window.alert('아이디 혹은 비밀번호가 일치하지 않습니다.');
+      toast.error('아이디 혹은 비밀번호가 일치하지 않습니다.');
       window.location.href = '/login';
     }
     return Promise.reject(error);

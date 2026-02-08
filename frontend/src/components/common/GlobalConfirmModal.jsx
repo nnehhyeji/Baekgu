@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import useModalStore from '../../store/useModalStore';
 import { Z_INDEX } from '../../constants/zIndex';
 
@@ -6,9 +6,7 @@ const GlobalConfirmModal = () => {
     const { isOpen, title, message, confirmText, cancelText, showCancel, onConfirm, onCancel, closeConfirm } = useModalStore();
     const [isLoading, setIsLoading] = useState(false);
 
-    if (!isOpen) return null;
-
-    const handleConfirm = async () => {
+    const handleConfirm = useCallback(async () => {
         if (isLoading) return;
 
         try {
@@ -19,17 +17,37 @@ const GlobalConfirmModal = () => {
             closeConfirm();
         } catch (error) {
             console.error("Modal confirm action failed:", error);
-            // 에러 발생 시 모달 유지 (필요 시 토스트 등으로 알림)
+            // 에러 발생 시 모달 유지
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [isLoading, onConfirm, closeConfirm]);
 
-    const handleCancel = () => {
+    const handleCancel = useCallback(() => {
         if (isLoading) return;
         if (onCancel) onCancel();
         closeConfirm();
-    };
+    }, [isLoading, onCancel, closeConfirm]);
+
+    // 키보드 단축키 처리 (Enter: 확인, Esc: 취소)
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (!isOpen || isLoading) return;
+
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleConfirm();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                handleCancel();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, isLoading, handleConfirm, handleCancel]);
+
+    if (!isOpen) return null;
 
     return (
         <div
