@@ -6,6 +6,7 @@ import CoverLetterListItem from '../components/features/coverLetters/CoverLetter
 import { getCoverLetters, updateCoverLetterName, deleteCoverLetter, updateCoverLetterStatus } from '../api/coverLetterApi';
 import { toast } from 'react-toastify';
 import PageHero from '../components/common/PageHero';
+import useModalStore from '../store/useModalStore';
 
 const CARD_COLORS = [
     '#FFF8F3', // 아이보리색

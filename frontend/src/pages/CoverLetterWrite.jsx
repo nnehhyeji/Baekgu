@@ -24,7 +24,7 @@ const CoverLetterWrite = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { job, coverLetterId } = location.state || {};
-    const { user } = useAuthStore();
+    const { user, syncUser } = useAuthStore();
     const { openConfirm } = useModalStore();
 
     // State

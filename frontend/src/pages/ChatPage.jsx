@@ -10,11 +10,13 @@ import ChatWindow from '../components/features/chat/ChatWindow';
 import { toast } from 'react-toastify';
 import { HEARTBEAT_INTERVAL } from '../constants/chatConstants';
 import { useWebSocket } from '../hooks/useWebSocket';
+import useModalStore from '../store/useModalStore';
 
 const ChatPage = () => {
     const { token, user } = useAuthStore();
     const location = useLocation();
     const navigate = useNavigate();
+    const { openConfirm } = useModalStore();
 
     // 사용자 ID 처리
     const getCurrentUserId = () => {

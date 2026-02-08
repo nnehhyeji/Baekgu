@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { Bookmark, FolderPlus, Edit2, Trash2, Check, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getFolders, createFolder, updateFolder, deleteFolder } from '@/api/bookmarkApi';
+import useModalStore from '@/store/useModalStore';
 
 const BookmarkList = () => {
     const [folders, setFolders] = useState([]);

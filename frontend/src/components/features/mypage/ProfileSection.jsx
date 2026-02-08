@@ -2,9 +2,11 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Mail, Github, MapPin, Calendar, Camera, RefreshCw, Image as ImageIcon } from 'lucide-react';
 import { updateProfileImage } from '../../../api/userApi';
 import { toast } from 'react-toastify';
+import useModalStore from '../../../store/useModalStore';
 
 const ProfileSection = ({ userData, onProfileUpdate }) => {
     const fileInputRef = useRef(null);
+    const { openConfirm } = useModalStore();
     const [imageError, setImageError] = useState(false);
     const [showMenu, setShowMenu] = useState(false);
     const menuRef = useRef(null);

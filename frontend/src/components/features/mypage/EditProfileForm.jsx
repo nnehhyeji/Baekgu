@@ -3,11 +3,13 @@ import { checkNickname, updateMyPage, updateProfileImage, deleteProfileImage } f
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../../../store/useAuthStore';
+import useModalStore from '../../../store/useModalStore';
 import { Lock, Bell, Shield, ChevronRight, LogOut, Camera, Loader2, User, Mail, Smartphone, MapPin, Eye, EyeOff, Github } from 'lucide-react';
 
 const EditProfileForm = ({ initialData, activeTab }) => {
     const navigate = useNavigate();
     const { login, token, user, logout } = useAuthStore();
+    const { openConfirm } = useModalStore();
     const fileInputRef = useRef(null);
     const [isUpdating, setIsUpdating] = useState(false);
 

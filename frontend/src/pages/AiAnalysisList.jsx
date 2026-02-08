@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import AnalysisListItem from '../components/features/ai-analysis/AnalysisListItem';
 import EditReportModal from '../components/features/ai-analysis/EditReportModal';
 import PageHero from '../components/common/PageHero';
+import useModalStore from '../store/useModalStore';
 
 const CARD_COLORS = [
     '#FFF9C4', // 연한 노랑
@@ -22,6 +23,7 @@ const CARD_COLORS = [
 
 const AiAnalysisList = () => {
     const navigate = useNavigate();
+    const { openConfirm } = useModalStore();
     const [page, setPage] = useState(0);
     const ITEMS_PER_PAGE = 10;
 
