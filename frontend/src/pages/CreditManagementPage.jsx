@@ -2,16 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { loadTossPayments } from '@tosspayments/payment-sdk';
 import { readyPayment, applyPromotionCode } from '../api/paymentApi';
-import { getMyPage } from '../api/userApi';
 import { toast } from 'react-toastify';
+import useAuthStore from '../store/useAuthStore';
 import { CreditCard, Wallet, ArrowLeft, Ticket, CheckCircle2 } from 'lucide-react';
 
 const TOSS_CLIENT_KEY = import.meta.env.VITE_TOSS_CLIENT_KEY || 'test_ck_LlDJaYngroy2plb2ogxK3ezGdRpX';
 
 const CreditManagementPage = () => {
     const navigate = useNavigate();
-    const [userData, setUserData] = useState(null);
-    const [loadingData, setLoadingData] = useState(true);
+    const { user, syncUser } = useAuthStore();
+    const [userData, setUserData] = useState(user);
+    const [loadingData, setLoadingData] = useState(!user);
 
     // Charging related states
     const [selectedAmount, setSelectedAmount] = useState(10000);
@@ -25,7 +26,7 @@ const CreditManagementPage = () => {
     const fetchUserData = async () => {
         try {
             setLoadingData(true);
-            const data = await getMyPage();
+            const data = await syncUser();
             setUserData(data);
         } catch (error) {
             console.error("사용자 정보 로딩 실패:", error);

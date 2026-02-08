@@ -9,27 +9,15 @@ import { Z_INDEX } from '../../constants/zIndex';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user, logout, login, token, isAuthenticated } = useAuthStore();
+  const { user, logout, login, token, isAuthenticated, syncUser } = useAuthStore();
   const { openConfirm } = useModalStore();
   const navigate = useNavigate();
   const location = useLocation();
 
   // 유저 정보 동기화 (크레딧 등 최신 정보 유지)
   useEffect(() => {
-    const fetchLatestUserInfo = async () => {
-      if (user && token) {
-        try {
-          const latestInfo = await getMyPage();
-          login(latestInfo, token);
-        } catch (error) {
-          console.error('Failed to sync user info in Navbar:', error);
-        }
-      }
-    };
-
-    // 마이페이지나 크레딧 관련 페이지 이동 시 정보 갱신
-    if (location.pathname.startsWith('/mypage')) {
-      fetchLatestUserInfo();
+    if (user && token) {
+      syncUser();
     }
   }, [location.pathname, token]);
 
