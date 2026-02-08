@@ -89,8 +89,8 @@ const CreditManagementPage = () => {
             setShowPromotionInput(false);
 
             // 유저 정보 갱신
-            await syncUser(true);
-            setUserData(user); // store's user will be updated by syncUser
+            const updatedUser = await syncUser(true);
+            setUserData(updatedUser);
         } catch (error) {
             console.error('프로모션 코드 적용 오류:', error);
             const errorMsg = error.response?.data?.message || '유효하지 않은 프로모션 코드입니다.';
