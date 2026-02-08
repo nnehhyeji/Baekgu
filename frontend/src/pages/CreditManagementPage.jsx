@@ -154,11 +154,18 @@ const CreditManagementPage = () => {
                             <div className="space-y-4 pt-6 border-t border-zinc-800">
                                 <div className="flex items-center gap-2 text-sm text-zinc-400">
                                     <CheckCircle2 size={16} className="text-primary" />
-                                    <span>리포트 분석 서비스 이용 가능</span>
+                                    <span>리포트 분석 서비스 이용 가능 </span>
+                                </div>
+                                <div className="pl-6 text-sm text-zinc-400">
+                                    <p>· 분석 1회 요청 시, 3000 credits</p>
                                 </div>
                                 <div className="flex items-center gap-2 text-sm text-zinc-400">
                                     <CheckCircle2 size={16} className="text-primary" />
                                     <span>AI 자기소개서 서비스 이용 가능</span>
+                                </div>
+                                <div className="pl-6 text-sm text-zinc-400 space-y-1">
+                                    <p>· 초안 생성 시, 2000 credits</p>
+                                    <p>· 내용 수정 시, 1000 credits</p>
                                 </div>
                                 <div className="flex items-center gap-2 text-sm text-zinc-400">
                                     <CheckCircle2 size={16} className="text-primary" />
