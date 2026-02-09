@@ -12,5 +12,6 @@ public interface SocialAccountRepository extends JpaRepository<SocialAccount, Lo
 
     Optional<SocialAccount> findByUserIdAndProvider(Long userId, String provider);
     Optional<SocialAccount> findByUserId(Long userId);
+    Optional<SocialAccount> findByProviderAndProviderUser(String provider, Long providerUser);
 }
 

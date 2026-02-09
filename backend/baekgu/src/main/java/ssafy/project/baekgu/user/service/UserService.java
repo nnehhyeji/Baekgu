@@ -22,7 +22,7 @@ public interface UserService {
 
     MyPageResponseDto getMyPageInfo(Long userId);
 
-    MyPageResponseDto updateMyPage(Long userId, MyPageUpdateRequestDto requestDto);
+    UpdateMyPageResponseDto updateMyPage(Long userId, MyPageUpdateRequestDto requestDto);
 
     String updateProfileImage(Long userId, MultipartFile file);
 

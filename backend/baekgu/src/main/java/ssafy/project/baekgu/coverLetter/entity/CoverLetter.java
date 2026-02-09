@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -49,12 +50,20 @@ public class CoverLetter {
     private String coverLetterName;
 
     @NotNull
-    @Column(name = "job_role")
-    private String jobRole;
-
-    @NotNull
-    @Column(name = "cover_letter_status")
-    @Enumerated(EnumType.STRING)
     @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cover_letter_status")
     private CoverLetterStatus coverLetterStatus = CoverLetterStatus.WRITING;
+
+    @OneToMany(mappedBy = "coverLetter", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<CoverLetterQuestion> coverLetterQuestions = new java.util.ArrayList<>();
+
+    public void rename(String newName) {
+        this.coverLetterName = newName;
+    }
+
+    public void changeStatus(CoverLetterStatus newStatus) {
+        this.coverLetterStatus = newStatus;
+    }
 }

@@ -3,12 +3,11 @@ import json
 import re
 from pathlib import Path
 from typing import List, Dict
-from openai import OpenAI
-from dotenv import load_dotenv
+from openai import AsyncOpenAI
+import asyncio
+from loguru import logger
 
-load_dotenv()
-
-client = OpenAI(
+client = AsyncOpenAI(
     api_key=os.getenv("GMS_API_KEY"),
     base_url=os.getenv("GMS_GPT_BASE_URL")
 )
@@ -28,14 +27,50 @@ def make_snippet_for_llm(text: str, head_len=800, tail_len=800) -> str:
 
 ### json 로드 시 불필요한 노이즈 제거
 def safe_json_loads(text: str) -> dict:
+    # 1. 마크다운 코드 블록 제거
     cleaned = re.sub(r"```(?:json)?", "", text).strip()
+    
+    # 2. JSON 객체 시작{ 과 끝} 찾기
     start = cleaned.find("{")
     end = cleaned.rfind("}")
     if start == -1 or end == -1:
-        raise ValueError("JSON 파싱 실패")
-    return json.loads(cleaned[start:end+1])
+        raise ValueError("JSON 파싱 실패: 중괄호를 찾을 수 없습니다.")
+    
+    json_str = cleaned[start:end+1]
+    
+    try:
+        # 정상적인 경우 바로 로드
+        return json.loads(json_str)
+    except json.JSONDecodeError:
+        # 3. 실패 시: 제어 문자(줄바꿈, 탭 등) 처리 및 이스케이프 보정 시도
+        try:
+            # 문자열 내부의 실제 줄바꿈을 \n 문자열로 치환
+            # (JSON 값 안에서 실제 엔터가 쳐져 있으면 파싱 에러가 납니다)
+            json_str_fixed = json_str.replace('\n', '\\n').replace('\r', '\\r')
+            
+            # 불필요한 제어 문자 제거 (ASCII 0~31번)
+            json_str_fixed = re.sub(r"[\x00-\x1F\x7F]", "", json_str_fixed)
+            
+            return json.loads(json_str_fixed)
+        except Exception as second_err:
+            logger.debug(f"DEBUG: 파싱 실패한 원문 일부 -> {json_str[:100]}...")
+            raise ValueError(f"JSON 최종 파싱 실패: {str(second_err)}")
 ########################################################################################
 
+# 프론트엔드 프레임워크 판별 함수
+def detect_react_language(repo_root: Path) -> str:
+    repo_root = Path(repo_root) 
+    for path in repo_root.rglob("*"):
+        if path.suffix in {".ts", ".tsx"}:
+            return "TypeScript"
+    return "JavaScript"
+
+def detect_vue_language(repo_root: Path) -> str:
+    repo_root = Path(repo_root) 
+    for path in repo_root.rglob("*"):
+        if path.suffix == ".ts":
+            return "TypeScript"
+    return "JavaScript"
 
 
 ### spring 핵심 디렉토리 + application.yml 선별 코드
@@ -108,7 +143,7 @@ def collect_spring_backend_files(
             continue
 
         # 핵심 디렉토리 하위가 아니면 제외
-        if not any(part in TARGET_DIRS for part in path.parts):
+        if not any(part in TARGET_DIRS for part in path.relative_to(repo_root).parts):
             continue
 
         content = path.read_text(encoding="utf-8", errors="ignore")
@@ -153,21 +188,26 @@ def collect_spring_backend_files(
 #################################################################
 
 ### fastapi / django 파일 선별
-def collect_fastapi_django_backend_files(repo_root: Path):
+def collect_fastapi_django_backend_files(repo_root: str):
     repo_root = Path(repo_root) 
 
     selected_files = []   
     ALLOWED_EXTENSIONS = {".py", ".md", ".yml", ".yaml"}
     EXCLUDE_DIRS = {
-    "__pycache__", ".venv", "venv", ".git",
-    "tests", "test", "migrations"
+        "__pycache__", ".venv", "venv", ".git",
+        "tests", "test", "migrations"
     }
     EXCLUDE_FILES = {
-    "__init__.py",
-    "manage.py",
-    "settings.py",
-    "asgi.py",
-    "wsgi.py"
+        "__init__.py",
+        "manage.py",
+        "settings.py",
+        "asgi.py",
+        "wsgi.py",
+        "urls.py" 
+    }
+    # Wait, original didn't have urls.py in EXCLUDE_FILES. I should stick to it.
+    EXCLUDE_FILES = {
+        "__init__.py", "manage.py", "settings.py", "asgi.py", "wsgi.py"
     }
 
     for path in repo_root.rglob("*"):
@@ -176,15 +216,16 @@ def collect_fastapi_django_backend_files(repo_root: Path):
 
         if path.suffix not in ALLOWED_EXTENSIONS:
             continue
-
-        if any(part in EXCLUDE_DIRS for part in path.parts):
+            
+        relative_path = path.relative_to(repo_root)
+        if any(part in EXCLUDE_DIRS for part in relative_path.parts):
             continue
 
         if path.name in EXCLUDE_FILES:
             continue
 
         selected_files.append({
-            "path": str(path.relative_to(repo_root)),
+            "path": str(relative_path).replace("\\", "/"),
             "content": path.read_text(encoding="utf-8", errors="ignore")
         })
 
@@ -193,9 +234,78 @@ def collect_fastapi_django_backend_files(repo_root: Path):
 
 
 ### frontend 파일 선별
-from pathlib import Path
-from typing import List, Dict
 
+def collect_frontend_react_files(repo_root: str) -> List[Dict[str, str]]:
+    """React / Next.js '핵심 로직' 파일 선별 (개선됨)"""
+    repo_root = Path(repo_root)
+    selected_files: List[Dict[str, str]] = []
+    
+    # 확장자 확장
+    ALLOWED_EXTENSIONS = {".tsx", ".jsx", ".ts", ".js"}
+    
+    # 핵심 디렉토리 확장 (src, components 포함)
+    INCLUDE_DIRS = {"src", "pages", "app", "hooks", "features", "services", "apis", "store", "stores", "contexts", "components"}
+    
+    # 제외 디렉토리 (노이즈 제거)
+    EXCLUDE_DIRS = {"node_modules", ".git", "dist", "build", "out", ".next", ".vercel", ".turbo", "assets", "public", "static", "__tests__", "tests", ".storybook", "stories"}
+    
+    # 제외 파일 (설정 및 엔트리)
+    EXCLUDE_FILES = {"main.tsx", "index.tsx", "page.tsx", "layout.tsx", "error.tsx", "loading.tsx", "not-found.tsx", "App.tsx", "Header.tsx", "Footer.tsx", "Navbar.tsx", "Sidebar.tsx", "Layout.tsx", "next.config.js", "next.config.ts", "vite.config.ts", "vite.config.js", "tailwind.config.js", "postcss.config.js"}
+    
+    # 로직 판단 키워드 (조금 더 유연하게)
+    LOGIC_KEYWORDS = ["useEffect", "useState", "useReducer", "useQuery", "useMutation", "fetch(", "axios", "if (", "for (", "while (", "try {", "catch (", "async ", "await ", "dispatch(", "createContext", "export const", "function"]
+
+    for path in repo_root.rglob("*"):
+        if not path.is_file(): continue
+        if path.suffix not in ALLOWED_EXTENSIONS: continue
+        if path.name in EXCLUDE_FILES: continue
+        
+        relative_path = path.relative_to(repo_root)
+        if any(part in EXCLUDE_DIRS for part in relative_path.parts): continue
+        
+        # 만약 INCLUDE_DIRS에 명시된 폴더가 하나라도 경로에 포함되거나, 루트에 있는 파일인 경우
+        in_include_dir = any(part in INCLUDE_DIRS for part in relative_path.parts)
+        is_root_file = len(relative_path.parts) == 1
+        
+        if not (in_include_dir or is_root_file): continue
+
+        content = path.read_text(encoding="utf-8", errors="ignore")
+        # 키워드 체크 (너무 엄격하지 않게 하되 노이즈는 걸러냄)
+        if not any(keyword in content for keyword in LOGIC_KEYWORDS): continue
+
+        selected_files.append({
+            "path": str(relative_path).replace("\\", "/"),
+            "content": content
+        })
+    return selected_files
+
+def collect_frontend_vue_files(repo_root: str) -> List[Dict[str, str]]:
+    """Vue 프론트엔드 핵심 파일 선별 (개선됨)"""
+    repo_root = Path(repo_root)
+    selected_files: List[Dict[str, str]] = []
+    ALLOWED_EXTENSIONS = {".vue", ".ts", ".js"}
+    INCLUDE_DIRS = {"src", "components", "views", "pages", "composables", "store", "stores", "services", "apis", "utils"}
+    EXCLUDE_DIRS = {"node_modules", ".git", "dist", "build", "public", "assets", "static", "styles", "__tests__", "tests", ".storybook", "stories"}
+    EXCLUDE_FILES = {"App.vue", "main.ts", "main.js", "vite.config.ts", "vite.config.js", "vue.config.js", "router.ts", "router.js"}
+
+    for path in repo_root.rglob("*"):
+        if not path.is_file(): continue
+        if path.suffix not in ALLOWED_EXTENSIONS: continue
+        if path.name in EXCLUDE_FILES: continue
+        
+        relative_path = path.relative_to(repo_root)
+        if any(part in EXCLUDE_DIRS for part in relative_path.parts): continue
+        
+        in_include_dir = any(part in INCLUDE_DIRS for part in relative_path.parts)
+        is_root_file = len(relative_path.parts) == 1
+        
+        if not (in_include_dir or is_root_file): continue
+
+        selected_files.append({
+            "path": str(relative_path).replace("\\", "/"),
+            "content": path.read_text(encoding="utf-8", errors="ignore")
+        })
+    return selected_files
 
 def collect_frontend_files(repo_root: Path) -> List[Dict[str, str]]:
     """
@@ -266,28 +376,60 @@ def collect_frontend_files(repo_root: Path) -> List[Dict[str, str]]:
 
         if path.suffix not in ALLOWED_EXTENSIONS:
             continue
-
-        if any(part in EXCLUDE_DIRS for part in path.parts):
+            
+        relative_path = path.relative_to(repo_root)
+        if any(part in EXCLUDE_DIRS for part in relative_path.parts):
             continue
 
         if path.name in EXCLUDE_FILES:
             continue
 
         selected_files.append({
-            "path": str(path.relative_to(repo_root)),
+            "path": str(relative_path).replace("\\", "/"),
             "content": path.read_text(encoding="utf-8", errors="ignore")
         })
 
     return selected_files
 
 #################################################################
+# =================================================================
+# 4️⃣ AI/ML 파일 선별 (New)
+# =================================================================
 
+def collect_ai_files(repo_root: Path) -> List[Dict[str, str]]:
+    """AI 레포에서 'AI 핵심' 파일만 선별"""
+    repo_root = Path(repo_root)
+    selected_files: List[Dict[str, str]] = []
+    ALLOWED_EXTENSIONS = {".py", ".ipynb", ".sql", ".yaml", ".yml"}
+    INCLUDE_DIR_KEYWORDS = {"data", "dataset", "datasets", "preprocess", "etl", "feature", "model", "models", "train", "training", "inference", "predict", "experiment", "experiments", "pipeline", "pipelines", "airflow", "spark", "kafka", "notebook", "notebooks"}
+    EXCLUDE_DIRS = {"__pycache__", ".git", ".venv", "venv", "node_modules", "tests", "test", "logs", "log", "outputs", "results", "tmp", "temp"}
+    EXCLUDE_FILES = {"__init__.py", "setup.py", "requirements.txt", "pyproject.toml"}
+    FILENAME_KEYWORDS = ["train", "model", "embedding", "feature", "preprocess", "dataset", "pipeline", "inference", "predict", "experiment"]
+
+    for path in repo_root.rglob("*"):
+        if not path.is_file(): continue
+        if path.suffix not in ALLOWED_EXTENSIONS: continue
+        if path.name in EXCLUDE_FILES: continue
+        
+        relative_path = path.relative_to(repo_root)
+        if any(part in EXCLUDE_DIRS for part in relative_path.parts): continue
+
+        dir_hit = any(keyword in part.lower() for part in relative_path.parts for keyword in INCLUDE_DIR_KEYWORDS)
+        name_hit = any(keyword in path.name.lower() for keyword in FILENAME_KEYWORDS)
+
+        if not (dir_hit or name_hit): continue
+
+        selected_files.append({
+            "path": str(relative_path).replace("\\", "/"),
+            "content": path.read_text(encoding="utf-8", errors="ignore")
+        })
+    return selected_files
 
 ### 개별 파일 단위 요약 및 분석
 import os
 
 
-def summarize_file_with_llm(
+async def summarize_file_with_llm(
     path: str,
     content: str,
     client,
@@ -380,13 +522,13 @@ def summarize_file_with_llm(
   "improvement_suggestions": []
 }}
     """
-    response = client.responses.create(
+    response = await client.chat.completions.create(
         model='gpt-4o-mini',
-        input=prompt,
+        messages=[{"role": "user", "content": prompt}],
         temperature=0.2
     )
     
-    raw_text = response.output_text 
+    raw_text = response.choices[0].message.content 
 
     result = safe_json_loads(raw_text)
     result["path"] = path
@@ -405,7 +547,7 @@ def split_into_batches(items: list, batch_size: int):
 
 
 ### 배치 단위 의미 요약
-def summarize_batch_semantic(batch_data: dict, *, client) -> dict:
+async def summarize_batch_semantic(batch_data: dict, *, client) -> dict:
     summaries = batch_data.get("summaries", [])
 
     compact = [
@@ -487,14 +629,14 @@ def summarize_batch_semantic(batch_data: dict, *, client) -> dict:
 [입력]
 {json.dumps(compact, ensure_ascii=False)}
 """
-    response = client.responses.create(
+    response = await client.chat.completions.create(
         model="gpt-4o-mini",
-        input=prompt,
+        messages=[{"role": "user", "content": prompt}],
         temperature=0.2
     )
 
     # GPT 응답 텍스트 추출
-    raw_text = response.output_text
+    raw_text = response.choices[0].message.content
 
     # JSON 안전 파싱
     result = safe_json_loads(raw_text)
@@ -607,7 +749,7 @@ def build_final_project_prompt(
 ###########################################################################
 
 ### 배치 의미 요약들을 바탕으로 프로젝트 최종 분석 수행 (Gemini)
-def analyze_project_from_batches(
+async def analyze_project_from_batches(
     batch_semantic_summaries: list,
     *,
     client,
@@ -624,17 +766,17 @@ def analyze_project_from_batches(
         repo_analysis_id=repo_analysis_id
     )
 
-    response = client.responses.create(
+    response = await client.chat.completions.create(
         model="gpt-4o-mini",
-        input=prompt,
+        messages=[{"role": "user", "content": prompt}],
         temperature=0.2
     )
 
     # 3️⃣ 응답 텍스트 추출
-    raw_text = response.output_text
+    raw_text = response.choices[0].message.content
 
     # 4️⃣ JSON 안전 파싱
-    return safe_json_loads(raw_text)                                            
+    return safe_json_loads(raw_text)
 
 #################################################################
 
@@ -662,7 +804,7 @@ def build_commit_snippet(commit_data: dict, max_messages: int = 15) -> dict:
 
 
 ### commit 스타일 분석 및 요약 by LLM (Gemini)
-def summarize_commit_style_with_llm(
+async def summarize_commit_style_with_llm(
     commit_summary: dict,
     *,
     client
@@ -715,16 +857,16 @@ def summarize_commit_style_with_llm(
   }}
 }}
 """
-    response = client.responses.create(
+    response = await client.chat.completions.create(
         model="gpt-4o-mini",
-        input=prompt,
+        messages=[{"role": "user", "content": prompt}],
         temperature=0.2
     )
 
-    return response.output_text.strip()
+    return response.choices[0].message.content.strip()
 ########################################################
 
-def analyze_commit_style(
+async def analyze_commit_style(
     commit_metadata: dict,
     *,
     client=client,
@@ -739,7 +881,7 @@ def analyze_commit_style(
         max_messages=max_messages
     )
 
-    raw = summarize_commit_style_with_llm(
+    raw = await summarize_commit_style_with_llm(
         commit_summary=snippet,
         client=client
     )

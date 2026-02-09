@@ -6,15 +6,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.baekgu.chat.repository.ChatMemberRepository;
-import ssafy.project.baekgu.chat.repository.ChatRoomRepository;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
+import ssafy.project.baekgu.coverLetter.repository.CoverLetterRepository;
 import ssafy.project.baekgu.job.dto.condition.JobPostingSearchCond;
 import ssafy.project.baekgu.job.dto.response.JobPostingListResponseDto;
 import ssafy.project.baekgu.job.dto.response.JobPostingResponseDto;
 import ssafy.project.baekgu.job.dto.response.RecommendationReasonResponseDto;
-import ssafy.project.baekgu.job.entity.CareerType;
-import ssafy.project.baekgu.job.entity.CompanyType;
 import ssafy.project.baekgu.job.entity.JobPosting;
 import ssafy.project.baekgu.job.entity.RecommendationReason;
 import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
@@ -22,7 +20,12 @@ import ssafy.project.baekgu.job.repository.JobPostingRepository;
 import ssafy.project.baekgu.job.repository.RecommendationReasonRepository;
 import ssafy.project.baekgu.job.service.JobService;
 import ssafy.project.baekgu.user.entity.User;
+
 import ssafy.project.baekgu.user.repository.UserRepository;
+import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
+import org.springframework.web.reactive.function.client.WebClient;
+import ssafy.project.baekgu.job.dto.request.FastApiReasonRequestDto;
+import ssafy.project.baekgu.job.dto.response.FastApiReasonResponseDto;
 
 @Slf4j
 @Service
@@ -35,13 +38,13 @@ public class JobServiceImpl implements JobService {
     private final JobBookmarkRepository jobBookmarkRepository;
     private final RecommendationReasonRepository recommendationReasonRepository;
     private final ChatMemberRepository chatMemberRepository;
+    private final CoverLetterRepository coverLetterRepository;
+    private final CustomUserReportRepository customUserReportRepository;
+    private final WebClient webClient;
 
 
     @Override
     public JobPostingResponseDto getJobPostingDetail(Long userId, Long jobPostingId) {
-
-        User user = userRepository.findById(userId)
-            .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
 
         JobPosting jobPosting = jobPostingRepository.findById(jobPostingId)
             .orElseThrow(() -> new CustomException("jobPosting ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.JOB_POSTING_NOT_FOUND));
@@ -49,24 +52,33 @@ public class JobServiceImpl implements JobService {
         jobPosting.increaseViewCount();
         long bookmarkCount = jobBookmarkRepository.countByJobPostingId_Id(jobPostingId);
 
-        boolean isBookmarked =
-            jobBookmarkRepository.existsByJobPostingId_IdAndJobBookmarkFolderId_UserId(
-                jobPostingId,
-                userId
-            );
+        boolean isBookmarked = false;
+        boolean isChatJoined = false;
 
-        boolean isChatJoined =
-            chatMemberRepository
-                .existsByChatRoom_JobPosting_IdAndUser_IdAndIsParticipatedTrue(jobPostingId, userId);
+        if(userId != null) {
+            isBookmarked =
+                jobBookmarkRepository.existsByJobPostingId_IdAndJobBookmarkFolderId_UserId(
+                    jobPostingId,
+                    userId
+                );
 
+            isChatJoined =
+                chatMemberRepository
+                    .existsByChatRoom_JobPosting_IdAndUser_IdAndIsParticipatedTrue(jobPostingId,
+                        userId);
+        }
 
-        return JobPostingResponseDto.from(jobPosting, bookmarkCount, isBookmarked, isChatJoined);
+        Long myCoverLetterId = coverLetterRepository.findByUser_IdAndJobPosting_Id(userId, jobPostingId)
+            .map(ssafy.project.baekgu.coverLetter.entity.CoverLetter::getId)
+            .orElse(null);
+
+        return JobPostingResponseDto.from(jobPosting, bookmarkCount, isBookmarked, isChatJoined, myCoverLetterId);
     }
 
     @Override
-    public JobPostingListResponseDto searchJobPosting(JobPostingSearchCond cond) {
+    public JobPostingListResponseDto searchJobPosting(Long userId, JobPostingSearchCond cond) {
 
-        List<JobPostingResponseDto> jobPostingResponseDtos = jobPostingRepository.searchJobPosting(cond);
+        List<JobPostingResponseDto> jobPostingResponseDtos = jobPostingRepository.searchJobPosting(userId, cond);
 
         return JobPostingListResponseDto.from(jobPostingResponseDtos);
     }
@@ -77,15 +89,64 @@ public class JobServiceImpl implements JobService {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new CustomException("user ID에 해당하는 데이터가 DB에 없습니다.", ErrorCode.USER_NOT_FOUND));
 
-        RecommendationReason recommendationReason = recommendationReasonRepository.findByUser_IdAndJobPosting_Id(userId, jobPostingId)
-            .orElse(null);
+        RecommendationReason recommendationReason = recommendationReasonRepository.findFirstByUser_IdAndJobPosting_IdOrderByIdDesc(userId, jobPostingId)
+            .orElseThrow(() -> new CustomException("추천 정보를 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
 
         // 추천 이유가 db에 없으므로 AI를 돌림
-        if(recommendationReason == null) {
-            
+        if(recommendationReason != null && recommendationReason.getRecommendationReason() == null) {
+            Long reportId = customUserReportRepository.findFirstByUserIdOrderByIdDesc(userId)
+                .map(ssafy.project.baekgu.ai.entity.CustomUserReport::getId)
+                .orElse(null);
+
+            if (reportId == null) {
+                // 리포트가 없으므로 실패
+                throw new CustomException("사용자의 분석 리포트가 없습니다. 먼저 분석을 진행해주세요.", ErrorCode.ANALYSIS_NOT_FOUND);
+            }
+
+            try {
+                log.info("Sending request to FastAPI: url={}, reportId={}, jobPostingId={}", reportId, jobPostingId);
+
+                FastApiReasonRequestDto requestDto = new FastApiReasonRequestDto(reportId, jobPostingId);
+                
+                FastApiReasonResponseDto responseDto = webClient.post()
+                    .uri("/fastapi/v1/reason")
+                    .bodyValue(requestDto)
+                    .retrieve()
+                    .bodyToMono(FastApiReasonResponseDto.class)
+                    .block();
+
+
+                String reason = (responseDto != null) ? responseDto.reason() : null;
+
+                if (reason != null && !reason.isBlank()) {
+                    // 백엔드에서 DB 저장하지 않고 바로 반환
+                    return new RecommendationReasonResponseDto(recommendationReason.getScore(), reason);
+                } else {
+                    // 응답이 없거나 파싱 실패 시, DB에서 최신 데이터 다시 조회 (FastAPI가 DB 저장했을 가능성 염두)
+                    // 대기(sleep) 없이 즉시 확인 후 없으면 예외 발생 -> 클라이언트가 polling 하거나 재요청하도록 유도
+                    RecommendationReason failedCheck = recommendationReasonRepository.findFirstByUser_IdAndJobPosting_IdOrderByIdDesc(userId, jobPostingId)
+                        .orElse(null);
+                    
+                    String foundReason = null;
+                    if (failedCheck != null && failedCheck.getRecommendationReason() != null) {
+                        foundReason = failedCheck.getRecommendationReason();
+                    }
+
+                    if (foundReason != null) {
+                        return new RecommendationReasonResponseDto(recommendationReason.getScore(), foundReason);
+                    } else {
+                         throw new CustomException("AI 추천 사유를 불러오지 못했습니다.", ErrorCode.AI_GENERATION_FAILED);
+                    }
+                }
+            } catch (CustomException e) {
+                throw e;
+            } catch (Exception e) {
+               log.error("Failed to fetch recommendation reason from FastAPI", e);
+               throw new CustomException("AI 서버 연동 중 오류가 발생했습니다: " + e.getMessage(), ErrorCode.INTERNAL_SERVER_ERROR);
+            }
         }
 
-        return new RecommendationReasonResponseDto(recommendationReason.getRecommendationReason());
+        return new RecommendationReasonResponseDto(recommendationReason.getScore(), recommendationReason.getRecommendationReason());
     }
 
 

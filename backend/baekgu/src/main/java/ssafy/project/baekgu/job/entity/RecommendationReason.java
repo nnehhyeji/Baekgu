@@ -25,8 +25,18 @@ public class RecommendationReason {
     @JoinColumn(name = "posting_id", nullable = false)
     private JobPosting jobPosting;
 
-    @NotNull
     @Column(name = "recommendation_reason", columnDefinition = "TEXT")
     private String recommendationReason;
+
+    @NotNull
+    @Column(name = "custom_user_report_id")
+    private Long customUserReportId;
+
+    @NotNull
+    private Long score;
+
+    public void updateRecommendationReason(String recommendationReason) {
+        this.recommendationReason = recommendationReason;
+    }
 
 }

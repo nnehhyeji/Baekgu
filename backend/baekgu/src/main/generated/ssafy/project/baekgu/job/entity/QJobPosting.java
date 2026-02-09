@@ -43,7 +43,9 @@ public class QJobPosting extends EntityPathBase<JobPosting> {
 
     public final NumberPath<Long> jasoseolId = createNumber("jasoseolId", Long.class);
 
-    public final StringPath jobTitle = createString("jobTitle");
+    public final StringPath jobRole = createString("jobRole");
+
+    public final StringPath recentTrend = createString("recentTrend");
 
     public final StringPath recruitImage = createString("recruitImage");
 

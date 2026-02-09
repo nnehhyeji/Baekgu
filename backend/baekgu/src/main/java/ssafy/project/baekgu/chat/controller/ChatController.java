@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.chat.dto.response.ChatMessageListReaponseDto;
+import ssafy.project.baekgu.chat.dto.response.ChatRoomListResponseDto;
 import ssafy.project.baekgu.chat.service.ChatMessageService;
 import ssafy.project.baekgu.chat.service.ChatService;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
@@ -49,6 +50,16 @@ public class ChatController {
         chatService.leaveChatRoom(customUserDetails.getUserId(), chatRoomId);
 
         return new SuccessResponse("채팅방 나가기에 성공했습니다.", null);
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("")
+    public SuccessResponse getChatRooms(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails
+    ) {
+        ChatRoomListResponseDto chatRoomListResponseDto = chatService.getChatRooms(customUserDetails.getUserId());
+
+        return new SuccessResponse("채팅방 목록 조회에 성공했습니다.", chatRoomListResponseDto);
     }
 
     @ResponseStatus(HttpStatus.OK)

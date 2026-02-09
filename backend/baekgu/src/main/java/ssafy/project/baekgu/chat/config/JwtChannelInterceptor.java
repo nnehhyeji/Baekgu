@@ -1,5 +1,8 @@
 package ssafy.project.baekgu.chat.config;
 
+import static org.springframework.messaging.support.MessageBuilder.createMessage;
+
+import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,39 +19,30 @@ import ssafy.project.baekgu.auth.service.jwt.JwtTokenProvider;
 @Component
 @RequiredArgsConstructor
 public class JwtChannelInterceptor implements ChannelInterceptor {
+
     private final JwtTokenProvider jwtTokenProvider;
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
-        // Mutable accessor 생성 (수정 가능하도록)
-        // MessageHeaderAccessor.getAccessor()는 읽기 전용일 수 있으므로 wrap() 사용
-        StompHeaderAccessor accessor = StompHeaderAccessor.wrap(message);
+        StompHeaderAccessor acc = StompHeaderAccessor.wrap(message);
+        if (acc.getCommand() == null) return message;
 
-        if (accessor.getCommand() == null)
-            return message;
+        StompCommand cmd = acc.getCommand();
 
-        StompCommand command = accessor.getCommand();
+        // ✅ 1) CONNECT: 로그인(JWT)만 통과
+        if (cmd == StompCommand.CONNECT) {
+            String authHeader = acc.getFirstNativeHeader("Authorization");
 
-        // CONNECT 프레임에서 토큰 추출 및 userId 저장
-        if (command == StompCommand.CONNECT) {
-            String authHeader = accessor.getFirstNativeHeader("Authorization");
-
-            // 헤더가 없거나, “Bearer …” 형태가 아니면 => 즉시 차단
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
                 throw new AccessDeniedException("WS CONNECT: Authorization header missing");
             }
 
-            // "Bearer "는 7글자라서 앞을 잘라 토큰만 남김
             String token = authHeader.substring(7);
 
             try {
-                // 토큰 검증
-                // 서명/만료 등을 검사 → 토큰이 정상인지 확인
                 jwtTokenProvider.isValidateToken(token);
-                // JWT 안의 payload(사용자 정보)를 꺼냄
                 var claims = jwtTokenProvider.getClaims(token);
 
-                // Access Token이 아니면 WebSocket 연결 인증에 쓰지 못하게 차단
                 String tokenType = claims.get("tokenType", String.class);
                 if (!"access".equals(tokenType)) {
                     throw new AccessDeniedException("WS CONNECT: tokenType is not access");
@@ -56,13 +50,35 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
 
                 Long userId = Long.parseLong(claims.getSubject());
 
-                Map<String, Object> sessionAttrs = accessor.getSessionAttributes();
+                Map<String, Object> sessionAttrs = acc.getSessionAttributes();
                 if (sessionAttrs == null) {
                     throw new AccessDeniedException("WS CONNECT: sessionAttributes is null");
                 }
                 sessionAttrs.put("userId", userId);
 
-                log.debug("WS CONNECT OK userId={}", userId);
+                // ✅ /user 라우팅(개인 큐) 위해 Principal 세팅
+                var authentication =
+                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                        String.valueOf(userId),
+                        null,
+                        List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_USER"))
+                    );
+                acc.setUser(authentication);
+
+                log.info("[WS-CONNECT] userId={}, principal={}",
+                    userId,
+                    (acc.getUser() != null ? acc.getUser().getName() : "null")
+                );
+
+                // ✅ Principal이 Downstream(SimpUserRegistry)에 전달되도록 accessor 헤더가 포함된 새 메시지 반환
+                return createMessage(message.getPayload(), acc.getMessageHeaders());
+
+                /*log.info("[WS-CONNECT] userId={}, principal={}",
+                    userId,
+                    (acc.getUser() != null ? acc.getUser().getName() : "null")
+                );
+
+                return message; */
             } catch (AccessDeniedException e) {
                 throw e;
             } catch (Exception e) {
@@ -70,9 +86,12 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
             }
         }
 
-        // 연결된 사용자만 SEND 허용 (최소 보안)
-        if (command == StompCommand.SEND) {
-            Map<String, Object> sessionAttrs = accessor.getSessionAttributes();
+        // ✅ 2) SUBSCRIBE: 실시간 읽기는 누구나 가능(로그인한 유저라면)
+        // -> 여기서 아무 제한도 걸지 않음
+
+        // ✅ 3) SEND: 쓰기는 로그인 필수 (참여자 검증은 서비스에서)
+        if (cmd == StompCommand.SEND) {
+            Map<String, Object> sessionAttrs = acc.getSessionAttributes();
             Object v = (sessionAttrs == null) ? null : sessionAttrs.get("userId");
             if (v == null) {
                 throw new AccessDeniedException("WS SEND: unauthorized (userId missing)");
@@ -80,7 +99,5 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
         }
 
         return message;
-
     }
-
 }

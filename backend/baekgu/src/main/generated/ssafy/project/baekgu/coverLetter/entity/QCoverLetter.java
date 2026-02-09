@@ -24,6 +24,8 @@ public class QCoverLetter extends EntityPathBase<CoverLetter> {
 
     public final StringPath coverLetterName = createString("coverLetterName");
 
+    public final ListPath<CoverLetterQuestion, QCoverLetterQuestion> coverLetterQuestions = this.<CoverLetterQuestion, QCoverLetterQuestion>createList("coverLetterQuestions", CoverLetterQuestion.class, QCoverLetterQuestion.class, PathInits.DIRECT2);
+
     public final EnumPath<CoverLetterStatus> coverLetterStatus = createEnum("coverLetterStatus", CoverLetterStatus.class);
 
     public final NumberPath<Long> id = createNumber("id", Long.class);
@@ -33,8 +35,6 @@ public class QCoverLetter extends EntityPathBase<CoverLetter> {
     public final DateTimePath<java.time.LocalDateTime> jobPostingCreatedAt = createDateTime("jobPostingCreatedAt", java.time.LocalDateTime.class);
 
     public final DateTimePath<java.time.LocalDateTime> jobPostingModifiedAt = createDateTime("jobPostingModifiedAt", java.time.LocalDateTime.class);
-
-    public final StringPath jobRole = createString("jobRole");
 
     public final ssafy.project.baekgu.user.entity.QUser user;
 

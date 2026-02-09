@@ -59,4 +59,12 @@ public class PostingQuestionVersion {
     @Column(name = "modified_at")
     @LastModifiedDate
     private LocalDateTime modifiedAt;
+    public void updateContent(String content) {
+        this.questionContent = content;
+        if (content != null) {
+            this.currentChars = (long) content.replace(" ", "").length();
+        } else {
+            this.currentChars = 0L;
+        }
+    }
 }

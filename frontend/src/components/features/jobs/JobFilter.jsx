@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Dropdown from '../../common/Dropdown';
 
-const JobFilter = ({ onSearch }) => {
+const JobFilter = ({ onSearch, onFilterChange }) => {
     // 필터 상태
     const [activeFilter, setActiveFilter] = useState('All');
     // 각 드롭다운의 선택된 값 저장
@@ -9,6 +9,9 @@ const JobFilter = ({ onSearch }) => {
         recruit: '채용형태',
         company: '기업형태'
     });
+
+    const companyOptions = ['전체', '대기업', '중견기업', '공공기관', '기타'];
+    const recruitOptions = ['전체', '신입', '경력', '계약직', '인턴', '교육'];
 
     // 검색 오버레이 상태
     const [isSearchActive, setIsSearchActive] = useState(false);
@@ -67,13 +70,34 @@ const JobFilter = ({ onSearch }) => {
     };
 
     const handleSelectOption = (name, option) => {
-        // 특정 필터의 선택된 값 업데이트
-        setSelectedFilters(prev => ({
-            ...prev,
-            [name]: option
-        }));
-        setOpenDropdown(null); // 드롭다운 닫기
-        setActiveFilter('Custom'); // 'All' 선택 해제
+        const defaultTitles = {
+            recruit: '채용형태',
+            company: '기업형태'
+        };
+        const isAll = option === '전체';
+
+        setSelectedFilters(prev => {
+            const newFilters = {
+                ...prev,
+                [name]: isAll ? defaultTitles[name] : option
+            };
+
+            const isAllCompany = newFilters.company === '기업형태';
+            const isAllRecruit = newFilters.recruit === '채용형태';
+
+            if (isAllCompany && isAllRecruit) {
+                setActiveFilter('All');
+            } else {
+                setActiveFilter('Custom');
+            }
+            return newFilters;
+        });
+
+        setOpenDropdown(null);
+
+        if (onFilterChange) {
+            onFilterChange(name, isAll ? 'All' : option);
+        }
     };
 
     const handleAllClick = () => {
@@ -83,13 +107,19 @@ const JobFilter = ({ onSearch }) => {
             recruit: '채용형태',
             company: '기업형태'
         });
+
+        // 부모 컴포넌트에 초기화 알림
+        if (onFilterChange) {
+            onFilterChange('recruit', 'All');
+            onFilterChange('company', 'All');
+        }
     };
 
     // All 버튼을 위한 색상 상수
-    const ACTIVE_BG = "bg-point";
-    const ACTIVE_TEXT = "text-white";
-    const INACTIVE_BORDER = "border-point";
-    const INACTIVE_TEXT = "text-point";
+    const ACTIVE_BG = "bg-[#DBF06D]"; // 노란색 배경
+    const ACTIVE_TEXT = "text-black";
+    const INACTIVE_BORDER = "border-[#DBF06D]"; // 노란색 테두리
+    const INACTIVE_TEXT = "text-[#DBF06D]"; // 노란색 텍스트
 
     // 검색 초기화 핸들러
     const handleClear = (e) => {
@@ -104,7 +134,7 @@ const JobFilter = ({ onSearch }) => {
         <>
             <div className="flex flex-wrap items-center justify-center gap-4 w-full">
                 {/* 좌측: 필터 버튼 영역 */}
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4">
                     {/* All 버튼 */}
                     <button
                         onClick={handleAllClick}
@@ -112,7 +142,7 @@ const JobFilter = ({ onSearch }) => {
                             px-6 py-2 rounded-full text-[15px] border transition-colors font-medium
                             ${activeFilter === 'All'
                                 ? `${ACTIVE_BG} ${ACTIVE_TEXT} border-transparent`
-                                : `bg-white ${INACTIVE_BORDER} ${INACTIVE_TEXT} hover:bg-red-50`
+                                : `bg-black ${INACTIVE_BORDER} ${INACTIVE_TEXT} hover:bg-[#DBF06D] hover:text-black`
                             }
                         `}
                     >
@@ -121,37 +151,39 @@ const JobFilter = ({ onSearch }) => {
 
                     {/* 재사용 가능한 드롭다운 컴포넌트 */}
                     <Dropdown
-                        title="채용형태"
-                        name="recruit"
-                        options={['대기업', '중견기업', '공공기관', '기타']}
-                        selectedValue={selectedFilters.recruit}
-                        isOpen={openDropdown === 'recruit'}
-                        onToggle={toggleDropdown}
-                        onSelect={handleSelectOption}
-                        activeClass={`bg-point text-white border-transparent`}
-                        inactiveBorderClass={`border-point`}
-                        inactiveTextClass={`text-point`}
-                        optionSelectedClass={`font-bold text-point`}
-                        optionHoverClass={`hover:text-point hover:bg-gray-50`}
-                    />
-
-                    <Dropdown
                         title="기업형태"
                         name="company"
-                        options={['신입', '경력', '계약직', '인턴', '교육']}
+                        options={companyOptions}
                         selectedValue={selectedFilters.company}
                         isOpen={openDropdown === 'company'}
                         onToggle={toggleDropdown}
                         onSelect={handleSelectOption}
-                        activeClass={`bg-point text-white border-transparent`}
-                        inactiveBorderClass={`border-point`}
-                        inactiveTextClass={`text-point`}
-                        optionSelectedClass={`font-bold text-point`}
-                        optionHoverClass={`hover:text-point hover:bg-gray-50`}
+                        activeClass={`bg-brand-lime text-black border-transparent`}
+                        inactiveBorderClass={`border-brand-lime`}
+                        inactiveTextClass={`text-brand-lime bg-black`}
+                        optionSelectedClass={`font-bold text-brand-lime`}
+                        optionHoverClass={`hover:text-black hover:bg-brand-lime`}
+                        hoverClass={`hover:bg-brand-lime hover:text-black`}
+                    />
+
+                    <Dropdown
+                        title="채용형태"
+                        name="recruit"
+                        options={recruitOptions}
+                        selectedValue={selectedFilters.recruit}
+                        isOpen={openDropdown === 'recruit'}
+                        onToggle={toggleDropdown}
+                        onSelect={handleSelectOption}
+                        activeClass={`bg-brand-lime text-black border-transparent`}
+                        inactiveBorderClass={`border-brand-lime`}
+                        inactiveTextClass={`text-brand-lime bg-black`}
+                        optionSelectedClass={`font-bold text-brand-lime`}
+                        optionHoverClass={`hover:text-black hover:bg-brand-lime`}
+                        hoverClass={`hover:bg-brand-lime hover:text-black`}
                     />
                 </div>
 
-                {/* 우측: 검색창 (클릭 시 오버레이 트리거) */}
+                {/* 우측: 검색창 */}
                 <div className="relative ml-2">
                     <div
                         className="relative cursor-pointer group"
@@ -160,21 +192,22 @@ const JobFilter = ({ onSearch }) => {
                         <input
                             type="text"
                             value={searchTerm} // 검색어 표시
-                            readOnly // 입력 방지 (오버레이에서 입력)
-                            className="pl-4 pr-10 py-2 w-[240px] border border-point rounded-full text-sm outline-none text-point placeholder-red-300 focus:ring-1 focus:ring-point cursor-pointer bg-white text-center"
+                            readOnly // 입력 방지
+                            placeholder=""
+                            className="pl-4 pr-10 py-2 w-[160px] border border-brand-lime rounded-full text-sm outline-none text-brand-lime placeholder-brand-lime/50 focus:ring-1 focus:ring-brand-lime cursor-pointer bg-black text-center"
                         />
-                        {/* 검색어가 있을 때는 X 버튼, 없을 때는 돋보기 아이콘 */}
+                        {/* 검색어 삭제 버튼 또는 돋보기 */}
                         {searchTerm ? (
                             <button
                                 onClick={handleClear}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-point p-1 rounded-full hover:bg-gray-100 transition-colors"
+                                className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-lime hover:text-white transition-colors"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                                 </svg>
                             </button>
                         ) : (
-                            <button className="absolute right-4 top-1/2 -translate-y-1/2 text-point">
+                            <button className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-lime">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                                 </svg>
@@ -184,36 +217,32 @@ const JobFilter = ({ onSearch }) => {
                 </div>
             </div>
 
-            {/* 검색 오버레이 (조건부 렌더링) */}
+            {/* 검색 오버레이 */}
             {isSearchActive && (
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center">
-                    {/* 배경 (클릭 시 닫힘) */}
+                    {/* 배경 */}
                     <div
-                        className="absolute inset-0 bg-black/60 backdrop-blur-[2px] transition-opacity"
+                        className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
                         onClick={() => setIsSearchActive(false)}
                     />
 
-                    {/* 검색 입력 영역 */}
+                    {/* 검색 입력 */}
                     <div className="relative w-full max-w-3xl px-8 z-10 flex flex-col items-center">
                         <div className="w-full relative group">
                             <input
                                 ref={searchInputRef}
                                 type="text"
-                                onKeyDown={handleSearchSubmit} // 엔터 키 이벤트 핸들러 추가
-                                placeholder="검색"
-                                className="w-full bg-transparent border-b-2 border-gray-400 focus:border-white text-white text-3xl font-light 
-                                           placeholder-gray-400 py-4 px-2 outline-none transition-colors text-center"
+                                onKeyDown={handleSearchSubmit}
+                                placeholder="검색어를 입력하세요"
+                                className="w-full bg-transparent border-b-2 border-brand-lime focus:border-brand-lime text-brand-lime text-3xl font-light 
+                                           placeholder-brand-lime/30 py-4 px-2 outline-none transition-colors text-center"
                             />
-                            {/* 검색 아이콘 */}
-                            <button className="absolute right-0 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-white transition-colors p-2">
+                            <button className="absolute right-0 top-1/2 -translate-y-1/2 text-brand-lime p-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-8 h-8">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                                 </svg>
                             </button>
                         </div>
-                        <p className="text-gray-400 mt-6 text-lg font-light">
-                            검색어를 입력하고 Enter를 누르세요.
-                        </p>
                     </div>
                 </div>
             )}

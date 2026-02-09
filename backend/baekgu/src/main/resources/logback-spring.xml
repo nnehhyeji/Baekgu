@@ -1,0 +1,31 @@
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml" />
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml" />
+
+    <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>traceId</includeMdcKeyName>
+            <includeMdcKeyName>spanId</includeMdcKeyName>
+            <customFields>{"service":"baekgu-backend"}</customFields>
+        </encoder>
+    </appender>
+
+    <!-- Slack Appender는 Spring Bean 의존성 때문에 lazy로 등록 -->
+    <appender name="SLACK" class="ssafy.project.baekgu.auth.service.impl.SlackLogAppender">
+        <!-- Spring 초기화 후에만 동작하도록 -->
+    </appender>
+
+    <!-- AsyncAppender로 감싸서 성능 향상 + 에러 방지 -->
+    <appender name="ASYNC_SLACK" class="ch.qos.logback.classic.AsyncAppender">
+        <appender-ref ref="SLACK" />
+        <queueSize>512</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <includeCallerData>true</includeCallerData>
+        <neverBlock>true</neverBlock>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="ASYNC_SLACK" />
+    </root>
+</configuration>

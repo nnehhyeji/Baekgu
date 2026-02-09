@@ -22,11 +22,15 @@ public class QRecommendationReason extends EntityPathBase<RecommendationReason> 
 
     public static final QRecommendationReason recommendationReason1 = new QRecommendationReason("recommendationReason1");
 
+    public final NumberPath<Long> customUserReportId = createNumber("customUserReportId", Long.class);
+
     public final NumberPath<Long> id = createNumber("id", Long.class);
 
     public final QJobPosting jobPosting;
 
     public final StringPath recommendationReason = createString("recommendationReason");
+
+    public final NumberPath<Long> score = createNumber("score", Long.class);
 
     public final ssafy.project.baekgu.user.entity.QUser user;
 

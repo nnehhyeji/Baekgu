@@ -24,14 +24,17 @@ public record JobPostingResponseDto(Long postingId,
                                     Long viewCount,
                                     Long bookmarkCount,
                                     boolean isBookmarked,
-                                    boolean isChatJoined
+                                    boolean isChatJoined,
+                                    String recentTrend,
+                                    @JsonInclude(JsonInclude.Include.ALWAYS)
+                                    Long myCoverLetterId
                                     ) {
-    public static JobPostingResponseDto from(JobPosting jobPosting, Long bookmarkCount, boolean isBookmarked, boolean isChatJoined) {
+    public static JobPostingResponseDto from(JobPosting jobPosting, Long bookmarkCount, boolean isBookmarked, boolean isChatJoined, Long myCoverLetterId) {
         return new JobPostingResponseDto(
             jobPosting.getId(),
             jobPosting.getCompanyName(),
             jobPosting.getCompanyImage(),
-            jobPosting.getJobTitle(),
+            jobPosting.getJobRole(),
             jobPosting.getRecruitTitle(),
             jobPosting.getCompanyType(),
             jobPosting.getCareerType(),
@@ -44,7 +47,9 @@ public record JobPostingResponseDto(Long postingId,
             jobPosting.getViewCount(),
             bookmarkCount,
             isBookmarked,
-            isChatJoined
+            isChatJoined,
+            jobPosting.getRecentTrend(),
+            myCoverLetterId
         );
     }
 }

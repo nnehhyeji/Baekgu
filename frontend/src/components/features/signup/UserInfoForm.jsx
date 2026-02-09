@@ -4,8 +4,9 @@ import StackedInputGroup from '../../common/StackedInputGroup';
 import Button from '../../common/Button';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { checkNickname, signup } from '../../../api/userApi';
 
-const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 단계 진행에 사용됨
+const UserInfoForm = ({ email, onNext }) => { // email props 추가
     const navigate = useNavigate();
     const [formData, setFormData] = useState({
         nickname: '',
@@ -38,18 +39,27 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
         }
     };
 
-    const handleNicknameCheck = () => {
+    const handleNicknameCheck = async () => {
         if (!nicknameRegex.test(formData.nickname)) {
             setNicknameStatus('invalid');
             return;
         }
-        // 백엔드와 연결해야 함 
-        // TODO: 실제 API 호출로 대체 필요 (예: axios.get('/api/check-nickname'))
-        // 현재는 "baekgu" 만 중복된 것으로 시뮬레이션 중
-        if (formData.nickname === 'baekgu') {
-            setNicknameStatus('duplicate');
-        } else {
-            setNicknameStatus('available');
+
+        try {
+            const response = await checkNickname(formData.nickname);
+            const isAvailable = response.data.data.isAvailable;
+
+            if (isAvailable) {
+                setNicknameStatus('available');
+            } else {
+                setNicknameStatus('duplicate');
+            }
+        } catch (error) {
+            console.error("Nickname check failed:", error);
+            // 에러가 발생한 경우 (4xx, 5xx) - 중복 상태가 아님
+            // 404 등 경로 에러일 수 있으므로 사용자에게 알림
+            toast.error("중복 확인 중 문제가 발생했습니다.");
+            setNicknameStatus('idle'); // 상태 초기화
         }
     };
 
@@ -94,7 +104,7 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                         <InputGroup
                             placeholder="team@naver.com"
                             readOnly
-                            value="team@naver.com"
+                            value={email} // Verified email from prop
                             inlineLabel="이메일"
                         />
                         <InputGroup
@@ -163,14 +173,26 @@ const UserInfoForm = ({ onNext }) => { // onNext는 최종 제출 또는 다음 
                         ? "!bg-white !border !border-[#C2BAB5] !text-[#C2BAB5] hover:!bg-white cursor-not-allowed shadow-none"
                         : ""}
                     disabled={!isFormValid}
-                    onClick={() => {
-                        toast.success("가입이 완료되었습니다!", {
-                            position: "top-center",
-                            autoClose: 1500, // 토스트 유지 시간
-                            onClose: () => navigate('/login'), // 토스트 닫히면 이동
-                            closeOnClick: true,
-                        });
-                        // navigate('/login'); // 즉시 이동 제거 (onClose로 대체)
+                    onClick={async () => {
+                        try {
+                            // DTO: SignupRequestDto { email, password, nickname }
+                            await signup({
+                                email: email, // props로 전달받은 이메일 사용
+                                nickname: formData.nickname,
+                                password: formData.password
+                            });
+
+                            toast.success("가입이 완료되었습니다!", {
+                                position: "top-center",
+                                autoClose: 1500, // 토스트 유지 시간
+                                onClose: () => navigate('/login'), // 토스트 닫히면 이동
+                                closeOnClick: true,
+                            });
+                        } catch (error) {
+                            console.error("Signup failed:", error);
+                            const errorMessage = error.response?.data?.message || "회원가입에 실패했습니다. 다시 시도해주세요.";
+                            toast.error(errorMessage);
+                        }
                     }}
                 >
                     가입하기

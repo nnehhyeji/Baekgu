@@ -12,6 +12,14 @@ import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.server.HandshakeInterceptor;
 import ssafy.project.baekgu.auth.service.jwt.JwtTokenProvider;
 
+/**
+ * WebSocket Handshake 인터셉터
+ *
+ * 역할:
+ * - Handshake 시 JWT 토큰에서 userId 추출
+ * - sessionAttributes에 userId 저장
+ * - 이후 @MessageMapping에서 사용 가능
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -89,5 +97,4 @@ public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
             log.error("WebSocket Handshake 완료 후 오류: {}", exception.getMessage());
         }
     }
-
 }

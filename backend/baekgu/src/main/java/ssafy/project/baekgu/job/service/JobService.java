@@ -9,7 +9,7 @@ public interface JobService {
 
     JobPostingResponseDto getJobPostingDetail(Long userId, Long jobPostingId);
 
-    JobPostingListResponseDto searchJobPosting(JobPostingSearchCond jobPostingSearchCond);
+    JobPostingListResponseDto searchJobPosting(Long userId, JobPostingSearchCond jobPostingSearchCond);
 
     RecommendationReasonResponseDto getRecommendationReason(Long userId, Long jobPostingId);
 

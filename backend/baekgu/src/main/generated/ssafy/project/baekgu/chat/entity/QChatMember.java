@@ -30,6 +30,8 @@ public class QChatMember extends EntityPathBase<ChatMember> {
 
     public final DateTimePath<java.time.LocalDateTime> lastReadAt = createDateTime("lastReadAt", java.time.LocalDateTime.class);
 
+    public final NumberPath<Long> unreadCount = createNumber("unreadCount", Long.class);
+
     public final ssafy.project.baekgu.user.entity.QUser user;
 
     public QChatMember(String variable) {

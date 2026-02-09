@@ -11,8 +11,7 @@ import ssafy.project.baekgu.auth.security.CustomUserDetails;
 import ssafy.project.baekgu.common.advice.SuccessResponse;
 import ssafy.project.baekgu.job.dto.request.CreateBookmarkFolderRequestDto;
 import ssafy.project.baekgu.job.dto.request.UpdateBookmarkFolderRequestDto;
-import ssafy.project.baekgu.job.dto.response.BookmarkFolderListResponseDto;
-import ssafy.project.baekgu.job.dto.response.BookmarkListPageResponseDto;
+import ssafy.project.baekgu.job.dto.response.*;
 import ssafy.project.baekgu.job.service.BookmarkService;
 
 @RestController
@@ -29,7 +28,7 @@ public class BookmarkController {
             @RequestBody CreateBookmarkFolderRequestDto createBookmarkFolderRequestDto
     ) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
-        String bookmarkFolderName = bookmarkService.createBookmarkFolder(userId, createBookmarkFolderRequestDto);
+        BookmarkFolderCreateResponseDto bookmarkFolderName = bookmarkService.createBookmarkFolder(userId, createBookmarkFolderRequestDto);
         return SuccessResponse.success("북마크 폴더 생성 성공", bookmarkFolderName);
     }
 
@@ -63,7 +62,6 @@ public class BookmarkController {
     ) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         bookmarkService.deleteBookmarkFolder(userId, bookmarkFolderId);
-
         return SuccessResponse.success("북마크 폴더 삭제 성공", null);
     }
 
@@ -92,7 +90,7 @@ public class BookmarkController {
     }
 
     @GetMapping("/{bookmarkFolderId}")
-    @ResponseStatus(HttpStatus.OK) // 해당 공고 필터링이 필요한가요?
+    @ResponseStatus(HttpStatus.OK)
     public SuccessResponse getJobPostingsInFolder(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable Long bookmarkFolderId,
@@ -101,6 +99,17 @@ public class BookmarkController {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         BookmarkListPageResponseDto response = bookmarkService.getJobPostingsInFolder(userId, bookmarkFolderId, pageable);
         return SuccessResponse.success("북마크 목록 조회 성공", response);
+    }
+
+    @GetMapping("/job-postings/{jobPostingId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse getIsBookmarkJobPostingBookmarkFolder(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long jobPostingId
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        IsBookmarkedBookmarkFolderListResponseDto isBookmarkedBookmarkFolderResponseDto = bookmarkService.getFoldersWithBookmarkStatus(userId, jobPostingId);
+        return SuccessResponse.success("북마크가 된 폴더 리스트 출력 성공", isBookmarkedBookmarkFolderResponseDto);
     }
 
 }

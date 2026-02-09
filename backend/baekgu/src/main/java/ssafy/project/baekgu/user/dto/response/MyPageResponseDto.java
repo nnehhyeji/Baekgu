@@ -1,6 +1,7 @@
 package ssafy.project.baekgu.user.dto.response;
 
 import lombok.Builder;
+import ssafy.project.baekgu.payment.entity.UserCredit;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
@@ -19,9 +20,19 @@ public record MyPageResponseDto(
         LocalDateTime createdAt,
         String phoneNumber,
         String team,
-        UserRole userRole
+        UserRole userRole,
+        long bookmarkCount,
+        long reportCount,
+        double passRate,
+        Long userCredit
 ) {
-    public static MyPageResponseDto from(User user, SocialAccount socialAccount) {
+    public static MyPageResponseDto from(
+            User user,
+            SocialAccount socialAccount,
+            long bookmarkCount,
+            long reportCount,
+            double passRate,
+            UserCredit userCredit) {
         return MyPageResponseDto.builder()
                 .userId(user.getId())
                 .email(user.getEmail())
@@ -34,6 +45,10 @@ public record MyPageResponseDto(
                 .phoneNumber(user.getPhoneNumber())
                 .team(user.getTeam())
                 .userRole(user.getUserRole())
+                .bookmarkCount(bookmarkCount)
+                .reportCount(reportCount)
+                .passRate(passRate)
+                .userCredit(userCredit.getRemainingCount())
                 .build();
     }
 }

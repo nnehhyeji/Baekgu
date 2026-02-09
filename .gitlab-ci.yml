@@ -1,0 +1,76 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  DOCKERHUB_REGISTRY: "docker.io"
+  DOCKERHUB_NAMESPACE: "goring12"
+
+.build_template: &build_definition
+  stage: build
+  image: docker:27
+  tags:
+    - docker
+  before_script:
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin "$DOCKERHUB_REGISTRY"
+  script:
+    - docker build -t "$DOCKERHUB_NAMESPACE/$SERVICE_NAME:latest" $BUILD_CONTEXT
+    - docker push "$DOCKERHUB_NAMESPACE/$SERVICE_NAME:latest"
+
+build-backend:
+  <<: *build_definition
+  variables:
+    SERVICE_NAME: backend
+    BUILD_CONTEXT: ./backend/baekgu
+
+build-fastapi:
+  <<: *build_definition
+  variables:
+    SERVICE_NAME: fastapi
+    BUILD_CONTEXT: ./fastapi
+
+build-frontend:
+  <<: *build_definition
+  variables:
+    SERVICE_NAME: frontend
+    BUILD_CONTEXT: ./frontend
+  before_script:
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin "$DOCKERHUB_REGISTRY"
+    - echo "$FRONTEND_ENV" > ./frontend/.env
+  script:
+    - docker build -t "$DOCKERHUB_NAMESPACE/$SERVICE_NAME:latest" $BUILD_CONTEXT
+    - docker push "$DOCKERHUB_NAMESPACE/$SERVICE_NAME:latest"
+
+build-ai-worker:
+  <<: *build_definition
+  variables:
+    SERVICE_NAME: ai-worker
+    BUILD_CONTEXT: ./AI
+
+deploy-to-ec2:
+  stage: deploy
+  image: ubuntu:latest
+  tags:
+    - docker
+  before_script:
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H $EC2_IP >> ~/.ssh/known_hosts
+  script:
+    - ssh $SSH_USER@$EC2_IP "mkdir -p /home/$SSH_USER/app"
+    - scp $ENV_FILE $SSH_USER@$EC2_IP:/home/$SSH_USER/app/.env
+    - scp "$APPLICATION_YAML" $SSH_USER@$EC2_IP:/home/$SSH_USER/app/application.yaml
+    - scp docker-compose.prod.yml $SSH_USER@$EC2_IP:/home/$SSH_USER/docker-compose.prod.yml
+    - |
+      ssh $SSH_USER@$EC2_IP "
+        set -euo pipefail
+        echo '$DOCKERHUB_TOKEN' | docker login -u '$DOCKERHUB_USER' --password-stdin docker.io
+        docker compose -f /home/$SSH_USER/docker-compose.prod.yml pull
+        docker compose -f /home/$SSH_USER/docker-compose.prod.yml up -d --remove-orphans
+        docker image prune -f
+      "
+  only:
+    - develop

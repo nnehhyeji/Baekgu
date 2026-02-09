@@ -227,6 +227,21 @@ public enum ErrorCode {
     VERSION_NOT_FOUND(HttpStatus.NOT_FOUND, "VERSION_NOT_FOUND"),
 
     /**
+     * 자소서 접근 권한 없음
+     */
+    COVER_LETTER_FORBIDDEN(HttpStatus.FORBIDDEN, "COVER_LETTER_FORBIDDEN"),
+
+    /**
+     * 버전이 해당 질문에 속하지 않을 때
+     */
+    VERSION_MISMATCH(HttpStatus.BAD_REQUEST, "VERSION_MISMATCH"),
+
+    /**
+     * 질문이 해당 자소서에 속하지 않을 때
+     */
+    QUESTION_MISMATCH(HttpStatus.BAD_REQUEST, "QUESTION_MISMATCH"),
+
+    /**
      * AI 분석 리포트를 찾을 수 없을 때
      */
     ANALYSIS_NOT_FOUND(HttpStatus.NOT_FOUND, "ANALYSIS_NOT_FOUND"),
@@ -240,6 +255,17 @@ public enum ErrorCode {
      * 연동된 깃허브 레포지토리를 찾을 수 없을 때
      */
     GITHUB_REPO_NOT_FOUND(HttpStatus.NOT_FOUND, "GITHUB_REPO_NOT_FOUND"),
+
+    /**
+     * 연동된 깃허브 레포지토리를 찾을 수 없을 때
+     */
+    IS_NOT_GITHUB_USER(HttpStatus.NOT_FOUND, "IS_NOT_GITHUB_USER"),
+
+    /**
+     * AI 생성 실패
+     */
+    AI_GENERATION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "AI_GENERATION_FAILED"),
+
 
 
     /* ============================================================
@@ -260,6 +286,15 @@ public enum ErrorCode {
     /* ============================================================
      * PAYMENT & CREDIT (결제 및 크레딧)
      * ============================================================ */
+
+    /**
+     * 보유 크레딧이 부족하여 서비스를 이용할 수 없을 때 (AI 분석 등)
+     */
+    PAYMENT_ACCEPTED_ERROR(HttpStatus.PAYMENT_REQUIRED, "PAYMENT_ACCEPTED_ERROR"),
+
+    ALREADY_USED_PROMOTION(HttpStatus.BAD_REQUEST, "이미 사용된 프로모션 코드입니다."),
+
+    INVALID_PROMOTION_CODE(HttpStatus.NOT_FOUND, "유효하지 않은 프로모션 코드입니다."),
 
     /**
      * 보유 크레딧이 부족하여 서비스를 이용할 수 없을 때 (AI 분석 등)

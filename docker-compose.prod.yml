@@ -1,0 +1,228 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: baekgu1234!
+      MYSQL_DATABASE: baekgu
+      MYSQL_USER: baekgu
+      MYSQL_PASSWORD: baekgu1234!
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app-network
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  redis:
+    image: redis:alpine
+    container_name: common-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - app-network
+
+  backend:
+    image: goring12/backend:${BACKEND_TAG:-latest}
+    container_name: baekgu-backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - /home/ubuntu/app/application.yaml:/app/application.yaml
+    environment:
+      TZ: Asia/Seoul
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Seoul
+
+      SPRING_CONFIG_LOCATION: file:/app/application.yaml
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/baekgu?useSSL=false&serverTimezone=Asia/Seoul&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: baekgu
+      SPRING_DATASOURCE_PASSWORD: baekgu1234!
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      FASTAPI_URL: http://fastapi:8000
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 20
+      # Actuator 메트릭 노출 (Prometheus용)
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,metrics,prometheus
+      MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED: "true"
+    depends_on:
+      - db
+      - redis
+    networks:
+      - app-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "service=backend"
+
+  fastapi:
+    image: goring12/fastapi:${FASTAPI_TAG:-latest}
+    container_name: baekgu-fastapi
+    env_file:
+      - /home/ubuntu/app/fastapi.env
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: baekgu
+      DB_PASSWORD: baekgu1234!
+      DB_NAME: baekgu
+    depends_on:
+      - db
+    networks:
+      - app-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "service=fastapi"
+
+  frontend:
+    image: goring12/frontend:${FRONTEND_TAG:-latest}
+    container_name: baekgu-frontend
+    env_file:
+      - /home/ubuntu/app/frontend.env
+    depends_on:
+      - backend
+    networks:
+      - app-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "service=frontend"
+
+  ai-worker:
+    image: goring12/ai-worker:${AI_WORKER_TAG:-latest}
+    container_name: baekgu-ai
+    environment:
+      GMS_API_KEY: ${GMS_API_KEY}
+      GMS_GPT_BASE_URL: ${GMS_GPT_BASE_URL}
+    networks:
+      - app-network
+    profiles:
+      - tools
+
+  crawling-worker:
+    image: goring12/fastapi:${FASTAPI_TAG:-latest}
+    container_name: baekgu-scheduler
+    env_file:
+      - /home/ubuntu/app/fastapi.env
+    command: python worker.py
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: baekgu
+      DB_PASSWORD: baekgu1234!
+      DB_NAME: baekgu
+    depends_on:
+      - db
+    networks:
+      - app-network
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "service=scheduler"
+
+  nginx:
+    image: nginx:stable-alpine
+    container_name: baekgu-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /home/ubuntu/app/nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - /home/ubuntu/app/ssl:/etc/nginx/ssl
+    depends_on:
+      - frontend
+      - backend
+      - fastapi
+      - grafana
+    networks:
+      - app-network
+
+  # ==================== 모니터링 스택 ====================
+  
+  prometheus:
+    image: prom/prometheus:v2.48.1
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - /home/ubuntu/app/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+    networks:
+      - app-network
+
+  loki:
+    image: grafana/loki:2.9.3
+    container_name: loki
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    volumes:
+      - /home/ubuntu/app/monitoring/loki/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - app-network
+
+  promtail:
+    image: grafana/promtail:2.9.3
+    container_name: promtail
+    restart: unless-stopped
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /home/ubuntu/app/monitoring/promtail/config.yml:/etc/promtail/config.yml:ro
+    command: -config.file=/etc/promtail/config.yml
+    networks:
+      - app-network
+    depends_on:
+      - loki
+
+  grafana:
+    image: grafana/grafana:10.2.3
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: baekgu1234!
+      GF_SERVER_ROOT_URL: https://i14b111.p.ssafy.io/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "false"
+      GF_SERVER_DOMAIN: i14b111.p.ssafy.io
+      GF_LOG_LEVEL: debug   # 🔥 문제 해결용 (나중에 info로)
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  db_data:
+    external: true
+    name: ubuntu_db_data
+  prometheus_data:
+    driver: local
+  loki_data:
+    driver: local
+  grafana_data:
+    driver: local

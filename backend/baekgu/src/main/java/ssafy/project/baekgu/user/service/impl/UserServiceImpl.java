@@ -10,14 +10,23 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import ssafy.project.baekgu.ai.repository.CustomUserReportRepository;
 import ssafy.project.baekgu.common.advice.CustomException;
 import ssafy.project.baekgu.common.advice.ErrorCode;
 import ssafy.project.baekgu.common.utils.S3Service;
+import ssafy.project.baekgu.coverLetter.entity.CoverLetterStatus;
+import ssafy.project.baekgu.coverLetter.repository.CoverLetterRepository;
+import ssafy.project.baekgu.job.entity.JobBookmarkFolder;
+import ssafy.project.baekgu.job.repository.JobBookmarkFolderRepository;
+import ssafy.project.baekgu.job.repository.JobBookmarkRepository;
+import ssafy.project.baekgu.payment.entity.UserCredit;
+import ssafy.project.baekgu.payment.repository.UserCreditRepository;
 import ssafy.project.baekgu.user.dto.request.*;
 import ssafy.project.baekgu.user.dto.response.*;
 import ssafy.project.baekgu.user.entity.SocialAccount;
 import ssafy.project.baekgu.user.entity.User;
 import ssafy.project.baekgu.user.entity.UserRole;
+import ssafy.project.baekgu.user.repository.BlackListUserRepository;
 import ssafy.project.baekgu.user.repository.SocialAccountRepository;
 import ssafy.project.baekgu.user.repository.UserRepository;
 import ssafy.project.baekgu.user.service.UserService;
@@ -37,6 +46,12 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final SocialAccountRepository socialAccountRepository;
+    private final JobBookmarkFolderRepository jobBookmarkFolderRepository;
+    private final JobBookmarkRepository jobBookmarkRepository;
+    private final CoverLetterRepository coverLetterRepository;
+    private final CustomUserReportRepository customUserReportRepository;
+    private final BlackListUserRepository blackListUserRepository;
+    private final UserCreditRepository userCreditRepository;
 
     private final StringRedisTemplate redisTemplate;
     private final JavaMailSender mailSender;
@@ -48,6 +63,10 @@ public class UserServiceImpl implements UserService {
 
         String email = signupRequestDto.getEmail();
         String isVerified = redisTemplate.opsForValue().get(VERIFIED_PREFIX + email);
+
+        if (blackListUserRepository.existsByEmail(signupRequestDto.getEmail())) {
+            throw new CustomException("해당 이메일은 차단된 사용자 이메일입니다.", ErrorCode.FORBIDDEN);
+        }
 
         if (isVerified == null || !isVerified.equals("true")) {
             throw new CustomException("이메일 인증이 완료되지 않았습니다.", ErrorCode.INVALID_PARAMETER);
@@ -67,10 +86,21 @@ public class UserServiceImpl implements UserService {
                 .email(signupRequestDto.getEmail())
                 .password(encodedPassword)
                 .nickname(signupRequestDto.getNickname())
-                .userRole(UserRole.USER); // 기본 유저 권한  USER
+                .userRole(UserRole.USER);
 
         User user = userBuilder.build();
         userRepository.save(user);
+
+        UserCredit userCredit = UserCredit.builder()
+                .user(user)
+                .remainingCount(10000L)
+                .build();
+        userCreditRepository.save(userCredit);
+
+        jobBookmarkFolderRepository.save(JobBookmarkFolder.builder() // 기본 이름 북마크 폴더 생성
+                .user(user)
+                .folderName("기본")
+                .build());
 
         return SignupResponseDto.from(user);
 
@@ -170,11 +200,32 @@ public class UserServiceImpl implements UserService {
         SocialAccount socialAccount = socialAccountRepository.findByUserId(user.getId())
                 .orElse(null);
 
-        return MyPageResponseDto.from(user, socialAccount);
+        // 1. 북마크한 공고 수 (유저가 소유한 폴더 내의 모든 북마크 카운트)
+        // jobBookmarkRepository.countByUserId(userId) 형태의 메서드가 있다고 가정합니다.
+        long bookmarkCount = jobBookmarkRepository.countByJobBookmarkFolder_User_Id(userId);
+
+        // 2. CustomUserReport 개수
+        long reportCount = customUserReportRepository.countByUserId(userId);
+
+        // 3. 합격률 계산
+        long passedCount = coverLetterRepository.countByUserIdAndCoverLetterStatus(userId, CoverLetterStatus.PASSED);
+        long failedCount = coverLetterRepository.countByUserIdAndCoverLetterStatus(userId, CoverLetterStatus.FAILED);
+
+        double passRate = 0.0;
+        long totalFinished = passedCount + failedCount;
+
+        if (totalFinished > 0) {
+            passRate = ((double) passedCount / totalFinished) * 100;
+        }
+
+        UserCredit userCredit = userCreditRepository.findByUserId(userId)
+                .orElseThrow(() -> new CustomException("유저 크레딧을 찾을 수 없습니다.", ErrorCode.NOT_FOUND));
+
+        return MyPageResponseDto.from(user, socialAccount, bookmarkCount, reportCount, passRate, userCredit);
     }
 
     @Override
-    public MyPageResponseDto updateMyPage(Long userId, MyPageUpdateRequestDto requestDto) {
+    public UpdateMyPageResponseDto updateMyPage(Long userId, MyPageUpdateRequestDto requestDto) {
         // 1. 유저 조회
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException("존재하지 않는 유저입니다.", ErrorCode.ACCESS_DENIED));
@@ -194,7 +245,7 @@ public class UserServiceImpl implements UserService {
                 requestDto.phoneNumber()
         );
         SocialAccount socialAccount = socialAccountRepository.findByUserId(user.getId()).orElse(null);
-        return MyPageResponseDto.from(user, socialAccount);
+        return UpdateMyPageResponseDto.from(user, socialAccount);
     }
 
     @Override

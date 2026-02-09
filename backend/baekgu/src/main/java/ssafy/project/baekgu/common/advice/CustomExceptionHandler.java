@@ -1,6 +1,7 @@
 package ssafy.project.baekgu.common.advice;
 
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -20,11 +21,17 @@ public class CustomExceptionHandler {
 
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ErrorResponse> handleCustomException(CustomException e) {
-        log.error("[UNEXPECTED ERROR]", e);
+        String uri = MDC.get("request_uri");
+        String ip = MDC.get("user_ip");
+        String nickname = MDC.get("user_nickname");
+        String email = MDC.get("user_email");
 
-        ErrorCode errorCode = e.getErrorCode();
-        return ResponseEntity.status(errorCode.getHttpStatusCode())
-            .body(new ErrorResponse(errorCode.getErrorCode(), e.getMessage(), e.getData()));
+        log.error("[UNEXPECTED ERROR] URI: [{}], IP: [{}], User: [{}({})], Message: {}",
+                uri, ip, nickname, email, e.getMessage(), e);
+
+        ErrorCode code = e.getErrorCode();
+        return ResponseEntity.status(code.getHttpStatusCode())
+                .body(new ErrorResponse(code.getErrorCode(), e.getLocalizedMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -6,6 +6,7 @@ from datetime import datetime
 from pydantic import BaseModel
 from typing import List, Dict, Optional
 from dotenv import load_dotenv
+from loguru import logger
 
 load_dotenv()
 
@@ -15,7 +16,9 @@ load_dotenv()
 class RepoRequest(BaseModel):
     owner: str
     repo: str
-    base_dir: Optional[str] = None  
+    access_token: str
+    base_dir: Optional[str] = None
+      
 
 # ==============================
 # JSON 안전 저장
@@ -31,26 +34,34 @@ def safe_json_dump(data: dict, file_path: str):
 def collect_github_commits(request: RepoRequest) -> str:
     owner = request.owner
     repo = request.repo
-    BASE_DIR = request.base_dir or os.getenv("BASE_DIR")
+    access_token = request.access_token
+    BASE_DIR = request.base_dir or os.getenv("GITHUB_REPO_BASE_DIR")
 
-    owner_path = os.path.join(BASE_DIR, "github", owner)
+    owner_path = os.path.join(BASE_DIR, owner)
     repo_path = os.path.join(owner_path, repo)
     os.makedirs(owner_path, exist_ok=True)
-
-    repo_url = f"https://github.com/{owner}/{repo}.git"
+    if access_token:
+        repo_url= f"https://{access_token}@github.com/{owner}/{repo}.git"
+    else:
+        repo_url = f"https://github.com/{owner}/{repo}.git"
 
     # 1️⃣ 레포 클론 또는 업데이트
     if not os.path.exists(repo_path):
-        print(f"Cloning {repo_url} → {repo_path}")
+        logger.info(f"Cloning {owner}/{repo} → {repo_path}")
         subprocess.run(["git", "clone", repo_url, repo_path], check=True)
     else:
-        print(f"이미 존재함: {repo_path} → Pull 최신화")
+        logger.info(f"이미 존재함: {repo_path} → Pull 최신화")
         subprocess.run(["git", "-C", repo_path, "pull"], check=True)
 
     # 2️⃣ 커밋 수집
     all_commits: List[Dict] = []
     page = 1
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "repo-analysis-bot"}
+    
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "repo-analysis-bot",
+        "Authorization": f"Bearer {access_token}" # 또는 f"token {access_token}"
+    }
 
     while True:
         url = f"https://api.github.com/repos/{owner}/{repo}/commits"
@@ -82,7 +93,7 @@ def collect_github_commits(request: RepoRequest) -> str:
         "commits": structured_commits
     }, commit_json_path)
 
-    print(f"커밋 메타데이터 저장 완료: {commit_json_path}")
+    logger.info(f"커밋 메타데이터 저장 완료: {commit_json_path}")
     return repo_path
 
 # ==============================

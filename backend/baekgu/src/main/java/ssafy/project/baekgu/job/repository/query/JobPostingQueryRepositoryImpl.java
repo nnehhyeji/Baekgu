@@ -30,9 +30,7 @@ public class JobPostingQueryRepositoryImpl implements JobPostingQueryRepository 
     private final JPAQueryFactory query;
 
     @Override
-    public List<JobPostingResponseDto> searchJobPosting(JobPostingSearchCond cond) {
-
-        Long userId = cond.userId();
+    public List<JobPostingResponseDto> searchJobPosting(Long userId, JobPostingSearchCond cond) {
 
         Expression<Boolean> isBookmarkedExpr =
             (userId == null)
@@ -68,7 +66,7 @@ public class JobPostingQueryRepositoryImpl implements JobPostingQueryRepository 
                 jobPosting.id,
                 jobPosting.companyName,
                 jobPosting.companyImage,
-                jobPosting.jobTitle,
+                jobPosting.jobRole,
                 jobPosting.recruitTitle,
                 jobPosting.companyType,
                 jobPosting.careerType,
@@ -81,7 +79,9 @@ public class JobPostingQueryRepositoryImpl implements JobPostingQueryRepository 
                 jobPosting.viewCount,
                 jobBookmark.id.countDistinct(),
                 isBookmarkedExpr,
-                isChatJoinedExpr
+                isChatJoinedExpr,
+                jobPosting.recentTrend,
+                Expressions.nullExpression(Long.class)
             ))
             .from(jobPosting)
             .leftJoin(jobBookmark).on(jobBookmark.jobPosting.id.eq(jobPosting.id))
@@ -101,7 +101,7 @@ public class JobPostingQueryRepositoryImpl implements JobPostingQueryRepository 
 
         return jobPosting.companyName.containsIgnoreCase(keyword)
             .or(jobPosting.recruitTitle.containsIgnoreCase(keyword))
-            .or(jobPosting.jobTitle.containsIgnoreCase(keyword));
+            .or(jobPosting.jobRole.containsIgnoreCase(keyword));
     }
 
 

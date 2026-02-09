@@ -20,41 +20,18 @@ public class JobPostingOCR {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "job_posting_id", nullable = false)
-    private Long jobPostingId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "job_posting_id", nullable = false)
+    private JobPosting jobPosting;
 
     @Column(name = "company_name")
     private String companyName;
 
-    @Column(name = "career_level")
-    private String careerLevel;
-
-    @Column(name = "employment_type")
-    private String employmentType;
-
-    @Column(name = "category")
-    private String category;
-
-    @Column(name = "job_title")
-    private String jobTitle;
-
-    @Column(name = "location")
-    private String location;
+    @Column(name = "job_role")
+    private String jobRole;
 
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "main_tasks", columnDefinition = "json")
-    private List<String> mainTasks;
-
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "required_skills", columnDefinition = "json")
-    private List<String> requiredSkills;
-
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "qualifications", columnDefinition = "json")
-    private List<String> qualifications;
-
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "preferred", columnDefinition = "json")
-    private List<String> preferred;
+    @Column(name = "job_info", columnDefinition = "json")
+    private String jobInfo;
 
 }

@@ -22,17 +22,35 @@ public class QCustomUserReport extends EntityPathBase<CustomUserReport> {
 
     public static final QCustomUserReport customUserReport = new QCustomUserReport("customUserReport");
 
+    public final NumberPath<Long> analysisId1 = createNumber("analysisId1", Long.class);
+
+    public final NumberPath<Long> analysisId2 = createNumber("analysisId2", Long.class);
+
+    public final NumberPath<Long> analysisId3 = createNumber("analysisId3", Long.class);
+
+    public final EnumPath<CustomUserReportAnalysisStatus> buildStatus = createEnum("buildStatus", CustomUserReportAnalysisStatus.class);
+
+    public final StringPath collaborationSkills = createString("collaborationSkills");
+
+    public final StringPath coreSkills = createString("coreSkills");
+
     public final DateTimePath<java.time.LocalDateTime> createdAt = createDateTime("createdAt", java.time.LocalDateTime.class);
+
+    public final StringPath customUserReportName = createString("customUserReportName");
 
     public final NumberPath<Long> id = createNumber("id", Long.class);
 
-    public final StringPath recommendationReason = createString("recommendationReason");
+    public final NumberPath<Integer> progress = createNumber("progress", Integer.class);
+
+    public final StringPath projectExperienceSummary = createString("projectExperienceSummary");
+
+    public final StringPath strengthKeywords = createString("strengthKeywords");
+
+    public final StringPath targetRoles = createString("targetRoles");
 
     public final ssafy.project.baekgu.user.entity.QUser user;
 
-    public final StringPath userDescription = createString("userDescription");
-
-    public final NumberPath<Long> version = createNumber("version", Long.class);
+    public final StringPath userIdentity = createString("userIdentity");
 
     public QCustomUserReport(String variable) {
         this(CustomUserReport.class, forVariable(variable), INITS);

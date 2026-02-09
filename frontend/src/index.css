@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Andada+Pro:ital,wght@0,400..840;1,400..840&family=Monda:wght@400;700&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Piazzolla:ital,opsz,wght@0,8..30,100..900;1,8..30,100..900&family=Wix+Madefor+Text:ital,wght@0,400..840;1,400..840&family=Fustat:wght@200..800&family=Pixelify+Sans:wght@400..700&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -19,5 +20,248 @@
 
     /* Utilities */
     --color-primary-hover: #8F996F;
+    --color-primary-light: #F2F4ED;
+    --color-primary-dark: #8F996F;
     --color-point-hover: #7a2b2b;
+
+    /* Custom Brand Colors */
+    --color-brand-lime: #DBF06D;
+    --color-brand-black: #1E1E1E;
+}
+
+/* Global Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #333333;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: #444444;
+}
+
+/* Custom Scrollbar (Classes) */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.font-pixelify {
+    font-family: 'Pixelify Sans', sans-serif;
+}
+
+.font-wix {
+    font-family: 'Wix Madefor Text', sans-serif;
+}
+
+.font-noto {
+    font-family: 'Noto Sans', sans-serif;
+}
+
+.font-monda {
+    font-family: 'Monda', sans-serif;
+}
+
+/* Light Scrollbar for Light Theme Pages */
+.light-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.light-scrollbar::-webkit-scrollbar-track {
+    background: #F5F5F5;
+}
+
+.light-scrollbar::-webkit-scrollbar-thumb {
+    background: #E0E0E0;
+    border-radius: 10px;
+}
+
+.light-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #D0D0D0;
+}
+
+/* Premium Scrollbar */
+.premium-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.premium-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.premium-scrollbar::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 10px;
+}
+
+.premium-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #444;
+}
+
+/* Yellow Card Scrollbar */
+.yellow-card-scrollbar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.yellow-card-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.yellow-card-scrollbar::-webkit-scrollbar-thumb {
+    background: #EBE29D;
+    border-radius: 10px;
+}
+
+.yellow-card-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #D8D08D;
+}
+
+/* Scrollbar Hide */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Custom Animations */
+@keyframes fly-in-right {
+    0% {
+        opacity: 0;
+        transform: translateX(-150px) scale(0.8);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+.animate-fly-in {
+    animation: fly-in-right 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(0px) translateX(25%);
+    }
+
+    50% {
+        transform: translateY(-15px) translateX(25%);
+    }
+
+    100% {
+        transform: translateY(0px) translateX(25%);
+    }
+}
+
+.animate-float {
+    animation: float 3s ease-in-out infinite;
+}
+
+
+/* Toastify Custom Styles */
+/* Root container overrides - Using CSS variables from toastify */
+:root {
+    --toastify-color-light: #ffffff;
+    --toastify-color-success: #DBF06D;
+    --toastify-toast-width: 360px;
+    --toastify-toast-min-height: 120px;
+}
+
+/* Custom class applied via toastClassName */
+.custom-toast {
+    border-radius: 20px !important;
+    padding: 24px !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+    background: #ffffff !important;
+    font-family: 'Noto Sans', sans-serif !important;
+    overflow: visible !important;
+}
+
+/* Ensure body takes full width */
+.custom-toast .Toastify__toast-body {
+    flex: unset !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Icon styling */
+.custom-toast .Toastify__toast-icon {
+    width: 36px !important;
+    height: 36px !important;
+    margin-right: 0 !important;
+    margin-bottom: 12px !important;
+    flex-shrink: 0 !important;
+}
+
+/* Success color override */
+.Toastify__toast--success .Toastify__toast-icon svg {
+    fill: #DBF06D !important;
+}
+
+/* Warning color override */
+.Toastify__toast--warning .Toastify__toast-icon svg {
+    fill: #F1C40F !important;
+}
+
+/* Error color override */
+.Toastify__toast--error .Toastify__toast-icon svg {
+    fill: #E74C3C !important;
+}
+
+/* Message text styling */
+.custom-toast .Toastify__toast-body>div:last-child {
+    font-weight: 700;
+    font-size: 16px;
+    color: #1A1A1A;
+    line-height: 1.5;
+    word-break: keep-all;
+    text-align: center;
+}
+
+/* Progress bar styling */
+.custom-toast .Toastify__progress-bar {
+    height: 4px !important;
+    bottom: 0 !important;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    opacity: 1 !important;
+}
+
+/* Colors for progress bar */
+.Toastify__toast--success .Toastify__progress-bar {
+    background: #DBF06D !important;
+}
+
+.Toastify__toast--warning .Toastify__progress-bar {
+    background: #F1C40F !important;
+}
+
+.Toastify__toast--error .Toastify__progress-bar {
+    background: #E74C3C !important;
+}
+
+/* Close button - hidden */
+.custom-toast .Toastify__close-button {
+    display: none !important;
 }
