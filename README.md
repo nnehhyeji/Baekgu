@@ -19,19 +19,19 @@
 
 ## 👥 Team Members
 
-| <img src="README_IMG/김성훈.jpg" width="150"> | <img src="README_IMG/이가은.jpg" width="150"> | <img src="README_IMG/양혜지.jpg" width="150"> |
+| <img src="README_IMG/김성훈.jpg" width="140"> | <img src="README_IMG/이가은.jpg" width="140"> | <img src="README_IMG/양혜지.jpg" width="140"> |
 |:--:|:--:|:--:|
 | **김성훈** | **이가은** | **양혜지** |
 | Backend & Leader | Backend & JiraOps | Frontend & Design |
-| • 인프라 및 CI/CD 파이프라인 구축<br>• GLP 모니터링 시스템 구축<br>• 토스페이먼츠 API 가상결제 구축<br>• Github OAuth & JWT 로직 설계 | • 대기방 및 초대코드 API 구현<br>• WebSocket / STOMP 채팅 구현<br>• Spring AWS S3, MongoDB 연동<br>• 백엔드 비즈니스 로직 총괄 | • WebSocket 기반 실시간 채팅 구축<br>• Toss Payments 결제 시스템 연동<br>• Zustand 전역 상태 및 공용 UI 설계<br>• 커서 기반 메시지 페칭 최적화 |
+| • 인프라 및 CI/CD 파이프라인 구축<br>• GLP 모니터링 시스템 구축<br>• 토스페이먼츠 API 가상결제<br>• Github OAuth & JWT 설계 | • 대기방·초대코드 API 구현<br>• WebSocket/STOMP 채팅<br>• S3·MongoDB 연동<br>• 백엔드 비즈니스 로직 | • 실시간 채팅 구현<br>• Toss Payments 연동<br>• Zustand 전역 상태 관리<br>• 메시지 페칭 최적화 |
 
 <br>
 
-| <img src="README_IMG/문경진.jpg" width="150"> |                          <img src="README_IMG/김희준.png" width="150">                           | <img src="README_IMG/류지우.jpg" width="150"> |
-|:--:|:---------------------------------------------------------------------------------------------:|:--:|
-| **문경진** |                                            **김희준**                                            | **류지우** |
-| AI Engineer |                                     AI Platform Engineer                                      | Frontend & Design |
-| • Lip Reading 모델 학습 및 최적화<br>• 구화 인식 및 TTS 파이프라인<br>• FastAPI 기반 Lip Model 서버<br>• AI 모델 성능 고도화 | • FastAPI 기반 API 서버 구축<br>• AI 모델 서빙 및 배포 자동화<br>• 데이터 수집·정제 파이프라인 구축<br>• Docker 기반 운영 환경 구성 | • OAuth 2.0 및 인증 인터셉터 구축<br>• AI 에디터 및 답변 히스토리 설계<br>• GitHub 연동 및 리포트 시각화 담당<br>• driver.js 기반 서비스 가이드 구현 |
+| <img src="README_IMG/문경진.jpg" width="140"> | <img src="README_IMG/김희준.png" width="140"> | <img src="README_IMG/류지우.jpg" width="140"> |
+|:--:|:--:|:--:|
+| **문경진** | **김희준** | **류지우** |
+| AI Engineer | AI Platform Engineer | Frontend & Design |
+| • Lip Reading 모델 학습<br>• 구화 인식·TTS 파이프라인<br>• FastAPI 모델 서버<br>• 모델 성능 고도화 | • FastAPI API 서버 구축<br>• AI 모델 서빙 자동화<br>• 데이터 파이프라인 구축<br>• Docker 운영 환경 | • OAuth 2.0 인증 설계<br>• AI 에디터·히스토리 UI<br>• GitHub 연동 시각화<br>• 서비스 가이드 구현 |
 
 
 ## 🔵 Frontend
