@@ -342,74 +342,47 @@
 
 <table>
   <tr>
-    <th align="center">기능 1</th>
-    <th align="center">기능 2</th>
-    <th align="center">기능 3</th>
-    <th align="center">기능 4</th>
-    <th align="center">기능 5</th>
-    <th align="center">기능 6</th>
+    <th align="center">공고 추천 이유</th>
+    <th align="center">분석리포트</th>
+    <th align="center">분석 리포트 가이드</th>
+    <th align="center">분석하러가기</th>
   </tr>
   <tr>
     <td align="center">
-      <img src="FEATURE_1_GIF_URL" width="100%">
+      <img src="README_IMG/GIF/공고추천이유.gif" width="100%">
     </td>
     <td align="center">
-      <img src="FEATURE_2_GIF_URL" width="100%">
+      <img src="README_IMG/GIF/분석리포트.gif" width="100%">
     </td>
     <td align="center">
-      <img src="FEATURE_3_GIF_URL" width="100%">
+      <img src="README_IMG/GIF/분석리포트가이드.gif" width="100%">
     </td>
     <td align="center">
-      <img src="FEATURE_4_GIF_URL" width="100%">
-    </td>
-    <td align="center">
-      <img src="FEATURE_5_GIF_URL" width="100%">
-    </td>
-    <td align="center">
-      <img src="FEATURE_6_GIF_URL" width="100%">
+      <img src="README_IMG/GIF/분석하러가기.gif" width="100%">
     </td>
   </tr>
 
   <tr>
-    <th align="center">기능 7</th>
-    <th align="center">기능 8</th>
-    <th align="center">기능 9</th>
-    <th align="center">기능 10</th>
-    <th align="center">기능 11</th>
-    <th align="center">기능 12</th>
+    <th align="center">자기소개서 수정 요청</th>
+    <th align="center">자기소개서 초안 작성</th>
+    <th align="center">채팅 시연</th>
+    <th align="center">크레딧 결제</th>
   </tr>
   <tr>
     <td align="center">
-      <img src="FEATURE_7_GIF_URL" width="100%">
+      <img src="README_IMG/GIF/자기소개서%20수정%20요청.gif" width="100%">
     </td>
     <td align="center">
-      <img src="FEATURE_8_GIF_URL" width="100%">
+      <img src="README_IMG/GIF/자기소개서%20초안작성%20(1).gif" width="100%">
     </td>
     <td align="center">
-      <img src="FEATURE_9_GIF_URL" width="100%">
+      <img src="README_IMG/GIF/채팅시연.gif" width="100%">
     </td>
     <td align="center">
-      <img src="FEATURE_10_GIF_URL" width="100%">
-    </td>
-    <td align="center">
-      <img src="FEATURE_11_GIF_URL" width="100%">
-    </td>
-    <td align="center">
-      <img src="FEATURE_12_GIF_URL" width="100%">
+      <img src="README_IMG/GIF/크레딧결제_2.gif" width="100%">
     </td>
   </tr>
 </table>
-
-### 🎥 Project Introduction Video
-
-<p align="center">
-  <!-- 프로젝트 소개 영상 (YouTube / MP4 등) -->
-  <img src="PROJECT_INTRO_VIDEO_THUMBNAIL_URL" width="80%">
-</p>
-
-<p align="center">
-  <a href="PROJECT_INTRO_VIDEO_LINK">▶ 프로젝트 소개 영상 보러가기</a>
-</p>
 
 ### 🖥️ Screen Design (UI/UX)
 
