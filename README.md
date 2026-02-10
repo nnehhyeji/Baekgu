@@ -17,24 +17,62 @@
 ## 🐾 BAEKGU 팀원 소개
 
 
-
 ## 👥 Team Members
 
 | <img src="README_IMG/김성훈.jpg" width="150"> | <img src="README_IMG/이가은.jpg" width="150"> | <img src="README_IMG/양혜지.jpg" width="150"> |
 |:--:|:--:|:--:|
 | **김성훈** | **이가은** | **양혜지** |
-| (Backend & Leader) | (Backend & JiraOps) | (Frontend & Design) |
-| • 인프라 및 CI/CD 파이프라인 구축 <br> • GLP 모니터링 시스템 구축 <br> • 토스페이먼츠 API 가상결제 구축 <br> • Github OAuth & JWT 로직 설계 | • 대기방 및 초대코드 API 구현 <br> • WebSocket / STOMP 채팅 구현 <br> • Spring AWS S3, MongoDB 연동 <br> • 백엔드 비즈니스 로직 총괄 | • WebSocket 기반 실시간 채팅 구축 <br> • Toss Payments 결제 시스템 연동 <br> • Zustand 전역 상태 및 공용 UI 설계 <br> • 커서 기반 메시지 페칭 최적화 |
+| Backend & Leader | Backend & JiraOps | Frontend & Design |
+| • 인프라 및 CI/CD 파이프라인 구축<br>• GLP 모니터링 시스템 구축<br>• 토스페이먼츠 API 가상결제 구축<br>• Github OAuth & JWT 로직 설계 | • 대기방 및 초대코드 API 구현<br>• WebSocket / STOMP 채팅 구현<br>• Spring AWS S3, MongoDB 연동<br>• 백엔드 비즈니스 로직 총괄 | • WebSocket 기반 실시간 채팅 구축<br>• Toss Payments 결제 시스템 연동<br>• Zustand 전역 상태 및 공용 UI 설계<br>• 커서 기반 메시지 페칭 최적화 |
 
 <br>
 
-| <img src="README_IMG/문경진.jpg" width="150"> |                                               <img src="README_IMG/김희준.png" width="150">                                                | <img src="README_IMG/류지우.jpg" width="150"> |
-|:--:|:---------------------------------------------------------------------------------------------------------------------------------------:|:--:|
-| **문경진** |                                                                 **김희준**                                                                 | **류지우** |
-| (AI Engineer) |                                                         (AI Platform Engineer)                                                          | (Frontend & Design) |
-| • Lip Reading 모델 학습 및 최적화 <br> • 구화 인식 및 TTS 파이프라인 <br> • FastAPI 기반 Lip Model 서버 <br> • AI 모델 성능 고도화 | • FastAPI 기반 API 서버 구축 <br> 및 모델 서빙 <br> • 동적 / 정적 웹 크롤링 자동화 구축 <br> • 비정형 데이터 정규화를 위한 <br> ETL 파이프라인 구축 <br> • Docker 컨테이너 기반 배포 환경 구성 | • OAuth 2.0 및 인증 인터셉터 구축 <br> • AI 에디터 및 답변 히스토리 설계 <br> • GitHub 연동 및 리포트 시각화 담당 <br> • driver.js 기반 서비스 가이드 구현 |
+| <img src="README_IMG/문경진.jpg" width="150"> |                          <img src="README_IMG/김희준.png" width="150">                           | <img src="README_IMG/류지우.jpg" width="150"> |
+|:--:|:---------------------------------------------------------------------------------------------:|:--:|
+| **문경진** |                                            **김희준**                                            | **류지우** |
+| AI Engineer |                                     AI Platform Engineer                                      | Frontend & Design |
+| • Lip Reading 모델 학습 및 최적화<br>• 구화 인식 및 TTS 파이프라인<br>• FastAPI 기반 Lip Model 서버<br>• AI 모델 성능 고도화 | • FastAPI 기반 API 서버 구축<br>• AI 모델 서빙 및 배포 자동화<br>• 데이터 수집·정제 파이프라인 구축<br>• Docker 기반 운영 환경 구성 | • OAuth 2.0 및 인증 인터셉터 구축<br>• AI 에디터 및 답변 히스토리 설계<br>• GitHub 연동 및 리포트 시각화 담당<br>• driver.js 기반 서비스 가이드 구현 |
+
+
+## 🔵 Frontend
+<div align="center">
+  <!-- IDE / Language / Build -->
+  <a href="https://code.visualstudio.com/"><img src="https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge&logo=visual-studio-code&logoColor=white"></a>
+  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript"><img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black"></a>
+  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite_7-646CFF?style=for-the-badge&logo=vite&logoColor=white"></a>
+  <br>
+
+  <!-- Framework / Styling -->
+<a href="https://react.dev/"><img src="https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black"></a>
+<a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white"></a>
+<a href="https://zustand-demo.pmnd.rs/"><img src="https://img.shields.io/badge/Zustand-443E38?style=for-the-badge&logo=react&logoColor=white"></a>
+<br>
+
+  <!-- Communication / Routing -->
+<a href="https://axios-http.com/"><img src="https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white"></a>
+<a href="https://reactrouter.com/"><img src="https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white"></a>
+<a href="https://stomp-js.github.io/stomp-websocket/"><img src="https://img.shields.io/badge/WebSocket-010101?style=for-the-badge&logo=socket.io&logoColor=white"></a>
+<br>
+
+  <!-- UX / Payment -->
+<a href="https://driverjs.com/"><img src="https://img.shields.io/badge/driver.js-FF5722?style=for-the-badge&logo=speedtest&logoColor=white"></a>
+<a href="https://toss.im/payments"><img src="https://img.shields.io/badge/Toss_Payments-0064FF?style=for-the-badge&logo=toss&logoColor=white"></a>
+<a href="https://lucide.dev/"><img src="https://img.shields.io/badge/Lucide_Icons-5A29E4?style=for-the-badge&logo=lucide&logoColor=white"></a>
+</div>
+
+
+| Category | Stack                                                                                                                                                                        |
+| :--- |:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Language** | JavaScript (ES6+)                                                                                                                                                            |
+| **Framework** | React 19.2.0                                                                                                                                                                 |
+| **Build Tool** | Vite 7.2.4                                                                                                                                                                   |
+| **State** | Zustand 5.0.10                                                                                                                                                         |
+| **Library** | React Router DOM 7.13.0, Axios 1.13.4, Tailwind CSS 4.1.18, Lucide React 0.563.0, driver.js 1.4.0, StompJS 7.3.0, SockJS 1.6.1, React Toastify 11.0.5, Toss Payments SDK 1.9.2 |
+| **IDE** | Visual Studio Code   
 
 ---
+## 🔵 Infra & Cloud
+<div align="center"> <!-- Cloud / OS --> <img src="https://img.shields.io/badge/AWS_EC2-FF9900?style=for-the-badge&logo=amazon-ec2&logoColor=white"> <img src="https://img.shields.io/badge/Ubuntu_22.04-E95420?style=for-the-badge&logo=ubuntu&logoColor=white"> <br> <!-- Container / Reverse Proxy --> <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white"> <img src="https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white"> <br> <!-- CI/CD --> <img src="https://img.shields.io/badge/GitLab_CI/CD-FC6D26?style=for-the-badge&logo=gitlab&logoColor=white"> <img src="https://img.shields.io/badge/GitLab_Runner-FC6D26?style=for-the-badge&logo=gitlab&logoColor=white"> <br> <!-- Monitoring / Logging --> <img src="https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white"> <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white"> <img src="https://img.shields.io/badge/Loki-0A1A2F?style=for-the-badge&logo=grafana&logoColor=white"> <img src="https://img.shields.io/badge/Promtail-0A1A2F?style=for-the-badge&logo=grafana&logoColor=white"> </div>
 
 ## 🟣 Backend
 <div align="center">
@@ -84,6 +122,41 @@
 | **Database** | MySQL 8.0.33, Redis 4.0.0                                                                                                                                                    |
 | **Library** | Spring Security, Spring Data JPA, Spring Data Redis, QueryDSL 5.0.0, JJWT 0.11.5, Spring Cloud AWS (S3), Spring WebSocket, Micrometer (Prometheus), Logstash Logback Encoder |
 | **IDE** | IntelliJ IDEA 2025.3.1 (Community Edition)                                                                                                                                   |
+
+---  
+
+## 🟠 AI
+<div align="center">
+
+  <img src="https://img.shields.io/badge/Visual_Studio_Code-007ACC?style=for-the-badge&logo=visual-studio-code&logoColor=white">
+  <img src="https://img.shields.io/badge/Python_3.10-3776AB?style=for-the-badge&logo=python&logoColor=white">
+  <br>
+
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white">
+  <img src="https://img.shields.io/badge/Uvicorn-2C3E50?style=for-the-badge&logo=gunicorn&logoColor=white">
+  <br>
+
+  <img src="https://img.shields.io/badge/PaddleOCR-2932E1?style=for-the-badge&logo=paddlepaddle&logoColor=white">
+  <img src="https://img.shields.io/badge/Google_Cloud_Vision-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white">
+  <img src="https://img.shields.io/badge/OpenAI-412991?style=for-the-badge&logo=openai&logoColor=white">
+  <br>
+
+  <img src="https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white">
+  <img src="https://img.shields.io/badge/BeautifulSoup4-3776AB?style=for-the-badge&logo=python&logoColor=white">
+  <img src="https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white">
+  <img src="https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white">
+
+</div>
+
+
+| Category | Stack                                                                                                                                                                        |
+| :--- |:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Language** | Python 3.10.11                                                                                                                                                                      |
+| **Framework** | FastAPI 0.128.02                                                                                                                                                            |
+| **Build Tool** | Uvicorn 0.40.0                                                                                                                                                                  |
+| **Library** | PaddleOCR 2.7.3, Google Cloud Vision 3.12.0, OpenAI 2.15.0, Playwright 1.57.0, BeautifulSoup4 4.14.3, Pandas 2.2.2, NumPy 1.26.4, PyMuPDF 1.26.7 |
+| **IDE** | Visual Studio Code 1.109.0                                                                                                                   |
+
 
 ---  
 ## 🏗️ System Architecture
@@ -286,7 +359,7 @@
   </tr>
   <tr>
     <td align="center">
-      <img src="README_IMG/메인페이지.png" width="100%">
+      <img src="README_IMG/img.png" width="100%">
     </td>
     <td align="center">
       <img src="README_IMG/공고목록.png" width="100%">
