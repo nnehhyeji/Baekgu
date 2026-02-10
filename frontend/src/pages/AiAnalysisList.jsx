@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import AnalysisListItem from '../components/features/ai-analysis/AnalysisListItem';
 import EditReportModal from '../components/features/ai-analysis/EditReportModal';
 import PageHero from '../components/common/PageHero';
+import useModalStore from '../store/useModalStore';
 
 const CARD_COLORS = [
     '#FFF9C4', // 연한 노랑
@@ -22,6 +23,7 @@ const CARD_COLORS = [
 
 const AiAnalysisList = () => {
     const navigate = useNavigate();
+    const { openConfirm } = useModalStore();
     const [page, setPage] = useState(0);
     const ITEMS_PER_PAGE = 10;
 
@@ -90,22 +92,25 @@ const AiAnalysisList = () => {
     };
 
     const handleDelete = async (id) => {
-        // 여기는 간단하게 confirm 유지하거나, 추후 ConfirmModal로 변경 가능
-        if (window.confirm('정말 이 리포트를 삭제하시겠습니까?')) {
-            try {
-                await deleteAiAnalysis(id);
-                toast.success("리포트가 삭제되었습니다.");
+        openConfirm({
+            title: "리포트 삭제",
+            message: "정말 이 리포트를 삭제하시겠습니까?",
+            onConfirm: async () => {
+                try {
+                    await deleteAiAnalysis(id);
+                    toast.success("리포트가 삭제되었습니다.");
 
-                if (reports.length === 1 && page > 0) {
-                    setPage(page - 1);
-                } else {
-                    fetchReports(page);
+                    if (reports.length === 1 && page > 0) {
+                        setPage(page - 1);
+                    } else {
+                        fetchReports(page);
+                    }
+                } catch (error) {
+                    console.error("삭제 실패:", error);
+                    toast.error("삭제에 실패했습니다.");
                 }
-            } catch (error) {
-                console.error("삭제 실패:", error);
-                toast.error("삭제에 실패했습니다.");
             }
-        }
+        });
     };
 
     // 네비게이션 핸들러

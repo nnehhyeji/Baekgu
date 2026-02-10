@@ -23,6 +23,9 @@ const useAuthStore = create((set) => ({
             token: token,
             isAuthenticated: true,
         });
+
+        // 로그인 직후 최신 정보(크레딧 등) 동기화
+        useAuthStore.getState().syncUser(true);
     },
 
     // 토큰 갱신 액션 (유저 정보는 그대로 유지)
@@ -58,6 +61,8 @@ const useAuthStore = create((set) => ({
                     isAuthenticated: true,
                     isInitialized: true
                 });
+                // 초기화 시 최신 정보(크레딧 등) 동기화
+                useAuthStore.getState().syncUser();
             } catch (e) {
                 // 파싱 에러 시 초기화
                 console.error("Failed to parse user info:", e);
@@ -72,7 +77,8 @@ const useAuthStore = create((set) => ({
 
     // 유저 정보 동기화 (크레딧 등 최신 정보)
     syncUser: async (force = false) => {
-        const { token, lastSyncTime, user } = get();
+        const state = useAuthStore.getState();
+        const { token, lastSyncTime, user } = state;
         if (!token) return user;
 
         const now = Date.now();

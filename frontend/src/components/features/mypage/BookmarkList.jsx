@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { Bookmark, FolderPlus, Edit2, Trash2, Check, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getFolders, createFolder, updateFolder, deleteFolder } from '@/api/bookmarkApi';
+import useModalStore from '@/store/useModalStore';
 
 const BookmarkList = () => {
     const [folders, setFolders] = useState([]);
@@ -96,17 +97,22 @@ const BookmarkList = () => {
     };
 
     // 5. [폴더 삭제]
+    const { openConfirm } = useModalStore();
     const handleDeleteFolder = async (id) => {
-        if (!window.confirm("정말 이 폴더를 삭제하시겠습니까? (내부 북마크도 삭제될 수 있습니다)")) return;
-
-        try {
-            await deleteFolder(id);
-            toast.success("삭제되었습니다.");
-            refreshFolders();
-        } catch (error) {
-            console.error("폴더 삭제 실패:", error);
-            toast.error("폴더 삭제 실패!");
-        }
+        openConfirm({
+            title: "폴더 삭제",
+            message: "정말 이 폴더를 삭제하시겠습니까? (내부 북마크도 삭제될 수 있습니다)",
+            onConfirm: async () => {
+                try {
+                    await deleteFolder(id);
+                    toast.success("삭제되었습니다.");
+                    refreshFolders();
+                } catch (error) {
+                    console.error("폴더 삭제 실패:", error);
+                    toast.error("폴더 삭제 실패!");
+                }
+            }
+        });
     };
 
     // 6. [폴더 수정 시작]

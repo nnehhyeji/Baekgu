@@ -6,6 +6,7 @@ import CoverLetterListItem from '../components/features/coverLetters/CoverLetter
 import { getCoverLetters, updateCoverLetterName, deleteCoverLetter, updateCoverLetterStatus } from '../api/coverLetterApi';
 import { toast } from 'react-toastify';
 import PageHero from '../components/common/PageHero';
+import useModalStore from '../store/useModalStore';
 
 const CARD_COLORS = [
     '#FFF8F3', // 아이보리색
@@ -141,19 +142,24 @@ const CoverLetterList = () => {
     };
 
     // Delete Handler
+    const { openConfirm } = useModalStore();
     const handleDelete = async (e, id) => {
         e.stopPropagation();
-        if (window.confirm("정말로 삭제하시겠습니까?")) {
-            try {
-                await deleteCoverLetter(id);
-                setCoverLetters(prev => prev.filter(item => item.id !== id));
-                setOpenDropdown(null);
-                toast.success("삭제되었습니다.");
-            } catch (error) {
-                console.error("Failed to delete:", error);
-                toast.error("삭제에 실패했습니다.");
+        openConfirm({
+            title: "삭제 확인",
+            message: "정말로 삭제하시겠습니까?",
+            onConfirm: async () => {
+                try {
+                    await deleteCoverLetter(id);
+                    setCoverLetters(prev => prev.filter(item => item.id !== id));
+                    setOpenDropdown(null);
+                    toast.success("삭제되었습니다.");
+                } catch (error) {
+                    console.error("Failed to delete:", error);
+                    toast.error("삭제에 실패했습니다.");
+                }
             }
-        }
+        });
     };
 
     const handleSortChange = (name, value) => {
