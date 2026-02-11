@@ -76,10 +76,10 @@
   </tr>
   <tr>
     <td align="center">
-      • GitHub 분석 및 요약을 위한 LLM 파이프라인 구축<br>
-      • OCR 및 크롤링을 활용한 데이터 추출 자동화<br>
+      • LLM 파이프라인 구축<br>
+      • OCR을 활용한 데이터 추출<br>
       • 크롤링 및 데이터 정제 로직 구현<br>
-      • 프롬프트 설계를 통한 AI 기반 자소서 생성 고도화
+      • AI 기반 자소서 생성 고도화
     </td>
     <td align="center">
       • FastAPI API 서버 구축<br>
