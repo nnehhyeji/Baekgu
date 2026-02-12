@@ -45,10 +45,10 @@
       • Github OAuth & JWT 설계
     </td>
     <td align="center">
-      • 대기방·초대코드 API 구현<br>
-      • WebSocket/STOMP 채팅<br>
-      • S3·MongoDB 연동<br>
-      • 백엔드 비즈니스 로직
+      • WebSocket/STOMP 실시간 채팅 구현<br>
+      • QueryDSL을 활용한 채팅 커서 페이징 최적화<br>
+      • 백엔드 비즈니스 로직 개발<br>
+      • WebClient 활용 AI 서비스 연동
     </td>
     <td align="center">
       • 실시간 채팅 구현<br>
