@@ -51,10 +51,10 @@
       • WebClient 활용 AI 서비스 연동
     </td>
     <td align="center">
-      • 실시간 채팅 구현<br>
-      • Toss Payments 연동<br>
-      • Zustand 전역 상태 관리<br>
-      • 메시지 페칭 최적화
+      • WebSocket/STOMP 결함 내성 실시간 통신<br>
+      • 토스페이먼츠 SDK 가상결제<br>
+      • Zustand 영속성 아키텍처<br>
+      • Optimistic & Cursor Paging 채팅
     </td>
   </tr>
   <tr>
